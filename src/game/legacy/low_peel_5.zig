@@ -3806,7 +3806,7 @@ pub fn func_080631F0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(main_loop.func_0805BA34, 0x080631FD)) return;
+            if (!abi.call(main_loop.snapshotFrameInput, 0x080631FD)) return;
             continue :blk 2;
         },
         2 => {
@@ -4532,7 +4532,7 @@ pub fn func_0806C02C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x0806C059)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x0806C059)) return;
             continue :blk 3;
         },
         3 => {
@@ -5094,7 +5094,7 @@ pub fn func_0806CD78() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x2);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(hw.func_0807AE50, 0x0806CD9D)) return;
+            if (!abi.call(hw.registerIrqHandler, 0x0806CD9D)) return;
             continue :blk 4;
         },
         3 => {
@@ -5152,7 +5152,7 @@ pub fn func_0806CDD0() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(hw.func_0807AE50, 0x0806CDF5)) return;
+            if (!abi.call(hw.registerIrqHandler, 0x0806CDF5)) return;
             continue :blk 4;
         },
         3 => {
@@ -6115,7 +6115,7 @@ pub fn func_08070ED0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08070EDD)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08070EDD)) return;
             continue :blk 2;
         },
         2 => {
@@ -6672,7 +6672,7 @@ pub fn func_080738A0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x080738AD)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x080738AD)) return;
             continue :blk 2;
         },
         2 => {
@@ -7045,7 +7045,7 @@ pub fn func_08074C4C() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08074C79)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08074C79)) return;
             continue :blk 4;
         },
         else => unreachable,
@@ -7101,7 +7101,7 @@ pub fn func_08074D40() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08074D6D)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08074D6D)) return;
             continue :blk 4;
         },
         else => unreachable,
@@ -7260,7 +7260,7 @@ pub fn func_08077344() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[1], true);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_080112C0, 0x08077371)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08077371)) return;
             continue :blk 3;
         },
         2 => {

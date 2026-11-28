@@ -1232,7 +1232,7 @@ pub fn func_08039A34() callconv(.c) void {
     rt.updateNz(val);
     if (!abi.call(low_peel_3.func_080104D4, 0x08039A41)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x08039A45)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08039A45)) return;
     abi.fetches(7);
     const arg: u32 = @bitCast(abi.signExtend8(@truncate(val)));
     rt.r[4] = arg;
@@ -1251,7 +1251,7 @@ pub fn func_08039A54() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(low_peel_3.func_080104D4, 0x08039A5B)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x08039A5F)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08039A5F)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
     if (!abi.call(ui.func_08051CF8, 0x08039A65)) return;

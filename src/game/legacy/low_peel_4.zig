@@ -1329,7 +1329,7 @@ pub fn func_0802C828() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080104B0, 0x0802C83D)) return;
+            if (!abi.call(hw.clearWindowShadows, 0x0802C83D)) return;
             continue :blk 4;
         },
         3 => {
@@ -3577,7 +3577,7 @@ pub fn func_080333D0() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x080333E9)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x080333E9)) return;
             continue :blk 6;
         },
         6 => {
@@ -3603,7 +3603,7 @@ pub fn func_08033420() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x0803342D)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x0803342D)) return;
             continue :blk 2;
         },
         2 => {
@@ -5856,7 +5856,7 @@ pub fn func_0803D450() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(dma.func_0800F894, 0x0803D457)) return;
+            if (!abi.call(dma.copyBgTilemapBlockA, 0x0803D457)) return;
             continue :blk 1;
         },
         1 => {

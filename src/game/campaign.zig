@@ -724,7 +724,7 @@ pub fn func_0803D000() callconv(.c) void {
     if (!abi.enter(0x0803D000)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(dma.func_0800F894, 0x0803D007)) return;
+    if (!abi.call(dma.copyBgTilemapBlockA, 0x0803D007)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803D014);
     abi.setRegNz(&rt.r[1], 0);
@@ -1443,7 +1443,7 @@ fn uploadDmaBatch0800(comptime pairs: []const CampaignDmaPair) bool {
         rt.r[0] = abi.read32(p.src_pool);
         rt.r[1] = abi.read32(p.dst_pool);
         rt.r[2] = 0x800;
-        if (!abi.call(dma.func_0800FDA4, p.ret)) return false;
+        if (!abi.call(dma.copyAutoAbi, p.ret)) return false;
     }
     return true;
 }
@@ -1757,14 +1757,14 @@ fn initCampaignCardDisplay(comptime cfg: CampaignCardCfg) void {
     rt.r[0] = pal_base;
     rt.r[1] = 0x2A0;
     abi.setRegNz(&rt.r[2], 0x20);
-    if (!abi.call(dma.func_08011330, cfg.ret_pal0)) return;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitA, cfg.ret_pal0)) return;
 
     abi.fetches(9);
     rt.r[4] = pal_base +% 0x40;
     rt.r[0] = pal_base +% 0x40;
     rt.r[1] = 0x2C0;
     abi.setRegNz(&rt.r[2], 0x20);
-    if (!abi.call(dma.func_08011330, cfg.ret_pal1)) return;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitA, cfg.ret_pal1)) return;
 
     if (cfg.gfx1_src_pool) |src_pool| {
         abi.fetches(6);

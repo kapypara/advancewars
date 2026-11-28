@@ -21,7 +21,7 @@ pub fn isSoftResetComboPressed(keyinput: u16) bool {
 }
 
 /// Check `KEYINPUT` for A+B+Select+Start soft-reset combo and trigger soft reset (`0x08038824`).
-pub fn func_08038824() callconv(.c) void {
+pub fn checkSoftResetCombo() callconv(.c) void {
     if (!abi.enter(0x08038824)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -43,7 +43,7 @@ pub fn func_08038824() callconv(.c) void {
 }
 
 /// Execute the 8 per-frame engine subsystems once per VBlank tick (`0x080383F8`).
-pub fn func_080383F8() callconv(.c) void {
+pub fn runFrameTick() callconv(.c) void {
     if (!abi.enter(0x080383F8)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -57,11 +57,11 @@ pub fn func_080383F8() callconv(.c) void {
     if (done == 0) {
         const frame_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
             .{ .func = sprite_anim.func_080159CC, .ret = 0x08038407 },
-            .{ .func = hw.func_0801122C, .ret = 0x0803840B },
-            .{ .func = func_0805BA34, .ret = 0x0803840F },
+            .{ .func = hw.pollKeypadInput, .ret = 0x0803840B },
+            .{ .func = snapshotFrameInput, .ret = 0x0803840F },
             .{ .func = low_peel_10.func_08018530, .ret = 0x08038413 },
             .{ .func = low_peel_6.func_080138F8, .ret = 0x08038417 },
-            .{ .func = hw.func_080134E0, .ret = 0x0803841B },
+            .{ .func = hw.flushOamQueueA, .ret = 0x0803841B },
             .{ .func = low_peel_6.func_08015874, .ret = 0x0803841F },
             .{ .func = sound.func_0803D7A8, .ret = 0x08038423 },
         };
@@ -80,7 +80,7 @@ pub fn func_080383F8() callconv(.c) void {
 }
 
 /// Snapshot frame input state (`0x0300_1E70`) halfwords `+0x54` and `+0x50` into shadow slots (`0x0805BA34`).
-pub fn func_0805BA34() callconv(.c) void {
+pub fn snapshotFrameInput() callconv(.c) void {
     if (!abi.enter(0x0805BA34)) return;
     abi.fetches(15);
     _ = hal.input.readRaw();
@@ -96,7 +96,7 @@ pub fn func_0805BA34() callconv(.c) void {
 }
 
 /// Secondary per-frame gated engine tick dispatcher (`0x0803849C`).
-pub fn func_0803849C() callconv(.c) void {
+pub fn runGatedFrameTick() callconv(.c) void {
     if (!abi.enter(0x0803849C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -118,8 +118,8 @@ pub fn func_0803849C() callconv(.c) void {
         if (gated == 0) {
             const pre_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
                 .{ .func = sprite_anim.func_080159F0, .ret = 0x080384B9 },
-                .{ .func = hw.func_0801122C, .ret = 0x080384BD },
-                .{ .func = func_0805BA34, .ret = 0x080384C1 },
+                .{ .func = hw.pollKeypadInput, .ret = 0x080384BD },
+                .{ .func = snapshotFrameInput, .ret = 0x080384C1 },
                 .{ .func = low_peel_10.func_08018530, .ret = 0x080384C5 },
             };
             inline for (pre_steps) |step| {
@@ -144,7 +144,7 @@ pub fn func_0803849C() callconv(.c) void {
                 .{ .func = low_peel_6.func_080138F8, .ret = 0x080384D9 },
                 .{ .func = low_peel_14.func_0802196C, .ret = 0x080384DD },
                 .{ .func = battle.func_080224C8, .ret = 0x080384E1 },
-                .{ .func = hw.func_080134E0, .ret = 0x080384E5 },
+                .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },
                 .{ .func = low_peel_6.func_08015874, .ret = 0x080384E9 },
                 .{ .func = sound.func_0803D7A8, .ret = 0x080384ED },
             };

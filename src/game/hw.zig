@@ -58,7 +58,7 @@ pub inline fn markBgDirtyCall(comptime ret_addr: u32) bool {
 }
 
 /// Poll GBA `KEYINPUT` (or replay stream when `battle_ui_state+0x32 != 0`) and update `key_state` (`0x0801122C`).
-pub fn func_0801122C() callconv(.c) void {
+pub fn pollKeypadInput() callconv(.c) void {
     if (!abi.enter(0x0801122C)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -112,7 +112,7 @@ pub fn func_0801122C() callconv(.c) void {
 }
 
 /// Sync shadow palette buffer (`0x0300_1EF0`) into Palette RAM when `[0x0300_0048] == 1` (`0x0801129C`).
-pub fn func_0801129C() callconv(.c) void {
+pub fn syncShadowPaletteIfDirty() callconv(.c) void {
     if (!abi.enter(0x0801129C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -131,7 +131,7 @@ pub fn func_0801129C() callconv(.c) void {
 }
 
 /// Clear all 32 palette dirty flags at `0x0201_04B4` (`0x080113D0`).
-pub fn func_080113D0() callconv(.c) void {
+pub fn clearPaletteDirtyFlags() callconv(.c) void {
     if (!abi.enter(0x080113D0)) return;
     abi.fetches(5);
     var i: i32 = @intCast(hal.video.pal_dirty_count - 1);
@@ -149,7 +149,7 @@ pub fn func_080113D0() callconv(.c) void {
 }
 
 /// Flush shadow palette buffer (`0x0300_1EF0`) into GBA Palette RAM (`0x0500_0000`) (`0x080112C0`).
-pub fn func_080112C0() callconv(.c) void {
+pub fn flushShadowPalette() callconv(.c) void {
     if (!abi.enter(0x080112C0)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -208,14 +208,14 @@ fn zeroHalfwordPtrTable(comptime pool_addrs: []const u32, comptime fetches_n: u3
 }
 
 /// Shared no-op frame callback (`0x0800F094`).
-pub fn func_0800F094() callconv(.c) void {
+pub fn noopFrameCallback() callconv(.c) void {
     if (!abi.enter(0x0800F094)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// Initialize display window / blend shadow registers (`0x0800F170`).
-pub fn func_0800F170() callconv(.c) void {
+pub fn initDisplayWindowShadow() callconv(.c) void {
     if (!abi.enter(0x0800F170)) return;
     abi.fetches(26);
     const win_ctl_ptr = abi.read32(0x0800F1A0);
@@ -236,7 +236,7 @@ pub fn func_0800F170() callconv(.c) void {
 }
 
 /// Copy 16-bit shadow display control register from `[0x0800F588]` to `[0x0800F584]` (`0x0800F578`).
-pub fn func_0800F578() callconv(.c) void {
+pub fn copyDispcntShadow() callconv(.c) void {
     if (!abi.enter(0x0800F578)) return;
     abi.fetches(7);
     const dst = abi.read32(0x0800F584);
@@ -249,19 +249,19 @@ pub fn func_0800F578() callconv(.c) void {
 }
 
 /// Clear all 13 BG scroll/control shadow registers (`0x08010444`).
-pub fn func_08010444() callconv(.c) void {
+pub fn clearBgScrollShadows() callconv(.c) void {
     if (!abi.enter(0x08010444)) return;
     zeroHalfwordPtrTable(&bg_scroll_ptr_addrs, 30);
 }
 
 /// Clear all 4 window shadow registers (`0x080104B0`).
-pub fn func_080104B0() callconv(.c) void {
+pub fn clearWindowShadows() callconv(.c) void {
     if (!abi.enter(0x080104B0)) return;
     zeroHalfwordPtrTable(&window_reg_ptr_addrs, 12);
 }
 
 /// OAM queue flush wrapper A (`0x080134E0` -> `0x0801A61C`).
-pub fn func_080134E0() callconv(.c) void {
+pub fn flushOamQueueA() callconv(.c) void {
     if (!abi.enter(0x080134E0)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -271,7 +271,7 @@ pub fn func_080134E0() callconv(.c) void {
 }
 
 /// OAM queue flush wrapper B (`0x080134EC` -> `0x0801A660`).
-pub fn func_080134EC() callconv(.c) void {
+pub fn flushOamQueueB() callconv(.c) void {
     if (!abi.enter(0x080134EC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -281,7 +281,7 @@ pub fn func_080134EC() callconv(.c) void {
 }
 
 /// Reset palette fade state (`0x08015A08`: calls `0x08014B14(0, 16)` and zeroes `[0x08015A1C]`).
-pub fn func_08015A08() callconv(.c) void {
+pub fn resetPaletteFadeState() callconv(.c) void {
     if (!abi.enter(0x08015A08)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -301,7 +301,7 @@ pub fn func_08015A38() callconv(.c) void {
     rt.r[0] = abi.read32(0x08015A4C);
     rt.r[1] = abi.read32(0x08015A50);
     abi.setRegNz(&rt.r[2], @as(u32, 0xE0) << 2);
-    if (!abi.call(dma.func_0800FDCC, 0x08015A47)) return;
+    if (!abi.call(dma.fastCopy32Abi, 0x08015A47)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -314,7 +314,7 @@ pub fn func_08015A54() callconv(.c) void {
     rt.r[0] = abi.read32(0x08015A68);
     abi.setRegNz(&rt.r[1], @as(u32, 0xE0) << 19);
     abi.setRegNz(&rt.r[2], 0x80);
-    if (!abi.call(dma.func_0800FDCC, 0x08015A63)) return;
+    if (!abi.call(dma.fastCopy32Abi, 0x08015A63)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -515,7 +515,7 @@ pub fn func_0807AE10() callconv(.c) void {
 }
 
 /// Register IRQ handler `r1` at vector index `r0` (`0x0300_6630[r0]`) (`0x0807AE50`).
-pub fn func_0807AE50() callconv(.c) void {
+pub fn registerIrqHandler() callconv(.c) void {
     if (!abi.enter(0x0807AE50)) return;
     abi.fetches(7);
     const table = abi.read32(0x0807AE5C);
@@ -527,7 +527,7 @@ pub fn func_0807AE50() callconv(.c) void {
 }
 
 /// Trigger immediate DMA3 copy `(src=r0, dst=r1, count=u16(r2))` (`0x0807B2DC`).
-pub fn func_0807B2DC() callconv(.c) void {
+pub fn triggerImmediateDma3() callconv(.c) void {
     if (!abi.enter(0x0807B2DC)) return;
     abi.fetches(22);
     const sad: u32 = abi.read32(0x0807B304);
@@ -548,7 +548,7 @@ pub fn func_0807B2DC() callconv(.c) void {
 }
 
 /// Configure arbitrary GBA DMA channel `r0` (`sad=r2, dad=r1, cnt_lo=r3, cnt_hi=sp[0]`) (`0x0807B310`).
-pub fn func_0807B310() callconv(.c) void {
+pub fn configureDmaChannel() callconv(.c) void {
     if (!abi.enter(0x0807B310)) return;
     abi.fetches(20);
     abi.pushLr();
@@ -871,7 +871,7 @@ fn uploadBgTileSliceFFA8(
     rt.r[0] = abi.read32(tbl +% (idx << 5)) +% dst_off;
     rt.r[1] = src_off +% abi.read32(dst_base_ref);
     abi.setRegNz(&rt.r[2], @as(u32, 0x80) << count_shift);
-    if (!abi.call(dma.func_0800FFA8, ret_addr)) return;
+    if (!abi.call(dma.enqueueOrCopyVblank, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1260,10 +1260,10 @@ pub fn func_08010544() callconv(.c) void {
     abi.write16(abi.read32(0x0801056C), 0);
     abi.setRegNz(&rt.r[1], 0);
     abi.write16(abi.read32(0x08010570), 0);
-    if (!abi.call(func_08010444, 0x0801055B)) return;
+    if (!abi.call(clearBgScrollShadows, 0x0801055B)) return;
 
     abi.fetches(4);
-    if (!abi.call(func_080104B0, 0x0801055F)) return;
+    if (!abi.call(clearWindowShadows, 0x0801055F)) return;
 
     abi.fetches(4);
     if (!abi.call(low_peel_3.func_080104D4, 0x08010563)) return;
@@ -1283,7 +1283,7 @@ fn setupIrqMasksAndTail(
     abi.pushLr();
     rt.r[1] = rt.r[0];
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(func_0807AE50, ret1)) return;
+    if (!abi.call(registerIrqHandler, ret1)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 2);
@@ -1309,7 +1309,7 @@ pub fn func_08010AF8() callconv(.c) void {
 /// Register IRQ handlers `(1, r0)` / `(2, 2)` and reset hardware state (`0x08010B28`).
 pub fn func_08010B28() callconv(.c) void {
     if (!abi.enter(0x08010B28)) return;
-    setupIrqMasksAndTail(dma.func_08010AC8, null, 0x08010B33, 0x08010B3B, 0x08010B3F);
+    setupIrqMasksAndTail(dma.setVramFlushFlag, null, 0x08010B33, 0x08010B3B, 0x08010B3F);
 }
 
 /// Select IRQ vector `0x08017854[i16([0x08017858])]` via `0x08010AF8` and init audio (`0x08017838`).
@@ -1475,14 +1475,14 @@ pub fn func_0807AE14() callconv(.c) void {
     rt.r[0] = abi.read32(0x0807AE3C);
     rt.r[1] = abi.read32(0x0807AE40);
     rt.r[2] = 0x1E;
-    if (!abi.call(func_0807B2DC, 0x0807AE29)) return;
+    if (!abi.call(triggerImmediateDma3, 0x0807AE29)) return;
 
     abi.fetches(9);
     rt.r[0] = abi.read32(0x0807AE44);
     rt.r[4] = abi.read32(0x0807AE48);
     rt.r[1] = rt.r[4];
     rt.r[2] = 0x100;
-    if (!abi.call(func_0807B2DC, 0x0807AE37)) return;
+    if (!abi.call(triggerImmediateDma3, 0x0807AE37)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0807AE4C);
@@ -1553,7 +1553,7 @@ pub fn func_080702FC() callconv(.c) void {
     const state = rt.r[0];
     rt.r[4] = state;
     abi.fetches(3);
-    if (!abi.call(func_080104B0, 0x08070305)) return;
+    if (!abi.call(clearWindowShadows, 0x08070305)) return;
     abi.fetches(3);
     abi.fetches(50);
     const disp_ptr = abi.read32(0x08070364);
@@ -1599,7 +1599,7 @@ pub fn func_08070AF0() callconv(.c) void {
     abi.pushReg(4);
     const state = rt.r[0];
     rt.r[4] = state;
-    if (!abi.call(func_080104B0, 0x08070AF9)) return;
+    if (!abi.call(clearWindowShadows, 0x08070AF9)) return;
     abi.fetches(12 + 36);
     enableDisplayLayersMask(abi.read32(0x08070B50), 0xDF);
     const p54 = abi.read32(0x08070B54);
@@ -1738,7 +1738,7 @@ fn runFlashEraseAndVerify(comptime cfg: FlashOpCfg) void {
 }
 
 /// Erase full Flash save chip and verify timeout using timing table `+0x10` (`0x08079E78`).
-pub fn func_08079E78() callconv(.c) void {
+pub fn eraseFlashChipFast() callconv(.c) void {
     if (!abi.enter(0x08079E78)) return;
     abi.fetches(39);
     runFlashEraseAndVerify(.{
@@ -1759,7 +1759,7 @@ pub fn func_08079E78() callconv(.c) void {
 }
 
 /// Erase full Flash save chip and verify timeout using timing table `+0x24` (`0x0807A3BC`).
-pub fn func_0807A3BC() callconv(.c) void {
+pub fn eraseFlashChipSlow() callconv(.c) void {
     if (!abi.enter(0x0807A3BC)) return;
     abi.fetches(10);
     runFlashEraseAndVerify(.{

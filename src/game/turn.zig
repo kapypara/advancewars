@@ -80,11 +80,11 @@ pub fn centerTileSpanX(tile_count: u32) u32 {
 }
 
 /// Reset hardware audio/display state and enable battle transition blending (`0x08032200`).
-pub fn func_08032200() callconv(.c) void {
+pub fn initTurnTransitionBlend() callconv(.c) void {
     if (!abi.enter(0x08032200)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x08032207)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08032207)) return;
     abi.fetches(25);
     const reg_addr = abi.read32(0x08032234);
     abi.write8(reg_addr, @truncate((abi.read8(reg_addr) & 0x3F) | 0x44));
@@ -95,25 +95,25 @@ pub fn func_08032200() callconv(.c) void {
 }
 
 /// Advance turn controller state to step `5` (`0x080334F0`).
-pub fn func_080334F0() callconv(.c) void {
+pub fn advanceTurnPhase5() callconv(.c) void {
     if (!abi.enter(0x080334F0)) return;
     updateTurnPhaseVia32B34(5, 0x0803350C, 0x08033501, 7, null, null);
 }
 
 /// Advance turn controller state to step `11` (`0x080335D4`).
-pub fn func_080335D4() callconv(.c) void {
+pub fn advanceTurnPhase11() callconv(.c) void {
     if (!abi.enter(0x080335D4)) return;
     updateTurnPhaseVia32B34(0xB, 0x080335F0, 0x080335E5, 7, null, null);
 }
 
 /// Advance turn controller state to step `15` and mirror backup state (`0x0803362C`).
-pub fn func_0803362C() callconv(.c) void {
+pub fn advanceTurnPhase15() callconv(.c) void {
     if (!abi.enter(0x0803362C)) return;
     updateTurnPhaseVia32B34(0xF, 0x08033650, 0x0803363D, 11, 0x08033658, 0x08033654);
 }
 
 /// End day-banner proc `0x0828_C54C` and reset substate offset `+2` to `3` (`0x080338FC`).
-pub fn func_080338FC() callconv(.c) void {
+pub fn endDayBannerProc() callconv(.c) void {
     if (!abi.enter(0x080338FC)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -145,7 +145,7 @@ fn advanceTurnPhaseIfMode3(comptime phase: u32, comptime arg2: u32, comptime ret
 }
 
 /// Play SFX `0x6C` and advance turn controller to phase `0xC` when mode is `3` (`0x08033464`).
-pub fn func_08033464() callconv(.c) void {
+pub fn playSfxAndAdvanceTurnPhase12() callconv(.c) void {
     if (!abi.enter(0x08033464)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -159,7 +159,7 @@ pub fn func_08033464() callconv(.c) void {
 }
 
 /// Advance turn controller to phase `0xD` when mode is `3` (`0x08033498`).
-pub fn func_08033498() callconv(.c) void {
+pub fn advanceTurnPhase13IfMode3() callconv(.c) void {
     if (!abi.enter(0x08033498)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -171,7 +171,7 @@ pub fn func_08033498() callconv(.c) void {
 }
 
 /// Dispatch banner/phase event `r0.0x1C + 5` via `0x0801A7A4` when mode is `3` (`0x080334C4`).
-pub fn func_080334C4() callconv(.c) void {
+pub fn dispatchTurnBannerEvent() callconv(.c) void {
     if (!abi.enter(0x080334C4)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -247,7 +247,7 @@ pub fn func_080346E4() callconv(.c) void {
 }
 
 /// Return centered horizontal X coordinate `(240 - width_tiles * 8) / 2` (`0x08034E44`).
-pub fn func_08034E44() callconv(.c) void {
+pub fn computeCenteredBannerX() callconv(.c) void {
     if (!abi.enter(0x08034E44)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -258,7 +258,7 @@ pub fn func_08034E44() callconv(.c) void {
 }
 
 /// Refresh map fog/HUD via `0x0802ACF8` and transition phase to `8` (`0x08035004`).
-pub fn func_08035004() callconv(.c) void {
+pub fn refreshFogAndAdvancePhase8() callconv(.c) void {
     if (!abi.enter(0x08035004)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -573,7 +573,7 @@ fn setTurnDelayAndClearOverlay(comptime neg_one: bool, comptime target_fn: fn ()
     abi.setRegNz(&rt.r[0], if (neg_one) @as(u32, @bitCast(@as(i32, -1))) else 1);
     if (!abi.call(target_fn, r0)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080112C0, r1)) return;
+    if (!abi.call(hw.flushShadowPalette, r1)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -904,7 +904,7 @@ pub fn func_08034E58() callconv(.c) void {
     rt.r[4] = a0;
     rt.r[5] = a1;
     rt.r[0] = a1;
-    if (!abi.call(func_08034E44, 0x08034E65)) return;
+    if (!abi.call(computeCenteredBannerX, 0x08034E65)) return;
 
     abi.fetches(10);
     rt.r[0] &= 0xFFFF;
@@ -1068,12 +1068,12 @@ pub fn func_080320E4() callconv(.c) void {
     abi.write16(base -% 0xC, 0);
     abi.setRegNz(&rt.r[0], 7);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(hw.func_0807AE50, 0x080320FD)) return;
+    if (!abi.call(hw.registerIrqHandler, 0x080320FD)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 6);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(hw.func_0807AE50, 0x08032105)) return;
+    if (!abi.call(hw.registerIrqHandler, 0x08032105)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 1);
@@ -1129,7 +1129,7 @@ pub fn func_08032240() callconv(.c) void {
     abi.write16(bld, 0);
     const bld_lo = ((abi.read8(bld) | 1) & @as(u8, @truncate(0 -% @as(u32, 3)))) | 0x3C;
     abi.write8(bld, bld_lo);
-    if (!abi.call(func_08032200, 0x080322C7)) return;
+    if (!abi.call(initTurnTransitionBlend, 0x080322C7)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1263,7 +1263,7 @@ pub fn func_080333B0() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     abi.write16(rt.r[0] +% 0x1C, 0x20);
-    if (!abi.call(hw.func_080113D0, 0x080333BB)) return;
+    if (!abi.call(hw.clearPaletteDirtyFlags, 0x080333BB)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 0x11);
@@ -1274,7 +1274,7 @@ pub fn func_080333B0() callconv(.c) void {
     if (!abi.call(tail_low.func_080796A4, 0x080333C9)) return;
 
     abi.fetches(4);
-    if (!abi.call(hw.func_080112C0, 0x080333CD)) return;
+    if (!abi.call(hw.flushShadowPalette, 0x080333CD)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1428,7 +1428,7 @@ pub fn func_08034E7C() callconv(.c) void {
     const base_x = rt.r[0];
     const y = rt.r[1];
     rt.r[0] = y;
-    if (!abi.call(func_08034E44, 0x08034E8F)) return;
+    if (!abi.call(computeCenteredBannerX, 0x08034E8F)) return;
 
     abi.fetches(7);
     const center_x = rt.r[0];
@@ -1486,7 +1486,7 @@ pub fn func_080340F8() callconv(.c) void {
         .{ ui.func_0803322C, @as(u32, 0x0803410B) },
         .{ ui.func_080333A0, @as(u32, 0x0803410F) },
         .{ ui.func_0803401C, @as(u32, 0x08034113) },
-        .{ func_080338FC, @as(u32, 0x08034117) },
+        .{ endDayBannerProc, @as(u32, 0x08034117) },
     };
     inline for (steps) |s| {
         if (!abi.call(s[0], s[1])) return;
@@ -1522,7 +1522,7 @@ pub fn func_0802FCBC() callconv(.c) void {
     abi.fetches(2); // blk 13 had 3 fetches, blk 14 had 3 fetches -> net +2 over fetches(4)
     if (!abi.call(low_peel_3.func_080104D4, 0x0802FCF7)) return;
     abi.fetches(6);
-    if (!abi.call(hw.func_080104B0, 0x0802FCFB)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0802FCFB)) return;
     abi.fetches(7);
     if (!abi.call(low_peel_6.func_08010974, 0x0802FCFF)) return;
     abi.fetches(4);

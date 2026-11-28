@@ -521,7 +521,7 @@ pub fn func_0800F1B0() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(hw.func_0800F170, 0x0800F1B7)) return;
+            if (!abi.call(hw.initDisplayWindowShadow, 0x0800F1B7)) return;
             continue :blk 1;
         },
         1 => {
@@ -1757,7 +1757,7 @@ pub fn func_08020304() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[2], 0x1E);
-            if (!abi.call(dma.func_08011374, 0x08020315)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08020315)) return;
             continue :blk 2;
         },
         2 => {
@@ -1781,7 +1781,7 @@ pub fn func_0802030C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[2], 0x1E);
-            if (!abi.call(dma.func_08011374, 0x08020315)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08020315)) return;
             continue :blk 1;
         },
         1 => {

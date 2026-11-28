@@ -68,7 +68,7 @@ pub inline fn writeMetaTile2x2(base: u32, tl: u16, tr: u16, bl: u16, br: u16) vo
 }
 
 /// Clear a 2x2 meta-tile at `(r0, r1)` in BG tilemap buffer `0x0201_3340` relative to active camera (`0x0801FD98`).
-pub fn func_0801FD98() callconv(.c) void {
+pub fn clearMapMetaTile2x2() callconv(.c) void {
     if (!abi.enter(0x0801FD98)) return;
     abi.fetches(38);
     abi.pushLr();
@@ -96,7 +96,7 @@ pub fn func_0801FD98() callconv(.c) void {
 }
 
 /// Fill the entire map reachability grid (`addr.reachability_rows`) with `u8(r0)` (`0x0801D048`).
-pub fn func_0801D048() callconv(.c) void {
+pub fn fillReachabilityGrid() callconv(.c) void {
     if (!abi.enter(0x0801D048)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -172,7 +172,7 @@ pub fn func_0801D048() callconv(.c) void {
 }
 
 /// Update the BG2 reachability 2x2 highlight tile at map `(u16 r0, u16 r1)` (`0x080201D8`).
-pub fn func_080201D8() callconv(.c) void {
+pub fn updateReachabilityHighlightTile() callconv(.c) void {
     if (!abi.enter(0x080201D8)) return;
     abi.fetches(34);
     abi.pushLr();
@@ -212,7 +212,7 @@ pub fn func_080201D8() callconv(.c) void {
 }
 
 /// Set both tile cursor (`0x0300_36A4`) and pixel cursor (`0x0300_36A0`) from `(u16 r0, u16 r1)` (`0x08020538`).
-pub fn func_08020538() callconv(.c) void {
+pub fn setMapCursorTileAndPixel() callconv(.c) void {
     if (!abi.enter(0x08020538)) return;
     abi.fetches(15);
     const tx: u16 = @truncate(rt.r[0]);
@@ -228,7 +228,7 @@ pub fn func_08020538() callconv(.c) void {
 }
 
 /// Write pixel cursor coordinates `(x, y)` to `0x0300_36A0` (`0x0802055C`).
-pub fn func_0802055C() callconv(.c) void {
+pub fn setMapCursorPixel() callconv(.c) void {
     if (!abi.enter(0x0802055C)) return;
     abi.fetches(6);
     mem.writeCursorPx(@truncate(rt.r[0]), @truncate(rt.r[1]));
@@ -237,7 +237,7 @@ pub fn func_0802055C() callconv(.c) void {
 }
 
 /// Sync pixel cursor (`0x0300_36A0`) = tile cursor (`0x0300_36A4`) * 16 (`0x08020568`).
-pub fn func_08020568() callconv(.c) void {
+pub fn syncMapCursorPixelFromTile() callconv(.c) void {
     if (!abi.enter(0x08020568)) return;
     abi.fetches(11);
     const tile = mem.readCursorTile();
@@ -252,7 +252,7 @@ pub fn func_08020568() callconv(.c) void {
 }
 
 /// Save active cursor tile (`0x0300_36A4`) into `addr.saved_cursor_tile` (`0x0300_4444`) (`0x08021E04`).
-pub fn func_08021E04() callconv(.c) void {
+pub fn saveMapCursorTile() callconv(.c) void {
     if (!abi.enter(0x08021E04)) return;
     abi.fetches(9);
     const tile = mem.readCursorTile();
@@ -278,7 +278,7 @@ fn restoreSavedCursorTo(dst_tile_addr: u32) void {
 }
 
 /// Restore `addr.saved_cursor_tile` into `addr.cursor_tile_x` and sync pixel cursor (`0x08021E1C`).
-pub fn func_08021E1C() callconv(.c) void {
+pub fn restoreMapCursorTile() callconv(.c) void {
     if (!abi.enter(0x08021E1C)) return;
     abi.fetches(3);
     rt.r[2] = types.addr.cursor_tile_x;
@@ -286,13 +286,13 @@ pub fn func_08021E1C() callconv(.c) void {
 }
 
 /// Restore `addr.saved_cursor_tile` into `r2` tile destination and sync pixel cursor (`0x08021E1E`).
-pub fn func_08021E1E() callconv(.c) void {
+pub fn restoreMapCursorTileTo() callconv(.c) void {
     if (!abi.enter(0x08021E1E)) return;
     restoreSavedCursorTo(rt.r[2]);
 }
 
 /// Return pointer to map workspace metadata at `+0x4722` (`0x080227EC`).
-pub fn func_080227EC() callconv(.c) void {
+pub fn getMapWorkspaceMetaPtr() callconv(.c) void {
     if (!abi.enter(0x080227EC)) return;
     abi.fetches(7);
     rt.r[0] = mem.cameraStateAddr();
@@ -374,7 +374,7 @@ pub fn func_08033E28() callconv(.c) void {
 }
 
 /// Apply `(dx, dy)` deltas from `[r0 + 0x1E]` and `[r0 + 0x20]` to scroll globals `0x0300_1D48` / `0x0300_0DBC` (`0x0803B73C`).
-pub fn func_0803B73C() callconv(.c) void {
+pub fn applyMapScrollDelta() callconv(.c) void {
     if (!abi.enter(0x0803B73C)) return;
     abi.fetches(13);
     const scroll_x_addr = abi.read32(0x0803B754);
@@ -409,7 +409,7 @@ pub fn func_080191E8() callconv(.c) void {
     rt.r[2] = x;
     abi.setRegNz(&rt.r[1], y_val);
     rt.r[0] = x;
-    if (!abi.call(func_0802055C, 0x08019203)) return;
+    if (!abi.call(setMapCursorPixel, 0x08019203)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -445,7 +445,7 @@ pub fn func_08020510() callconv(.c) void {
     rt.r[0] = (idx << 1) +% pal_base;
     rt.r[1] = 0x210;
     abi.setRegNz(&rt.r[2], 0x10);
-    if (!abi.call(dma.func_08011398, 0x0802052D)) return;
+    if (!abi.call(dma.copyPaletteShadowAndHw, 0x0802052D)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -559,7 +559,7 @@ pub fn func_08039194() callconv(.c) void {
     rt.r[0] = src_off +% abi.read32(0x080391C0);
     rt.r[1] = ((abi.read32(abi.read32(0x080391C4)) << 5) +% 0x1C) & 0xFFFF;
     abi.setRegNz(&rt.r[2], 2);
-    if (!abi.call(dma.func_08011398, 0x080391B7)) return;
+    if (!abi.call(dma.copyPaletteShadowAndHw, 0x080391B7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -855,7 +855,7 @@ fn configMapWindowBlendRegs(
     abi.write8(p2, (abi.read8(p2) & mask_fc) | bg2_prio);
     const p3 = abi.read32(reg_c);
     abi.write8(p3, abi.read8(p3) | 3);
-    if (!abi.call(hw.func_080104B0, ret1)) return;
+    if (!abi.call(hw.clearWindowShadows, ret1)) return;
 
     abi.fetches(mid_fetches);
     const ctrl = abi.read32(reg_d);
@@ -919,7 +919,7 @@ pub fn func_08019168() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
     const st = rt.r[0];
     rt.r[4] = st;
-    if (!abi.call(func_08020568, 0x08019171)) return;
+    if (!abi.call(syncMapCursorPixelFromTile, 0x08019171)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_1.func_08019058, 0x08019175)) return;
 
@@ -1004,7 +1004,7 @@ pub fn func_0801F058() callconv(.c) void {
     abi.write16(abi.read32(0x0801F0D8), 0);
     abi.write16(abi.read32(0x0801F0DC), 1);
     abi.write8(abi.read32(0x0801F0E0), 0);
-    if (!abi.call(unit.func_080244FC, 0x0801F0AB)) return;
+    if (!abi.call(unit.clearAllUnitSlots, 0x0801F0AB)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1244,7 +1244,7 @@ fn drawMapLayerEntry(
     rt.r[0] = abi.read32(pal_ref);
     abi.setRegNz(&rt.r[1], (pal_bank << 21) >> 16);
     abi.setRegNz(&rt.r[2], 0x20);
-    if (!abi.call(dma.func_08011330, ret1)) return;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitA, ret1)) return;
 
     if (ret2_b) |r2b| {
         abi.fetches(5);
@@ -1379,7 +1379,7 @@ fn uploadFactionPalettes(
         rt.r[0] = (idx << 5) +% pal_a;
         rt.r[1] = a_dsts[i];
         rt.r[2] = 0x20;
-        if (!abi.call(dma.func_08011330, rets[i])) return false;
+        if (!abi.call(dma.copyMaskedPaletteAndCommitA, rets[i])) return false;
         abi.fetches(if (i < 3) 14 else 12);
     }
 
@@ -1390,21 +1390,21 @@ fn uploadFactionPalettes(
         rt.r[0] = (idx << 5) +% pal_b;
         rt.r[1] = 0x300 +% @as(u32, i * 0x20);
         rt.r[2] = 0x20;
-        if (!abi.call(dma.func_08011330, rets[4 + i])) return false;
+        if (!abi.call(dma.copyMaskedPaletteAndCommitA, rets[4 + i])) return false;
         abi.fetches(if (i < 4) 12 else 9);
     }
 
     rt.r[0] = pal_b +% 0xC0;
     rt.r[1] = 0x3A0;
     rt.r[2] = 0x20;
-    if (!abi.call(dma.func_08011330, rets[9])) return false;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitA, rets[9])) return false;
 
     if (rets[10] != 0) {
         abi.fetches(8);
         rt.r[0] = abi.read32(pal_c_pool);
         rt.r[1] = 0x140;
         rt.r[2] = 0x20;
-        if (!abi.call(dma.func_08011330, rets[10])) return false;
+        if (!abi.call(dma.copyMaskedPaletteAndCommitA, rets[10])) return false;
     }
     return true;
 }
@@ -1631,7 +1631,7 @@ pub fn func_08020D6C() callconv(.c) void {
         rt.r[0] = abi.read32(d[0]);
         rt.r[1] = abi.read32(d[1]);
         rt.r[2] = 0x800;
-        if (!abi.call(dma.func_0800FDA4, d[2])) return;
+        if (!abi.call(dma.copyAutoAbi, d[2])) return;
     }
 
     abi.fetches(14);
@@ -1659,7 +1659,7 @@ pub fn func_08020D6C() callconv(.c) void {
         rt.r[0] = abi.read32(d[0]);
         rt.r[1] = abi.read32(d[1]);
         rt.r[2] = d[2];
-        if (!abi.call(dma.func_0800FDA4, d[3])) return;
+        if (!abi.call(dma.copyAutoAbi, d[3])) return;
     }
 
     abi.fetches(8);
@@ -1690,7 +1690,7 @@ pub fn func_08020D6C() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(clusters_low_2.func_08036464, 0x08020F47)) return;
     abi.fetches(4);
-    if (!abi.call(dma.func_0800F894, 0x08020F4B)) return;
+    if (!abi.call(dma.copyBgTilemapBlockA, 0x08020F4B)) return;
     abi.fetches(4);
     if (!abi.call(turn.func_080357C8, 0x08020F4F)) return;
 

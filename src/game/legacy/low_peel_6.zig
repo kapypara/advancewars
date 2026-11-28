@@ -6079,7 +6079,7 @@ pub fn func_0800F1D8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_0800F170, 0x0800F201)) return;
+            if (!abi.call(hw.initDisplayWindowShadow, 0x0800F201)) return;
             continue :blk 5;
         },
         4 => {
@@ -6148,7 +6148,7 @@ pub fn func_0800F1F4() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_0800F170, 0x0800F201)) return;
+            if (!abi.call(hw.initDisplayWindowShadow, 0x0800F201)) return;
             continue :blk 4;
         },
         4 => {
@@ -6295,7 +6295,7 @@ pub fn func_0800F2C4() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_0800F170, 0x0800F2ED)) return;
+            if (!abi.call(hw.initDisplayWindowShadow, 0x0800F2ED)) return;
             continue :blk 3;
         },
         2 => {
@@ -10937,7 +10937,7 @@ pub fn func_08017430() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(dma.func_080178F4, 0x08017497)) return;
+            if (!abi.call(dma.enqueuePaletteShadowCopy, 0x08017497)) return;
             continue :blk 8;
         },
         8 => {
@@ -11161,7 +11161,7 @@ pub fn func_080175C8() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(dma.func_080178F4, 0x08017625)) return;
+            if (!abi.call(dma.enqueuePaletteShadowCopy, 0x08017625)) return;
             continue :blk 6;
         },
         6 => {

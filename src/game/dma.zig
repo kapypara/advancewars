@@ -25,7 +25,7 @@ pub fn cpuCopy16(src: u32, dst: u32, size_bytes: u32) void {
     hal.dma.copy16(src, dst, size_bytes);
 }
 
-pub fn func_0800FD94() callconv(.c) void {
+pub fn copy16Abi() callconv(.c) void {
     if (!abi.enter(0x0800FD94)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -45,41 +45,41 @@ pub inline fn isFastCopyAligned(size_bytes: u32) bool {
     return hal.dma.isFastCopyAligned(size_bytes);
 }
 
-/// [Phase 4 API — uncalled while func_0800FDA4 preserves exact abi.fetches/SWI branches]
+/// [Phase 4 API — uncalled while copyAutoAbi preserves exact abi.fetches/SWI branches]
 /// Copy `size_bytes` from `src` to `dst` via `CpuFastSet` when 32-byte aligned, else `CpuSet` (`0x0800FDA4`).
 pub fn cpuCopyAuto(src: u32, dst: u32, size_bytes: u32) void {
     hal.dma.copyAuto(src, dst, size_bytes);
 }
 
-/// Typed cross-module bridge calling `func_0800FDA4(src, dst, size_bytes)` with exact ABI registers.
+/// Typed cross-module bridge calling `copyAutoAbi(src, dst, size_bytes)` with exact ABI registers.
 pub inline fn copyAutoCall(src: u32, dst: u32, size_bytes: u32, comptime ret_addr: u32) bool {
     rt.r[0] = src;
     abi.setRegNz(&rt.r[1], dst);
     abi.setRegNz(&rt.r[2], size_bytes);
-    return abi.call(func_0800FDA4, ret_addr);
+    return abi.call(copyAutoAbi, ret_addr);
 }
 
-/// Typed cross-module bridge calling `func_0800FFA8(src, dst, size_bytes)` with exact ABI registers.
+/// Typed cross-module bridge calling `enqueueOrCopyVblank(src, dst, size_bytes)` with exact ABI registers.
 pub inline fn enqueueOrCopyCall(src: u32, dst: u32, size_bytes: u32, comptime ret_addr: u32) bool {
     rt.r[0] = src;
     abi.setRegNz(&rt.r[1], dst);
     abi.setRegNz(&rt.r[2], size_bytes);
-    return abi.call(func_0800FFA8, ret_addr);
+    return abi.call(enqueueOrCopyVblank, ret_addr);
 }
 
-/// Typed cross-module bridge calling masked palette copy & commit helper `func_08011330` with exact ABI state.
+/// Typed cross-module bridge calling masked palette copy & commit helper `copyMaskedPaletteAndCommitA` with exact ABI state.
 pub inline fn copyPaletteCall(comptime ret_addr: u32) bool {
-    return abi.call(func_08011330, ret_addr);
+    return abi.call(copyMaskedPaletteAndCommitA, ret_addr);
 }
 
-/// Typed cross-module bridge forwarding existing register state to `func_0800FDA4` (`cpuCopyAuto`).
+/// Typed cross-module bridge forwarding existing register state to `copyAutoAbi` (`cpuCopyAuto`).
 pub inline fn copyAutoAbiCall(comptime ret_addr: u32) bool {
-    return abi.call(func_0800FDA4, ret_addr);
+    return abi.call(copyAutoAbi, ret_addr);
 }
 
-/// Typed cross-module bridge forwarding existing register state to `func_0800FFA8` (VBlank DMA queue/copy).
+/// Typed cross-module bridge forwarding existing register state to `enqueueOrCopyVblank` (VBlank DMA queue/copy).
 pub inline fn enqueueOrCopyAbiCall(comptime ret_addr: u32) bool {
-    return abi.call(func_0800FFA8, ret_addr);
+    return abi.call(enqueueOrCopyVblank, ret_addr);
 }
 
 /// Typed cross-module bridge copying checked VRAM/palette data (`func_0800FE24`).
@@ -93,7 +93,7 @@ pub inline fn copyOamOrTilesCall(comptime ret_addr: u32) bool {
 }
 
 /// Copy `u16(r2)` bytes from `r0` to `r1` using `CpuFastSet` if 32-byte aligned, else `CpuSet` (`0x0800FDA4`).
-pub fn func_0800FDA4() callconv(.c) void {
+pub fn copyAutoAbi() callconv(.c) void {
     if (!abi.enter(0x0800FDA4)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -123,8 +123,8 @@ pub fn func_0800FDA4() callconv(.c) void {
 }
 
 /// Enqueue a `size_bytes` (`r2`) copy from `r0` (`src`) to `r1` (`dst`) in the VBlank DMA queue,
-/// or execute immediately via `func_0800FDA4` when `[addr.dma_immediate_flag]` is non-zero (`0x0800FFA8`).
-pub fn func_0800FFA8() callconv(.c) void {
+/// or execute immediately via `copyAutoAbi` when `[addr.dma_immediate_flag]` is non-zero (`0x0800FFA8`).
+pub fn enqueueOrCopyVblank() callconv(.c) void {
     if (!abi.enter(0x0800FFA8)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -147,7 +147,7 @@ pub fn func_0800FFA8() callconv(.c) void {
     if (!rt.CPU_Z) {
         abi.fetches(5);
         rt.cpuAdd(&rt.r[0], rt.r[3], 0, true);
-        if (!abi.call(func_0800FDA4, 0x0800FFC3)) return;
+        if (!abi.call(copyAutoAbi, 0x0800FFC3)) return;
         abi.fetches(4);
         abi.setRegNz(&rt.r[0], 0);
     } else {
@@ -190,7 +190,7 @@ pub fn func_0800FFA8() callconv(.c) void {
     rt.recompReturn(rt.r[1]);
 }
 
-pub fn func_0800FDCC() callconv(.c) void {
+pub fn fastCopy32Abi() callconv(.c) void {
     if (!abi.enter(0x0800FDCC)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -201,7 +201,7 @@ pub fn func_0800FDCC() callconv(.c) void {
 }
 
 /// Set flag bit `0x10` in the byte addressed by `[0x08010AD4]` (`0x08010AC8`).
-pub fn func_08010AC8() callconv(.c) void {
+pub fn setVramFlushFlag() callconv(.c) void {
     if (!abi.enter(0x08010AC8)) return;
     abi.fetches(8);
     const target_addr = abi.read32(0x08010AD4);
@@ -222,58 +222,58 @@ fn copyMaskedHalfwords(comptime mask_ref: u32, comptime base_ref: u32, comptime 
     rt.r[3] = base;
     rt.r[1] = masked +% base;
     rt.r[2] &= 0xFFFF;
-    if (!abi.call(func_0800FD94, ret_addr)) return;
+    if (!abi.call(copy16Abi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Bulk-copy `0x800` bytes from `0x0800F8A8` to `0x0800F8AC` via `0x0800FDA4` (`0x0800F894`).
-pub fn func_0800F894() callconv(.c) void {
+pub fn copyBgTilemapBlockA() callconv(.c) void {
     if (!abi.enter(0x0800F894)) return;
     abi.fetches(9);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0800F8A8);
     rt.r[1] = abi.read32(0x0800F8AC);
     abi.setRegNz(&rt.r[2], 0x800);
-    if (!abi.call(func_0800FDA4, 0x0800F8A3)) return;
+    if (!abi.call(copyAutoAbi, 0x0800F8A3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Copy `u16(r2)` halfwords from `r0` to masked VRAM offset `0x08011328`/`0x0801132C` (`0x08011310`).
-pub fn func_08011310() callconv(.c) void {
+pub fn copyMaskedVramHalfwordsA() callconv(.c) void {
     if (!abi.enter(0x08011310)) return;
     copyMaskedHalfwords(0x08011328, 0x0801132C, 0x08011325);
 }
 
 /// Copy `u16(r2)` halfwords from `r0` to masked VRAM offset `0x0801136C`/`0x08011370` (`0x08011354`).
-pub fn func_08011354() callconv(.c) void {
+pub fn copyMaskedVramHalfwordsB() callconv(.c) void {
     if (!abi.enter(0x08011354)) return;
     copyMaskedHalfwords(0x0801136C, 0x08011370, 0x08011369);
 }
 
 /// Copy `0x200` bytes from `0x08017908` to `0x0801790C` via `0x0800FFA8` (`0x080178F4`).
-pub fn func_080178F4() callconv(.c) void {
+pub fn enqueuePaletteShadowCopy() callconv(.c) void {
     if (!abi.enter(0x080178F4)) return;
     abi.fetches(9);
     abi.pushLr();
     rt.r[0] = abi.read32(0x08017908);
     rt.r[1] = abi.read32(0x0801790C);
     abi.setRegNz(&rt.r[2], 0x200);
-    if (!abi.call(func_0800FFA8, 0x08017903)) return;
+    if (!abi.call(enqueueOrCopyVblank, 0x08017903)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Bulk-copy `0x800` bytes from `0x0803C340` to `0x0803C344` via `0x0800FDA4` (`0x0803C32C`).
-pub fn func_0803C32C() callconv(.c) void {
+pub fn copyBgTilemapBlockB() callconv(.c) void {
     if (!abi.enter(0x0803C32C)) return;
     abi.fetches(9);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0803C340);
     rt.r[1] = abi.read32(0x0803C344);
     abi.setRegNz(&rt.r[2], 0x800);
-    if (!abi.call(func_0800FDA4, 0x0803C33B)) return;
+    if (!abi.call(copyAutoAbi, 0x0803C33B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -286,29 +286,29 @@ fn copyMaskedPaletteAndSync(comptime mask_ref: u32, comptime base_ref: u32, comp
     rt.r[3] = base;
     rt.r[1] = masked +% base;
     rt.r[2] &= 0xFFFF;
-    if (!abi.call(func_0800FD94, ret_copy)) return;
+    if (!abi.call(copy16Abi, ret_copy)) return;
 
     abi.fetches(4);
-    if (!abi.call(hw.func_080112C0, ret_sync)) return;
+    if (!abi.call(hw.flushShadowPalette, ret_sync)) return;
 
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Copy `u16(r2)` halfwords from `r0` to masked BG/OBJ palette `0x0801134C`/`0x08011350` and commit (`0x08011330`).
-pub fn func_08011330() callconv(.c) void {
+pub fn copyMaskedPaletteAndCommitA() callconv(.c) void {
     if (!abi.enter(0x08011330)) return;
     copyMaskedPaletteAndSync(0x0801134C, 0x08011350, 0x08011345, 0x08011349);
 }
 
 /// Copy `u16(r2)` halfwords from `r0` to masked palette mirror `0x08011390`/`0x08011394` and commit (`0x08011374`).
-pub fn func_08011374() callconv(.c) void {
+pub fn copyMaskedPaletteAndCommitB() callconv(.c) void {
     if (!abi.enter(0x08011374)) return;
     copyMaskedPaletteAndSync(0x08011390, 0x08011394, 0x08011389, 0x0801138D);
 }
 
 /// Copy `u16(r2)` palette entries from `r0` into both shadow buffer `[0x080113CC]` and HW palette RAM `0x0500_0000` (`0x08011398`).
-pub fn func_08011398() callconv(.c) void {
+pub fn copyPaletteShadowAndHw() callconv(.c) void {
     if (!abi.enter(0x08011398)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -326,14 +326,14 @@ pub fn func_08011398() callconv(.c) void {
     const align_off = (slot_off >> 17) << 1;
     rt.r[1] = align_off +% abi.read32(0x080113CC);
     rt.r[2] = rt.r[4];
-    if (!abi.call(func_0800FD94, 0x080113B7)) return;
+    if (!abi.call(copy16Abi, 0x080113B7)) return;
 
     abi.fetches(10);
     rt.r[5] +%= types.addr.pal_ram;
     rt.r[0] = rt.r[6];
     rt.r[1] = rt.r[5];
     rt.r[2] = rt.r[4];
-    if (!abi.call(func_0800FD94, 0x080113C7)) return;
+    if (!abi.call(copy16Abi, 0x080113C7)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);

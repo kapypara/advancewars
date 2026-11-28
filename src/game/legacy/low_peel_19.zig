@@ -55008,7 +55008,7 @@ pub fn func_080322EC() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(dma.func_0800F894, 0x08032323)) return;
+            if (!abi.call(dma.copyBgTilemapBlockA, 0x08032323)) return;
             continue :blk 10;
         },
         10 => {

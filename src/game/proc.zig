@@ -1163,7 +1163,7 @@ pub fn func_08016F30() callconv(.c) void {
     rt.r[0] = abi.read32(0x08016F40);
     if (!abi.call(low_peel_6.func_08016F68, 0x08016F39)) return;
     abi.fetches(4);
-    if (!abi.call(dma.func_080178F4, 0x08016F3D)) return;
+    if (!abi.call(dma.enqueuePaletteShadowCopy, 0x08016F3D)) return;
     abi.fetches(4);
     abi.popReturn();
 }

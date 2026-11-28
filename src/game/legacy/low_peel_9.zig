@@ -8079,7 +8079,7 @@ pub fn func_08070094() callconv(.c) void {
             rt.r[1] = abi.read32(0x080700F8);
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[1], true);
             abi.write16(rt.r[3] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_080112C0, 0x080700E1)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x080700E1)) return;
             continue :blk 3;
         },
         2 => {
@@ -11109,7 +11109,7 @@ pub fn func_08073EC4() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08073EDD)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08073EDD)) return;
             continue :blk 4;
         },
         4 => {
@@ -11888,7 +11888,7 @@ pub fn func_0807592C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08075945)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08075945)) return;
             continue :blk 4;
         },
         4 => {
@@ -11997,7 +11997,7 @@ pub fn func_08075A3C() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08075A5F)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08075A5F)) return;
             continue :blk 6;
         },
         else => unreachable,
@@ -15818,7 +15818,7 @@ pub fn func_0807B340() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[3] = rt.r[8];
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[3], 16));
-            if (!abi.call(hw.func_0807B2DC, 0x0807B369)) return;
+            if (!abi.call(hw.triggerImmediateDma3, 0x0807B369)) return;
             continue :blk 4;
         },
         4 => {
@@ -15875,7 +15875,7 @@ pub fn func_0807B38C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[3] = rt.r[8];
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[3], 16));
-            if (!abi.call(hw.func_0807B2DC, 0x0807B3AF)) return;
+            if (!abi.call(hw.triggerImmediateDma3, 0x0807B3AF)) return;
             continue :blk 4;
         },
         4 => {

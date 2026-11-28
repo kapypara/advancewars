@@ -1854,7 +1854,7 @@ pub fn func_08042B28() callconv(.c) void {
     if (!abi.enter(0x08042B28)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x08042B2F)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08042B2F)) return;
     abi.fetches(27);
     const reg = abi.read32(0x08042B60);
     abi.write8(reg, @truncate((abi.read8(reg) & 0x3F) | 0x44));
@@ -2051,7 +2051,7 @@ pub fn func_0804723C() callconv(.c) void {
     if (!abi.enter(0x0804723C)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x08047243)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08047243)) return;
     applyBlendSceneSetup(0x08047270, 0x08047274, 0x08047278, 0x42, 25);
     abi.popReturn();
 }
@@ -2200,7 +2200,7 @@ pub fn func_0804A3BC() callconv(.c) void {
     if (!abi.enter(0x0804A3BC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x0804A3C3)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0804A3C3)) return;
     applyBlendSceneSetup(0x0804A3F4, 0x0804A3F8, 0x0804A3FC, 0x46, 27);
     abi.popReturn();
 }
@@ -2306,7 +2306,7 @@ pub fn func_0804DC68() callconv(.c) void {
     if (!abi.enter(0x0804DC68)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x0804DC6F)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0804DC6F)) return;
     applyBlendSceneSetup(0x0804DC9C, 0x0804DCA0, 0x0804DCA4, 0x44, 25);
     abi.popReturn();
 }
@@ -3343,7 +3343,7 @@ fn setBgPrioritiesAndSync(
     rt.r[2] = old_b3;
     rt.r[3] = old_b2;
     abi.setRegNz(&rt.r[0], old_b3 | 3);
-    if (!abi.call(hw.func_080104B0, ret1)) return;
+    if (!abi.call(hw.clearWindowShadows, ret1)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_3.func_080104D4, ret2)) return;
     abi.fetches(4);
@@ -3691,7 +3691,7 @@ pub fn func_08026118() callconv(.c) void {
     if (!abi.enter(0x08026118)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.func_08026020, 0x0802611F)) return;
+    if (!abi.call(unit.clearUnitMovedFlags, 0x0802611F)) return;
     abi.fetches(12);
     const dst = abi.read32(abi.read32(0x08026138));
     const src = abi.read32(0x0802613C);
@@ -3905,13 +3905,13 @@ fn dmaPaletteAndResetPanel(
     rt.r[0] = abi.read32(src1_ref);
     rt.r[1] = abi.read32(dst1_ref);
     abi.setRegNz(&rt.r[2], @as(u32, 0x80) << 1);
-    if (!abi.call(dma.func_0800FDA4, r0)) return;
+    if (!abi.call(dma.copyAutoAbi, r0)) return;
     if (src2_ref) |s2| {
         abi.fetches(7);
         rt.r[0] = abi.read32(s2);
         rt.r[1] = abi.read32(dst2_ref.?);
         rt.r[2] = @as(u32, 0x80) << 1;
-        if (!abi.call(dma.func_0800FDA4, r1)) return;
+        if (!abi.call(dma.copyAutoAbi, r1)) return;
     }
     abi.fetches(5);
     rt.r[0] = abi.read32(reset_ref);
@@ -3944,7 +3944,7 @@ fn clearPalAndDraw1B888(
     rt.r[0] = abi.read32(clear_ref);
     abi.setRegNz(&rt.r[1], @as(u32, 0x9C) << 2);
     abi.setRegNz(&rt.r[2], 2);
-    if (!abi.call(dma.func_08011374, ret1)) return;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitB, ret1)) return;
 
     abi.fetches(12);
     rt.r[4] = @bitCast(abi.signExtend16(@truncate(x_u16)));
@@ -4037,7 +4037,7 @@ fn openOverlayTilemap4C7C0(
         rt.r[0] = abi.read32(pal_or_proc_ref);
         abi.setRegNz(&rt.r[1], 0x80);
         abi.setRegNz(&rt.r[2], 0x20);
-        if (!abi.call(dma.func_08011330, r0)) return;
+        if (!abi.call(dma.copyMaskedPaletteAndCommitA, r0)) return;
     } else {
         rt.r[0] = abi.read32(pal_or_proc_ref);
         if (!abi.call(low_peel_6.func_0801329C, r0)) return;
@@ -4226,7 +4226,7 @@ pub fn func_08044354() callconv(.c) void {
     if (!abi.enter(0x08044354)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x0804435B)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0804435B)) return;
 
     abi.fetches(34);
     const ctrl = abi.read32(0x08044398);
@@ -4666,7 +4666,7 @@ pub fn func_0804C6EC() callconv(.c) void {
     rt.r[0] = abi.read32(0x0804C710);
     abi.setRegNz(&rt.r[1], @as(u32, 0xBC) << 2);
     abi.setRegNz(&rt.r[2], 2);
-    if (!abi.call(dma.func_08011374, 0x0804C703)) return;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x0804C703)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -5892,7 +5892,7 @@ fn drawAnimatedMenuIconPalette(
     rt.r[0] = abi.read32(spr_ref) +% (rt.r[0] << 1);
     abi.setRegNz(&rt.r[1], ((pal_bank +% 0x10) << 5) +% 0xE);
     abi.setRegNz(&rt.r[2], 2);
-    if (!abi.call(dma.func_08011374, ret3)) return;
+    if (!abi.call(dma.copyMaskedPaletteAndCommitB, ret3)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -6167,7 +6167,7 @@ pub fn func_08046E24() callconv(.c) void {
     rt.r[0] = (pal_idx << 5) +% abi.read32(0x08046E88);
     abi.setRegNz(&rt.r[1], (pal_bank << 21) >> 16);
     abi.setRegNz(&rt.r[2], 0x20);
-    if (!abi.call(dma.func_08011310, 0x08046E71)) return;
+    if (!abi.call(dma.copyMaskedVramHalfwordsA, 0x08046E71)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 4;
@@ -6616,7 +6616,7 @@ pub fn func_0804CBE0() callconv(.c) void {
     abi.write8(winin_lo, abi.read8(winin_lo) | 1 | 2 | 4 | 8 | 0x10);
     const winout_lo = abi.read32(0x0804CC88);
     abi.write8(winout_lo, abi.read8(winout_lo) | 1 | 2 | 4 | 8 | 0x10 | 0x20);
-    if (!abi.call(hw.func_080104B0, 0x0804CC41)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0804CC41)) return;
 
     abi.fetches(25);
     const bld = abi.read32(0x0804CC8C);
@@ -6666,7 +6666,7 @@ pub fn func_0804DA8C() callconv(.c) void {
         rt.r[0] = abi.read32(pair[0]);
         rt.r[1] = abi.read32(pair[1]);
         abi.setRegNz(&rt.r[2], 0x100);
-        if (!abi.call(dma.func_0800FDA4, ret_addr)) return;
+        if (!abi.call(dma.copyAutoAbi, ret_addr)) return;
     }
 
     abi.fetches(5);
@@ -6692,7 +6692,7 @@ pub fn func_0804F838() callconv(.c) void {
     if (!dma.copyAutoAbiCall(0x0804F855)) return;
 
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x0804F859)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0804F859)) return;
 
     abi.fetches(26);
     const bld = abi.read32(0x0804F89C);
@@ -6721,7 +6721,7 @@ pub fn func_0804F944() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(low_peel_1.func_08011834, 0x0804F955)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080113D0, 0x0804F959)) return;
+    if (!abi.call(hw.clearPaletteDirtyFlags, 0x0804F959)) return;
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 0);
     rt.cpuSub(&rt.r[1], 0, 1, true);
@@ -6992,7 +6992,7 @@ pub fn func_08071F68() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
 
     rt.r[5] = rt.r[0];
-    if (!abi.call(hw.func_080104B0, 0x08071F71)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08071F71)) return;
 
     abi.fetches(56);
     const disp_ctl = abi.read32(0x08071FDC);
@@ -7244,7 +7244,7 @@ pub fn func_08075EB8() callconv(.c) void {
     abi.pushLr();
     abi.write16(rt.r[0] +% 0x44, 0x20);
     abi.write16(rt.r[0] +% 0x42, 0xAD);
-    if (!abi.call(hw.func_080113D0, 0x08075ECD)) return;
+    if (!abi.call(hw.clearPaletteDirtyFlags, 0x08075ECD)) return;
 
     abi.fetches(7);
     rt.r[0] = 0x11;
@@ -7254,7 +7254,7 @@ pub fn func_08075EB8() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(tail_low.func_080796A4, 0x08075EDB)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080112C0, 0x08075EDF)) return;
+    if (!abi.call(hw.flushShadowPalette, 0x08075EDF)) return;
 
     abi.fetches(5);
     rt.r[0] = 0x79;
@@ -8933,7 +8933,7 @@ pub fn func_080715F4() callconv(.c) void {
     abi.write16(state +% 0x42, @truncate(rt.r[0]));
     if (!abi.call(low_peel_3.func_080104D4, 0x0807161F)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x08071623)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08071623)) return;
     abi.fetches(4);
     if (!abi.call(func_0806CE3C, 0x08071627)) return;
 
@@ -9117,7 +9117,7 @@ pub fn func_080738CC() callconv(.c) void {
     abi.write8(disp_ptr +% 0, (abi.read8(disp_ptr +% 0) & 0xF8) | 0x02);
     if (!abi.call(low_peel_3.func_080104D4, 0x0807390D)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x08073911)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x08073911)) return;
     abi.fetches(4);
     if (!abi.call(func_0806CE3C, 0x08073915)) return;
 
@@ -9217,7 +9217,7 @@ pub fn func_08075968() callconv(.c) void {
     abi.write8(disp_ptr +% 0, (abi.read8(disp_ptr +% 0) & 0x28) | 0x44);
     if (!abi.call(low_peel_3.func_080104D4, 0x080759A1)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x080759A5)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x080759A5)) return;
     abi.fetches(4);
     if (!abi.call(func_0806CE3C, 0x080759A9)) return;
 
@@ -9241,7 +9241,7 @@ pub fn func_08075968() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(tail_low.func_080796A4, 0x080759CD)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080112C0, 0x080759D1)) return;
+    if (!abi.call(hw.flushShadowPalette, 0x080759D1)) return;
 
     abi.fetches(9);
     abi.write16(state +% 0x44, 0x3F);

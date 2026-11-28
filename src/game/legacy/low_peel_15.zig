@@ -426,7 +426,7 @@ pub fn func_0802649C() callconv(.c) void {
             rt.cpuSub(&rt.r[1], rt.r[1], 0xA, true);
             abi.setRegNz(&rt.r[1], rt.r[1] *% rt.r[0]);
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
-            if (!abi.call(unit.func_08024154, 0x08026601)) return;
+            if (!abi.call(unit.addArmyFunds, 0x08026601)) return;
             continue :blk 28;
         },
         25 => {
@@ -473,7 +473,7 @@ pub fn func_0802649C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[1] = rt.r[8];
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(unit.func_08026048, 0x08026713)) return;
+            if (!abi.call(unit.commitUnitMoveOrigin, 0x08026713)) return;
             continue :blk 31;
         },
         31 => {
@@ -887,7 +887,7 @@ pub fn func_080271B8() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x20);
-            if (!abi.call(dma.func_08011374, 0x080272BF)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080272BF)) return;
             continue :blk 13;
         },
         13 => {
@@ -908,7 +908,7 @@ pub fn func_080271B8() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xA0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(dma.func_08011374, 0x080272E3)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080272E3)) return;
             continue :blk 14;
         },
         14 => {
@@ -928,7 +928,7 @@ pub fn func_080271B8() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xA3);
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             abi.setRegNz(&rt.r[2], 0x14);
-            if (!abi.call(dma.func_08011374, 0x08027305)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08027305)) return;
             continue :blk 15;
         },
         15 => {
@@ -2848,7 +2848,7 @@ pub fn func_0802928C() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(map.func_08020538, 0x080292AD)) return;
+            if (!abi.call(map.setMapCursorTileAndPixel, 0x080292AD)) return;
             continue :blk 1;
         },
         1 => {
@@ -4913,7 +4913,7 @@ pub fn func_0802BCFC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[5]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1A);
-            if (!abi.call(unit.func_08024CC0, 0x0802BE21)) return;
+            if (!abi.call(unit.getUnitDescriptorEntry, 0x0802BE21)) return;
             continue :blk 13;
         },
         10 => {
@@ -8058,7 +8058,7 @@ pub fn func_0802F648() callconv(.c) void {
         22 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(map.func_0801D048, 0x0802F757)) return;
+            if (!abi.call(map.fillReachabilityGrid, 0x0802F757)) return;
             continue :blk 23;
         },
         23 => {
@@ -11595,7 +11595,7 @@ pub fn func_0803269C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011354, 0x0803285D)) return;
+            if (!abi.call(dma.copyMaskedVramHalfwordsB, 0x0803285D)) return;
             continue :blk 29;
         },
         27 => {
@@ -11609,7 +11609,7 @@ pub fn func_0803269C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011354, 0x08032827)) return;
+            if (!abi.call(dma.copyMaskedVramHalfwordsB, 0x08032827)) return;
             continue :blk 30;
         },
         28 => {
@@ -11626,7 +11626,7 @@ pub fn func_0803269C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x0803286D)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x0803286D)) return;
             continue :blk 17;
         },
         30 => {
@@ -11637,7 +11637,7 @@ pub fn func_0803269C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08032837)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08032837)) return;
             continue :blk 31;
         },
         31 => {
@@ -21382,7 +21382,7 @@ pub fn func_080403FE() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xB4);
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x080404DF)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080404DF)) return;
             continue :blk 20;
         },
         20 => {
@@ -21796,7 +21796,7 @@ pub fn func_0804040A() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xB4);
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x080404DF)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080404DF)) return;
             continue :blk 19;
         },
         19 => {
@@ -24677,7 +24677,7 @@ pub fn func_08042850() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x080429ED)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080429ED)) return;
             continue :blk 31;
         },
         31 => {
@@ -24970,7 +24970,7 @@ pub fn func_08042B7C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[3], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08042C79)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08042C79)) return;
             continue :blk 25;
         },
         24 => {
@@ -25183,7 +25183,7 @@ pub fn func_08042B7C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[1] = abi.read32(0x08042D80);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08042D35)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08042D35)) return;
             continue :blk 39;
         },
         else => unreachable,
@@ -25231,7 +25231,7 @@ pub fn func_08043A7C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08043AB5)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08043AB5)) return;
             continue :blk 4;
         },
         4 => {
@@ -25324,7 +25324,7 @@ pub fn func_08043A7C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xFC);
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08043AF5)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08043AF5)) return;
             continue :blk 17;
         },
         13 => {
@@ -26646,7 +26646,7 @@ pub fn func_080448B0() callconv(.c) void {
             rt.r[1] = abi.read32(0x08044ACC);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08044A75)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08044A75)) return;
             continue :blk 33;
         },
         33 => {
@@ -27652,7 +27652,7 @@ pub fn func_0804662C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x08046814);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08046733)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08046733)) return;
             continue :blk 15;
         },
         15 => {
@@ -29284,7 +29284,7 @@ pub fn func_08048588() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[1] = abi.read32(0x08048630);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x080485E1)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080485E1)) return;
             continue :blk 11;
         },
         10 => {
@@ -29343,7 +29343,7 @@ pub fn func_08048588() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 5);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0xC, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08048615)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08048615)) return;
             continue :blk 19;
         },
         17 => {
@@ -29468,7 +29468,7 @@ pub fn func_08048588() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[1] = abi.read32(0x0804869C);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x08048693)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x08048693)) return;
             continue :blk 31;
         },
         30 => {
@@ -29477,7 +29477,7 @@ pub fn func_08048588() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[1] = abi.read32(0x080486C4);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(dma.func_08011374, 0x080486AD)) return;
+            if (!abi.call(dma.copyMaskedPaletteAndCommitB, 0x080486AD)) return;
             continue :blk 32;
         },
         31 => {

@@ -439,7 +439,7 @@ pub fn func_08014AF0() callconv(.c) void {
     abi.setRegNz(&rt.r[1], rt.r[1] << 19);
     abi.setRegNz(&rt.r[2], 0x80);
     abi.setRegNz(&rt.r[2], rt.r[2] << 3);
-    if (!abi.call(dma.func_0800FDCC, 0x08014B01)) return;
+    if (!abi.call(dma.fastCopy32Abi, 0x08014B01)) return;
     abi.fetches(4);
     popReturnTo(0);
 }
@@ -888,7 +888,7 @@ pub fn func_0800FDF8() callconv(.c) void {
 fn run080702FC(start_block: u32) void {
     if (start_block == 1) {
         abi.fetches(3);
-        if (!abi.call(hw.func_080104B0, 0x08070305)) return;
+        if (!abi.call(hw.clearWindowShadows, 0x08070305)) return;
     }
     abi.fetches(3);
     abi.fetches(50);
@@ -1435,7 +1435,7 @@ fn run0802FCBC(start_block: u32) void {
     abi.fetches(3);
     if (start_block == 14) {
         abi.fetches(3);
-        if (!abi.call(hw.func_080104B0, 0x0802FCFB)) return;
+        if (!abi.call(hw.clearWindowShadows, 0x0802FCFB)) return;
         abi.fetches(3);
     }
     abi.fetches(4);

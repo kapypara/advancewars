@@ -17395,7 +17395,7 @@ pub fn func_08071878() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080104B0, 0x08071897)) return;
+            if (!abi.call(hw.clearWindowShadows, 0x08071897)) return;
             continue :blk 3;
         },
         2 => {
@@ -18137,7 +18137,7 @@ pub fn func_0807268C() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080104B0, 0x0807269D)) return;
+            if (!abi.call(hw.clearWindowShadows, 0x0807269D)) return;
             continue :blk 2;
         },
         2 => {
@@ -18283,7 +18283,7 @@ pub fn func_0807268C() callconv(.c) void {
             rt.r[1] +%= rt.r[12];
             rt.r[0] = abi.read32(0x0807279C);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_080112C0, 0x0807276D)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x0807276D)) return;
             continue :blk 12;
         },
         12 => {
@@ -18310,7 +18310,7 @@ pub fn func_08072E8C() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080104B0, 0x08072E9B)) return;
+            if (!abi.call(hw.clearWindowShadows, 0x08072E9B)) return;
             continue :blk 2;
         },
         2 => {
@@ -18424,7 +18424,7 @@ pub fn func_08072E8C() callconv(.c) void {
             rt.r[1] +%= rt.r[12];
             rt.r[0] = abi.read32(0x08072F68);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(hw.func_080112C0, 0x08072F39)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08072F39)) return;
             continue :blk 11;
         },
         11 => {
@@ -18999,12 +18999,12 @@ pub fn func_08073B38() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08073B57)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08073B57)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080104B0, 0x08073B5B)) return;
+            if (!abi.call(hw.clearWindowShadows, 0x08073B5B)) return;
             continue :blk 4;
         },
         4 => {
@@ -19231,7 +19231,7 @@ pub fn func_08073DC0() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08073E53)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08073E53)) return;
             continue :blk 8;
         },
         6 => {
@@ -21665,7 +21665,7 @@ pub fn func_08075EE8() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x08075F0D)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x08075F0D)) return;
             continue :blk 9;
         },
         8 => {

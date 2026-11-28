@@ -6250,7 +6250,7 @@ pub fn func_08053838() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0xC0);
             abi.setRegNz(&rt.r[2], rt.r[2] << 3);
             rt.r[14] = 0x080538E9;
-            rt.g_ret = 0; dma.func_0800FFA8();
+            rt.g_ret = 0; dma.enqueueOrCopyVblank();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x080538E9)) return;
             continue :blk 7;
@@ -6905,7 +6905,7 @@ pub fn func_08053D80() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0xE0);
             abi.setRegNz(&rt.r[2], rt.r[2] << 3);
             rt.r[14] = 0x08053E31;
-            rt.g_ret = 0; dma.func_0800FFA8();
+            rt.g_ret = 0; dma.enqueueOrCopyVblank();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08053E31)) return;
             continue :blk 7;
@@ -7715,7 +7715,7 @@ pub fn func_08054988() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0xE0);
             abi.setRegNz(&rt.r[2], rt.r[2] << 3);
             rt.r[14] = 0x08054A39;
-            rt.g_ret = 0; dma.func_0800FFA8();
+            rt.g_ret = 0; dma.enqueueOrCopyVblank();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08054A39)) return;
             continue :blk 7;
@@ -11574,7 +11574,7 @@ pub fn func_0805763C() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080104B0, 0x0805770F)) return;
+            if (!abi.call(hw.clearWindowShadows, 0x0805770F)) return;
             continue :blk 9;
         },
         7 => {
@@ -29774,7 +29774,7 @@ pub fn func_0806138C() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x080613DB;
-            rt.g_ret = 0; unit.func_08025874();
+            rt.g_ret = 0; unit.hasUnitCapability();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080613DB)) return;
             continue :blk 8;

@@ -44,7 +44,7 @@ pub inline fn clampArmyFunds(cur: u32, delta: u32) u32 {
 }
 
 /// Add `r1` gold to army entity `u16(r0)` clamped to `types.max_army_funds` (`0x08024154`).
-pub fn func_08024154() callconv(.c) void {
+pub fn addArmyFunds() callconv(.c) void {
     if (!abi.enter(0x08024154)) return;
     abi.fetches(15);
     const slot_idx: u16 = @truncate(rt.r[0]);
@@ -68,7 +68,7 @@ pub fn func_08024154() callconv(.c) void {
 }
 
 /// Spawn unit at `(i16(r0), i16(r1), type=i16(r2))`, clear active-wait bit, and refresh board (`0x080242DC`).
-pub fn func_080242DC() callconv(.c) void {
+pub fn spawnMapUnit() callconv(.c) void {
     if (!abi.enter(0x080242DC)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -107,7 +107,7 @@ pub fn func_080242DC() callconv(.c) void {
 }
 
 /// Clear all 256 unit slots (`status = 0`) and reset `unit_active_count` (`0x080244FC`).
-pub fn func_080244FC() callconv(.c) void {
+pub fn clearAllUnitSlots() callconv(.c) void {
     if (!abi.enter(0x080244FC)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -134,7 +134,7 @@ pub fn func_080244FC() callconv(.c) void {
 }
 
 /// Count active armies (`1..4`) with non-zero state in `army_alive_table` (`0x08024884`).
-pub fn func_08024884() callconv(.c) void {
+pub fn countAliveArmies() callconv(.c) void {
     if (!abi.enter(0x08024884)) return;
     abi.fetches(5);
     var count: u8 = 0;
@@ -158,7 +158,7 @@ pub fn func_08024884() callconv(.c) void {
 }
 
 /// Read `u32` entry from unit descriptor table `addr.unit_data_table_9e88` indexed by `i16(r0)` (`0x08024CC0`).
-pub fn func_08024CC0() callconv(.c) void {
+pub fn getUnitDescriptorEntry() callconv(.c) void {
     if (!abi.enter(0x08024CC0)) return;
     abi.fetches(8);
     rt.r[1] = types.addr.unit_data_table_9e88;
@@ -170,7 +170,7 @@ pub fn func_08024CC0() callconv(.c) void {
 }
 
 /// Return `1` in `r0` if unit `r0` has non-zero capability byte in `addr.unit_cap_table_2ee5`, else `0` (`0x08025874`).
-pub fn func_08025874() callconv(.c) void {
+pub fn hasUnitCapability() callconv(.c) void {
     if (!abi.enter(0x08025874)) return;
     abi.fetches(8);
     const unit_type = mem.readU8(rt.r[0] +% @offsetOf(types.UnitRecord, "unit_type"));
@@ -190,7 +190,7 @@ pub fn func_08025874() callconv(.c) void {
 }
 
 /// Clear active unit state flags above bit `0..2` when move target differs from origin (`0x08026020`).
-pub fn func_08026020() callconv(.c) void {
+pub fn clearUnitMovedFlags() callconv(.c) void {
     if (!abi.enter(0x08026020)) return;
     abi.fetches(8);
     const orig = mem.readU32(types.addr.unit_move_origin);
@@ -212,7 +212,7 @@ pub fn func_08026020() callconv(.c) void {
 }
 
 /// Copy `(x, y)` halfword pair from `addr.unit_move_target` into `addr.unit_move_origin` (`0x08026048`).
-pub fn func_08026048() callconv(.c) void {
+pub fn commitUnitMoveOrigin() callconv(.c) void {
     if (!abi.enter(0x08026048)) return;
     abi.fetches(9);
     rt.r[2] = types.addr.unit_move_origin;
@@ -741,7 +741,7 @@ pub fn func_0801C840() callconv(.c) void {
     if (!abi.enter(0x0801C840)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x0801C847)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0801C847)) return;
     abi.fetches(29);
     const reg = abi.read32(0x0801C87C);
     abi.write8(reg, @truncate((abi.read8(reg) & 0x3F) | 0x41));
@@ -1375,7 +1375,7 @@ pub fn func_0802C6B8() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(low_peel_3.func_080104D4, 0x0802C6F7)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_080104B0, 0x0802C6FB)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0802C6FB)) return;
 
     abi.fetches(28);
     const mask_clear4 = ~@as(u32, 4);
@@ -1386,7 +1386,7 @@ pub fn func_0802C6B8() callconv(.c) void {
     abi.write8(p2, @truncate((@as(u32, abi.read8(p2)) & mask_clear4) | 1));
     const p3 = abi.read32(0x0802C760);
     abi.write8(p3, @truncate(@as(u32, abi.read8(p3)) | 3));
-    if (!abi.call(hw.func_080104B0, 0x0802C72F)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0802C72F)) return;
 
     abi.fetches(18);
     const p4 = abi.read32(0x0802C764);
@@ -1535,7 +1535,7 @@ fn uploadUnitCardTiles(
     rt.r[0] = base_ptr +% tile_off;
     rt.r[1] = dst_off +% abi.read32(pools[4] + 4);
     rt.r[2] = dma_len;
-    if (!abi.call(dma.func_0800FFA8, ret_addr)) return;
+    if (!abi.call(dma.enqueueOrCopyVblank, ret_addr)) return;
 
     abi.fetches(if (mode == .mini_icon) 5 else 7);
     if (mode != .mini_icon) {

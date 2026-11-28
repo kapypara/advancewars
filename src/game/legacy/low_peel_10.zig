@@ -2805,7 +2805,7 @@ pub fn func_08003938() callconv(.c) void {
         0 => {
             abi.fetches(5);
             pushRegs(&.{ 4, 5, 6, 14 });
-            if (!abi.call(unit.func_080244FC, 0x0800393F)) return;
+            if (!abi.call(unit.clearAllUnitSlots, 0x0800393F)) return;
             continue :blk 1;
         },
         1 => {
@@ -13570,7 +13570,7 @@ pub fn func_080116F4() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_080112C0, 0x080117C5)) return;
+            if (!abi.call(hw.flushShadowPalette, 0x080117C5)) return;
             continue :blk 8;
         },
         6 => {

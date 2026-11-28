@@ -656,7 +656,7 @@ pub fn func_080521A4() callconv(.c) void {
     if (!abi.enter(0x080521A4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x080521AB)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x080521AB)) return;
 
     abi.fetches(26);
     const ctrl = abi.read32(0x080521E0);

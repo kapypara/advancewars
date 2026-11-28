@@ -106,7 +106,7 @@ pub fn func_080226A4() callconv(.c) void {
 }
 
 /// Compute scaled battle damage `((100 - r0.0xE) * r1.0xC) / 100`, store in `r0.0x12`, subtract from target HP into `r0.0x8` (`0x080234A0`).
-pub fn func_080234A0() callconv(.c) void {
+pub fn applyScaledBattleDamage() callconv(.c) void {
     if (!abi.enter(0x080234A0)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -135,7 +135,7 @@ pub fn func_080234A0() callconv(.c) void {
 }
 
 /// Resolve full combat exchange: attacker (`r0`) strikes defender (`r1`), scales defender counterattack power, and defender counterstrikes (`0x080234CC`).
-pub fn func_080234CC() callconv(.c) void {
+pub fn resolveCombatExchange() callconv(.c) void {
     if (!abi.enter(0x080234CC)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -150,7 +150,7 @@ pub fn func_080234CC() callconv(.c) void {
     rt.r[4] = def;
     rt.r[0] = def;
     rt.r[1] = atk;
-    if (!abi.call(func_080234A0, 0x080234DB)) return;
+    if (!abi.call(applyScaledBattleDamage, 0x080234DB)) return;
 
     abi.fetches(7);
     const rem_off = @offsetOf(types.BattleSideCtx, "remaining_hp");
@@ -173,7 +173,7 @@ pub fn func_080234CC() callconv(.c) void {
     mem.writeU16(def +% @offsetOf(types.BattleSideCtx, "attack_power"), @truncate(rt.r[0]));
     rt.r[0] = atk;
     rt.r[1] = def;
-    if (!abi.call(func_080234A0, 0x08023501)) return;
+    if (!abi.call(applyScaledBattleDamage, 0x08023501)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -188,7 +188,7 @@ pub fn func_080234CC() callconv(.c) void {
 }
 
 /// Normalize remaining HP on both battle sides (`r0`, `r1`), preventing mutual KO by keeping the higher side at `1` (`0x08023508`).
-pub fn func_08023508() callconv(.c) void {
+pub fn normalizeCombatRemainingHp() callconv(.c) void {
     if (!abi.enter(0x08023508)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -359,7 +359,7 @@ pub fn func_08024EB8() callconv(.c) void {
 }
 
 /// Forward `(i16(r0), 0, cursor_state)` to `0x08026CA0` (`0x08026C88`).
-pub fn func_08026C88() callconv(.c) void {
+pub fn setupBattlePreview() callconv(.c) void {
     if (!abi.enter(0x08026C88)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -381,19 +381,19 @@ fn callWith26C88Arg(comptime flag: u8, comptime tbl_off: u32, comptime state_ref
     rt.r[0] = val;
     rt.r[1] = state;
     rt.r[2] = tbl_off;
-    if (!abi.call(func_08026C88, ret_addr)) return;
+    if (!abi.call(setupBattlePreview, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
-/// Initialize left-side battle preview using `0x0808_1850[0]` and invoke `func_08026C88` (`0x08026F30`).
-pub fn func_08026F30() callconv(.c) void {
+/// Initialize left-side battle preview using `0x0808_1850[0]` and invoke `setupBattlePreview` (`0x08026F30`).
+pub fn initLeftBattlePreview() callconv(.c) void {
     if (!abi.enter(0x08026F30)) return;
     callWith26C88Arg(0, 0, 0x08026F48, 0x08026F4C, 0x08026F45);
 }
 
-/// Initialize right-side battle preview using `0x0808_1850[1]` and invoke `func_08026C88` (`0x08026F50`).
-pub fn func_08026F50() callconv(.c) void {
+/// Initialize right-side battle preview using `0x0808_1850[1]` and invoke `setupBattlePreview` (`0x08026F50`).
+pub fn initRightBattlePreview() callconv(.c) void {
     if (!abi.enter(0x08026F50)) return;
     callWith26C88Arg(1, 2, 0x08026F68, 0x08026F6C, 0x08026F65);
 }
@@ -946,7 +946,7 @@ pub fn func_0802EFD8() callconv(.c) void {
     if (!abi.enter(0x0802EFD8)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080104B0, 0x0802EFDF)) return;
+    if (!abi.call(hw.clearWindowShadows, 0x0802EFDF)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_3.func_080104D4, 0x0802EFE3)) return;
     abi.fetches(4);
@@ -974,7 +974,7 @@ pub fn func_0802FA40() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(pair)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(pair +% 2)));
     rt.r[2] = 2;
-    if (!abi.call(map.func_08020538, 0x0802FA51)) return;
+    if (!abi.call(map.setMapCursorTileAndPixel, 0x0802FA51)) return;
 
     abi.fetches(7);
     abi.write8(abi.read32(0x0802FA68), 1);
@@ -1458,7 +1458,7 @@ pub fn func_0802E3FC() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0xFF);
-    if (!abi.call(map.func_0801D048, 0x0802E405)) return;
+    if (!abi.call(map.fillReachabilityGrid, 0x0802E405)) return;
 
     abi.fetches(11);
     const cur = abi.read32(0x0802E430);
@@ -1590,7 +1590,7 @@ pub fn func_0802EEFC() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 1);
     if (!abi.call(low_peel_7.func_08026FC8, 0x0802EF05)) return;
     abi.fetches(4);
-    if (!abi.call(map.func_08021E1C, 0x0802EF09)) return;
+    if (!abi.call(map.restoreMapCursorTile, 0x0802EF09)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(low_peel_1.func_08012830, 0x0802EF0F)) return;
@@ -1651,12 +1651,12 @@ pub fn func_0802FD30() callconv(.c) void {
     rt.r[4] = 0;
     abi.setRegNz(&rt.r[0], 7);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(hw.func_0807AE50, 0x0802FD85)) return;
+    if (!abi.call(hw.registerIrqHandler, 0x0802FD85)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 6);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(hw.func_0807AE50, 0x0802FD8D)) return;
+    if (!abi.call(hw.registerIrqHandler, 0x0802FD8D)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 1);
@@ -1678,7 +1678,7 @@ pub fn func_0802EC3C() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(unit.func_08021DF8, 0x0802EC43)) return;
     abi.fetches(4);
-    if (!abi.call(map.func_08021E04, 0x0802EC47)) return;
+    if (!abi.call(map.saveMapCursorTile, 0x0802EC47)) return;
 
     abi.fetches(25);
     const p1 = abi.read32(0x0802ECAC);
@@ -1706,7 +1706,7 @@ pub fn func_0802EC3C() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = 8;
     rt.r[1] = 0x28;
-    if (!abi.call(map.func_0802055C, 0x0802EC8F)) return;
+    if (!abi.call(map.setMapCursorPixel, 0x0802EC8F)) return;
 
     abi.fetches(5);
     rt.r[0] = 0x65;
@@ -1784,7 +1784,7 @@ pub fn func_08059E50() callconv(.c) void {
         .{ low_peel_18.func_0805B5E0, @as(u32, 0x08059E5B) },
         .{ low_peel_8.func_0805B9CC, @as(u32, 0x08059E5F) },
         .{ low_peel_16.func_0805EA78, @as(u32, 0x08059E63) },
-        .{ dma.func_0800F894, @as(u32, 0x08059E67) },
+        .{ dma.copyBgTilemapBlockA, @as(u32, 0x08059E67) },
     };
     inline for (steps) |s| {
         if (!abi.call(s[0], s[1])) return;
@@ -4466,7 +4466,7 @@ pub fn func_0802F9E0() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(pos_ptr +% 2)));
     rt.r[2] = 2;
     rt.updateNz(2);
-    if (!abi.call(map.func_08020538, 0x0802F9F1)) return;
+    if (!abi.call(map.setMapCursorTileAndPixel, 0x0802F9F1)) return;
 
     abi.fetches(4);
     if (!abi.call(low_peel_7.func_0802E730, 0x0802F9F5)) return;
