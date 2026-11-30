@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
+const co = @import("co.zig");
 const hal = @import("hal.zig");
 const mem = @import("mem.zig");
 const types = @import("types.zig");
@@ -95,6 +96,21 @@ pub fn findTileInfoIndexNative(key: u32) u16 {
         }
     }
     return tile_info_count;
+}
+
+/// Populate the 20-entry pathfinder terrain movement cost table for `(army_slot, unit_type)` under active CO & weather.
+pub fn loadCoTerrainMoveCostsNative(army_slot: u16, unit_type: u8) void {
+    const off = co.armyCoTableOffsetNative(army_slot);
+    const weather: u32 = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_off);
+    const move_table_ptr = mem.readU32(types.addr.co_data_table +% types.CoPower.move_cost_table_off +%
+        (weather << 2) +% off.active_off +% off.co_off);
+    const move_type: u32 = mem.readU8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.move_type_off);
+    const dst_buf = mem.readU32(types.addr.pathfinder_state_ptr);
+    const src_base = move_table_ptr +% (move_type *% @as(u32, types.terrain_move_cost_count));
+    for (0..types.terrain_move_cost_count) |i| {
+        const idx: u32 = @intCast(i);
+        mem.writeU8(dst_buf +% idx, mem.readU8(src_base +% idx));
+    }
 }
 
 /// Bind `addr.reachability_rows[0..height]` to `r0 + row_table[y]` and store map dimensions (`0x0801D148`).
@@ -455,6 +471,68 @@ pub fn clearMapPathScratchLayer() callconv(.c) void {
     abi.popReturn();
 }
 
+/// Populate `[0x08285ABC][0..20]` terrain move costs for `unit_type` (`r0`) under active army/weather/CO (`0x0801D098`).
+pub fn loadCoTerrainMoveCosts() callconv(.c) void {
+    if (!abi.enter(0x0801D098)) return;
+    if (comptime hal.config.is_native) {
+        const army_slot = mem.readU16(types.addr.active_army_slot_4870);
+        loadCoTerrainMoveCostsNative(army_slot, @truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r8 = rt.r[8];
+    const saved_r9 = rt.r[9];
+    const saved_r10 = rt.r[10];
+    const unit_type = rt.r[0];
+    const move_type_addr = types.addr.unit_stats_table +%
+        (((unit_type << 3) -% unit_type) << 4) +% types.UnitStats.move_type_off;
+    var last_cost: u32 = 0;
+    var last_src: u32 = 0;
+    var last_move_type: u32 = 0;
+    var i: u32 = 0;
+    while (i < types.terrain_move_cost_count) : (i += 1) {
+        abi.fetches(23);
+        const pf_buf = mem.readU32(types.addr.pathfinder_state_ptr);
+        const army_slot = mem.readU16(types.addr.active_army_slot_4870);
+        const off = co.armyCoTableOffsetNative(army_slot);
+        const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+        abi.fetches(if (co_enabled) @as(u32, 10) else 5);
+        abi.fetches(15);
+        const weather: u32 = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_off);
+        const move_table = mem.readU32(types.addr.co_data_table +% types.CoPower.move_cost_table_off +%
+            (weather << 2) +% off.active_off +% off.co_off);
+        const move_type: u32 = mem.readU8(move_type_addr);
+        const cost = mem.readU8(move_table +% (move_type *% @as(u32, types.terrain_move_cost_count)) +% i);
+        abi.write8(pf_buf +% i, cost);
+        last_cost = cost;
+        last_src = move_table +% (move_type *% @as(u32, types.terrain_move_cost_count)) +% i;
+        last_move_type = move_type;
+    }
+    rt.r[1] = last_src;
+    rt.r[2] = last_move_type;
+    rt.r[12] = types.addr.battle_ui_state;
+    rt.cpuSub(null, @as(u32, types.terrain_move_cost_count), 0x13, true);
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[10] = saved_r10;
+    abi.fetches(9);
+    rt.r[3] = saved_r8;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
 test "reverseStepsSlice reverses paths cleanly and PathDir matches GBA opcodes" {
     var empty = [_]u8{};
     reverseStepsSlice(&empty);
@@ -470,5 +548,6 @@ test "reverseStepsSlice reverses paths cleanly and PathDir matches GBA opcodes" 
     try std.testing.expectEqual(@as(u8, 4), @intFromEnum(types.PathDir.end));
     try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(bindReachabilityGridNative)).@"fn".param_types.len);
     try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(markOrthogonalNeighborsReachableNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(loadCoTerrainMoveCostsNative)).@"fn".param_types.len);
     try std.testing.expect(@typeInfo(@TypeOf(findTileInfoIndexNative)).@"fn".return_type.? == u16);
 }

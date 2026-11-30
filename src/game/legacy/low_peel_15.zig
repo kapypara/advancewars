@@ -4827,7 +4827,7 @@ pub fn func_0802BCFC() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[4], rt.r[3] << 16);
             abi.setRegNz(&rt.r[2], rt.r[4] >> 16);
-            if (!abi.call(low_peel_4.func_080254BC, 0x0802BD5B)) return;
+            if (!abi.call(unit.canArmyTransportUnit, 0x0802BD5B)) return;
             continue :blk 3;
         },
         2 => {
@@ -7890,7 +7890,7 @@ pub fn func_0802F648() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(low_peel_11.func_08025714, 0x0802F6BB)) return;
+            if (!abi.call(co.canDirectUnitFire, 0x0802F6BB)) return;
             continue :blk 3;
         },
         2 => {
@@ -7903,7 +7903,7 @@ pub fn func_0802F648() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 24);
             rt.r[0] = abi.read32(rt.r[7] +% 0x0);
-            if (!abi.call(low_peel_11.func_080257C8, 0x0802F6C5)) return;
+            if (!abi.call(co.canIndirectUnitFire, 0x0802F6C5)) return;
             continue :blk 5;
         },
         4 => {

@@ -795,6 +795,224 @@ pub fn isCoPowerReady() callconv(.c) void {
 }
 
 
+/// Compute CO descriptor byte offset and CO-Power active offset for `army_slot`.
+pub fn armyCoTableOffsetNative(army_slot: u16) struct { co_off: u32, active_off: u32 } {
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    const active: u32 = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "active_flag"));
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    const co_id = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "co_id"));
+    return .{
+        .co_off = types.CoPower.coOffset(co_id, co_enabled),
+        .active_off = active *% types.CoPower.power_active_stride,
+    };
+}
+
+/// Return ROM address of the CO per-unit modifier struct for `(army_slot, unit_type)`.
+pub fn unitModifierPtrNative(army_slot: u16, unit_type: u8) u32 {
+    const off = armyCoTableOffsetNative(army_slot);
+    const entry_ptr = types.addr.co_data_table +% types.CoPower.unit_mod_table_off +%
+        (@as(u32, unit_type) << 2) +% off.active_off +% off.co_off;
+    return mem.readU32(entry_ptr);
+}
+
+/// Compute CO-modified terrain defense stars (`0` for air units, capped at `50`) for `(army_slot, terrain_id, unit_type)`.
+pub fn getTerrainDefenseStarsNative(army_slot: u16, terrain_id: i8, unit_type: u8) i8 {
+    if (mem.readU8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.move_domain_off) == 0x10) {
+        return 0;
+    }
+    const terrain_entry = types.addr.terrain_stats_table +%
+        @as(u32, @bitCast(@as(i32, terrain_id) *% @as(i32, types.terrain_stats_stride)));
+    const base: i32 = @as(i8, @bitCast(mem.readU8(terrain_entry +% types.terrain_defense_stars_off)));
+    const co_bonus: i32 = mem.readU8(unitModifierPtrNative(army_slot, unit_type) +% types.CoPower.mod_defense_stars_off);
+    const total = base + co_bonus;
+    if (total > 49) return 50;
+    return @as(i8, @bitCast(@as(u8, @truncate(@as(u32, @bitCast(total))))));
+}
+
+fn coEffectiveMaxRangeNative(unit_ptr: u32, unit_type: u8, base_max_range: u8) i32 {
+    if (base_max_range <= 1) return base_max_range;
+    const unit_list_base = mem.readU32(types.addr.unit_list_ptr);
+    const army_slot: u16 = @truncate(types.UnitRecord.armySlotFromUnitOffset(unit_ptr -% unit_list_base));
+    const mod_ptr = unitModifierPtrNative(army_slot, unit_type);
+    const range_mod: i8 = @bitCast(mem.readU8(mod_ptr +% types.CoPower.mod_range_bonus_off));
+    return @as(i32, base_max_range) + @as(i32, range_mod);
+}
+
+/// Return true if `unit_ptr` can perform a direct-fire attack considering CO range modifiers and ammo.
+pub fn canDirectUnitFireNative(unit_ptr: u32) bool {
+    const unit_type = mem.readU8(unit_ptr);
+    const stats = types.UnitStats.entryAddr(unit_type);
+    if (mem.readU8(stats +% types.UnitStats.has_secondary_weapon_off) == 1) return true;
+    const eff_range = coEffectiveMaxRangeNative(unit_ptr, unit_type, mem.readU8(stats +% types.UnitStats.max_range_off));
+    if (eff_range > 1) return false;
+    return types.UnitRecord.hasPrimaryAmmo(mem.readU16(unit_ptr +% @offsetOf(types.UnitRecord, "hp_flags")));
+}
+
+/// Return true if `unit_ptr` can perform an indirect-fire attack considering CO range modifiers and ammo.
+pub fn canIndirectUnitFireNative(unit_ptr: u32) bool {
+    const unit_type = mem.readU8(unit_ptr);
+    const stats = types.UnitStats.entryAddr(unit_type);
+    const eff_range = coEffectiveMaxRangeNative(unit_ptr, unit_type, mem.readU8(stats +% types.UnitStats.max_range_off));
+    if (eff_range == 1) return false;
+    return types.UnitRecord.hasPrimaryAmmo(mem.readU16(unit_ptr +% @offsetOf(types.UnitRecord, "hp_flags")));
+}
+
+/// Return CO-modified terrain defense stars (`r0=army_slot, r1=terrain_id, r2=unit_type`, `0x08022A58`).
+pub fn getTerrainDefenseStars() callconv(.c) void {
+    if (!abi.enter(0x08022A58)) return;
+    if (comptime hal.config.is_native) {
+        const res = getTerrainDefenseStarsNative(
+            @truncate(rt.r[0]),
+            @as(i8, @bitCast(@as(u8, @truncate(rt.r[1])))),
+            @truncate(rt.r[2]),
+        );
+        rt.r[0] = @bitCast(@as(i32, res));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(22);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r8 = rt.r[8];
+    const saved_r9 = rt.r[9];
+    const saved_r10 = rt.r[10];
+    const army_slot: u16 = @truncate(rt.r[0]);
+    const terrain_raw: u8 = @truncate(rt.r[1]);
+    const unit_type: u8 = @truncate(rt.r[2]);
+    const domain = mem.readU8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.move_domain_off);
+    rt.cpuSub(null, domain, 0x10, true);
+    if (domain == 0x10) {
+        abi.fetches(4);
+        rt.r[1] = types.addr.unit_stats_table;
+        rt.r[2] = unit_type;
+        abi.setRegNz(&rt.r[0], 0);
+    } else {
+        abi.fetches(42);
+        const terrain_i8: i8 = @bitCast(terrain_raw);
+        const terrain_entry = types.addr.terrain_stats_table +%
+            @as(u32, @bitCast(@as(i32, terrain_i8) *% @as(i32, types.terrain_stats_stride)));
+        const base_stars: i32 = @as(i8, @bitCast(mem.readU8(terrain_entry +% types.terrain_defense_stars_off)));
+        const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+        abi.fetches(if (co_enabled) @as(u32, 10) else 5);
+        const mod_ptr = unitModifierPtrNative(army_slot, unit_type);
+        const co_bonus: i32 = mem.readU8(mod_ptr +% types.CoPower.mod_defense_stars_off);
+        const raw_sum: u32 = @as(u32, @intCast(co_bonus)) +% @as(u32, @bitCast(base_stars));
+        rt.cpuSub(null, raw_sum, 0x31, true);
+        if (!rt.CPU_Z and rt.CPU_N == rt.CPU_V) {
+            abi.fetches(3);
+            abi.setRegNz(&rt.r[0], 0x32);
+        } else {
+            abi.fetches(35);
+            abi.fetches(if (co_enabled) @as(u32, 10) else 5);
+            const sum_i8: i8 = @bitCast(@as(u8, @truncate(raw_sum)));
+            const off = armyCoTableOffsetNative(army_slot);
+            rt.r[2] = (@as(u32, unit_type) << 2) +% off.active_off;
+            rt.r[3] = mem.readU8(terrain_entry +% types.terrain_defense_stars_off);
+            rt.r[12] = @bitCast(base_stars);
+            abi.setRegNz(&rt.r[0], @bitCast(@as(i32, sum_i8)));
+        }
+    }
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[10] = saved_r10;
+    abi.fetches(9);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+fn coFireCheckAbi(comptime is_direct: bool) void {
+    abi.fetches(13);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const unit_ptr = rt.r[0];
+    const unit_type = mem.readU8(unit_ptr);
+    const stats = types.UnitStats.entryAddr(unit_type);
+    if (is_direct and mem.readU8(stats +% types.UnitStats.has_secondary_weapon_off) == 1) {
+        abi.fetches(3);
+        abi.setRegNz(&rt.r[0], 1);
+        abi.fetches(5);
+        rt.r[4] = abi.popReg();
+        rt.r[5] = abi.popReg();
+        rt.r[6] = abi.popReg();
+        abi.popReturnR1();
+        return;
+    }
+    abi.fetches(5);
+    const base_max = mem.readU8(stats +% types.UnitStats.max_range_off);
+    var eff_range: i32 = base_max;
+    if (base_max > 1) {
+        abi.fetches(32);
+        const unit_list_base = mem.readU32(types.addr.unit_list_ptr);
+        const army_slot: u16 = @truncate(types.UnitRecord.armySlotFromUnitOffset(unit_ptr -% unit_list_base));
+        const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+        abi.fetches(if (co_enabled) @as(u32, 9) else 4);
+        abi.fetches(12);
+        const mod_ptr = unitModifierPtrNative(army_slot, unit_type);
+        const range_mod: i8 = @bitCast(mem.readU8(mod_ptr +% types.CoPower.mod_range_bonus_off));
+        eff_range = @as(i32, base_max) + @as(i32, range_mod);
+    } else {
+        abi.fetches(3);
+    }
+    abi.fetches(4);
+    const eff_u: u32 = @bitCast(eff_range);
+    rt.cpuSub(null, eff_u, 1, true);
+    const need_ammo = if (is_direct) !(!rt.CPU_Z and rt.CPU_N == rt.CPU_V) else rt.CPU_Z == false;
+    var res: u32 = 0;
+    if (need_ammo) {
+        abi.fetches(8);
+        const hp_state = mem.readU16(unit_ptr +% @offsetOf(types.UnitRecord, "hp_flags"));
+        const masked = hp_state & 0x0780;
+        rt.r[2] = base_max;
+        rt.r[3] = 0x0780;
+        rt.cpuSub(null, masked, 0, true);
+        if (masked != 0) {
+            abi.fetches(3);
+            res = 1;
+        } else {
+            abi.fetches(4);
+        }
+    } else {
+        abi.fetches(4);
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` in `r0` if unit `r0` can direct-fire (`0x08025714`).
+pub fn canDirectUnitFire() callconv(.c) void {
+    if (!abi.enter(0x08025714)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(canDirectUnitFireNative(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    coFireCheckAbi(true);
+}
+
+/// Return `1` in `r0` if unit `r0` can indirect-fire (`0x080257C8`).
+pub fn canIndirectUnitFire() callconv(.c) void {
+    if (!abi.enter(0x080257C8)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(canIndirectUnitFireNative(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    coFireCheckAbi(false);
+}
+
 test "CO portrait ROM stride helpers align with GBA tables" {
     try std.testing.expectEqual(@as(u8, 0x0A), normalizeCoId(0x0B));
     try std.testing.expectEqual(@as(u8, 0x00), normalizeCoId(0x00));
@@ -803,4 +1021,9 @@ test "CO portrait ROM stride helpers align with GBA tables" {
     try std.testing.expectEqual(@as(u32, 0x080C_995C), coPortraitTilesAddr(1));
     try std.testing.expectEqual(@as(u32, 0x080C_CA3C), coPortraitSmallTilesAddr(0));
     try std.testing.expectEqual(@as(u32, 0x080C_CABC), coPortraitSmallTilesAddr(1));
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(unitModifierPtrNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(getTerrainDefenseStarsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(getTerrainDefenseStarsNative)).@"fn".return_type.? == i8);
+    try std.testing.expect(@typeInfo(@TypeOf(canDirectUnitFireNative)).@"fn".return_type.? == bool);
+    try std.testing.expect(@typeInfo(@TypeOf(canIndirectUnitFireNative)).@"fn".return_type.? == bool);
 }

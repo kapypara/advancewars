@@ -1317,7 +1317,7 @@ pub fn func_08022B6C() callconv(.c) void {
     rt.r[0] = army_idx;
     rt.r[1] = 0x1F;
     rt.r[2] = abi.read8(uptr);
-    if (!abi.call(low_peel_11.func_08022A58, 0x08022BC9)) return;
+    if (!abi.call(co.getTerrainDefenseStars, 0x08022BC9)) return;
 
     abi.fetches(20);
     abi.write16(out +% 6, @truncate(@as(u32, @bitCast(abi.signExtend8(@truncate(rt.r[0]))))));
@@ -2323,6 +2323,147 @@ pub fn snapshotArmyTeamIds() callconv(.c) void {
     rt.recompReturn(lr_val);
 }
 
+/// Return true if `unit_type` is an enabled transport unit for `army_slot`.
+pub fn canArmyTransportUnitNative(unit_type: u8, army_slot: u16) bool {
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.transport_enabled_off) == 0) {
+        return false;
+    }
+    const entity = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    if ((mem.readU8(entity +% @offsetOf(types.UnitEntity, "flags_1c")) & 2) != 0) {
+        return false;
+    }
+    return mem.readU32(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.transport_table_ptr_off) != 0;
+}
+
+/// Return `1` in `r0` if `u8(r0)` unit type can transport units for army `u16(r2)` (`0x080254BC`).
+pub fn canArmyTransportUnit() callconv(.c) void {
+    if (!abi.enter(0x080254BC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(canArmyTransportUnitNative(@truncate(rt.r[0]), @truncate(rt.r[2])));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    const unit_type: u8 = @truncate(rt.r[0]);
+    const army_slot: u16 = @truncate(rt.r[2]);
+    const enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.transport_enabled_off);
+    rt.r[3] = unit_type;
+    rt.r[1] = army_slot;
+    rt.r[2] = @as(u32, army_slot) << 16;
+    if (enabled == 0) {
+        abi.fetches(6);
+        abi.setRegNz(&rt.r[0], 0);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    const entity = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    const flags = mem.readU8(entity +% @offsetOf(types.UnitEntity, "flags_1c"));
+    rt.r[2] = mem.entityTableBase();
+    if ((flags & 2) != 0) {
+        abi.fetches(6);
+        abi.setRegNz(&rt.r[0], 0);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(11);
+    const tbl = mem.readU32(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.transport_table_ptr_off);
+    rt.r[1] = types.UnitStats.entryAddr(unit_type) +% types.UnitStats.transport_table_ptr_off;
+    if (tbl == 0) {
+        abi.fetches(6);
+        abi.setRegNz(&rt.r[0], 0);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(7);
+    abi.setRegNz(&rt.r[0], 1);
+    abi.retLr();
+}
+
+/// Return true if unit `transport_idx` can load unit `cargo_idx` (same army, allowed type, free slot).
+pub fn canUnitLoadUnitNative(transport_idx: u32, cargo_idx: u32) bool {
+    if ((transport_idx & 0xC0) != (cargo_idx & 0xC0)) return false;
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @intCast(types.unit_record_stride);
+    const t_ptr = unit_list +% transport_idx *% stride;
+    const tbl = mem.readU32(types.UnitStats.entryAddr(mem.readU8(t_ptr)) +% types.UnitStats.transport_table_ptr_off);
+    if (tbl == 0) return false;
+    const c_ptr = unit_list +% cargo_idx *% stride;
+    if (mem.readU8(tbl +% 1 +% mem.readU8(c_ptr)) == 0) return false;
+    const cap = mem.readU8(tbl);
+    if (cap == 1 and mem.readU8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_a")) != 0) return false;
+    if (cap == 2 and mem.readU8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_b")) != 0) return false;
+    return true;
+}
+
+/// Return `1` in `r0` if unit index `r0` can load cargo unit index `r1` (`0x08024594`).
+pub fn canUnitLoadUnit() callconv(.c) void {
+    if (!abi.enter(0x08024594)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(canUnitLoadUnitNative(rt.r[0], rt.r[1]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const t_idx = rt.r[0];
+    const c_idx = rt.r[1];
+    var res: u32 = 0;
+    if ((t_idx & 0xC0) != (c_idx & 0xC0)) {
+        abi.fetches(4);
+    } else {
+        abi.fetches(19);
+        const unit_list = mem.readU32(types.addr.unit_list_ptr);
+        rt.r[12] = types.addr.unit_list_ptr;
+        const stride: u32 = @intCast(types.unit_record_stride);
+        const t_ptr = unit_list +% t_idx *% stride;
+        const tbl = mem.readU32(types.UnitStats.entryAddr(mem.readU8(t_ptr)) +% types.UnitStats.transport_table_ptr_off);
+        if (tbl == 0) {
+            abi.fetches(4);
+        } else {
+            abi.fetches(12);
+            const c_ptr = unit_list +% c_idx *% stride;
+            const allowed = mem.readU8(tbl +% 1 +% mem.readU8(c_ptr));
+            if (allowed == 0) {
+                abi.fetches(4);
+            } else {
+                abi.fetches(6);
+                const cap = mem.readU8(tbl);
+                var slot_blocked = false;
+                if (cap == 1) {
+                    abi.fetches(5);
+                    slot_blocked = mem.readU8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_a")) != 0;
+                }
+                if (slot_blocked) {
+                    abi.fetches(4);
+                } else {
+                    abi.fetches(4);
+                    if (cap == 2) {
+                        abi.fetches(10);
+                        slot_blocked = mem.readU8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_b")) != 0;
+                    }
+                    if (slot_blocked) {
+                        abi.fetches(4);
+                    } else {
+                        abi.fetches(3);
+                        res = 1;
+                    }
+                }
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
 
 test "entity table stride matches unit palette offset math" {
     try std.testing.expectEqual(@as(u32, 0x68), entity_stride);
@@ -2342,4 +2483,8 @@ test "unit native-signature helpers have typed non-register Zig signatures" {
     try std.testing.expect(@typeInfo(@TypeOf(hasUnitCapabilityNative)).@"fn".return_type.? == bool);
     try std.testing.expect(@typeInfo(@TypeOf(createAndRegisterUnitNative)).@"fn".return_type.? == u32);
     try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(createAndRegisterUnitNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(canArmyTransportUnitNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(canArmyTransportUnitNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(canUnitLoadUnitNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(canUnitLoadUnitNative)).@"fn".return_type.? == bool);
 }

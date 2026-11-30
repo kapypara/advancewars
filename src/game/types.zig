@@ -20,6 +20,7 @@ pub const addr = struct {
     pub const entity_table_ptr: u32 = 0x0828_2CBC;
     pub const unit_list_ptr: u32 = 0x0828_2CB8;
     pub const unit_stats_table: u32 = 0x0828_3058;
+    pub const terrain_stats_table: u32 = 0x0828_4170;
     pub const co_data_table: u32 = 0x0828_4A0C;
     pub const pathfinder_state_ptr: u32 = 0x0828_5ABC;
     pub const tile_info_table: u32 = 0x0828_7478;
@@ -30,6 +31,7 @@ pub const addr = struct {
     pub const active_army_unit_base: u32 = 0x0300_41E8;
     pub const ai_army_team_snapshot: u32 = 0x0300_4480;
     pub const pending_turn_phase: u32 = 0x0300_48C8;
+    pub const active_army_slot_4870: u32 = 0x0300_4870;
 
     pub const main_callback_slot: u32 = 0x0300_0D8C;
     pub const script_flag_0da4: u32 = 0x0300_0DA4;
@@ -111,6 +113,9 @@ pub const unit_record_count: usize = 256;
 pub const unit_record_stride: usize = 12;
 pub const army_unit_slot_count: u32 = 50;
 pub const unit_stats_stride: u32 = 0x70;
+pub const terrain_stats_stride: u32 = 20;
+pub const terrain_defense_stars_off: u32 = 0x08;
+pub const terrain_move_cost_count: usize = 20;
 pub const co_data_stride: u32 = 292;
 
 /// Deferred VBlank DMA queue entry at `addr.dma_queue_buf` (`0x0201_0274`, stride 12 bytes).
@@ -157,9 +162,18 @@ pub const MapWorkspace = extern struct {
 /// CO Power cost scaling and descriptor table helpers (`addr.co_data_table`, `0x0828_4A0C`).
 pub const CoPower = struct {
     pub const base_cost_off: u32 = 8;
+    pub const move_cost_table_off: u32 = 0x34;
+    pub const unit_mod_table_off: u32 = 0x40;
+    pub const power_active_stride: u32 = 0x80;
+    pub const mod_range_bonus_off: u32 = 0x09;
+    pub const mod_defense_stars_off: u32 = 0x0B;
 
     pub inline fn entryAddr(co_id: u8) u32 {
         return addr.co_data_table +% @as(u32, co_id) *% co_data_stride;
+    }
+
+    pub inline fn coOffset(co_id: u8, co_enabled: bool) u32 {
+        return if (co_enabled) @as(u32, co_id) *% co_data_stride else co_data_stride;
     }
 
     pub inline fn costScalePct(uses: u8) u32 {
@@ -169,6 +183,26 @@ pub const CoPower = struct {
     pub inline fn powerCost(base_cost: u32, uses: u8) u32 {
         return (base_cost *% costScalePct(uses)) / 100;
     }
+};
+
+/// Unit stats descriptor offsets (`addr.unit_stats_table`, `0x0828_3058`, stride `0x70`).
+pub const UnitStats = struct {
+    pub const max_range_off: u32 = 0x11;
+    pub const has_secondary_weapon_off: u32 = 0x13;
+    pub const move_domain_off: u32 = 0x14;
+    pub const transport_table_ptr_off: u32 = 0x20;
+    pub const move_type_off: u32 = 0x60;
+
+    pub inline fn entryAddr(unit_type: u8) u32 {
+        return addr.unit_stats_table +% @as(u32, unit_type) *% unit_stats_stride;
+    }
+};
+
+/// Battle UI / global match settings struct offsets at `addr.battle_ui_state` (`0x0300_4310`).
+pub const BattleUiState = struct {
+    pub const co_enabled_off: u32 = 0x08;
+    pub const transport_enabled_off: u32 = 0x0D;
+    pub const weather_off: u32 = 0x2C;
 };
 
 /// Pathfinding step direction opcodes terminated by `end = 4`.
@@ -270,7 +304,8 @@ pub const UnitEntity = extern struct {
     gold: u32,
     _pad04: [0x16]u8,
     army_id: u8,
-    _pad1b: [2]u8,
+    _pad1b: u8,
+    flags_1c: u8,
     co_id: u8,
     active_flag: u8,
     _pad1f: u8,
@@ -297,6 +332,15 @@ pub const UnitRecord = extern struct {
 
     pub inline fn hp(self: UnitRecord) u8 {
         return self.hp_flags & 0x7F;
+    }
+
+    pub inline fn hasPrimaryAmmo(hp_and_state_u16: u16) bool {
+        return (hp_and_state_u16 & 0x0780) != 0;
+    }
+
+    pub inline fn armySlotFromUnitOffset(byte_off: u32) u32 {
+        const neg_prod = 0 -% (byte_off *% 0x5555_5555);
+        return @as(u32, @bitCast(@as(i32, @bitCast(neg_prod)) >> 8)) +% 1;
     }
 };
 
@@ -338,6 +382,7 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(usize, entity_stride), @sizeOf(UnitEntity));
     try std.testing.expectEqual(@as(usize, 0x00), @offsetOf(UnitEntity, "gold"));
     try std.testing.expectEqual(@as(usize, 0x1A), @offsetOf(UnitEntity, "army_id"));
+    try std.testing.expectEqual(@as(usize, 0x1C), @offsetOf(UnitEntity, "flags_1c"));
     try std.testing.expectEqual(@as(usize, 0x1D), @offsetOf(UnitEntity, "co_id"));
     try std.testing.expectEqual(@as(usize, 0x1E), @offsetOf(UnitEntity, "active_flag"));
     try std.testing.expectEqual(@as(usize, 0x20), @offsetOf(UnitEntity, "funds"));
@@ -373,4 +418,12 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u8, 4), @intFromEnum(PathDir.end));
     try std.testing.expectEqual(@as(u32, 0x0828_5ABC), addr.pathfinder_state_ptr);
     try std.testing.expectEqual(@as(u32, 0x0828_7478), addr.tile_info_table);
+    try std.testing.expectEqual(@as(u32, 0x0828_4170), addr.terrain_stats_table);
+    try std.testing.expectEqual(@as(u32, co_data_stride), CoPower.coOffset(5, false));
+    try std.testing.expectEqual(@as(u32, 292), CoPower.coOffset(3, true) - CoPower.coOffset(2, true));
+    try std.testing.expectEqual(@as(u32, 0x0828_3058 +% 0x70), UnitStats.entryAddr(1));
+    try std.testing.expect(!UnitRecord.hasPrimaryAmmo(0x0064));
+    try std.testing.expect(UnitRecord.hasPrimaryAmmo(0x0080));
+    try std.testing.expectEqual(@as(u32, 1), UnitRecord.armySlotFromUnitOffset(0));
+    try std.testing.expectEqual(@as(u32, 2), UnitRecord.armySlotFromUnitOffset(64 * 12));
 }

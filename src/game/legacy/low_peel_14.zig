@@ -23512,7 +23512,7 @@ pub fn func_0801CD00() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_10.func_0801D098, 0x0801CD75)) return;
+            if (!abi.call(pathfinding.loadCoTerrainMoveCosts, 0x0801CD75)) return;
             continue :blk 2;
         },
         2 => {
@@ -27734,7 +27734,7 @@ pub fn func_0801FB14() callconv(.c) void {
             rt.r[2] = rt.r[10];
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
-            if (!abi.call(low_peel_4.func_080254BC, 0x0801FBD9)) return;
+            if (!abi.call(unit.canArmyTransportUnit, 0x0801FBD9)) return;
             continue :blk 10;
         },
         9 => {
@@ -27749,7 +27749,7 @@ pub fn func_0801FB14() callconv(.c) void {
             rt.r[2] = rt.r[10];
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
-            if (!abi.call(low_peel_4.func_080254BC, 0x0801FC99)) return;
+            if (!abi.call(unit.canArmyTransportUnit, 0x0801FC99)) return;
             continue :blk 11;
         },
         10 => {

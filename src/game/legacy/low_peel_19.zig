@@ -50979,7 +50979,7 @@ pub fn func_0802AD80() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
-            if (!abi.call(low_peel_4.func_080254BC, 0x0802B41F)) return;
+            if (!abi.call(unit.canArmyTransportUnit, 0x0802B41F)) return;
             continue :blk 71;
         },
         71 => {
