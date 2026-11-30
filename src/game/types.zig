@@ -71,6 +71,7 @@ pub const addr = struct {
     pub const battle_ui_state: u32 = 0x0300_4310;
     pub const army_alive_table: u32 = 0x0300_4348;
     pub const battle_lock_a: u32 = 0x0300_43C8;
+    pub const day_counter: u32 = 0x0300_4420;
     pub const battle_lock_b: u32 = 0x0300_4470;
     pub const battle_turn_counter: u32 = 0x0300_4474;
     pub const saved_cursor_tile: u32 = 0x0300_4444;
@@ -182,10 +183,15 @@ pub const CoPower = struct {
     pub const mod_defense_stars_off: u32 = 0x0B;
     pub const mod_attack_pct_off: u32 = 0x05;
     pub const mod_defense_pct_off: u32 = 0x06;
+    pub const mod_repair_cost_delta_off: u32 = 0x02;
+    pub const day1_income_bonus_off: u32 = 0x26;
+    pub const daily_income_bonus_off: u32 = 0x28;
     pub const luck_bonus_off: u32 = 0x2A;
     pub const bad_luck_off: u32 = 0x2B;
+    pub const cost_scale_pct_off: u32 = 0x2D;
     pub const global_attack_off: u32 = 0x2F;
     pub const global_defense_off: u32 = 0x30;
+    pub const capture_speed_shift_off: u32 = 0x31;
 
     pub inline fn entryAddr(co_id: u8) u32 {
         return addr.co_data_table +% @as(u32, co_id) *% co_data_stride;
@@ -212,6 +218,8 @@ pub const UnitStats = struct {
     pub const max_fuel_off: u32 = 0x12;
     pub const has_secondary_weapon_off: u32 = 0x13;
     pub const move_domain_off: u32 = 0x14;
+    pub const repair_cost_1hp_off: u32 = 0x18;
+    pub const ammo_cost_off: u32 = 0x1A;
     pub const transport_table_ptr_off: u32 = 0x20;
     pub const move_type_off: u32 = 0x60;
 
@@ -249,6 +257,7 @@ pub const BattleUiState = struct {
     pub const fixed_luck_off: u32 = 0x06;
     pub const co_enabled_off: u32 = 0x08;
     pub const transport_enabled_off: u32 = 0x0D;
+    pub const funds_per_property_off: u32 = 0x28;
     pub const weather_off: u32 = 0x2C;
 };
 
@@ -349,11 +358,17 @@ pub const entity_stride: usize = 0x68;
 
 pub const UnitEntity = extern struct {
     gold: u32,
-    _pad04: [0x12]u8,
+    total_spent: u32,
+    daily_income: u32,
+    port_count: u8,
+    city_count: u8,
+    base_count: u8,
+    airport_count: u8,
+    _pad10: [6]u8,
     kill_count: u16,
     max_kill_count: u16,
     army_id: u8,
-    _pad1b: u8,
+    controller_type: u8,
     flags_1c: u8,
     co_id: u8,
     active_flag: u8,
@@ -361,7 +376,12 @@ pub const UnitEntity = extern struct {
     funds: u32,
     _pad24: u8,
     counter25: u8,
-    _pad26: [0x42]u8,
+    team_id: u8,
+    ally_mask: u8,
+    team_bit: u8,
+    hq_x: u8,
+    hq_y: u8,
+    _pad2b: [0x3D]u8,
 };
 
 /// Map unit entry addressed by `addr.unit_list_ptr` (`0x0828_2CB8`, stride 12 bytes) and `BattleSideCtx.unit_ptr`.
@@ -451,14 +471,26 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(usize, 0x0C), @offsetOf(CameraState, "cam_x"));
     try std.testing.expectEqual(@as(usize, entity_stride), @sizeOf(UnitEntity));
     try std.testing.expectEqual(@as(usize, 0x00), @offsetOf(UnitEntity, "gold"));
+    try std.testing.expectEqual(@as(usize, 0x04), @offsetOf(UnitEntity, "total_spent"));
+    try std.testing.expectEqual(@as(usize, 0x08), @offsetOf(UnitEntity, "daily_income"));
+    try std.testing.expectEqual(@as(usize, 0x0C), @offsetOf(UnitEntity, "port_count"));
+    try std.testing.expectEqual(@as(usize, 0x0D), @offsetOf(UnitEntity, "city_count"));
+    try std.testing.expectEqual(@as(usize, 0x0E), @offsetOf(UnitEntity, "base_count"));
+    try std.testing.expectEqual(@as(usize, 0x0F), @offsetOf(UnitEntity, "airport_count"));
     try std.testing.expectEqual(@as(usize, 0x16), @offsetOf(UnitEntity, "kill_count"));
     try std.testing.expectEqual(@as(usize, 0x18), @offsetOf(UnitEntity, "max_kill_count"));
     try std.testing.expectEqual(@as(usize, 0x1A), @offsetOf(UnitEntity, "army_id"));
+    try std.testing.expectEqual(@as(usize, 0x1B), @offsetOf(UnitEntity, "controller_type"));
     try std.testing.expectEqual(@as(usize, 0x1C), @offsetOf(UnitEntity, "flags_1c"));
     try std.testing.expectEqual(@as(usize, 0x1D), @offsetOf(UnitEntity, "co_id"));
     try std.testing.expectEqual(@as(usize, 0x1E), @offsetOf(UnitEntity, "active_flag"));
     try std.testing.expectEqual(@as(usize, 0x20), @offsetOf(UnitEntity, "funds"));
     try std.testing.expectEqual(@as(usize, 0x25), @offsetOf(UnitEntity, "counter25"));
+    try std.testing.expectEqual(@as(usize, 0x26), @offsetOf(UnitEntity, "team_id"));
+    try std.testing.expectEqual(@as(usize, 0x27), @offsetOf(UnitEntity, "ally_mask"));
+    try std.testing.expectEqual(@as(usize, 0x28), @offsetOf(UnitEntity, "team_bit"));
+    try std.testing.expectEqual(@as(usize, 0x29), @offsetOf(UnitEntity, "hq_x"));
+    try std.testing.expectEqual(@as(usize, 0x2A), @offsetOf(UnitEntity, "hq_y"));
     try std.testing.expectEqual(@as(usize, unit_record_stride), @sizeOf(UnitRecord));
     try std.testing.expectEqual(@as(usize, 0), @offsetOf(UnitRecord, "unit_type"));
     try std.testing.expectEqual(@as(usize, 2), @offsetOf(UnitRecord, "tile_x"));
@@ -529,4 +561,10 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x0828_3FC8), addr.submerged_damage_table);
     try std.testing.expectEqual(@as(u32, 0x2F), CoPower.global_attack_off);
     try std.testing.expectEqual(@as(u32, 0x30), CoPower.global_defense_off);
+    try std.testing.expectEqual(@as(u32, 0x0300_4420), addr.day_counter);
+    try std.testing.expectEqual(@as(u32, 0x28), BattleUiState.funds_per_property_off);
+    try std.testing.expectEqual(@as(u32, 0x18), UnitStats.repair_cost_1hp_off);
+    try std.testing.expectEqual(@as(u32, 0x1A), UnitStats.ammo_cost_off);
+    try std.testing.expectEqual(@as(u32, 0x2D), CoPower.cost_scale_pct_off);
+    try std.testing.expectEqual(@as(u32, 0x31), CoPower.capture_speed_shift_off);
 }

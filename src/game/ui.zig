@@ -3380,14 +3380,14 @@ fn sumDualMapChecks(comptime ret1: u32, comptime ret2: u32) void {
     const saved_arg = rt.r[0];
     rt.r[5] = saved_arg;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(low_peel_11.func_08029C1C, ret1)) return;
+    if (!abi.call(unit.resupplyUnitAmmo, ret1)) return;
 
     abi.fetches(7);
     const first_res = rt.r[0];
     rt.r[4] = first_res;
     rt.r[0] = saved_arg;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(low_peel_11.func_08029CEC, ret2)) return;
+    if (!abi.call(unit.resupplyUnitFuel, ret2)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], first_res +% rt.r[0]);

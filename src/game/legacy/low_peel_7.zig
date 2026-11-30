@@ -2375,7 +2375,7 @@ pub fn func_08023D54() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_08025410, 0x08023DC7)) return;
+            if (!abi.call(unit.isUnitAlliedWithActiveArmy, 0x08023DC7)) return;
             continue :blk 7;
         },
         7 => {
@@ -3474,7 +3474,7 @@ pub fn func_08025B68() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[0], true);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(low_peel_4.func_08025484, 0x08025B93)) return;
+            if (!abi.call(unit.isUnitAlliedWithTileOwner, 0x08025B93)) return;
             continue :blk 1;
         },
         1 => {
@@ -3660,7 +3660,7 @@ pub fn func_08026060() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[1] = abi.read32(0x080260C8);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(low_peel_3.func_0802417C, 0x0802608D)) return;
+            if (!abi.call(unit.consumeUnitFuel, 0x0802608D)) return;
             continue :blk 3;
         },
         5 => {
@@ -5800,7 +5800,7 @@ pub fn func_080287E8() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_08025194, 0x08028813)) return;
+            if (!abi.call(unit.armyHasHq, 0x08028813)) return;
             continue :blk 7;
         },
         6 => {
@@ -6148,7 +6148,7 @@ pub fn func_08029654() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_4.func_08025410, 0x08029699)) return;
+            if (!abi.call(unit.isUnitAlliedWithActiveArmy, 0x08029699)) return;
             continue :blk 7;
         },
         7 => {
@@ -9495,7 +9495,7 @@ pub fn func_0802E238() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[4] = abi.read32(0x0802E29C);
             rt.r[1] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_3.func_0802417C, 0x0802E263)) return;
+            if (!abi.call(unit.consumeUnitFuel, 0x0802E263)) return;
             continue :blk 8;
         },
         6 => {

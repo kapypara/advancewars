@@ -48233,7 +48233,7 @@ pub fn func_0802A334() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_11.func_08029C1C, 0x0802A3F5)) return;
+            if (!abi.call(unit.resupplyUnitAmmo, 0x0802A3F5)) return;
             continue :blk 24;
         },
         23 => {
@@ -48250,14 +48250,14 @@ pub fn func_0802A334() callconv(.c) void {
             rt.r[9] = rt.r[0];
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_11.func_08029C1C, 0x0802A507)) return;
+            if (!abi.call(unit.resupplyUnitAmmo, 0x0802A507)) return;
             continue :blk 25;
         },
         24 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_11.func_08029CEC, 0x0802A3FD)) return;
+            if (!abi.call(unit.resupplyUnitFuel, 0x0802A3FD)) return;
             continue :blk 26;
         },
         25 => {
@@ -48265,7 +48265,7 @@ pub fn func_0802A334() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_11.func_08029CEC, 0x0802A511)) return;
+            if (!abi.call(unit.resupplyUnitFuel, 0x0802A511)) return;
             continue :blk 27;
         },
         26 => {
@@ -48465,7 +48465,7 @@ pub fn func_0802A334() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 24);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_15.func_08029D9C, 0x0802A4E9)) return;
+            if (!abi.call(unit.repairUnitHp, 0x0802A4E9)) return;
             continue :blk 40;
         },
         39 => {
@@ -48486,7 +48486,7 @@ pub fn func_0802A334() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 24);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_15.func_08029D9C, 0x0802A5CB)) return;
+            if (!abi.call(unit.repairUnitHp, 0x0802A5CB)) return;
             continue :blk 41;
         },
         40 => {
@@ -49350,7 +49350,7 @@ pub fn func_0802AD80() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
-            if (!abi.call(low_peel_4.func_080253D4, 0x0802B265)) return;
+            if (!abi.call(unit.areArmiesHostile, 0x0802B265)) return;
             continue :blk 46;
         },
         44 => {

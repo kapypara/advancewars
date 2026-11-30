@@ -36,6 +36,7 @@ const tail_low = @import("tail_low.zig");
 const turn = @import("../turn.zig");
 const ui = @import("../ui.zig");
 const pathfinding = @import("../pathfinding.zig");
+const unit = @import("../unit.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -3380,7 +3381,7 @@ pub fn func_08068A64() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_08025194, 0x08068A95)) return;
+            if (!abi.call(unit.armyHasHq, 0x08068A95)) return;
             continue :blk 7;
         },
         6 => {

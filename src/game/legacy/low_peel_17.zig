@@ -1089,7 +1089,7 @@ pub fn func_08061AB0() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             abi.write32(rt.r[13] +% 0x24, rt.r[3]);
-            if (!abi.call(low_peel_4.func_08025484, 0x08061C6D)) return;
+            if (!abi.call(unit.isUnitAlliedWithTileOwner, 0x08061C6D)) return;
             continue :blk 33;
         },
         33 => {
@@ -1934,7 +1934,7 @@ pub fn func_080625FC() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.r[14] = 0x08062671;
-            rt.g_ret = 0; low_peel_4.func_08025484();
+            rt.g_ret = 0; unit.isUnitAlliedWithTileOwner();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08062671)) return;
             continue :blk 7;
@@ -2242,7 +2242,7 @@ pub fn func_080626E0() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[1], true);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             rt.r[14] = 0x08062789;
-            rt.g_ret = 0; low_peel_4.func_08025484();
+            rt.g_ret = 0; unit.isUnitAlliedWithTileOwner();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x08062789)) return;
             continue :blk 9;
@@ -3295,7 +3295,7 @@ pub fn func_0806339C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
             abi.write32(rt.r[13] +% 0x18, rt.r[3]);
-            if (!abi.call(low_peel_4.func_080253D4, 0x08063487)) return;
+            if (!abi.call(unit.areArmiesHostile, 0x08063487)) return;
             continue :blk 25;
         },
         25 => {
@@ -3759,7 +3759,7 @@ pub fn func_0806354C() callconv(.c) void {
             rt.r[0] = rt.r[10];
             abi.write32(rt.r[13] +% 0x14, rt.r[3]);
             rt.r[14] = 0x08063631;
-            rt.g_ret = 0; low_peel_4.func_080253D4();
+            rt.g_ret = 0; unit.areArmiesHostile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08063631)) return;
             continue :blk 35;
@@ -4099,7 +4099,7 @@ pub fn func_080636B4() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
             abi.write32(rt.r[13] +% 0x1C, rt.r[3]);
-            if (!abi.call(low_peel_4.func_080253D4, 0x080637C7)) return;
+            if (!abi.call(unit.areArmiesHostile, 0x080637C7)) return;
             continue :blk 29;
         },
         29 => {
@@ -4671,7 +4671,7 @@ pub fn func_080644D8() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.r[14] = 0x08064579;
-            rt.g_ret = 0; low_peel_4.func_0802544C();
+            rt.g_ret = 0; unit.areUnitsSameTeam();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x08064579)) return;
             continue :blk 40;
@@ -6571,7 +6571,7 @@ pub fn func_080651AC() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 14);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[14] = 0x08065281;
-            rt.g_ret = 0; low_peel_4.func_0802544C();
+            rt.g_ret = 0; unit.areUnitsSameTeam();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08065281)) return;
             continue :blk 23;
@@ -7148,7 +7148,7 @@ pub fn func_080656FC() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             abi.write32(rt.r[13] +% 0x4, rt.r[3]);
             rt.r[14] = 0x080657A3;
-            rt.g_ret = 0; low_peel_4.func_08025484();
+            rt.g_ret = 0; unit.isUnitAlliedWithTileOwner();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080657A3)) return;
             continue :blk 23;
@@ -8377,7 +8377,7 @@ pub fn func_08065E38() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
             rt.r[14] = 0x08065E61;
-            rt.g_ret = 0; low_peel_4.func_08025194();
+            rt.g_ret = 0; unit.armyHasHq();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08065E61)) return;
             continue :blk 6;
@@ -13201,7 +13201,7 @@ pub fn func_080685D0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[6] +% rt.r[1]));
             rt.r[1] = abi.read8(rt.r[3] +% 0x0);
-            if (!abi.call(low_peel_4.func_08025484, 0x08068641)) return;
+            if (!abi.call(unit.isUnitAlliedWithTileOwner, 0x08068641)) return;
             continue :blk 8;
         },
         6 => {
@@ -13272,7 +13272,7 @@ pub fn func_080685D0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[6] +% rt.r[1]));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_0802544C, 0x08068677)) return;
+            if (!abi.call(unit.areUnitsSameTeam, 0x08068677)) return;
             continue :blk 13;
         },
         12 => {
@@ -14643,7 +14643,7 @@ pub fn func_0806959C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[1], true);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.r[14] = 0x08069635;
-            rt.g_ret = 0; low_peel_4.func_08025484();
+            rt.g_ret = 0; unit.isUnitAlliedWithTileOwner();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x08069635)) return;
             continue :blk 23;

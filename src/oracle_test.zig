@@ -1243,3 +1243,360 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
     try std.testing.expectEqual(@as(u16, 3), types.UnitRecord.primaryAmmo(rt.bus_read16(u_ko +% 4)));
     try std.testing.expectEqual(@as(u16, 0xA800), rt.bus_read16(u_ko +% 4) & 0xF800);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 9D — Capture, Property Income & Repair/Resupply Execution
+// ---------------------------------------------------------------------------
+
+test "oracle 9D: capture/property income, HQ status, team alliances & repair/resupply" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 6);
+    const unit_list = ws +% 0x4800;
+    rt.bus_write32(types.addr.unit_list_ptr, unit_list);
+    const entity_tbl = ws +% 0x5200; // 5 slots * 0x68
+    rt.bus_write32(types.addr.entity_table_ptr, entity_tbl);
+
+    const writeUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, hp: u8, ammo: u8, fuel: u8, upper_flags: u16) u32 {
+            const p: u32 = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, 0);
+            rt.bus_write8(p +% 2, 1);
+            rt.bus_write8(p +% 3, 1);
+            const word: u16 = (@as(u16, hp & 0x7F)) | ((@as(u16, ammo & 0x0F)) << 7) | (upper_flags & 0xF800);
+            rt.bus_write16(p +% 4, word);
+            rt.bus_write8(p +% 6, fuel);
+            rt.bus_write8(p +% 7, 0);
+            rt.bus_write8(p +% 8, 0);
+            return p;
+        }
+    }.w;
+
+    const entityPtr = struct {
+        fn e(tbl: u32, slot: u32) u32 {
+            return tbl +% slot *% @as(u32, types.entity_stride);
+        }
+    }.e;
+
+    // 1. spendArmyFundsNative (0x08024128)
+    for ([_]struct { gold: u32, spent: u32, cost: u32 }{
+        .{ .gold = 10_000, .spent = 2_500, .cost = 3_000 },
+        .{ .gold = 25_000, .spent = 995_000, .cost = 10_000 }, // saturate total_spent at 999,999
+    }) |sc| {
+        const ea = entityPtr(entity_tbl, 1);
+        rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), sc.gold);
+        rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), sc.spent);
+        unit.spendArmyFundsNative(1, sc.cost);
+        const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+        const ns = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")));
+
+        rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), sc.gold);
+        rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), sc.spent);
+        _ = runInterp(0x08024128, .{ 1, sc.cost, 0, 0 });
+        const ig = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+        const is = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")));
+
+        try std.testing.expectEqual(ig, ng);
+        try std.testing.expectEqual(is, ns);
+    }
+
+    // 2. consumeUnitFuelNative (0x0802417C)
+    for ([_]u8{ 0x00, 0x80 }) |bit7| {
+        for ([_]u8{ 0, 5, 25, 70 }) |cur_fuel| {
+            for ([_]u8{ 0, 5, 12, 99 }) |amt| {
+                const u = writeUnit(unit_list, 1, 5, 100, 9, cur_fuel | bit7, 0);
+                unit.consumeUnitFuelNative(u, amt);
+                const nf = rt.bus_read8(u +% 6);
+
+                _ = writeUnit(unit_list, 1, 5, 100, 9, cur_fuel | bit7, 0);
+                _ = runInterp(0x0802417C, .{ u, amt, 0, 0 });
+                const inf = rt.bus_read8(u +% 6);
+                try std.testing.expectEqual(inf, nf);
+            }
+        }
+    }
+
+    // 3. armyHasHqNative (0x08025194)
+    for ([_]u8{ 0x00, 0x04, 0x7F, 0x80, 0xFF }) |hqx| {
+        const ea = entityPtr(entity_tbl, 2);
+        rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")), hqx);
+        const nh = @intFromBool(unit.armyHasHqNative(2));
+        const ih = runInterp(0x08025194, .{ 2, 0, 0, 0 });
+        try std.testing.expectEqual(ih, nh);
+    }
+
+    // 4. Team alliances: areArmiesHostile, isUnitAlliedWithActiveArmy, areUnitsSameTeam, isUnitAlliedWithTileOwner
+    const setupTeam = struct {
+        fn s(tbl: u32, slot: u32, team_id: u8, ally_mask: u8, team_bit: u8) void {
+            const ea = tbl +% slot *% @as(u32, types.entity_stride);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), team_id);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "ally_mask")), ally_mask);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), team_bit);
+        }
+    }.s;
+    setupTeam(entity_tbl, 1, 0, 0x05, 0x01); // Army 1 allied with Army 3 (team 0)
+    setupTeam(entity_tbl, 2, 1, 0x0A, 0x02); // Army 2 allied with Army 4 (team 1)
+    setupTeam(entity_tbl, 3, 0, 0x05, 0x04);
+    setupTeam(entity_tbl, 4, 1, 0x0A, 0x08);
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+
+    for ([_]u16{ 1, 2, 3, 4 }) |a| {
+        for ([_]u16{ 1, 2, 3, 4 }) |b| {
+            const n_h = @intFromBool(unit.areArmiesHostileNative(a, b));
+            const i_h = runInterp(0x080253D4, .{ a, b, 0, 0 });
+            try std.testing.expectEqual(i_h, n_h);
+        }
+    }
+
+    const sample_units = [_]i16{ 0, 1, 63, 64, 128, 192 };
+    for (sample_units) |ua| {
+        try std.testing.expectEqual(
+            runInterp(0x08025410, .{ @bitCast(@as(i32, ua)), 0, 0, 0 }),
+            @intFromBool(unit.isUnitAlliedWithActiveArmyNative(ua)),
+        );
+        for (sample_units) |ub| {
+            try std.testing.expectEqual(
+                runInterp(0x0802544C, .{ @bitCast(@as(i32, ua)), @bitCast(@as(i32, ub)), 0, 0 }),
+                @intFromBool(unit.areUnitsSameTeamNative(ua, ub)),
+            );
+        }
+        for ([_]u8{ 0, 1, 2, 3, 4 }) |owner| {
+            const tb: u8 = (owner << 5) | 0x06;
+            try std.testing.expectEqual(
+                runInterp(0x08025484, .{ @as(u16, @bitCast(ua)), tb, 0, 0 }),
+                @intFromBool(unit.isUnitAlliedWithTileOwnerNative(@bitCast(ua), tb)),
+            );
+        }
+    }
+
+    // 5. getPropertyIncomeValueNative (0x08025138)
+    for ([_]u32{ 1000, 2000 }) |fpp| {
+        rt.bus_write32(types.addr.battle_ui_state +% types.BattleUiState.funds_per_property_off, fpp);
+        var tid: u8 = 0;
+        while (tid <= 25) : (tid += 1) {
+            try std.testing.expectEqual(
+                runInterp(0x08025138, .{ tid, 0, 0, 0 }),
+                map.getPropertyIncomeValueNative(tid),
+            );
+        }
+    }
+
+    // 6. recountAllArmyPropertiesNative (0x080251BC)
+    rt.bus_write32(types.addr.battle_ui_state +% types.BattleUiState.funds_per_property_off, 1000);
+    const prop_layout = [_]struct { x: u32, y: u32, tile: u8 }{
+        .{ .x = 0, .y = 0, .tile = (1 << 5) | 8 },  // Army 1 HQ
+        .{ .x = 1, .y = 0, .tile = (1 << 5) | 6 },  // Army 1 City
+        .{ .x = 2, .y = 0, .tile = (1 << 5) | 10 }, // Army 1 Base
+        .{ .x = 3, .y = 0, .tile = (1 << 5) | 11 }, // Army 1 Airport
+        .{ .x = 4, .y = 0, .tile = (1 << 5) | 14 }, // Army 1 Port
+        .{ .x = 5, .y = 1, .tile = (2 << 5) | 6 },  // Army 2 City (no HQ -> bit7 set!)
+        .{ .x = 6, .y = 1, .tile = (2 << 5) | 10 }, // Army 2 Base
+        .{ .x = 7, .y = 2, .tile = (0 << 5) | 6 },  // Neutral City
+        .{ .x = 1, .y = 2, .tile = (1 << 5) | 4 },  // Owner 1 + non-property Woods
+    };
+    const clearAndSeedMap = struct {
+        fn c(map_ws: u32, props: []const @TypeOf(prop_layout[0])) void {
+            var y: u32 = 0;
+            while (y < 6) : (y += 1) {
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+                var x: u32 = 0;
+                while (x < 8) : (x += 1) {
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row) +% x), 0x01);
+                }
+            }
+            for (props) |p| {
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, p.y));
+                rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row) +% p.x), p.tile);
+            }
+        }
+    }.c;
+
+    var nat_ents: [5 * types.entity_stride]u8 = undefined;
+    var int_ents: [5 * types.entity_stride]u8 = undefined;
+
+    clearAndSeedMap(ws, &prop_layout);
+    map.recountAllArmyPropertiesNative();
+    readBytes(entity_tbl, &nat_ents);
+
+    clearAndSeedMap(ws, &prop_layout);
+    _ = runInterp(0x080251BC, .{ 0, 0, 0, 0 });
+    readBytes(entity_tbl, &int_ents);
+    try std.testing.expectEqualSlices(u8, &int_ents, &nat_ents);
+    try std.testing.expect(!unit.armyHasHqNative(2));
+    try std.testing.expect(unit.armyHasHqNative(1));
+
+    // 7. grantActiveArmyTurnIncomeNative (0x08025310)
+    for ([_]u8{ 0, 1 }) |co_en| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_en);
+        for ([_]u16{ 1, 2 }) |day| {
+            rt.bus_write16(types.addr.day_counter, day);
+            for ([_]struct { co_id: u8, init_gold: u32, daily_inc: u32 }{
+                .{ .co_id = 1, .init_gold = 5_000, .daily_inc = 7_000 },
+                .{ .co_id = 3, .init_gold = 995_000, .daily_inc = 10_000 }, // clamp near 999,999
+                .{ .co_id = 4, .init_gold = 0, .daily_inc = 3_000 },
+            }) |ic| {
+                _ = seedEntity(1, ic.co_id, 0, 0);
+                rt.bus_write16(types.addr.active_cursor_state, 1);
+                const e1 = entityPtr(entity_tbl, 1);
+                rt.bus_write32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "daily_income")), ic.daily_inc);
+
+                rt.bus_write32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")), ic.init_gold);
+                map.grantActiveArmyTurnIncomeNative();
+                const ng = rt.bus_read32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+                rt.bus_write32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")), ic.init_gold);
+                _ = runInterp(0x08025310, .{ 0, 0, 0, 0 });
+                const ig = rt.bus_read32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+                try std.testing.expectEqual(ig, ng);
+            }
+        }
+    }
+
+    // 8. resupplyUnitAmmoNative (0x08029C1C)
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    for ([_]u8{ 0, 1 }) |paid| {
+        for ([_]u32{ 0, 50, 50_000 }) |gold| {
+            for ([_]u8{ 0, 45, 100 }) |hp| {
+                for ([_]u8{ 0, 3, 8 }) |cur_ammo| {
+                    const ea = entityPtr(entity_tbl, 1);
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
+                    const u = writeUnit(unit_list, 1, 3, hp, cur_ammo, 20, 0xA800); // MdTank max_ammo=8
+                    const nc = unit.resupplyUnitAmmoNative(u, paid);
+                    const nw = rt.bus_read16(u +% 4);
+                    const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+                    const ns = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")));
+
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
+                    _ = writeUnit(unit_list, 1, 3, hp, cur_ammo, 20, 0xA800);
+                    const ic = runInterp(0x08029C1C, .{ u, paid, 0, 0 });
+                    const iw = rt.bus_read16(u +% 4);
+                    const ig = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+                    const is = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")));
+
+                    try std.testing.expectEqual(ic, nc);
+                    try std.testing.expectEqual(iw, nw);
+                    try std.testing.expectEqual(ig, ng);
+                    try std.testing.expectEqual(is, ns);
+                }
+            }
+        }
+    }
+
+    // 9. resupplyUnitFuelNative (0x08029CEC)
+    for ([_]u8{ 0, 1 }) |paid| {
+        for ([_]u32{ 0, 15, 5_000 }) |gold| {
+            for ([_]u8{ 0, 55, 100 }) |hp| {
+                for ([_]u8{ 45, 50 }) |cur_fuel| {
+                    const ea = entityPtr(entity_tbl, 1);
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
+                    const u = writeUnit(unit_list, 1, 3, hp, 8, cur_fuel | 0x80, 0); // MdTank max_fuel=50
+                    const nc = unit.resupplyUnitFuelNative(u, paid);
+                    const nf = rt.bus_read8(u +% 6);
+                    const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
+                    rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
+                    _ = writeUnit(unit_list, 1, 3, hp, 8, cur_fuel | 0x80, 0);
+                    const ic = runInterp(0x08029CEC, .{ u, paid, 0, 0 });
+                    const inf = rt.bus_read8(u +% 6);
+                    const ig = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+                    try std.testing.expectEqual(ic, nc);
+                    try std.testing.expectEqual(inf, nf);
+                    try std.testing.expectEqual(ig, ng);
+                }
+            }
+        }
+    }
+
+    // 10. repairUnitHpNative (0x08029D9C)
+    for ([_]u8{ 0, 1 }) |co_en| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_en);
+        for ([_]u8{ 1, 4, 6 }) |co_id| { // Andy(100%), Kanbei(120%), etc.
+            _ = seedEntity(1, co_id, 0, 0);
+            for ([_]u8{ 0, 1 }) |paid| {
+                for ([_]u32{ 0, 1000, 50_000 }) |gold| {
+                    for ([_]u16{ 0, 1, 2 }) |steps| {
+                        for ([_]u8{ 0, 63, 85, 95, 100 }) |hp| {
+                            const ea = entityPtr(entity_tbl, 1);
+                            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
+                            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
+                            const u = writeUnit(unit_list, 1, 5, hp, 9, 40, 0x0080); // Tank
+                            const nc = unit.repairUnitHpNative(u, steps, paid);
+                            const nw = rt.bus_read8(u +% 4);
+                            const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+                            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
+                            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
+                            _ = writeUnit(unit_list, 1, 5, hp, 9, 40, 0x0080);
+                            const ic = runInterp(0x08029D9C, .{ u, steps, paid, 0 });
+                            const iw = rt.bus_read8(u +% 4);
+                            const ig = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+                            try std.testing.expectEqual(ic, nc);
+                            try std.testing.expectEqual(iw, nw);
+                            try std.testing.expectEqual(ig, ng);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 11. resupplyTransportCargoNative (0x0802A7A4)
+    const setupCargo = struct {
+        fn sc(base: u32, t_type: u8, c0: u8, c1: u8) u32 {
+            const tr: u32 = base +% 10 *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(tr, t_type);
+            rt.bus_write8(tr +% 7, c0);
+            rt.bus_write8(tr +% 8, c1);
+            if (c0 != 0) {
+                const cu0: u32 = base +% @as(u32, c0) *% @as(u32, types.unit_record_stride);
+                rt.bus_write8(cu0, 2); // Mech
+                rt.bus_write16(cu0 +% 4, 80 | (1 << 7));
+                rt.bus_write8(cu0 +% 6, 40);
+            }
+            if (c1 != 0) {
+                const cu1: u32 = base +% @as(u32, c1) *% @as(u32, types.unit_record_stride);
+                rt.bus_write8(cu1, 3); // MdTank
+                rt.bus_write16(cu1 +% 4, 55 | (4 << 7));
+                rt.bus_write8(cu1 +% 6, 30);
+            }
+            return tr;
+        }
+    }.sc;
+
+    for ([_]struct { t_type: u8, c0: u8, c1: u8 }{
+        .{ .t_type = 5, .c0 = 0, .c1 = 0 },   // Tank cap 0
+        .{ .t_type = 7, .c0 = 0, .c1 = 0 },   // APC empty
+        .{ .t_type = 7, .c0 = 1, .c1 = 0 },   // APC cap 1 w/ Mech
+        .{ .t_type = 23, .c0 = 1, .c1 = 0 },  // Lander cap 2 w/ 1 slot
+        .{ .t_type = 23, .c0 = 1, .c1 = 2 },  // Lander cap 2 w/ 2 slots
+        .{ .t_type = 22, .c0 = 1, .c1 = 2 },  // Cruiser cap 2 w/ 2 slots
+    }) |tc| {
+        const u1_addr = unit_list +% 1 *% @as(u32, types.unit_record_stride);
+        const u2_addr = unit_list +% 2 *% @as(u32, types.unit_record_stride);
+        var nat_c1: [types.unit_record_stride]u8 = undefined;
+        var nat_c2: [types.unit_record_stride]u8 = undefined;
+        var int_c1: [types.unit_record_stride]u8 = undefined;
+        var int_c2: [types.unit_record_stride]u8 = undefined;
+
+        const tr_n = setupCargo(unit_list, tc.t_type, tc.c0, tc.c1);
+        const nc = unit.resupplyTransportCargoNative(tr_n);
+        readBytes(u1_addr, &nat_c1);
+        readBytes(u2_addr, &nat_c2);
+
+        const tr_i = setupCargo(unit_list, tc.t_type, tc.c0, tc.c1);
+        const ic = runInterp(0x0802A7A4, .{ tr_i, 0, 0, 0 });
+        readBytes(u1_addr, &int_c1);
+        readBytes(u2_addr, &int_c2);
+
+        try std.testing.expectEqual(ic, nc);
+        try std.testing.expectEqualSlices(u8, &int_c1, &nat_c1);
+        try std.testing.expectEqualSlices(u8, &int_c2, &nat_c2);
+    }
+}

@@ -19496,7 +19496,7 @@ pub fn func_0805F7E0() callconv(.c) void {
             rt.r[0] = abi.read32(0x0805F8A8);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_0802544C, 0x0805F849)) return;
+            if (!abi.call(unit.areUnitsSameTeam, 0x0805F849)) return;
             continue :blk 12;
         },
         12 => {
@@ -19778,7 +19778,7 @@ pub fn func_0805F7F4() callconv(.c) void {
             rt.r[0] = abi.read32(0x0805F8A8);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_0802544C, 0x0805F849)) return;
+            if (!abi.call(unit.areUnitsSameTeam, 0x0805F849)) return;
             continue :blk 11;
         },
         11 => {
@@ -20076,7 +20076,7 @@ pub fn func_0805F948() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.r[14] = 0x0805F9CB;
-            rt.g_ret = 0; low_peel_4.func_08025484();
+            rt.g_ret = 0; unit.isUnitAlliedWithTileOwner();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x0805F9CB)) return;
             continue :blk 13;
@@ -29282,7 +29282,7 @@ pub fn func_08060858() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.r[14] = 0x080608CF;
-            rt.g_ret = 0; low_peel_4.func_08025484();
+            rt.g_ret = 0; unit.isUnitAlliedWithTileOwner();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080608CF)) return;
             continue :blk 10;

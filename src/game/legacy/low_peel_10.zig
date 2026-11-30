@@ -21391,7 +21391,7 @@ pub fn func_0801C264() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[0] = rt.r[12];
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(low_peel_15.func_08029D9C, 0x0801C327)) return;
+            if (!abi.call(unit.repairUnitHp, 0x0801C327)) return;
             continue :blk 7;
         },
         7 => {

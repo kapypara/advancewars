@@ -25531,7 +25531,7 @@ pub fn func_0801E4A0() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x18, rt.r[3]);
-            if (!abi.call(low_peel_4.func_0802544C, 0x0801E557)) return;
+            if (!abi.call(unit.areUnitsSameTeam, 0x0801E557)) return;
             continue :blk 16;
         },
         16 => {

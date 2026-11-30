@@ -3815,7 +3815,7 @@ pub fn func_0804521C() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_4.func_08025138, 0x08045273)) return;
+            if (!abi.call(map.getPropertyIncomeValue, 0x08045273)) return;
             continue :blk 3;
         },
         3 => {
@@ -21052,7 +21052,7 @@ pub fn func_0805F5BC() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.write32(rt.r[13] +% 0x4, rt.r[3]);
-            if (!abi.call(low_peel_4.func_08025484, 0x0805F633)) return;
+            if (!abi.call(unit.isUnitAlliedWithTileOwner, 0x0805F633)) return;
             continue :blk 9;
         },
         9 => {
@@ -22169,7 +22169,7 @@ pub fn func_0805FF00() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x0805FF29;
-            rt.g_ret = 0; low_peel_4.func_08025194();
+            rt.g_ret = 0; unit.armyHasHq();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x0805FF29)) return;
             continue :blk 4;

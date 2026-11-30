@@ -5665,7 +5665,7 @@ pub fn func_08045670() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[1] +% 0x8);
             rt.r[0] = abi.read32(0x080458D8);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_4.func_08025138, 0x0804578D)) return;
+            if (!abi.call(map.getPropertyIncomeValue, 0x0804578D)) return;
             continue :blk 20;
         },
         20 => {
