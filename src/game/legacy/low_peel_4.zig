@@ -157,43 +157,6 @@ pub fn func_08024B50() callconv(.c) void {
     }
 }
 
-pub fn func_08024B88() callconv(.c) void {
-    if (!abi.enter(0x08024B88)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(17);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 24);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            rt.r[1] = abi.read32(0x08024BAC);
-            rt.r[2] = abi.read32(rt.r[1] +% 0x0);
-            abi.setRegNz(&rt.r[1], 0x68);
-            abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
-            rt.cpuAdd(&rt.r[1], rt.r[0], rt.r[2], true);
-            rt.r[2] = abi.read16(rt.r[1] +% 0x16);
-            rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
-            abi.write16(rt.r[1] +% 0x16, @truncate(rt.r[2]));
-            abi.setRegNz(&rt.r[0], rt.r[2] << 16);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            rt.r[3] = abi.read16(rt.r[1] +% 0x18);
-            rt.cpuSub(null, rt.r[0], rt.r[3], true);
-            if ((!rt.CPU_C or rt.CPU_Z)) {
-                continue :blk 2;
-            }
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(3);
-            abi.write16(rt.r[1] +% 0x18, @truncate(rt.r[2]));
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(3);
-            rt.recompReturn(rt.r[14]); return;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_08024BB0() callconv(.c) void {
     if (!abi.enter(0x08024BB0)) return;
     blk: switch (@as(u32, 0)) {

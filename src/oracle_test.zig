@@ -885,3 +885,361 @@ test "oracle 9B: BFS node enqueue, diamond fills, frontier dilation & unit attac
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 9C — Full Combat Damage Formula, Luck & Outcome Lifting
+// ---------------------------------------------------------------------------
+
+test "oracle 9C: full combat damage formula, luck, simulation, counterattack & outcome" {
+    resetWram();
+
+    const ws = seedMapDimensions(10, 10);
+    const unit_list = ws +% 0x4800; // EWRAM backing unit list
+    rt.bus_write32(types.addr.unit_list_ptr, unit_list);
+    const entity_tbl = ws +% 0x5200; // 4 armies * 0x68
+    rt.bus_write32(types.addr.entity_table_ptr, entity_tbl);
+
+    const atk_ctx = types.addr.battle_ctx_attacker;
+    const def_ctx = types.addr.battle_ctx_defender;
+
+    const writeUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, status: u8, x: u8, y: u8, hp: u8, ammo: u8, fuel: u8, upper_flags: u16) u32 {
+            const p: u32 = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, status);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            const word: u16 = (@as(u16, hp & 0x7F)) | ((@as(u16, ammo & 0x0F)) << 7) | (upper_flags & 0xF800);
+            rt.bus_write16(p +% 4, word);
+            rt.bus_write8(p +% 6, fuel);
+            return p;
+        }
+    }.w;
+
+    const setTerrain = struct {
+        fn s(map_ws: u32, x: u32, y: u32, tid: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row) +% x), tid);
+        }
+    }.s;
+
+    // 1. initBattleSideCtx (0x08022B6C) across Plains/Mountain/Woods/City/HQ/Sea, ground+air, CO power off/on
+    _ = seedEntity(1, 0, 0, 0);
+    _ = seedEntity(2, 1, 1, 0);
+    const terrains = [_]u8{ 0x01, 0x03, 0x04, 0x06, 0x08, 0x0F };
+    for (terrains, 0..) |tid, ti| {
+        const tx: u8 = @intCast(ti + 1);
+        setTerrain(ws, tx, 2, tid);
+        for ([_]u8{ 1, 16 }) |utype| { // Infantry (ground), Fighter (air)
+            for ([_]u8{ 0, 1 }) |power| {
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+                _ = seedEntity(1, 4, power, 0); // Kanbei (defense stars/boost checks)
+                _ = writeUnit(unit_list, 3, utype, 0, tx, 2, 85, 7, 40, 0);
+
+                var nat_ctx: [0x1A]u8 = undefined;
+                var int_ctx: [0x1A]u8 = undefined;
+                @memset(&nat_ctx, 0x5A);
+                writeBytes(atk_ctx, &nat_ctx);
+                battle.initBattleSideCtxNative(atk_ctx, 3);
+                readBytes(atk_ctx, &nat_ctx);
+
+                @memset(&int_ctx, 0x5A);
+                writeBytes(atk_ctx, &int_ctx);
+                _ = runInterp(0x08022B6C, .{ atk_ctx, 3, 0, 0 });
+                readBytes(atk_ctx, &int_ctx);
+                try std.testing.expectEqualSlices(u8, &int_ctx, &nat_ctx);
+            }
+        }
+    }
+
+    // 2. computeWeaponBaseDamage (0x08022BFC)
+    const runWeaponCmp = struct {
+        fn cmp(
+            a_ctx: u32,
+            d_ctx: u32,
+            a_uptr: u32,
+            d_uptr: u32,
+            dist: i16,
+            is_atk: u8,
+            init_ammo: u16,
+        ) !void {
+            const seed = struct {
+                fn f(ac: u32, dc: u32, au: u32, du: u32, am: u16) void {
+                    var zeros: [0x1A]u8 = @splat(0);
+                    writeBytes(ac, &zeros);
+                    writeBytes(dc, &zeros);
+                    rt.bus_write32(ac, au);
+                    rt.bus_write32(dc, du);
+                    rt.bus_write16(ac +% 0x0A, am);
+                }
+            }.f;
+
+            var nat: [0x1A]u8 = undefined;
+            var int: [0x1A]u8 = undefined;
+            seed(a_ctx, d_ctx, a_uptr, d_uptr, init_ammo);
+            battle.computeWeaponBaseDamageNative(a_ctx, d_ctx, dist, is_atk);
+            readBytes(a_ctx, &nat);
+
+            seed(a_ctx, d_ctx, a_uptr, d_uptr, init_ammo);
+            _ = runInterp(0x08022BFC, .{
+                a_ctx,
+                d_ctx,
+                @bitCast(@as(i32, dist)),
+                is_atk,
+            });
+            readBytes(a_ctx, &int);
+            try std.testing.expectEqualSlices(u8, &int, &nat);
+        }
+    }.cmp;
+
+    // Dist=1 primary/secondary, out-of-ammo fallback, indirect is_attacker=0/1, Grit range bonus, submerged sub, all 12 COs x power x co_enabled
+    for ([_]u8{ 0, 1 }) |co_en| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_en);
+        var co_id: u8 = 0;
+        while (co_id <= 11) : (co_id += 1) {
+            for ([_]u8{ 0, 1 }) |pwr| {
+                _ = seedEntity(1, co_id, pwr, 0);
+                _ = seedEntity(2, (co_id + 3) % 12, pwr ^ 1, 0);
+
+                // Direct: MdTank(3) w/ ammo vs Tank(5), Inf(1) vs Inf(1), Recon(6) vs B-Copter(19)
+                const u_a1 = writeUnit(unit_list, 1, 3, 0, 1, 1, 100, 5, 50, 0);
+                const u_d1 = writeUnit(unit_list, 65, 5, 0, 2, 1, 100, 9, 50, 0);
+                try runWeaponCmp(atk_ctx, def_ctx, u_a1, u_d1, 1, 1, 5);
+                try runWeaponCmp(atk_ctx, def_ctx, u_a1, u_d1, 1, 0, 5);
+
+                // Out-of-ammo MdTank falls back to secondary weapon; Fighter(16) out of ammo has 0 secondary
+                const u_noammo = writeUnit(unit_list, 2, 3, 0, 1, 1, 100, 0, 50, 0);
+                try runWeaponCmp(atk_ctx, def_ctx, u_noammo, u_d1, 1, 1, 0);
+                const u_ftr_noammo = writeUnit(unit_list, 4, 16, 0, 1, 1, 100, 0, 50, 0);
+                const u_btr = writeUnit(unit_list, 66, 17, 0, 2, 1, 100, 9, 50, 0);
+                try runWeaponCmp(atk_ctx, def_ctx, u_ftr_noammo, u_btr, 1, 1, 0);
+
+                // Submerged Submarine target (status=0x20): Cruiser(22), Submarine(24), Tank(5)
+                const u_sub = writeUnit(unit_list, 67, 24, types.UnitRecord.status_submerged_mask, 2, 1, 100, 6, 40, 0);
+                const u_cruiser = writeUnit(unit_list, 5, 22, 0, 1, 1, 100, 9, 50, 0);
+                const u_sub_atk = writeUnit(unit_list, 6, 24, 0, 1, 1, 100, 6, 40, 0);
+                try runWeaponCmp(atk_ctx, def_ctx, u_cruiser, u_sub, 1, 1, 9);
+                try runWeaponCmp(atk_ctx, def_ctx, u_sub_atk, u_sub, 1, 1, 6);
+                try runWeaponCmp(atk_ctx, def_ctx, u_d1, u_sub, 1, 0, 9);
+
+                // Indirect Artillery(10, rng 2-3), Rockets(11, rng 3-5), Battleship(21, rng 2-6)
+                const u_art = writeUnit(unit_list, 7, 10, 0, 1, 1, 100, 9, 50, 0);
+                const u_rkt = writeUnit(unit_list, 8, 11, 0, 1, 1, 100, 6, 50, 0);
+                const u_bs = writeUnit(unit_list, 9, 21, 0, 1, 1, 100, 9, 50, 0);
+                for ([_]i16{ 1, 2, 3, 5, 6, 7 }) |dist| {
+                    try runWeaponCmp(atk_ctx, def_ctx, u_art, u_d1, dist, 1, 9);
+                    try runWeaponCmp(atk_ctx, def_ctx, u_art, u_d1, dist, 0, 9);
+                    try runWeaponCmp(atk_ctx, def_ctx, u_rkt, u_d1, dist, 1, 6);
+                    try runWeaponCmp(atk_ctx, def_ctx, u_bs, u_d1, dist, 1, 9);
+                }
+            }
+        }
+    }
+
+    // 3. computeSidePowerAndLuck (0x080232C8)
+    for ([_]u8{ 0, 1 }) |co_en| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_en);
+        for ([_]u8{ 0, 1 }) |fixed_luck| {
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fixed_luck_off, fixed_luck);
+            for ([_]struct { co_id: u8, pwr: u8 }{
+                .{ .co_id = 0, .pwr = 0 }, // Nell
+                .{ .co_id = 0, .pwr = 1 }, // Nell COP (+50 luck!)
+                .{ .co_id = 1, .pwr = 0 }, // Andy
+                .{ .co_id = 7, .pwr = 0 }, // Sonja (+15/-15 luck -> clamp to 0 test)
+            }) |co_case| {
+                _ = seedEntity(1, co_case.co_id, co_case.pwr, 0);
+                for ([_]u8{ 0, 1, 10, 11, 55, 91, 100 }) |hp| {
+                    for ([_]i16{ 0, 5, 55, 120 }) |cpow| {
+                        const u_p = writeUnit(unit_list, 1, 5, 0, 2, 2, hp, 9, 50, 0);
+                        const seed_ctx = struct {
+                            fn f(ctx: u32, u: u32, c: i16) void {
+                                var init_bytes: [0x1A]u8 = @splat(0);
+                                init_bytes[0x16] = 0x77; // verify max_attack_power untouched when atk==0
+                                init_bytes[0x17] = 0x33;
+                                writeBytes(ctx, &init_bytes);
+                                rt.bus_write32(ctx, u);
+                                rt.bus_write16(ctx +% 0x06, 20);
+                                rt.bus_write16(ctx +% 0x10, @bitCast(c));
+                            }
+                        }.f;
+
+                        var nat: [0x1A]u8 = undefined;
+                        var int: [0x1A]u8 = undefined;
+
+                        rt.bus_write32(types.addr.rng_seed, 0x1234_5678);
+                        seed_ctx(atk_ctx, u_p, cpow);
+                        battle.computeSidePowerAndLuckNative(atk_ctx);
+                        readBytes(atk_ctx, &nat);
+                        const nat_rng = rt.bus_read32(types.addr.rng_seed);
+
+                        rt.bus_write32(types.addr.rng_seed, 0x1234_5678);
+                        seed_ctx(atk_ctx, u_p, cpow);
+                        _ = runInterp(0x080232C8, .{ atk_ctx, 0, 0, 0 });
+                        readBytes(atk_ctx, &int);
+                        const int_rng = rt.bus_read32(types.addr.rng_seed);
+
+                        try std.testing.expectEqualSlices(u8, &int, &nat);
+                        try std.testing.expectEqual(int_rng, nat_rng);
+                    }
+                }
+            }
+        }
+    }
+
+    // 4. simulateCombat (0x08023550): direct battle, indirect battle, mutual KO clamping
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fixed_luck_off, 0);
+    _ = seedEntity(1, 0, 1, 0);
+    _ = seedEntity(2, 4, 0, 0);
+    setTerrain(ws, 3, 4, 0x04); // Woods
+    setTerrain(ws, 4, 4, 0x03); // Mountain
+    setTerrain(ws, 6, 4, 0x06); // City
+    const pos_ptr = ws +% 0x5600;
+    rt.bus_write16(pos_ptr, 3);
+    rt.bus_write16(pos_ptr +% 2, 4);
+
+    const sim_cases = [_]struct {
+        a_type: u8,
+        a_x: u8,
+        a_y: u8,
+        a_hp: u8,
+        a_ammo: u8,
+        d_type: u8,
+        d_x: u8,
+        d_y: u8,
+        d_hp: u8,
+        d_ammo: u8,
+    }{
+        .{ .a_type = 5, .a_x = 1, .a_y = 1, .a_hp = 100, .a_ammo = 9, .d_type = 1, .d_x = 4, .d_y = 4, .d_hp = 80, .d_ammo = 0 }, // direct survival + counter
+        .{ .a_type = 3, .a_x = 1, .a_y = 1, .a_hp = 100, .a_ammo = 8, .d_type = 1, .d_x = 4, .d_y = 4, .d_hp = 20, .d_ammo = 0 }, // defender KO
+        .{ .a_type = 10, .a_x = 1, .a_y = 1, .a_hp = 90, .a_ammo = 9, .d_type = 5, .d_x = 6, .d_y = 4, .d_hp = 100, .d_ammo = 9 }, // indirect (no counter)
+        .{ .a_type = 1, .a_x = 1, .a_y = 1, .a_hp = 1, .a_ammo = 0, .d_type = 3, .d_x = 4, .d_y = 4, .d_hp = 1, .d_ammo = 8 }, // near-KO edge
+    };
+
+    for (sim_cases) |sc| {
+        const seed_sim = struct {
+            fn f(base: u32, c: @TypeOf(sc), rng: u32) struct { a: u32, d: u32 } {
+                rt.bus_write32(types.addr.rng_seed, rng);
+                const a: u32 = base +% 2 *% @as(u32, types.unit_record_stride);
+                const d: u32 = base +% 65 *% @as(u32, types.unit_record_stride);
+                rt.bus_write8(a, c.a_type);
+                rt.bus_write8(a +% 1, 0);
+                rt.bus_write8(a +% 2, c.a_x);
+                rt.bus_write8(a +% 3, c.a_y);
+                rt.bus_write16(a +% 4, (@as(u16, c.a_hp & 0x7F)) | (@as(u16, c.a_ammo & 0x0F) << 7));
+                rt.bus_write8(d, c.d_type);
+                rt.bus_write8(d +% 1, 0);
+                rt.bus_write8(d +% 2, c.d_x);
+                rt.bus_write8(d +% 3, c.d_y);
+                rt.bus_write16(d +% 4, (@as(u16, c.d_hp & 0x7F)) | (@as(u16, c.d_ammo & 0x0F) << 7));
+                return .{ .a = a, .d = d };
+            }
+        }.f;
+
+        var nat_a: [0x1A]u8 = undefined;
+        var nat_d: [0x1A]u8 = undefined;
+        var int_a: [0x1A]u8 = undefined;
+        var int_d: [0x1A]u8 = undefined;
+
+        const pt_n = seed_sim(unit_list, sc, 0x00AB_CDEF);
+        battle.simulateCombatNative(2, 65, pos_ptr);
+        readBytes(atk_ctx, &nat_a);
+        readBytes(def_ctx, &nat_d);
+        const nat_rng = rt.bus_read32(types.addr.rng_seed);
+        const nat_ax = rt.bus_read8(pt_n.a +% 2);
+        const nat_ay = rt.bus_read8(pt_n.a +% 3);
+
+        const pt_i = seed_sim(unit_list, sc, 0x00AB_CDEF);
+        _ = runInterp(0x08023550, .{ 2, 65, pos_ptr, 0 });
+        readBytes(atk_ctx, &int_a);
+        readBytes(def_ctx, &int_d);
+        const int_rng = rt.bus_read32(types.addr.rng_seed);
+        const int_ax = rt.bus_read8(pt_i.a +% 2);
+        const int_ay = rt.bus_read8(pt_i.a +% 3);
+
+        try std.testing.expectEqualSlices(u8, &int_a, &nat_a);
+        try std.testing.expectEqualSlices(u8, &int_d, &nat_d);
+        try std.testing.expectEqual(int_rng, nat_rng);
+        try std.testing.expectEqual(sc.a_x, nat_ax);
+        try std.testing.expectEqual(sc.a_y, nat_ay);
+        try std.testing.expectEqual(int_ax, nat_ax);
+        try std.testing.expectEqual(int_ay, nat_ay);
+    }
+
+    // 5. updateCombatUnitBit7 (0x0802365C)
+    for ([_]u8{ 0x00, 0x80, 0x55, 0xD5 }) |fuel_a| {
+        for ([_]u8{ 0x00, 0x80, 0x2A, 0xAA }) |fuel_b| {
+            for ([_]i16{ 0, 35, 100 }) |rem_a| {
+                for ([_]i16{ 0, 11, 80 }) |rem_b| {
+                    const ua = writeUnit(unit_list, 1, 5, 0, 1, 1, 95, 9, fuel_a, 0);
+                    const ub = writeUnit(unit_list, 65, 5, 0, 2, 1, 85, 9, fuel_b, 0);
+                    rt.bus_write32(atk_ctx, ua);
+                    rt.bus_write32(def_ctx, ub);
+                    rt.bus_write16(atk_ctx +% 0x08, @bitCast(rem_a));
+                    rt.bus_write16(def_ctx +% 0x08, @bitCast(rem_b));
+                    battle.updateCombatUnitBit7Native(atk_ctx, def_ctx);
+                    const n_fa = rt.bus_read8(ua +% 6);
+                    const n_fb = rt.bus_read8(ub +% 6);
+
+                    _ = writeUnit(unit_list, 1, 5, 0, 1, 1, 95, 9, fuel_a, 0);
+                    _ = writeUnit(unit_list, 65, 5, 0, 2, 1, 85, 9, fuel_b, 0);
+                    _ = runInterp(0x0802365C, .{ atk_ctx, def_ctx, 0, 0 });
+                    const i_fa = rt.bus_read8(ua +% 6);
+                    const i_fb = rt.bus_read8(ub +% 6);
+
+                    try std.testing.expectEqual(i_fa, n_fa);
+                    try std.testing.expectEqual(i_fb, n_fb);
+                }
+            }
+        }
+    }
+
+    // 6. recordArmyCombatKill (0x08024B88)
+    for ([_]struct { init_k: u16, init_m: u16 }{
+        .{ .init_k = 0, .init_m = 5 },
+        .{ .init_k = 5, .init_m = 5 },
+        .{ .init_k = 2, .init_m = 0 },
+    }) |kc| {
+        const ea: u32 = entity_tbl +% 1 *% @as(u32, types.entity_stride);
+        rt.bus_write16(ea +% @as(u32, @offsetOf(types.UnitEntity, "kill_count")), kc.init_k);
+        rt.bus_write16(ea +% @as(u32, @offsetOf(types.UnitEntity, "max_kill_count")), kc.init_m);
+        battle.recordArmyCombatKillNative(1);
+        const nk = rt.bus_read16(ea +% @as(u32, @offsetOf(types.UnitEntity, "kill_count")));
+        const nm = rt.bus_read16(ea +% @as(u32, @offsetOf(types.UnitEntity, "max_kill_count")));
+
+        rt.bus_write16(ea +% @as(u32, @offsetOf(types.UnitEntity, "kill_count")), kc.init_k);
+        rt.bus_write16(ea +% @as(u32, @offsetOf(types.UnitEntity, "max_kill_count")), kc.init_m);
+        _ = runInterp(0x08024B88, .{ 1, 0, 0, 0 });
+        const ik = rt.bus_read16(ea +% @as(u32, @offsetOf(types.UnitEntity, "kill_count")));
+        const im = rt.bus_read16(ea +% @as(u32, @offsetOf(types.UnitEntity, "max_kill_count")));
+
+        try std.testing.expectEqual(ik, nk);
+        try std.testing.expectEqual(im, nm);
+    }
+
+    // 7. applyCombatHpAmmoNative (0x08023734) for surviving units + remaining_hp==0 check
+    for ([_]u16{ 0x0000, 0x0080, 0xA880, 0xF800 }) |preserve_flags| {
+        const u_surv = writeUnit(unit_list, 1, 3, 0, 2, 2, 100, 9, 40, preserve_flags);
+        rt.bus_write32(atk_ctx, u_surv);
+        rt.bus_write16(atk_ctx +% 0x08, 43);
+        rt.bus_write16(atk_ctx +% 0x0A, 4);
+        const dead_surv = battle.applyCombatHpAmmoNative(atk_ctx);
+        const n_word = rt.bus_read16(u_surv +% 4);
+        try std.testing.expect(!dead_surv);
+
+        _ = writeUnit(unit_list, 1, 3, 0, 2, 2, 100, 9, 40, preserve_flags);
+        _ = runInterp(0x08023734, .{ atk_ctx, 0, 0, 0 });
+        const i_word = rt.bus_read16(u_surv +% 4);
+        try std.testing.expectEqual(i_word, n_word);
+    }
+
+    const u_ko = writeUnit(unit_list, 1, 3, 0, 2, 2, 50, 5, 40, 0xA800);
+    rt.bus_write32(atk_ctx, u_ko);
+    rt.bus_write16(atk_ctx +% 0x08, 0);
+    rt.bus_write16(atk_ctx +% 0x0A, 3);
+    const dead_ko = battle.applyCombatHpAmmoNative(atk_ctx);
+    try std.testing.expect(dead_ko);
+    try std.testing.expectEqual(@as(u8, 0), rt.bus_read8(u_ko +% 4) & 0x7F);
+    try std.testing.expectEqual(@as(u16, 3), types.UnitRecord.primaryAmmo(rt.bus_read16(u_ko +% 4)));
+    try std.testing.expectEqual(@as(u16, 0xA800), rt.bus_read16(u_ko +% 4) & 0xF800);
+}

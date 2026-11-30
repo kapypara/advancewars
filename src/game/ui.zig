@@ -3835,7 +3835,7 @@ pub fn func_0802C8D8() callconv(.c) void {
     if (!abi.enter(0x0802C8D8)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_11.func_080237C0, 0x0802C8DF)) return;
+    if (!abi.call(battle.commitCombatOutcome, 0x0802C8DF)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_14.func_08023EDC, 0x0802C8E3)) return;
     abi.fetches(7);

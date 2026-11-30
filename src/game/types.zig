@@ -51,6 +51,12 @@ pub const addr = struct {
     pub const script_var_31f8: u32 = 0x0300_31F8;
     pub const script_var_31fc: u32 = 0x0300_31FC;
     pub const battle_cmd_flag: u32 = 0x0300_3200;
+    pub const battle_ctx_defender: u32 = 0x0300_0D50;
+    pub const battle_ctx_attacker: u32 = 0x0300_0D70;
+    pub const rng_seed: u32 = 0x0300_1D30;
+    pub const primary_damage_table: u32 = 0x0828_3B48;
+    pub const secondary_damage_table: u32 = 0x0828_3D88;
+    pub const submerged_damage_table: u32 = 0x0828_3FC8;
     pub const unit_active_count: u32 = 0x0300_3570;
     pub const turn_phase: u32 = 0x0300_357C;
     pub const menu_selection: u32 = 0x0300_3580;
@@ -121,6 +127,7 @@ pub const terrain_stats_stride: u32 = 20;
 pub const terrain_defense_stars_off: u32 = 0x08;
 pub const terrain_move_cost_count: usize = 20;
 pub const co_data_stride: u32 = 292;
+pub const damage_table_stride: u32 = 24;
 
 /// Deferred VBlank DMA queue entry at `addr.dma_queue_buf` (`0x0201_0274`, stride 12 bytes).
 pub const DmaQueueEntry = extern struct {
@@ -173,6 +180,12 @@ pub const CoPower = struct {
     pub const power_active_stride: u32 = 0x80;
     pub const mod_range_bonus_off: u32 = 0x09;
     pub const mod_defense_stars_off: u32 = 0x0B;
+    pub const mod_attack_pct_off: u32 = 0x05;
+    pub const mod_defense_pct_off: u32 = 0x06;
+    pub const luck_bonus_off: u32 = 0x2A;
+    pub const bad_luck_off: u32 = 0x2B;
+    pub const global_attack_off: u32 = 0x2F;
+    pub const global_defense_off: u32 = 0x30;
 
     pub inline fn entryAddr(co_id: u8) u32 {
         return addr.co_data_table +% @as(u32, co_id) *% co_data_stride;
@@ -233,6 +246,7 @@ pub inline fn isFogHidingTerrain(terrain_id: u8) bool {
 
 /// Battle UI / global match settings struct offsets at `addr.battle_ui_state` (`0x0300_4310`).
 pub const BattleUiState = struct {
+    pub const fixed_luck_off: u32 = 0x06;
     pub const co_enabled_off: u32 = 0x08;
     pub const transport_enabled_off: u32 = 0x0D;
     pub const weather_off: u32 = 0x2C;
@@ -335,7 +349,9 @@ pub const entity_stride: usize = 0x68;
 
 pub const UnitEntity = extern struct {
     gold: u32,
-    _pad04: [0x16]u8,
+    _pad04: [0x12]u8,
+    kill_count: u16,
+    max_kill_count: u16,
     army_id: u8,
     _pad1b: u8,
     flags_1c: u8,
@@ -365,6 +381,7 @@ pub const UnitRecord = extern struct {
 
     pub const status_acted_mask: u8 = 0x01;
     pub const status_carried_mask: u8 = 0x08;
+    pub const status_submerged_mask: u8 = 0x20;
 
     pub inline fn hp(self: UnitRecord) u8 {
         return self.hp_flags & 0x7F;
@@ -393,16 +410,20 @@ pub const UnitRecord = extern struct {
     }
 };
 
-/// Battle combatant context used by scaled damage helpers (`0x0802_34A0`).
+/// Battle combatant context used by scaled damage helpers (`0x0802_2B6C..0x0802_37C0`).
 pub const BattleSideCtx = extern struct {
     unit_ptr: u32,
-    _pad04: u32,
+    terrain_id: u16,
+    terrain_stars: i16,
     remaining_hp: i16,
-    _pad0a: u16,
+    ammo: u16,
     attack_power: i16,
     defense_pct: i16,
     counter_power: i16,
     dealt_damage: i16,
+    preview_damage: i16,
+    max_attack_power: i16,
+    weapon_used: u16,
 };
 
 /// 8-byte menu guard table entry at `addr.menu_guard` (`0x0300_4280`).
@@ -430,6 +451,8 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(usize, 0x0C), @offsetOf(CameraState, "cam_x"));
     try std.testing.expectEqual(@as(usize, entity_stride), @sizeOf(UnitEntity));
     try std.testing.expectEqual(@as(usize, 0x00), @offsetOf(UnitEntity, "gold"));
+    try std.testing.expectEqual(@as(usize, 0x16), @offsetOf(UnitEntity, "kill_count"));
+    try std.testing.expectEqual(@as(usize, 0x18), @offsetOf(UnitEntity, "max_kill_count"));
     try std.testing.expectEqual(@as(usize, 0x1A), @offsetOf(UnitEntity, "army_id"));
     try std.testing.expectEqual(@as(usize, 0x1C), @offsetOf(UnitEntity, "flags_1c"));
     try std.testing.expectEqual(@as(usize, 0x1D), @offsetOf(UnitEntity, "co_id"));
@@ -442,10 +465,16 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(usize, 3), @offsetOf(UnitRecord, "tile_y"));
     try std.testing.expectEqual(@as(usize, 4), @offsetOf(UnitRecord, "hp_flags"));
     try std.testing.expectEqual(@as(usize, 5), @offsetOf(UnitRecord, "state_flags"));
-    try std.testing.expectEqual(@as(usize, 0x14), @sizeOf(BattleSideCtx));
+    try std.testing.expectEqual(@as(usize, 0x1C), @sizeOf(BattleSideCtx));
+    try std.testing.expectEqual(@as(usize, 0x04), @offsetOf(BattleSideCtx, "terrain_id"));
+    try std.testing.expectEqual(@as(usize, 0x06), @offsetOf(BattleSideCtx, "terrain_stars"));
+    try std.testing.expectEqual(@as(usize, 0x0A), @offsetOf(BattleSideCtx, "ammo"));
     try std.testing.expectEqual(@as(usize, 0x0E), @offsetOf(BattleSideCtx, "defense_pct"));
     try std.testing.expectEqual(@as(usize, 0x10), @offsetOf(BattleSideCtx, "counter_power"));
     try std.testing.expectEqual(@as(usize, 0x12), @offsetOf(BattleSideCtx, "dealt_damage"));
+    try std.testing.expectEqual(@as(usize, 0x14), @offsetOf(BattleSideCtx, "preview_damage"));
+    try std.testing.expectEqual(@as(usize, 0x16), @offsetOf(BattleSideCtx, "max_attack_power"));
+    try std.testing.expectEqual(@as(usize, 0x18), @offsetOf(BattleSideCtx, "weapon_used"));
     try std.testing.expectEqual(@as(usize, 8), @sizeOf(MenuGuardEntry));
     try std.testing.expectEqual(@as(usize, 12), @sizeOf(DmaQueueEntry));
     try std.testing.expectEqual(@as(usize, 0), @offsetOf(DmaQueueEntry, "src"));
@@ -492,4 +521,12 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x0300_446C), addr.bfs_queue_count);
     try std.testing.expectEqual(@as(u32, 0x10), UnitStats.min_range_off);
     try std.testing.expectEqual(@as(i32, 0x15C), PathfinderState.max_bfs_queue_len);
+    try std.testing.expectEqual(@as(u32, 0x0300_0D50), addr.battle_ctx_defender);
+    try std.testing.expectEqual(@as(u32, 0x0300_0D70), addr.battle_ctx_attacker);
+    try std.testing.expectEqual(@as(u32, 0x0300_1D30), addr.rng_seed);
+    try std.testing.expectEqual(@as(u32, 0x0828_3B48), addr.primary_damage_table);
+    try std.testing.expectEqual(@as(u32, 0x0828_3D88), addr.secondary_damage_table);
+    try std.testing.expectEqual(@as(u32, 0x0828_3FC8), addr.submerged_damage_table);
+    try std.testing.expectEqual(@as(u32, 0x2F), CoPower.global_attack_off);
+    try std.testing.expectEqual(@as(u32, 0x30), CoPower.global_defense_off);
 }

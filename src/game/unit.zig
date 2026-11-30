@@ -1283,61 +1283,6 @@ fn spawnUnitAnimEffect(
     popReturnR1Unit();
 }
 
-/// Build combatant unit preview struct at `r0` for unit index `i16(r1)` (`0x08022B6C`).
-pub fn func_08022B6C() callconv(.c) void {
-    if (!abi.enter(0x08022B6C)) return;
-    abi.fetches(48);
-    abi.pushLr();
-    rt.r[13] -%= 4;
-    abi.write32(rt.r[13], rt.r[6]);
-    rt.r[13] -%= 4;
-    abi.write32(rt.r[13], rt.r[5]);
-    rt.r[13] -%= 4;
-    abi.write32(rt.r[13], rt.r[4]);
-
-    const out = rt.r[0];
-    const unit_idx = abi.signExtend16(@truncate(rt.r[1]));
-    const tbl_base = abi.read32(abi.read32(0x08022BEC));
-    const uptr = tbl_base +% @as(u32, @bitCast(unit_idx *% 12));
-    abi.write32(out, uptr);
-
-    const map_base = abi.read32(abi.read32(0x08022BF0));
-    const ux = abi.read8(uptr +% 2);
-    const uy = abi.read8(uptr +% 3);
-    const row_off = abi.read16(map_base +% abi.read32(0x08022BF4) +% (@as(u32, uy) << 1));
-    const tile_val = abi.read8(map_base +% abi.read32(0x08022BF8) +% row_off +% ux);
-    abi.write16(out +% 4, tile_val & 0x1F);
-
-    const byte_off = uptr -% tbl_base;
-    const neg_prod = 0 -% (byte_off *% 0x5555_5555);
-    const army_idx: u16 = @truncate(@as(u32, @bitCast(@as(i32, @bitCast(neg_prod)) >> 8)) +% 1);
-    rt.r[4] = byte_off;
-    rt.r[5] = out;
-    rt.r[6] = 0;
-    rt.r[0] = army_idx;
-    rt.r[1] = 0x1F;
-    rt.r[2] = abi.read8(uptr);
-    if (!abi.call(co.getTerrainDefenseStars, 0x08022BC9)) return;
-
-    abi.fetches(20);
-    abi.write16(out +% 6, @truncate(@as(u32, @bitCast(abi.signExtend8(@truncate(rt.r[0]))))));
-    const ptr2 = abi.read32(out);
-    abi.write16(out +% 8, abi.read8(ptr2 +% 4) & 0x7F);
-    const raw16 = abi.read16(ptr2 +% 4);
-    abi.write16(out +% 0xA, @truncate((@as(u32, raw16) << 21) >> 28));
-    abi.write16(out +% 0x18, 0);
-    abi.write16(out +% 0x10, 0);
-    abi.write16(out +% 0x12, 0);
-
-    rt.r[4] = abi.read32(rt.r[13]);
-    rt.r[13] +%= 4;
-    rt.r[5] = abi.read32(rt.r[13]);
-    rt.r[13] +%= 4;
-    rt.r[6] = abi.read32(rt.r[13]);
-    rt.r[13] +%= 4;
-    abi.popReturn();
-}
-
 /// Spawn unit effect variant A (layer `3`, `0x10x0x10`) at `(i16 r0, i16 r1)` (`0x08027018`).
 pub fn func_08027018() callconv(.c) void {
     if (!abi.enter(0x08027018)) return;

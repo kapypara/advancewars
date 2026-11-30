@@ -4,17 +4,28 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
+const hal = @import("hal.zig");
 const hw = @import("hw.zig");
 const low_peel_13 = @import("legacy/low_peel_13.zig");
 const low_peel_17 = @import("legacy/low_peel_17.zig");
 const low_peel_18 = @import("legacy/low_peel_18.zig");
 const low_peel_2 = @import("legacy/low_peel_2.zig");
+const mem = @import("mem.zig");
 const types = @import("types.zig");
 
 /// Advance the Advance Wars 32-bit PRNG state: `((4*s + 2) * (4*s + 3)) >> 2`.
 pub fn nextRngSeed(seed: u32) u32 {
     const scaled = seed << 2;
     return ((scaled +% 2) *% (scaled +% 3)) >> 2;
+}
+
+/// Advance the global PRNG seed at `addr.rng_seed` and return the new value natively.
+pub fn nextRngNative() u32 {
+    const seed = mem.readU32(types.addr.rng_seed);
+    const scaled = seed << 2;
+    const next = ((scaled +% 2) *% (scaled +% 3)) >> 2;
+    mem.writeU32(types.addr.rng_seed, next);
+    return next;
 }
 
 /// Typed cross-module bridge calling PRNG helper `func_08003918` with exact ABI state.
@@ -63,6 +74,11 @@ pub fn advanceRng() u32 {
 
 pub fn func_08010A84() callconv(.c) void {
     if (!abi.enter(0x08010A84)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = nextRngNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(11);
     const seed_ptr = abi.read32(0x08010A98);
     const seed = abi.read32(seed_ptr);

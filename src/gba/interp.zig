@@ -734,6 +734,7 @@ fn runFunctionInner(ctx: anytype, target: u32) void {
                 },
                 1 => cpuSub(ctx, null, r[rd], val, true),
                 2 => {
+                    if (rd == 15 and (val & ~@as(u32, 1)) == return_sentinel) break;
                     r[rd] = val;
                     if (rd == 15) pc = r[15] & ~@as(u32, 1);
                 },
@@ -990,6 +991,7 @@ test "Interp ARM register-shift-by-0, atomic STMDB before charge, UMULL, and Thu
         ret_val: u32 = 0,
         irq_on_charge: bool = false,
         irq_saw_sp: u32 = 0,
+        step_limit_hit: bool = false,
 
         pub fn regs(self: *@This()) *[16]u32 {
             return &self.r;
@@ -1098,7 +1100,9 @@ test "Interp ARM register-shift-by-0, atomic STMDB before charge, UMULL, and Thu
         pub fn warnUnmappedArmBx(_: *@This(), _: u32, _: u32, _: u32) void {}
         pub fn warnUnknownArm(_: *@This(), _: u32, _: u32) void {}
         pub fn warnUnknownThumb(_: *@This(), _: u16, _: u32) void {}
-        pub fn warnStepLimit(_: *@This(), _: u32, _: usize, _: u32) void {}
+        pub fn warnStepLimit(self: *@This(), _: u32, _: usize, _: u32) void {
+            self.step_limit_hit = true;
+        }
     };
 
     var ctx: MockInterpCtx = .{};
@@ -1154,4 +1158,15 @@ test "Interp ARM register-shift-by-0, atomic STMDB before charge, UMULL, and Thu
     runFunction(&ctx, 0x0300_0301);
     try std.testing.expectEqual(@as(u32, 30), ctx.r[0]);
     try std.testing.expectEqual(@as(u32, 0x0300_7F00), ctx.r[13]);
+
+    // 5) Thumb MOV pc, lr (0x46F7) returns cleanly to return_sentinel without step-limit timeout
+    ctx = .{};
+    ctx.r[13] = 0x0300_7F00;
+    ctx.r[14] = 0x0800_5555;
+    ctx.busWrite16(0x0300_0400, 0x202A); // MOV r0, #42
+    ctx.busWrite16(0x0300_0402, 0x46F7); // MOV pc, lr
+    runFunction(&ctx, 0x0300_0401);
+    try std.testing.expectEqual(@as(u32, 42), ctx.r[0]);
+    try std.testing.expect(!ctx.step_limit_hit);
+    try std.testing.expectEqual(@as(u32, 0x0800_5555), ctx.r[14]);
 }
