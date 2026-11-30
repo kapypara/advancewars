@@ -6,6 +6,7 @@ const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const campaign = @import("campaign.zig");
 const dma = @import("dma.zig");
+const hal = @import("hal.zig");
 const hw = @import("hw.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_10 = @import("legacy/low_peel_10.zig");
@@ -105,9 +106,46 @@ pub fn func_080226A4() callconv(.c) void {
     abi.popReturn();
 }
 
+/// Native Zig combat damage calculation: computes scaled damage, stores `dealt_damage` & `remaining_hp`.
+pub fn applyScaledDamageNative(def_ctx_addr: u32, atk_ctx_addr: u32) void {
+    const def_ctx = mem.readBattleSideCtx(def_ctx_addr);
+    const atk_ctx = mem.readBattleSideCtx(atk_ctx_addr);
+    const dmg = computeScaledDamage(def_ctx.defense_pct, atk_ctx.attack_power);
+    mem.writeI16(def_ctx_addr +% @offsetOf(types.BattleSideCtx, "dealt_damage"), @truncate(dmg));
+    const cur_hp: i32 = @intCast(mem.readUnitHp(def_ctx.unit_ptr));
+    mem.writeI16(def_ctx_addr +% @offsetOf(types.BattleSideCtx, "remaining_hp"), @truncate(cur_hp -% dmg));
+}
+
+/// Native Zig full combat exchange without ARM register shuffling.
+pub fn resolveCombatExchangeNative(atk_ctx_addr: u32, def_ctx_addr: u32) void {
+    applyScaledDamageNative(def_ctx_addr, atk_ctx_addr);
+    const rem_hp = mem.readI16(def_ctx_addr +% @offsetOf(types.BattleSideCtx, "remaining_hp"));
+    const cpower = mem.readI16(def_ctx_addr +% @offsetOf(types.BattleSideCtx, "counter_power"));
+    const counter_atk = computeCounterAttackPower(rem_hp, cpower);
+    mem.writeI16(def_ctx_addr +% @offsetOf(types.BattleSideCtx, "attack_power"), counter_atk);
+    applyScaledDamageNative(atk_ctx_addr, def_ctx_addr);
+}
+
+/// Native Zig post-combat HP clamping preventing mutual KO.
+pub fn normalizeCombatRemainingHpNative(side_a: u32, side_b: u32) void {
+    const rem_off = @offsetOf(types.BattleSideCtx, "remaining_hp");
+    const a_hp = mem.readI16(side_a +% rem_off);
+    const b_hp = mem.readI16(side_b +% rem_off);
+    if (a_hp <= 0 or b_hp <= 0) {
+        const resolved = clampCombatRemainingHp(a_hp, b_hp);
+        if (a_hp <= 0) mem.writeI16(side_a +% rem_off, resolved.a);
+        if (b_hp <= 0) mem.writeI16(side_b +% rem_off, resolved.b);
+    }
+}
+
 /// Compute scaled battle damage `((100 - r0.0xE) * r1.0xC) / 100`, store in `r0.0x12`, subtract from target HP into `r0.0x8` (`0x080234A0`).
 pub fn applyScaledBattleDamage() callconv(.c) void {
     if (!abi.enter(0x080234A0)) return;
+    if (comptime hal.config.is_native) {
+        applyScaledDamageNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
     abi.fetches(14);
     abi.pushLr();
     rt.r[13] -%= 4;
@@ -137,6 +175,11 @@ pub fn applyScaledBattleDamage() callconv(.c) void {
 /// Resolve full combat exchange: attacker (`r0`) strikes defender (`r1`), scales defender counterattack power, and defender counterstrikes (`0x080234CC`).
 pub fn resolveCombatExchange() callconv(.c) void {
     if (!abi.enter(0x080234CC)) return;
+    if (comptime hal.config.is_native) {
+        resolveCombatExchangeNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
     abi.fetches(9);
     abi.pushLr();
     rt.r[13] -%= 4;
@@ -190,6 +233,11 @@ pub fn resolveCombatExchange() callconv(.c) void {
 /// Normalize remaining HP on both battle sides (`r0`, `r1`), preventing mutual KO by keeping the higher side at `1` (`0x08023508`).
 pub fn normalizeCombatRemainingHp() callconv(.c) void {
     if (!abi.enter(0x08023508)) return;
+    if (comptime hal.config.is_native) {
+        normalizeCombatRemainingHpNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
     abi.fetches(9);
     abi.pushLr();
     rt.r[13] -%= 4;

@@ -5,6 +5,7 @@ const rt = @import("runtime");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const dma = @import("dma.zig");
+const hal = @import("hal.zig");
 const hw = @import("hw.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_2 = @import("legacy/low_peel_2.zig");
@@ -39,9 +40,39 @@ pub fn func_0801BE04() callconv(.c) void {
     abi.retLr();
 }
 
+/// Native Zig helper setting CO Power meter `funds` on entity slot `slot_idx`.
+pub fn setCoMeterNative(slot_idx: u8, val: u32) void {
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), slot_idx);
+    mem.writeU32(slot_addr +% @offsetOf(types.UnitEntity, "funds"), val);
+}
+
+/// Native Zig helper clearing entity `active_flag` on slot `slot_idx`.
+pub fn clearCoActiveFlagNative(slot_idx: u8) void {
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), slot_idx);
+    mem.writeU8(slot_addr +% @offsetOf(types.UnitEntity, "active_flag"), 0);
+}
+
+/// Native Zig helper reading CO Power meter `funds` from entity slot `slot_idx`.
+pub fn getCoMeterNative(slot_idx: u8) u32 {
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), slot_idx);
+    return mem.readU32(slot_addr +% @offsetOf(types.UnitEntity, "funds"));
+}
+
+/// Native Zig helper saturating-incrementing `counter25` on entity slot `slot_idx`.
+pub fn incrementCoUseCountNative(slot_idx: u8) void {
+    const counter_addr = mem.entitySlotAddr(mem.entityTableBase(), slot_idx) +% @offsetOf(types.UnitEntity, "counter25");
+    const prev = mem.readU8(counter_addr);
+    if (prev != 0xFF) mem.writeU8(counter_addr, prev +% 1);
+}
+
 /// Set `funds` (`+0x20`) on entity slot `u8(r0)` to `r1` (`0x0801BF50`).
 pub fn func_0801BF50() callconv(.c) void {
     if (!abi.enter(0x0801BF50)) return;
+    if (comptime hal.config.is_native) {
+        setCoMeterNative(@truncate(rt.r[0]), rt.r[1]);
+        abi.retLr();
+        return;
+    }
     abi.fetches(11);
     const slot_idx: u8 = @truncate(rt.r[0]);
     const entity_base = mem.entityTableBase();
@@ -58,6 +89,11 @@ pub fn func_0801BF50() callconv(.c) void {
 /// Clear `active_flag` (`+0x1E`) on entity slot `u8(r0)` (`0x0801BFE8`).
 pub fn func_0801BFE8() callconv(.c) void {
     if (!abi.enter(0x0801BFE8)) return;
+    if (comptime hal.config.is_native) {
+        clearCoActiveFlagNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(12);
     const slot_idx: u8 = @truncate(rt.r[0]);
     const entity_base = mem.entityTableBase();
@@ -74,6 +110,11 @@ pub fn func_0801BFE8() callconv(.c) void {
 /// Read `funds` (`+0x20`) from entity slot `u8(r0)` (`0x0801C000`).
 pub fn func_0801C000() callconv(.c) void {
     if (!abi.enter(0x0801C000)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = getCoMeterNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(11);
     const slot_idx: u8 = @truncate(rt.r[0]);
     const entity_base = mem.entityTableBase();
@@ -90,6 +131,11 @@ pub fn func_0801C000() callconv(.c) void {
 /// Increment saturated `u8` `counter25` (`+0x25`) on entity slot `u8(r0)` (`0x0801C0E4`).
 pub fn func_0801C0E4() callconv(.c) void {
     if (!abi.enter(0x0801C0E4)) return;
+    if (comptime hal.config.is_native) {
+        incrementCoUseCountNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(15);
     const slot_idx: u8 = @truncate(rt.r[0]);
     const entity_base = mem.entityTableBase();

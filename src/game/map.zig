@@ -211,9 +211,45 @@ pub fn updateReachabilityHighlightTile() callconv(.c) void {
     rt.recompReturn(lr_val);
 }
 
+/// Native Zig helper setting both tile and pixel cursors.
+pub fn setMapCursorTileAndPixelNative(tx: u16, ty: u16) void {
+    mem.writeCursorTile(tx, ty);
+    mem.writeCursorPx(tileToPx(tx), tileToPx(ty));
+}
+
+/// Native Zig helper setting pixel cursor coordinates.
+pub fn setMapCursorPixelNative(px: u16, py: u16) void {
+    mem.writeCursorPx(px, py);
+}
+
+/// Native Zig helper synchronizing pixel cursor from tile cursor.
+pub fn syncMapCursorPixelFromTileNative() void {
+    const tile = mem.readCursorTile();
+    mem.writeCursorPx(tileToPx(tile.x), tileToPx(tile.y));
+}
+
+/// Native Zig helper saving the active tile cursor.
+pub fn saveMapCursorTileNative() void {
+    const tile = mem.readCursorTile();
+    mem.writeSavedCursorTile(tile.x, tile.y);
+}
+
+/// Native Zig helper restoring the saved tile cursor to `dst_tile_addr` and syncing pixels.
+pub fn restoreMapCursorTileNative(dst_tile_addr: u32) void {
+    const saved = mem.readSavedCursorTile();
+    mem.writeU16(dst_tile_addr, saved.x);
+    mem.writeU16(dst_tile_addr +% 2, saved.y);
+    mem.writeCursorPx(tileToPx(saved.x), tileToPx(saved.y));
+}
+
 /// Set both tile cursor (`0x0300_36A4`) and pixel cursor (`0x0300_36A0`) from `(u16 r0, u16 r1)` (`0x08020538`).
 pub fn setMapCursorTileAndPixel() callconv(.c) void {
     if (!abi.enter(0x08020538)) return;
+    if (comptime hal.config.is_native) {
+        setMapCursorTileAndPixelNative(@truncate(rt.r[0]), @truncate(rt.r[1]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(15);
     const tx: u16 = @truncate(rt.r[0]);
     const ty: u16 = @truncate(rt.r[1]);
@@ -230,6 +266,11 @@ pub fn setMapCursorTileAndPixel() callconv(.c) void {
 /// Write pixel cursor coordinates `(x, y)` to `0x0300_36A0` (`0x0802055C`).
 pub fn setMapCursorPixel() callconv(.c) void {
     if (!abi.enter(0x0802055C)) return;
+    if (comptime hal.config.is_native) {
+        setMapCursorPixelNative(@truncate(rt.r[0]), @truncate(rt.r[1]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(6);
     mem.writeCursorPx(@truncate(rt.r[0]), @truncate(rt.r[1]));
     rt.r[2] = types.addr.cursor_x_px;
@@ -239,6 +280,11 @@ pub fn setMapCursorPixel() callconv(.c) void {
 /// Sync pixel cursor (`0x0300_36A0`) = tile cursor (`0x0300_36A4`) * 16 (`0x08020568`).
 pub fn syncMapCursorPixelFromTile() callconv(.c) void {
     if (!abi.enter(0x08020568)) return;
+    if (comptime hal.config.is_native) {
+        syncMapCursorPixelFromTileNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(11);
     const tile = mem.readCursorTile();
     const px = tileToPx(tile.x);
@@ -254,6 +300,11 @@ pub fn syncMapCursorPixelFromTile() callconv(.c) void {
 /// Save active cursor tile (`0x0300_36A4`) into `addr.saved_cursor_tile` (`0x0300_4444`) (`0x08021E04`).
 pub fn saveMapCursorTile() callconv(.c) void {
     if (!abi.enter(0x08021E04)) return;
+    if (comptime hal.config.is_native) {
+        saveMapCursorTileNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(9);
     const tile = mem.readCursorTile();
     mem.writeSavedCursorTile(tile.x, tile.y);
@@ -280,6 +331,11 @@ fn restoreSavedCursorTo(dst_tile_addr: u32) void {
 /// Restore `addr.saved_cursor_tile` into `addr.cursor_tile_x` and sync pixel cursor (`0x08021E1C`).
 pub fn restoreMapCursorTile() callconv(.c) void {
     if (!abi.enter(0x08021E1C)) return;
+    if (comptime hal.config.is_native) {
+        restoreMapCursorTileNative(types.addr.cursor_tile_x);
+        abi.retLr();
+        return;
+    }
     abi.fetches(3);
     rt.r[2] = types.addr.cursor_tile_x;
     restoreSavedCursorTo(rt.r[2]);
@@ -288,6 +344,11 @@ pub fn restoreMapCursorTile() callconv(.c) void {
 /// Restore `addr.saved_cursor_tile` into `r2` tile destination and sync pixel cursor (`0x08021E1E`).
 pub fn restoreMapCursorTileTo() callconv(.c) void {
     if (!abi.enter(0x08021E1E)) return;
+    if (comptime hal.config.is_native) {
+        restoreMapCursorTileNative(rt.r[2]);
+        abi.retLr();
+        return;
+    }
     restoreSavedCursorTo(rt.r[2]);
 }
 
@@ -1780,9 +1841,32 @@ pub fn func_0801F7EC() callconv(.c) void {
     abi.popReturn();
 }
 
+/// Native Zig helper writing terrain ID (`& terrain_id_mask`) when `val >= 0`.
+pub fn setMapTerrainTileNative(x: u32, y: u32, val: i32) void {
+    if (val < 0) return;
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+    const dst = types.MapWorkspace.tileAddrU16(ws, types.MapWorkspace.terrain_layer_off, row +% x);
+    mem.writeU16(dst, @as(u16, @truncate(@as(u32, @bitCast(val)))) & types.MapWorkspace.terrain_id_mask);
+}
+
+/// Native Zig helper returning whether a unit occupies `addr.unit_move_target`.
+pub fn isMoveTargetTileOccupiedNative() bool {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const tx = mem.readU16(types.addr.unit_move_target);
+    const ty = mem.readU16(types.addr.unit_move_target +% 2);
+    const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ty));
+    return mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, tx +% row)) != 0;
+}
+
 /// Write `r2 & terrain_id_mask` into the map terrain tile layer at `(r0, r1)` when `@as(i32, r2) >= 0` (`0x08000D68`).
 pub fn setMapTerrainTile() callconv(.c) void {
     if (!abi.enter(0x08000D68)) return;
+    if (comptime hal.config.is_native) {
+        setMapTerrainTileNative(rt.r[0], rt.r[1], @bitCast(rt.r[2]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(8);
     abi.pushLr();
     abi.pushReg(5);
@@ -1922,6 +2006,11 @@ pub fn isMapTileFogClear() callconv(.c) void {
 /// Return `1` in `r0` if a unit occupies `addr.unit_move_target`, else `0` (`0x0802DA30`).
 pub fn isMoveTargetTileOccupied() callconv(.c) void {
     if (!abi.enter(0x0802DA30)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(isMoveTargetTileOccupiedNative());
+        abi.retLr();
+        return;
+    }
     abi.fetches(19);
     abi.pushLr();
     abi.pushReg(4);

@@ -6,6 +6,7 @@ const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const co = @import("co.zig");
 const dma = @import("dma.zig");
+const hal = @import("hal.zig");
 const hw = @import("hw.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_10 = @import("legacy/low_peel_10.zig");
@@ -44,9 +45,22 @@ pub inline fn clampArmyFunds(cur: u32, delta: u32) u32 {
     return if (sum > types.max_army_funds) types.max_army_funds else sum;
 }
 
+/// Native Zig helper to add clamped funds to an army entity slot.
+pub fn addArmyFundsNative(slot_idx: u16, delta: u32) void {
+    const entity_base = mem.entityTableBase();
+    const slot_addr = entity_base +% @as(u32, slot_idx) *% @as(u32, types.entity_stride);
+    const prev = mem.readU32(slot_addr +% @offsetOf(types.UnitEntity, "gold"));
+    mem.writeU32(slot_addr +% @offsetOf(types.UnitEntity, "gold"), clampArmyFunds(prev, delta));
+}
+
 /// Add `r1` gold to army entity `u16(r0)` clamped to `types.max_army_funds` (`0x08024154`).
 pub fn addArmyFunds() callconv(.c) void {
     if (!abi.enter(0x08024154)) return;
+    if (comptime hal.config.is_native) {
+        addArmyFundsNative(@truncate(rt.r[0]), rt.r[1]);
+        abi.retLr();
+        return;
+    }
     abi.fetches(15);
     const slot_idx: u16 = @truncate(rt.r[0]);
     const entity_base = mem.entityTableBase();
@@ -107,9 +121,64 @@ pub fn spawnMapUnit() callconv(.c) void {
     rt.recompReturn(lr_val);
 }
 
+/// Native Zig helper clearing all 256 `UnitRecord` slots and `unit_active_count`.
+pub fn clearAllUnitSlotsNative() void {
+    const list_base = mem.unitListBase();
+    for (0..types.unit_record_count) |idx| {
+        mem.writeU8(mem.unitRecordAddr(list_base, idx), 0);
+    }
+    mem.writeU16(types.addr.unit_active_count, 0);
+}
+
+/// Native Zig helper counting active armies `1..4`.
+pub fn countAliveArmiesNative() u8 {
+    var count: u8 = 0;
+    var army: u8 = 1;
+    while (army <= 4) : (army += 1) {
+        if (mem.readU8(types.addr.army_alive_table +% army) != 0) {
+            count +%= 1;
+        }
+    }
+    return count;
+}
+
+/// Native Zig helper reading unit descriptor entry from `addr.unit_data_table_9e88`.
+pub fn getUnitDescriptorEntryNative(idx: i16) u32 {
+    const off: u32 = @bitCast(@as(i32, idx) << 2);
+    return mem.readU32(types.addr.unit_data_table_9e88 +% off);
+}
+
+/// Native Zig helper testing unit capability table entry.
+pub fn hasUnitCapabilityNative(unit_ptr: u32) bool {
+    const unit_type = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "unit_type"));
+    return mem.readU8(types.addr.unit_cap_table_2ee5 +% unit_type) != 0;
+}
+
+/// Native Zig helper clearing active unit moved state flags above bit `0..2` when moved.
+pub fn clearUnitMovedFlagsNative() void {
+    const orig = mem.readU32(types.addr.unit_move_origin);
+    const tgt = mem.readU32(types.addr.unit_move_target);
+    if (orig != tgt) {
+        const unit_ptr = mem.readU32(types.addr.active_unit_ptr);
+        const prev = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "state_flags"));
+        mem.writeU8(unit_ptr +% @offsetOf(types.UnitRecord, "state_flags"), prev & 0x7);
+    }
+}
+
+/// Native Zig helper copying `unit_move_target` into `unit_move_origin`.
+pub fn commitUnitMoveOriginNative() void {
+    mem.writeU16(types.addr.unit_move_origin, mem.readU16(types.addr.unit_move_target));
+    mem.writeU16(types.addr.unit_move_origin +% 2, mem.readU16(types.addr.unit_move_target +% 2));
+}
+
 /// Clear all 256 unit slots (`status = 0`) and reset `unit_active_count` (`0x080244FC`).
 pub fn clearAllUnitSlots() callconv(.c) void {
     if (!abi.enter(0x080244FC)) return;
+    if (comptime hal.config.is_native) {
+        clearAllUnitSlotsNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(8);
     abi.pushLr();
     abi.pushReg(5);
@@ -137,6 +206,11 @@ pub fn clearAllUnitSlots() callconv(.c) void {
 /// Count active armies (`1..4`) with non-zero state in `army_alive_table` (`0x08024884`).
 pub fn countAliveArmies() callconv(.c) void {
     if (!abi.enter(0x08024884)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = countAliveArmiesNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(5);
     var count: u8 = 0;
     var army: u8 = 1;
@@ -161,6 +235,11 @@ pub fn countAliveArmies() callconv(.c) void {
 /// Read `u32` entry from unit descriptor table `addr.unit_data_table_9e88` indexed by `i16(r0)` (`0x08024CC0`).
 pub fn getUnitDescriptorEntry() callconv(.c) void {
     if (!abi.enter(0x08024CC0)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = getUnitDescriptorEntryNative(@bitCast(@as(u16, @truncate(rt.r[0]))));
+        abi.retLr();
+        return;
+    }
     abi.fetches(8);
     rt.r[1] = types.addr.unit_data_table_9e88;
     abi.setRegNz(&rt.r[0], rt.r[0] << 16);
@@ -173,6 +252,11 @@ pub fn getUnitDescriptorEntry() callconv(.c) void {
 /// Return `1` in `r0` if unit `r0` has non-zero capability byte in `addr.unit_cap_table_2ee5`, else `0` (`0x08025874`).
 pub fn hasUnitCapability() callconv(.c) void {
     if (!abi.enter(0x08025874)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(hasUnitCapabilityNative(rt.r[0]));
+        abi.retLr();
+        return;
+    }
     abi.fetches(8);
     const unit_type = mem.readU8(rt.r[0] +% @offsetOf(types.UnitRecord, "unit_type"));
     rt.r[1] = types.addr.unit_cap_table_2ee5;
@@ -193,6 +277,11 @@ pub fn hasUnitCapability() callconv(.c) void {
 /// Clear active unit state flags above bit `0..2` when move target differs from origin (`0x08026020`).
 pub fn clearUnitMovedFlags() callconv(.c) void {
     if (!abi.enter(0x08026020)) return;
+    if (comptime hal.config.is_native) {
+        clearUnitMovedFlagsNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(8);
     const orig = mem.readU32(types.addr.unit_move_origin);
     const tgt = mem.readU32(types.addr.unit_move_target);
@@ -215,6 +304,11 @@ pub fn clearUnitMovedFlags() callconv(.c) void {
 /// Copy `(x, y)` halfword pair from `addr.unit_move_target` into `addr.unit_move_origin` (`0x08026048`).
 pub fn commitUnitMoveOrigin() callconv(.c) void {
     if (!abi.enter(0x08026048)) return;
+    if (comptime hal.config.is_native) {
+        commitUnitMoveOriginNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(9);
     rt.r[2] = types.addr.unit_move_origin;
     rt.r[1] = types.addr.unit_move_target;
@@ -1950,9 +2044,83 @@ pub fn func_0805E0AC() callconv(.c) void {
     });
 }
 
+/// Native Zig helper finding the first free `UnitRecord` slot among the active army's 50 slots.
+pub fn allocArmyUnitSlotNative() u32 {
+    const base_slot: u32 = mem.readU16(types.addr.active_army_unit_base);
+    var slot_idx: u32 = base_slot +% 1;
+    const end_slot: u32 = base_slot +% (types.army_unit_slot_count + 1);
+    const list_base = mem.readU32(types.addr.unit_list_ptr);
+    var ptr: u32 = list_base +% slot_idx *% @as(u32, types.unit_record_stride);
+    while (slot_idx < end_slot) : ({
+        slot_idx +%= 1;
+        ptr +%= @as(u32, types.unit_record_stride);
+    }) {
+        if (mem.readU8(ptr +% @offsetOf(types.UnitRecord, "unit_type")) == 0) {
+            return ptr;
+        }
+    }
+    return 0;
+}
+
+/// Native Zig helper initializing a `UnitRecord` slot with max HP, stats fuel/ammo, and default flags.
+pub fn initUnitRecordSupplyNative(slot_ptr: u32, unit_type: i8) void {
+    const type_u: u32 = @bitCast(@as(i32, unit_type));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "unit_type"), @truncate(type_u));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "status"), 1);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "fuel"), mem.readU8(slot_ptr +% @offsetOf(types.UnitRecord, "fuel")) & 0x7F);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags"), (mem.readU8(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F) | 0x64);
+
+    const stats_addr = types.addr.unit_stats_table +% type_u *% types.unit_stats_stride;
+    const max_fuel = mem.readU8(stats_addr +% 0x12) & 0x7F;
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "fuel"), max_fuel);
+
+    const max_ammo: u32 = mem.readU8(stats_addr +% 0x0D) & 0xF;
+    const prev_half = mem.readU16(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags"));
+    mem.writeU16(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags"), @truncate((@as(u32, prev_half) & 0xFFFF_F87F) | (max_ammo << 7)));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "state_flags"), mem.readU8(slot_ptr +% @offsetOf(types.UnitRecord, "state_flags")) & 0x7);
+
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "cargo_a"), 0);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "cargo_b"), 0);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "capture_pts"), 0);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "flags_a"), 0);
+    const final_action: u8 = if (unit_type > 2 or unit_type < 1) 4 else 0;
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "action_state"), final_action);
+}
+
+/// Native Zig helper allocating, initializing, and registering a unit without register shuffling.
+pub fn createAndRegisterUnitNative(x: u16, y: u16, unit_type: i16) u32 {
+    const slot_ptr = allocArmyUnitSlotNative();
+    if (slot_ptr == 0) return 0;
+    initUnitRecordSupplyNative(slot_ptr, @truncate(unit_type));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(x));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(y));
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const count_addr = mem.entitySlotAddr(mem.entityTableBase(), active_army) +% 0x36 +% @as(u32, @bitCast(@as(i32, unit_type)));
+    const count = mem.readU8(count_addr);
+    if (count <= 0xFE) {
+        mem.writeU8(count_addr, count +% 1);
+    }
+    return slot_ptr;
+}
+
+/// Native Zig helper copying army team IDs (`+0x1A` for slots `0..4`) into `addr.ai_army_team_snapshot`.
+pub fn snapshotArmyTeamIdsNative() void {
+    const entity_base = mem.entityTableBase();
+    for (0..5) |idx| {
+        const slot_addr = mem.entitySlotAddr(entity_base, @intCast(idx));
+        const team_id = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "army_id"));
+        mem.writeU8(types.addr.ai_army_team_snapshot +% @as(u32, @intCast(idx)), team_id);
+    }
+}
+
 /// Find the first free `UnitRecord` slot among the active army's 50 slots (`0x080240EC`).
 pub fn allocArmyUnitSlot() callconv(.c) void {
     if (!abi.enter(0x080240EC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = allocArmyUnitSlotNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(9);
     const base_slot: u32 = mem.readU16(types.addr.active_army_unit_base);
     var slot_idx: u32 = base_slot +% 1;
@@ -2003,6 +2171,11 @@ pub fn allocArmyUnitSlot() callconv(.c) void {
 /// Initialize `UnitRecord` `r0` for unit type `i8(r1)` with max HP, stats fuel/ammo, and default flags (`0x080241DC`).
 pub fn initUnitRecordSupply() callconv(.c) void {
     if (!abi.enter(0x080241DC)) return;
+    if (comptime hal.config.is_native) {
+        initUnitRecordSupplyNative(rt.r[0], @bitCast(@as(u8, @truncate(rt.r[1]))));
+        abi.retLr();
+        return;
+    }
     abi.fetches(51);
     abi.pushLr();
     abi.pushReg(6);
@@ -2062,6 +2235,15 @@ pub fn initUnitRecordSupply() callconv(.c) void {
 /// Allocate and initialize a `UnitRecord` at `(r0, r1)` of type `r2` and bump active army unit tally (`0x0802425C`).
 pub fn createAndRegisterUnit() callconv(.c) void {
     if (!abi.enter(0x0802425C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = createAndRegisterUnitNative(
+            @truncate(rt.r[0]),
+            @truncate(rt.r[1]),
+            @bitCast(@as(u16, @truncate(rt.r[2]))),
+        );
+        abi.retLr();
+        return;
+    }
     abi.fetches(11);
     abi.pushLr();
     abi.pushReg(7);
@@ -2111,6 +2293,11 @@ pub fn createAndRegisterUnit() callconv(.c) void {
 /// Snapshot army team IDs (`+0x1A` for slots `0..4`) into `addr.ai_army_team_snapshot` (`0x0803FB18`).
 pub fn snapshotArmyTeamIds() callconv(.c) void {
     if (!abi.enter(0x0803FB18)) return;
+    if (comptime hal.config.is_native) {
+        snapshotArmyTeamIdsNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(7);
     abi.pushLr();
     abi.pushReg(5);
@@ -2145,4 +2332,14 @@ test "entity table stride matches unit palette offset math" {
     try std.testing.expectEqual(@as(usize, 256), types.unit_record_count);
     try std.testing.expectEqual(@as(u32, 0x0300_3570), types.addr.unit_active_count);
     try std.testing.expectEqual(@as(u32, 0x0300_4348), types.addr.army_alive_table);
+}
+
+test "unit native-signature helpers have typed non-register Zig signatures" {
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(addArmyFundsNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(clearAllUnitSlotsNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(countAliveArmiesNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(countAliveArmiesNative)).@"fn".return_type.? == u8);
+    try std.testing.expect(@typeInfo(@TypeOf(hasUnitCapabilityNative)).@"fn".return_type.? == bool);
+    try std.testing.expect(@typeInfo(@TypeOf(createAndRegisterUnitNative)).@"fn".return_type.? == u32);
+    try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(createAndRegisterUnitNative)).@"fn".param_types.len);
 }

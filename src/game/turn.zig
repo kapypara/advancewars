@@ -7,6 +7,7 @@ const battle = @import("battle.zig");
 const clusters_low = @import("legacy/clusters_low.zig");
 const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const dma = @import("dma.zig");
+const hal = @import("hal.zig");
 const hw = @import("hw.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_10 = @import("legacy/low_peel_10.zig");
@@ -1612,9 +1613,23 @@ pub fn func_08030708() callconv(.c) void {
     abi.popReturn();
 }
 
+/// Native Zig helper transitioning to battle turn phase `0xD` and stashing the prior phase.
+pub fn enterBattlePhase0xDNative() void {
+    const cur = mem.readU16(types.addr.turn_phase);
+    if (cur != 0xD) {
+        mem.writeU16(types.addr.pending_turn_phase, cur);
+        mem.writeU16(types.addr.turn_phase, 0xD);
+    }
+}
+
 /// Enter battle turn sub-phase `0xD`, preserving the prior phase in `addr.pending_turn_phase` (`0x08028B80`).
 pub fn enterBattlePhase0xD() callconv(.c) void {
     if (!abi.enter(0x08028B80)) return;
+    if (comptime hal.config.is_native) {
+        enterBattlePhase0xDNative();
+        abi.retLr();
+        return;
+    }
     abi.fetches(6);
     const cur = mem.readU16(types.addr.turn_phase);
     rt.r[2] = types.addr.turn_phase;
