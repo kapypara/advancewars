@@ -26401,7 +26401,7 @@ pub fn func_080649B0() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
             rt.r[14] = 0x080649EF;
-            rt.g_ret = 0; low_peel_10.func_0801D2EC();
+            rt.g_ret = 0; pathfinding.expandReachableFrontier();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080649EF)) return;
             continue :blk 11;

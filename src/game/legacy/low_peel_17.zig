@@ -3155,7 +3155,7 @@ pub fn func_0806339C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[5] +% 0x3);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_10.func_0801D1E8, 0x08063415)) return;
+            if (!abi.call(pathfinding.fillReachabilityDiamond, 0x08063415)) return;
             continue :blk 14;
         },
         13 => {
@@ -3500,7 +3500,7 @@ pub fn func_0806354C() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x080635C3;
-            rt.g_ret = 0; low_peel_10.func_0801D1E8();
+            rt.g_ret = 0; pathfinding.fillReachabilityDiamond();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080635C3)) return;
             continue :blk 14;
@@ -3932,7 +3932,7 @@ pub fn func_080636B4() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[5] +% 0x3);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_10.func_0801D1E8, 0x08063733)) return;
+            if (!abi.call(pathfinding.fillReachabilityDiamond, 0x08063733)) return;
             continue :blk 14;
         },
         13 => {
@@ -4299,7 +4299,7 @@ pub fn func_080644D8() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x6);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x08064529;
-            rt.g_ret = 0; low_peel_10.func_0801D1E8();
+            rt.g_ret = 0; pathfinding.fillReachabilityDiamond();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x08064529)) return;
             continue :blk 15;
@@ -5639,7 +5639,7 @@ pub fn func_08064DF4() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
             rt.r[14] = 0x08064E33;
-            rt.g_ret = 0; low_peel_10.func_0801D2EC();
+            rt.g_ret = 0; pathfinding.expandReachableFrontier();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08064E33)) return;
             continue :blk 9;
@@ -14301,7 +14301,7 @@ pub fn func_08068F68() callconv(.c) void {
         22 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x08069051)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x08069051)) return;
             continue :blk 24;
         },
         23 => {

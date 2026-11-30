@@ -687,3 +687,201 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     try std.testing.expectEqual(rt.bus_read16(types.addr.pending_turn_phase), pend_nat);
     try std.testing.expectEqual(rt.bus_read16(types.addr.turn_phase), cur_nat);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 9B — BFS Node Enqueue, Diamond Fills, Frontier Dilation & Attack Range
+// ---------------------------------------------------------------------------
+
+test "oracle 9B: BFS node enqueue, diamond fills, frontier dilation & unit attack-range rings" {
+    resetWram();
+    const ws = seedMapDimensions(10, 8);
+    const grid_buf = ws +% types.MapWorkspace.fog_visibility_layer_off;
+    pathfinding.bindReachabilityGridNative(grid_buf);
+    const pf = rt.bus_read32(types.addr.pathfinder_state_ptr);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+
+    // 1. enqueueBfsNode (0x0801CF1C)
+    for (0..20) |t| rt.bus_write8(pf +% @as(u32, @intCast(t)), @intCast((t % 3) + 1));
+    for (0..80) |c| rt.bus_write8(ws +% types.MapWorkspace.fog_overlay_layer_off +% @as(u32, @intCast(c)), @intCast((c % 5) + 1));
+    rt.bus_write8(pf +% types.PathfinderState.team_mask_table_off +% 0, 0x01);
+    rt.bus_write8(pf +% types.PathfinderState.team_mask_table_off +% 1, 0x02);
+    rt.bus_write8(pf +% types.PathfinderState.team_mask_table_off +% 2, 0x04);
+    rt.bus_write8(pf +% types.PathfinderState.team_mask_table_off +% 3, 0x08);
+
+    const cur_node_addr: u32 = 0x0203_2000;
+    const queue_base_addr: u32 = 0x0203_2400;
+    rt.bus_write32(types.addr.bfs_cur_node_ptr, cur_node_addr);
+
+    const BfsCase = struct {
+        cx: u8,
+        cy: u8,
+        cur_cost: u8,
+        dst_old_cost: u8,
+        dx: u8,
+        dy: u8,
+        max_move: i16,
+        check_units: i16,
+        occ: u8,
+        active_mask: u8,
+        q_count: u32,
+    };
+    const cases = [_]BfsCase{
+        .{ .cx = 3, .cy = 4, .cur_cost = 1, .dst_old_cost = 0xFF, .dx = 1, .dy = 0, .max_move = 5, .check_units = 1, .occ = 0, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 2, .dst_old_cost = 2, .dx = 1, .dy = 0, .max_move = 5, .check_units = 1, .occ = 0, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 1, .dst_old_cost = 0xFF, .dx = 0, .dy = 1, .max_move = 5, .check_units = 1, .occ = 0x41, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 1, .dst_old_cost = 0xFF, .dx = 0, .dy = 1, .max_move = 5, .check_units = 1, .occ = 0x01, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 1, .dst_old_cost = 0xFF, .dx = 0, .dy = 1, .max_move = 5, .check_units = 0, .occ = 0x41, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 4, .dst_old_cost = 0xFF, .dx = 1, .dy = 0, .max_move = 4, .check_units = 0, .occ = 0, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 9, .cy = 4, .cur_cost = 0, .dst_old_cost = 0xFF, .dx = 1, .dy = 0, .max_move = 6, .check_units = 0, .occ = 0, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 0, .cy = 0, .cur_cost = 0, .dst_old_cost = 0xFF, .dx = 0xFF, .dy = 0, .max_move = 6, .check_units = 0, .occ = 0, .active_mask = 0x02, .q_count = 0 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 0, .dst_old_cost = 0xFF, .dx = 1, .dy = 0, .max_move = 6, .check_units = 0, .occ = 0, .active_mask = 0x02, .q_count = 348 },
+        .{ .cx = 3, .cy = 4, .cur_cost = 0, .dst_old_cost = 0xFF, .dx = 1, .dy = 0, .max_move = 6, .check_units = 0, .occ = 0, .active_mask = 0x02, .q_count = 349 },
+    };
+
+    for (cases, 0..) |c, idx| {
+        const nx = c.cx +% c.dx;
+        const ny = c.cy +% c.dy;
+        const cell_idx: u32 = @as(u32, rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, ny))) +% nx;
+
+        // Seed for Native
+        pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+        rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (@as(u32, c.cy) << 2)) +% c.cx, c.cur_cost);
+        if (ny < 8 and nx < 10) {
+            rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (@as(u32, ny) << 2)) +% nx, c.dst_old_cost);
+            rt.bus_write8(ws +% types.MapWorkspace.unit_layer_off +% cell_idx, c.occ);
+        }
+        rt.bus_write8(cur_node_addr, c.cx);
+        rt.bus_write8(cur_node_addr +% 1, c.cy);
+        rt.bus_write16(pf +% types.PathfinderState.max_move_off, @bitCast(c.max_move));
+        rt.bus_write16(pf +% types.PathfinderState.check_units_off, @bitCast(c.check_units));
+        rt.bus_write8(pf +% types.PathfinderState.active_team_mask_off, c.active_mask);
+        rt.bus_write32(types.addr.bfs_queue_count, c.q_count);
+        rt.bus_write32(types.addr.bfs_queue_tail_ptr, queue_base_addr);
+        rt.bus_write32(queue_base_addr, 0);
+
+        pathfinding.enqueueBfsNodeNative(@truncate(idx), c.dx, c.dy);
+        const nat_cnt = rt.bus_read32(types.addr.bfs_queue_count);
+        const nat_tail = rt.bus_read32(types.addr.bfs_queue_tail_ptr);
+        const nat_entry = rt.bus_read32(queue_base_addr);
+        var nat_grid: [80]u8 = undefined;
+        readBytes(grid_buf, &nat_grid);
+
+        // Seed identically for GBA Interpreter
+        pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+        rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (@as(u32, c.cy) << 2)) +% c.cx, c.cur_cost);
+        if (ny < 8 and nx < 10) {
+            rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (@as(u32, ny) << 2)) +% nx, c.dst_old_cost);
+        }
+        rt.bus_write32(types.addr.bfs_queue_count, c.q_count);
+        rt.bus_write32(types.addr.bfs_queue_tail_ptr, queue_base_addr);
+        rt.bus_write32(queue_base_addr, 0);
+
+        _ = runInterp(0x0801CF1C, .{ @as(u32, @truncate(idx & 0xFF)), c.dx, c.dy, 0 });
+        var int_grid: [80]u8 = undefined;
+        readBytes(grid_buf, &int_grid);
+
+        try std.testing.expectEqual(rt.bus_read32(types.addr.bfs_queue_count), nat_cnt);
+        try std.testing.expectEqual(rt.bus_read32(types.addr.bfs_queue_tail_ptr), nat_tail);
+        try std.testing.expectEqual(rt.bus_read32(queue_base_addr), nat_entry);
+        try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
+    }
+
+    // 2. fillReachabilityDiamond (0x0801D1E8) & fillReachabilityDiamondSigned (0x0801D6C4)
+    var nat_buf: [80]u8 = undefined;
+    var int_buf: [80]u8 = undefined;
+    for ([_][2]u16{ .{ 0, 0 }, .{ 5, 4 }, .{ 9, 7 } }) |pt| {
+        for ([_]u16{ 0, 1, 3, 5 }) |rad| {
+            pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+            pathfinding.fillReachabilityDiamondNative(pt[0], pt[1], rad, 7);
+            readBytes(grid_buf, &nat_buf);
+
+            pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+            _ = runInterp(0x0801D1E8, .{ pt[0], pt[1], rad, 7 });
+            readBytes(grid_buf, &int_buf);
+            try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
+        }
+    }
+
+    for ([_][2]i16{ .{ -1, 2 }, .{ 0, 0 }, .{ 5, 4 }, .{ 10, 8 } }) |pt| {
+        for ([_]i16{ -1, 0, 2, 4 }) |rad| {
+            pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+            pathfinding.fillReachabilityDiamondSignedNative(pt[0], pt[1], rad, 1);
+            readBytes(grid_buf, &nat_buf);
+
+            pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+            _ = runInterp(0x0801D6C4, .{
+                @bitCast(@as(i32, pt[0])),
+                @bitCast(@as(i32, pt[1])),
+                @bitCast(@as(i32, rad)),
+                1,
+            });
+            readBytes(grid_buf, &int_buf);
+            try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
+        }
+    }
+
+    // 3. expandReachableFrontier (0x0801D2EC) & expandReachableFrontierByOne (0x0801D5F0)
+    const init_island = struct {
+        fn seed(g: u32) void {
+            pathfinding.fillMapByteLayerNative(g, 0xFF);
+            rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (0 << 2)) +% 0, 0);
+            rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (4 << 2)) +% 4, 0);
+            rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (2 << 2)) +% 2, 2);
+            rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (7 << 2)) +% 9, 0);
+        }
+    }.seed;
+
+    init_island(grid_buf);
+    pathfinding.expandReachableFrontierNative(2);
+    readBytes(grid_buf, &nat_buf);
+    init_island(grid_buf);
+    _ = runInterp(0x0801D2EC, .{ 2, 0, 0, 0 });
+    readBytes(grid_buf, &int_buf);
+    try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
+
+    init_island(grid_buf);
+    pathfinding.expandReachableFrontierByOneNative();
+    readBytes(grid_buf, &nat_buf);
+    init_island(grid_buf);
+    _ = runInterp(0x0801D5F0, .{ 0, 0, 0, 0 });
+    readBytes(grid_buf, &int_buf);
+    try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
+
+    // 4. markUnitAttackRangeSigned (0x0801D7B8) & markUnitAttackRangeRing (0x0801DAE0)
+    const test_u = unit_list +% 2 * 12; // Army 1
+    for ([_]u8{ 0, 1 }) |co_enabled| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_enabled);
+        for ([_]u8{ 0, 2 }) |co_id| {
+            for ([_]u8{ 0, 1 }) |power| {
+                _ = seedEntity(1, co_id, power, 0);
+                for ([_]u8{ 0, 10, 11 }) |utype| { // Infantry, Artillery, Rockets
+                    rt.bus_write8(test_u, utype);
+                    for ([_][2]i16{ .{ 4, 4 }, .{ 0, 1 } }) |pt| {
+                        pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+                        pathfinding.markUnitAttackRangeSignedNative(pt[0], pt[1], test_u);
+                        readBytes(grid_buf, &nat_buf);
+                        pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+                        _ = runInterp(0x0801D7B8, .{
+                            @bitCast(@as(i32, pt[0])),
+                            @bitCast(@as(i32, pt[1])),
+                            test_u,
+                            0,
+                        });
+                        readBytes(grid_buf, &int_buf);
+                        try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
+
+                        const ucx: u16 = @intCast(pt[0]);
+                        const ucy: u16 = @intCast(pt[1]);
+                        pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+                        pathfinding.markUnitAttackRangeRingNative(ucx, ucy, test_u);
+                        readBytes(grid_buf, &nat_buf);
+                        pathfinding.fillMapByteLayerNative(grid_buf, 0xFF);
+                        _ = runInterp(0x0801DAE0, .{ ucx, ucy, test_u, 0 });
+                        readBytes(grid_buf, &int_buf);
+                        try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
+                    }
+                }
+            }
+        }
+    }
+}

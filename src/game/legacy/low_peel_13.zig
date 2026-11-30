@@ -2340,7 +2340,7 @@ pub fn func_08064820() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x08064833)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x08064833)) return;
             continue :blk 2;
         },
         2 => {
@@ -3357,7 +3357,7 @@ pub fn func_08065034() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x0806505B)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x0806505B)) return;
             continue :blk 3;
         },
         3 => {
@@ -4107,7 +4107,7 @@ pub fn func_08065438() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x08065459)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x08065459)) return;
             continue :blk 2;
         },
         2 => {

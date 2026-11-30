@@ -8795,7 +8795,7 @@ pub fn func_0802DC3C() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             rt.r[2] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(low_peel_10.func_0801DAE0, 0x0802DC93)) return;
+            if (!abi.call(pathfinding.markUnitAttackRangeRing, 0x0802DC93)) return;
             continue :blk 8;
         },
         8 => {
@@ -8909,7 +8909,7 @@ pub fn func_0802DCC0() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             rt.r[2] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(low_peel_10.func_0801DAE0, 0x0802DD43)) return;
+            if (!abi.call(pathfinding.markUnitAttackRangeRing, 0x0802DD43)) return;
             continue :blk 8;
         },
         8 => {

@@ -21145,7 +21145,7 @@ pub fn func_0805F71C() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read8(rt.r[2] +% 0x2);
             rt.r[1] = abi.read8(rt.r[2] +% 0x3);
-            if (!abi.call(low_peel_10.func_0801DAE0, 0x0805F76F)) return;
+            if (!abi.call(pathfinding.markUnitAttackRangeRing, 0x0805F76F)) return;
             continue :blk 6;
         },
         4 => {
@@ -21170,7 +21170,7 @@ pub fn func_0805F71C() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
             rt.r[14] = 0x0805F75D;
-            rt.g_ret = 0; low_peel_10.func_0801D2EC();
+            rt.g_ret = 0; pathfinding.expandReachableFrontier();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0805F75D)) return;
             continue :blk 10;
@@ -23139,7 +23139,7 @@ pub fn func_08060670() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x0806069F)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x0806069F)) return;
             continue :blk 3;
         },
         3 => {
@@ -23673,7 +23673,7 @@ pub fn func_08060938() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[5] >> 24);
             rt.r[14] = 0x0806096F;
-            rt.g_ret = 0; low_peel_10.func_0801D2EC();
+            rt.g_ret = 0; pathfinding.expandReachableFrontier();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806096F)) return;
             continue :blk 7;
@@ -28020,7 +28020,7 @@ pub fn func_080630B8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x08063111)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x08063111)) return;
             continue :blk 4;
         },
         4 => {

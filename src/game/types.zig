@@ -30,7 +30,10 @@ pub const addr = struct {
     pub const turn_mode_ptr: u32 = 0x0828_BFFC;
     pub const map_overlay_ptr: u32 = 0x0828_C05C;
     pub const active_army_unit_base: u32 = 0x0300_41E8;
+    pub const bfs_queue_tail_ptr: u32 = 0x0300_4224;
+    pub const bfs_cur_node_ptr: u32 = 0x0300_443C;
     pub const ai_army_team_snapshot: u32 = 0x0300_4480;
+    pub const bfs_queue_count: u32 = 0x0300_446C;
     pub const pending_turn_phase: u32 = 0x0300_48C8;
     pub const active_army_slot_4870: u32 = 0x0300_4870;
 
@@ -191,6 +194,7 @@ pub const CoPower = struct {
 /// Unit stats descriptor offsets (`addr.unit_stats_table`, `0x0828_3058`, stride `0x70`).
 pub const UnitStats = struct {
     pub const max_ammo_off: u32 = 0x0D;
+    pub const min_range_off: u32 = 0x10;
     pub const max_range_off: u32 = 0x11;
     pub const max_fuel_off: u32 = 0x12;
     pub const has_secondary_weapon_off: u32 = 0x13;
@@ -201,6 +205,17 @@ pub const UnitStats = struct {
     pub inline fn entryAddr(unit_type: u8) u32 {
         return addr.unit_stats_table +% @as(u32, unit_type) *% unit_stats_stride;
     }
+};
+
+/// Pathfinder buffer offsets (`*addr.pathfinder_state_ptr`, `0x0300_36C0`).
+pub const PathfinderState = struct {
+    pub const max_move_off: u32 = 0x18;
+    pub const check_units_off: u32 = 0x1A;
+    pub const team_mask_table_off: u32 = 0x1C;
+    pub const width_off: u32 = 0x20;
+    pub const height_off: u32 = 0x21;
+    pub const active_team_mask_off: u32 = 0x22;
+    pub const max_bfs_queue_len: i32 = 0x15C;
 };
 
 pub const terrain_id_forest: u8 = 0x04;
@@ -472,4 +487,9 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x051A), MapWorkspace.unit_occupancy_layer_off);
     try std.testing.expectEqual(@as(u32, 0x1E42), MapWorkspace.fog_visibility_layer_off);
     try std.testing.expectEqual(@as(u32, 0x0828_2ECC), addr.supply_eligible_table);
+    try std.testing.expectEqual(@as(u32, 0x0300_4224), addr.bfs_queue_tail_ptr);
+    try std.testing.expectEqual(@as(u32, 0x0300_443C), addr.bfs_cur_node_ptr);
+    try std.testing.expectEqual(@as(u32, 0x0300_446C), addr.bfs_queue_count);
+    try std.testing.expectEqual(@as(u32, 0x10), UnitStats.min_range_off);
+    try std.testing.expectEqual(@as(i32, 0x15C), PathfinderState.max_bfs_queue_len);
 }

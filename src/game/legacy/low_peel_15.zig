@@ -8068,7 +8068,7 @@ pub fn func_0802F648() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
             rt.r[0] = abi.read8(rt.r[2] +% 0x2);
             rt.r[1] = abi.read8(rt.r[2] +% 0x3);
-            if (!abi.call(low_peel_14.func_0801D7B8, 0x0802F763)) return;
+            if (!abi.call(pathfinding.markUnitAttackRangeSigned, 0x0802F763)) return;
             continue :blk 26;
         },
         24 => {

@@ -838,6 +838,13 @@ fn coEffectiveMaxRangeNative(unit_ptr: u32, unit_type: u8, base_max_range: u8) i
     return @as(i32, base_max_range) + @as(i32, range_mod);
 }
 
+/// Return CO-adjusted maximum attack range for `unit_ptr`.
+pub fn effectiveMaxRangeNative(unit_ptr: u32) i32 {
+    const unit_type = mem.readU8(unit_ptr);
+    const stats = types.UnitStats.entryAddr(unit_type);
+    return coEffectiveMaxRangeNative(unit_ptr, unit_type, mem.readU8(stats +% types.UnitStats.max_range_off));
+}
+
 /// Return true if `unit_ptr` can perform a direct-fire attack considering CO range modifiers and ammo.
 pub fn canDirectUnitFireNative(unit_ptr: u32) bool {
     const unit_type = mem.readU8(unit_ptr);

@@ -28894,7 +28894,7 @@ pub fn func_080605AC() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(low_peel_10.func_0801D2EC, 0x080605DD)) return;
+            if (!abi.call(pathfinding.expandReachableFrontier, 0x080605DD)) return;
             continue :blk 3;
         },
         3 => {
