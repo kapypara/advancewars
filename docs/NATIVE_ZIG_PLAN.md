@@ -113,20 +113,29 @@ Refactor subsystems bottom-up into typed Zig functions while keeping thin 3–5 
   - [x] **8E — CO Power Effects & Combat Modifiers Cluster ([types.zig](file:///home/moon/Projects/zig/advancewars/src/game/types.zig), [co.zig](file:///home/moon/Projects/zig/advancewars/src/game/co.zig), [pathfinding.zig](file:///home/moon/Projects/zig/advancewars/src/game/pathfinding.zig), [unit.zig](file:///home/moon/Projects/zig/advancewars/src/game/unit.zig)):** Extended `types.zig` with verified `CoPower`, `UnitStats`, `BattleUiState`, and `terrain_stats_table` offsets, and lifted 6 pure-leaf CO/combat/movement/transport functions (`loadCoTerrainMoveCosts`, `getTerrainDefenseStars`, `canDirectUnitFire`, `canIndirectUnitFire`, `canArmyTransportUnit`, `canUnitLoadUnit`) + `*Native` Zig signatures out of `legacy/low_peel_{4,7,10,11}.zig`.
   - [x] **8F — Capture, Supply/Repair/Join & Fog-of-War Cluster ([types.zig](file:///home/moon/Projects/zig/advancewars/src/game/types.zig), [map.zig](file:///home/moon/Projects/zig/advancewars/src/game/map.zig), [unit.zig](file:///home/moon/Projects/zig/advancewars/src/game/unit.zig)):** Extended `types.zig` with `supply_eligible_table`, `MapWorkspace` occupancy/fog layers, `UnitStats` max ammo/fuel offsets, and `UnitRecord` helper masks/accessors, and lifted 7 core map/fog/supply/join/transport/army-reset functions (`initFogVisibilityLayer`, `buildMapRowOffsetTable`, `canSupplyUnitAtTile`, `canJoinUnits`, `canTransportCarryType`, `countArmyUnits`, `resetActiveArmyUnitActedFlags`) + `*Native` Zig signatures out of `legacy/low_peel_{3,7,10,11}.zig` (completing Phase 8).
 
-## Phase 9 — Native 2D Renderer & Native Audio Mixer (Optional Endgame)
+## Phase 9 — Direct Native-vs-Interpreter Oracle Verification & Core Rulebook Hardening
+- **Objective:** Prove 100% of lifted `*Native` Zig functions bit-exact directly against the real GBA ROM interpreter on `game/aw.gba` (independent of replay coverage), and lift the remaining core gameplay algorithms (BFS pathfinding, damage formula, capture/repair/resupply execution, Fog-of-War vision propagation, core AI scoring) under continuous oracle verification before moving to native rendering/audio.
+  - [x] **9A — Direct Native-vs-GBA-Interpreter Oracle Test Suite ([oracle_test.zig](file:///home/moon/Projects/zig/advancewars/src/oracle_test.zig), [build.zig](file:///home/moon/Projects/zig/advancewars/build.zig)):** Added `zig build oracle-test` running every lifted `*Native` gameplay function directly against `rt.awre_run_iwram_function` on `game/aw.gba` across exhaustive edge cases (all 12 COs, CO Power on/off, weather, ground/air/fog terrain, direct/indirect range, supply, join HP 0..100, transport capacities, pathfinding, combat exchange, cursor/map/unit/turn state).
+  - [ ] **9B — Core Pathfinding BFS & Attack-Range Grid Lifting (Oracle-Verified):** Lift full movement-range floodfill and attack-range calculation out of `legacy/` and prove bit-exact via `oracle-test`.
+  - [ ] **9C — Full Combat Damage Formula & Counterattack Lifting (Oracle-Verified):** Lift base/CO/terrain/luck damage calculation and combat exchange resolution out of `legacy/` and prove bit-exact via `oracle-test`.
+  - [ ] **9D — Capture, Property Income & Repair/Resupply Execution Lifting (Oracle-Verified):** Lift capture progress, property ownership transfer, HQ victory check, and turn-start repair/resupply execution out of `legacy/` and prove bit-exact via `oracle-test`.
+  - [ ] **9E — Fog-of-War Vision Propagation & Core AI Scoring Lifting (Oracle-Verified):** Lift unit/property vision circle propagation and core AI evaluation helpers out of `legacy/` and prove bit-exact via `oracle-test`.
+
+## Phase 10 — Native 2D Renderer & Native Audio Mixer (Optional Endgame)
 - **Objective:** Replace GBA PPU & `m4a` hardware emulation with direct native rendering and audio mixing driven by `hal`.
-  - [ ] **9A — Native 2D Tilemap, Sprite & Palette Renderer:** Feed `hal.video` state directly into a native 2D renderer independent of GBA PPU emulation.
-  - [ ] **9B — Native Audio Mixer:** Replace GBA `m4a` DMA mixing with a native audio mixer driven by `hal.audio`.
+  - [ ] **10A — Native 2D Tilemap, Sprite & Palette Renderer:** Feed `hal.video` state directly into a native 2D renderer independent of GBA PPU emulation.
+  - [ ] **10B — Native Audio Mixer:** Replace GBA `m4a` DMA mixing with a native audio mixer driven by `hal.audio`.
 
 ## `v2` Tag → `v3` Standalone Pure Zig Roadmap
-- **`v2` Milestone Tag:** After completing **8D–8F** and **Phase 9**, tag `v2` as the verified native dual-backend recompilation baseline (desktop + WASM, with `GBA_VALIDATE=1` intact as a permanent reference oracle).
-- **`v3` Standalone Pure Zig Conversion:** Extract ROM data tables, maps, tiles, sprites, and audio from `aw.gba` using the verified `types.zig` schemas; retire `GBA_VALIDATE`, `rt.r[]`, `abi.fetches`, and `src/game/legacy/`, plugging the verified `*Native` gameplay modules directly into a pure Zig game loop and Phase 9 renderer/mixer.
+- **`v2` Milestone Tag:** After completing **8D–8F** and **Phase 9–10**, tag `v2` as the verified native dual-backend recompilation baseline (desktop + WASM, with `GBA_VALIDATE=1` intact as a permanent reference oracle).
+- **`v3` Standalone Pure Zig Conversion:** Extract ROM data tables, maps, tiles, sprites, and audio from `aw.gba` using the verified `types.zig` schemas; retire `GBA_VALIDATE`, `rt.r[]`, `abi.fetches`, and `src/game/legacy/`, plugging the verified `*Native` gameplay modules directly into a pure Zig game loop and Phase 10 renderer/mixer.
 
 ---
 
-## Mandatory 5-Part Verification Gate (Every Milestone)
-1. `zig build test --summary all` (20/20 unit tests including layout & helper tests pass)
-2. `zig build -Doptimize=ReleaseFast && zig build wasm`
-3. `bash scripts/conformance.sh` (`164/164 functions agree`)
-4. `GBA_VALIDATE=1` (`08000000-08400000`, 2,500 frames on `replays/field_training.txt`): `436/436 functions agree` with zero `VALIDATE .* FAIL`
-5. `bash scripts/smoke.sh` + `cmp` vs `scratch/ref_ft.bmp` (`FT_EXACT`) and unchanged `game/aw.sav` SHA-256 (`bb3b5651dd61b18f01dc0225e389d4d3251c7bc30706aedb97c4eb74e3644622`)
+## Mandatory 6-Part Verification Gate (Every Milestone)
+1. `zig build oracle-test --summary all` (direct Native-vs-GBA-Interpreter differential oracle on `game/aw.gba`: 100% of lifted `*Native` functions agree bit-for-bit across edge cases)
+2. `zig build test --summary all` & `zig build test -Dnative-hal=true --summary all` (all unit, layout & signature tests pass across both HAL backends)
+3. `zig build -Dnative-hal=true -Doptimize=ReleaseFast` + 8,000-frame `bash scripts/smoke.sh` (native fast-path completion check)
+4. `zig build -Doptimize=ReleaseFast && zig build wasm` (desktop ReleaseFast + WebAssembly bundle compile cleanly)
+5. `bash scripts/conformance.sh` (`164/164 functions agree`) + targeted `GBA_VALIDATE=1 GBA_VALIDATE_RANGE=...` over newly lifted addresses on `replays/field_training_win.txt` (zero `VALIDATE .* FAIL`)
+6. `bash scripts/smoke.sh` + `cmp` vs `scratch/ref_ft.bmp` (`FT_EXACT`) and unchanged `game/aw.sav` SHA-256 (`bb3b5651dd61b18f01dc0225e389d4d3251c7bc30706aedb97c4eb74e3644622`)

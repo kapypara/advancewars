@@ -272,6 +272,61 @@ pub fn build(b: *std.Build) void {
     const run_rt_tests = b.addRunArtifact(rt_tests);
     test_step.dependOn(&run_rt_tests.step);
 
+    // ---- Direct Native-vs-GBA-Interpreter Oracle Test Suite (`zig build oracle-test`) ----
+    const oracle_step = b.step("oracle-test", "Run direct Native-vs-GBA-Interpreter differential oracle tests");
+    if (embed_rom and target.result.os.tag != .freestanding) {
+        const oracle_shard_opts = b.addOptions();
+        oracle_shard_opts.addOption(bool, "enable_trace", false);
+        oracle_shard_opts.addOption(bool, "native_hal", true);
+
+        const oracle_rt_shard_mod = b.createModule(.{
+            .root_source_file = b.path("src/shard.zig"),
+            .target = target,
+            .optimize = optimize,
+        });
+        oracle_rt_shard_mod.addOptions("build_options", oracle_shard_opts);
+
+        const oracle_rt_mod = b.createModule(.{
+            .root_source_file = b.path("src/runtime.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        });
+        oracle_rt_mod.addOptions("rt_options", rt_opts);
+        oracle_rt_mod.addImport("awre_core", awre_test_mod);
+        oracle_rt_mod.addAnonymousImport("embedded_rom", .{
+            .root_source_file = rom_lazy,
+        });
+        oracle_rt_mod.addCSourceFile(.{
+            .file = b.path("src/validate/jmp.c"),
+            .flags = &.{ "-std=c11", "-fno-sanitize=undefined" },
+        });
+
+        const oracle_game_mod = b.createModule(.{
+            .root_source_file = b.path("src/game/root.zig"),
+            .target = target,
+            .optimize = optimize,
+        });
+        oracle_game_mod.addImport("runtime", oracle_rt_shard_mod);
+
+        const oracle_test_mod = b.createModule(.{
+            .root_source_file = b.path("src/oracle_test.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        });
+        oracle_test_mod.addImport("runtime", oracle_rt_mod);
+        oracle_test_mod.addImport("game", oracle_game_mod);
+
+        const oracle_tests = b.addTest(.{
+            .root_module = oracle_test_mod,
+        });
+        const run_oracle_tests = b.addRunArtifact(oracle_tests);
+        oracle_step.dependOn(&run_oracle_tests.step);
+    } else {
+        oracle_step.dependOn(&b.addFail("oracle-test requires an embedded ROM (game/aw.gba) on a native host").step);
+    }
+
     const game_mod = b.createModule(.{
         .root_source_file = b.path(dispatch_path),
         .target = target,
