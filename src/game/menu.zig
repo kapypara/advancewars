@@ -1461,7 +1461,7 @@ pub fn func_0800856C() callconv(.c) void {
             abi.write8(abi.read32(dst_ptr) +% 0x12 +% @as(u32, @intCast(i)), @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], @intCast(i + 1));
         }
-        if (!abi.call(low_peel_3.func_080238D0, ret_addr)) return;
+        if (!abi.call(unit.countArmyUnits, ret_addr)) return;
     }
 
     abi.fetches(7);

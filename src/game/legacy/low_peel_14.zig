@@ -8787,7 +8787,7 @@ pub fn func_080085A4() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(low_peel_3.func_080238D0, 0x08008623)) return;
+            if (!abi.call(unit.countArmyUnits, 0x08008623)) return;
             continue :blk 14;
         },
         10 => {
@@ -8925,7 +8925,7 @@ pub fn func_080085A4() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(low_peel_3.func_080238D0, 0x080086AB)) return;
+            if (!abi.call(unit.countArmyUnits, 0x080086AB)) return;
             continue :blk 23;
         },
         23 => {

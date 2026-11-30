@@ -26,6 +26,7 @@ pub const addr = struct {
     pub const tile_info_table: u32 = 0x0828_7478;
     pub const unit_data_table_9e88: u32 = 0x0828_9E88;
     pub const unit_cap_table_2ee5: u32 = 0x0828_2EE5;
+    pub const supply_eligible_table: u32 = 0x0828_2ECC;
     pub const turn_mode_ptr: u32 = 0x0828_BFFC;
     pub const map_overlay_ptr: u32 = 0x0828_C05C;
     pub const active_army_unit_base: u32 = 0x0300_41E8;
@@ -135,8 +136,10 @@ pub const MapWorkspace = extern struct {
     cam_y: i16,
 
     pub const unit_layer_off: u32 = 0x0012;
+    pub const unit_occupancy_layer_off: u32 = 0x051A;
     pub const terrain_layer_off: u32 = 0x0A22;
     pub const fog_overlay_layer_off: u32 = 0x1432;
+    pub const fog_visibility_layer_off: u32 = 0x1E42;
     pub const path_scratch_layer_off: u32 = 0x417A;
     pub const row_table_off: u32 = 0x4682;
     pub const terrain_id_mask: u16 = 0x01FF;
@@ -187,7 +190,9 @@ pub const CoPower = struct {
 
 /// Unit stats descriptor offsets (`addr.unit_stats_table`, `0x0828_3058`, stride `0x70`).
 pub const UnitStats = struct {
+    pub const max_ammo_off: u32 = 0x0D;
     pub const max_range_off: u32 = 0x11;
+    pub const max_fuel_off: u32 = 0x12;
     pub const has_secondary_weapon_off: u32 = 0x13;
     pub const move_domain_off: u32 = 0x14;
     pub const transport_table_ptr_off: u32 = 0x20;
@@ -197,6 +202,19 @@ pub const UnitStats = struct {
         return addr.unit_stats_table +% @as(u32, unit_type) *% unit_stats_stride;
     }
 };
+
+pub const terrain_id_forest: u8 = 0x04;
+pub const terrain_id_reef: u8 = 0x13;
+pub const unit_type_air_min: u8 = 0x10;
+pub const unit_type_air_max: u8 = 0x14;
+
+pub inline fn isAirUnitType(unit_type: u8) bool {
+    return unit_type >= unit_type_air_min and unit_type <= unit_type_air_max;
+}
+
+pub inline fn isFogHidingTerrain(terrain_id: u8) bool {
+    return terrain_id == terrain_id_forest or terrain_id == terrain_id_reef;
+}
 
 /// Battle UI / global match settings struct offsets at `addr.battle_ui_state` (`0x0300_4310`).
 pub const BattleUiState = struct {
@@ -330,12 +348,28 @@ pub const UnitRecord = extern struct {
     flags_a: u8,
     action_state: u8,
 
+    pub const status_acted_mask: u8 = 0x01;
+    pub const status_carried_mask: u8 = 0x08;
+
     pub inline fn hp(self: UnitRecord) u8 {
         return self.hp_flags & 0x7F;
     }
 
+    pub inline fn primaryAmmo(hp_and_state_u16: u16) u8 {
+        return @truncate((@as(u32, hp_and_state_u16) << 21) >> 28);
+    }
+
     pub inline fn hasPrimaryAmmo(hp_and_state_u16: u16) bool {
         return (hp_and_state_u16 & 0x0780) != 0;
+    }
+
+    pub inline fn fuelValue(fuel_byte: u8) u8 {
+        return fuel_byte & 0x7F;
+    }
+
+    pub inline fn unitIndexFromOffset(byte_off: u32) u32 {
+        const neg_prod = 0 -% (byte_off *% 0x5555_5555);
+        return @as(u32, @bitCast(@as(i32, @bitCast(neg_prod)) >> 2));
     }
 
     pub inline fn armySlotFromUnitOffset(byte_off: u32) u32 {
@@ -426,4 +460,16 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expect(UnitRecord.hasPrimaryAmmo(0x0080));
     try std.testing.expectEqual(@as(u32, 1), UnitRecord.armySlotFromUnitOffset(0));
     try std.testing.expectEqual(@as(u32, 2), UnitRecord.armySlotFromUnitOffset(64 * 12));
+    try std.testing.expectEqual(@as(u32, 0), UnitRecord.unitIndexFromOffset(0));
+    try std.testing.expectEqual(@as(u32, 65), UnitRecord.unitIndexFromOffset(65 * 12));
+    try std.testing.expectEqual(@as(u8, 9), UnitRecord.primaryAmmo(0x04E4));
+    try std.testing.expectEqual(@as(u8, 42), UnitRecord.fuelValue(0x80 | 42));
+    try std.testing.expect(isAirUnitType(unit_type_air_min));
+    try std.testing.expect(!isAirUnitType(0));
+    try std.testing.expect(isFogHidingTerrain(terrain_id_forest));
+    try std.testing.expect(isFogHidingTerrain(terrain_id_reef));
+    try std.testing.expect(!isFogHidingTerrain(1));
+    try std.testing.expectEqual(@as(u32, 0x051A), MapWorkspace.unit_occupancy_layer_off);
+    try std.testing.expectEqual(@as(u32, 0x1E42), MapWorkspace.fog_visibility_layer_off);
+    try std.testing.expectEqual(@as(u32, 0x0828_2ECC), addr.supply_eligible_table);
 }

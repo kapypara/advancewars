@@ -30,6 +30,7 @@ const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const tail_low = @import("tail_low.zig");
 const ui = @import("../ui.zig");
+const unit = @import("../unit.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -3856,7 +3857,7 @@ pub fn func_08066B48() callconv(.c) void {
             rt.r[1] = abi.read32(0x08066B8C);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(low_peel_7.func_08024544, 0x08066B55)) return;
+            if (!abi.call(unit.resetActiveArmyUnitActedFlags, 0x08066B55)) return;
             continue :blk 1;
         },
         1 => {

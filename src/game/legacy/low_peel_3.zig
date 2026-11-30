@@ -8424,58 +8424,6 @@ pub fn func_0801F002() callconv(.c) void {
     }
 }
 
-pub fn func_0801F140() callconv(.c) void {
-    if (!abi.enter(0x0801F140)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(9);
-            pushRegs(&.{ 4, 5, 6, 14 });
-            abi.setRegNz(&rt.r[3], 0x0);
-            rt.r[2] = abi.read32(0x0801F174);
-            rt.r[0] = abi.read32(rt.r[2] +% 0x0);
-            rt.r[0] = abi.read16(rt.r[0] +% 0x2);
-            rt.cpuSub(null, rt.r[3], rt.r[0], true);
-            if (rt.CPU_C) {
-                continue :blk 1;
-            }
-            continue :blk 2;
-        },
-        1 => {
-            abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        2 => {
-            abi.fetches(4);
-            rt.cpuAdd(&rt.r[5], rt.r[2], 0x0, true);
-            rt.r[4] = abi.read32(0x0801F178);
-            continue :blk 3;
-        },
-        3 => {
-            abi.fetches(16);
-            rt.r[2] = abi.read32(rt.r[5] +% 0x0);
-            abi.setRegNz(&rt.r[1], rt.r[3] << 1);
-            rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[4], true);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            rt.r[6] = abi.read16(rt.r[2] +% 0x0);
-            rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            abi.setRegNz(&rt.r[1], rt.r[1] *% rt.r[3]);
-            abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            rt.cpuAdd(&rt.r[0], rt.r[3], 0x1, true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 24);
-            abi.setRegNz(&rt.r[3], rt.r[0] >> 24);
-            rt.r[2] = abi.read16(rt.r[2] +% 0x2);
-            rt.cpuSub(null, rt.r[3], rt.r[2], true);
-            if (!rt.CPU_C) {
-                continue :blk 3;
-            }
-            continue :blk 1;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_0801FAF2() callconv(.c) void {
     if (!abi.enter(0x0801FAF2)) return;
     blk: switch (@as(u32, 0)) {
@@ -9125,60 +9073,6 @@ pub fn func_0802297C() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x2, @truncate(rt.r[0]));
             popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        else => unreachable,
-    }
-}
-
-pub fn func_080238D0() callconv(.c) void {
-    if (!abi.enter(0x080238D0)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(13);
-            pushRegs(&.{ 4, 14 });
-            abi.setRegNz(&rt.r[3], 0x0);
-            rt.r[1] = abi.read32(0x08023900);
-            rt.r[2] = abi.read32(rt.r[1] +% 0x0);
-            abi.setRegNz(&rt.r[1], rt.r[0] << 1);
-            rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-            abi.setRegNz(&rt.r[1], rt.r[1] << 8);
-            rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0xC, true);
-            rt.r[4] = abi.read32(0x08023904);
-            abi.setRegNz(&rt.r[2], 0x31);
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(6);
-            rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[4], true);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (rt.CPU_Z) {
-                continue :blk 3;
-            }
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(3);
-            rt.cpuAdd(&rt.r[3], rt.r[3], 0x1, true);
-            continue :blk 3;
-        },
-        3 => {
-            abi.fetches(6);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0xC, true);
-            rt.cpuSub(&rt.r[2], rt.r[2], 0x1, true);
-            rt.cpuSub(null, rt.r[2], 0x0, true);
-            if ((rt.CPU_N == rt.CPU_V)) {
-                continue :blk 1;
-            }
-            continue :blk 4;
-        },
-        4 => {
-            abi.fetches(6);
-            rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            popRegsSeq(&.{ 4 });
-            popRegsSeq(&.{ 1 });
-            rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
     }

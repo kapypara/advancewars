@@ -45563,7 +45563,7 @@ pub fn func_08016438() callconv(.c) void {
         },
         24 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_0801F140, 0x0801660F)) return;
+            if (!abi.call(map.buildMapRowOffsetTable, 0x0801660F)) return;
             continue :blk 26;
         },
         25 => {

@@ -2465,6 +2465,367 @@ pub fn canUnitLoadUnit() callconv(.c) void {
     abi.popReturnR1();
 }
 
+/// Return true if allied unit at map tile `(x, y)` can be resupplied by the active APC.
+pub fn canSupplyUnitAtTileNative(x: i16, y: i16) bool {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const width: i16 = @bitCast(mem.readU16(ws));
+    const height: i16 = @bitCast(mem.readU16(ws +% 2));
+    if (x < 0 or x >= width or y < 0 or y >= height) return false;
+    const cell_idx: u32 = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const unit_idx = mem.readU8(ws +% types.MapWorkspace.unit_occupancy_layer_off +% cell_idx);
+    if (unit_idx == 0) return false;
+    if ((unit_idx & 0xC0) != mem.readU16(types.addr.active_army_unit_base)) return false;
+    const uptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, unit_idx) *% @as(u32, types.unit_record_stride);
+    if (uptr == mem.readU32(types.addr.active_unit_ptr)) return false;
+    const unit_type = mem.readU8(uptr);
+    if (mem.readU8(types.addr.supply_eligible_table +% unit_type) == 0) return false;
+    const stats = types.UnitStats.entryAddr(unit_type);
+    if (types.UnitRecord.primaryAmmo(mem.readU16(uptr +% 4)) != mem.readU8(stats +% types.UnitStats.max_ammo_off)) return true;
+    return types.UnitRecord.fuelValue(mem.readU8(uptr +% 6)) != mem.readU8(stats +% types.UnitStats.max_fuel_off);
+}
+
+/// Return true if two units (`unit_a_ptr`, `unit_b_ptr`) can join (same type & army, unloaded, target HP <= 90).
+pub fn canJoinUnitsNative(unit_a_ptr: u32, unit_b_ptr: u32) bool {
+    if (mem.readU8(unit_a_ptr) != mem.readU8(unit_b_ptr)) return false;
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const army_a = types.UnitRecord.unitIndexFromOffset(unit_a_ptr -% unit_list) & 0xC0;
+    const army_b = types.UnitRecord.unitIndexFromOffset(unit_b_ptr -% unit_list) & 0xC0;
+    if (army_a != army_b) return false;
+    if (mem.readU8(unit_a_ptr +% @offsetOf(types.UnitRecord, "cargo_a")) != 0) return false;
+    if (mem.readU8(unit_b_ptr +% @offsetOf(types.UnitRecord, "cargo_a")) != 0) return false;
+    const hp = mem.readU8(unit_b_ptr +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F;
+    if (hp == 0) return true;
+    return ((hp - 1) / 10) != 9;
+}
+
+/// Return true if transport record `transport_ptr` can load cargo unit type `cargo_type`.
+pub fn canTransportCarryTypeNative(transport_ptr: u32, cargo_type: u8) bool {
+    const tbl = mem.readU32(types.UnitStats.entryAddr(mem.readU8(transport_ptr)) +% types.UnitStats.transport_table_ptr_off);
+    if (tbl == 0) return false;
+    if (mem.readU8(tbl +% 1 +% cargo_type) == 0) return false;
+    const cap = mem.readU8(tbl);
+    if (cap == 2 and mem.readU8(transport_ptr +% @offsetOf(types.UnitRecord, "cargo_b")) != 0) return false;
+    if (cap == 1 and mem.readU8(transport_ptr +% @offsetOf(types.UnitRecord, "cargo_a")) != 0) return false;
+    return true;
+}
+
+/// Count active units belonging to 1-based army slot `army_slot` across its 50-unit table slice.
+pub fn countArmyUnitsNative(army_slot: u32) u32 {
+    const base = mem.readU32(types.addr.unit_list_ptr) +% (army_slot *% 768) +% 12 -% 768;
+    const stride: u32 = @intCast(types.unit_record_stride);
+    var count: u32 = 0;
+    for (0..types.army_unit_slot_count) |i| {
+        if (mem.readU8(base +% @as(u32, @intCast(i)) *% stride) != 0) count += 1;
+    }
+    return count;
+}
+
+/// Clear the acted bit on active army non-carried units across slots `start .. start + 50`.
+pub fn resetActiveArmyUnitActedFlagsNative() void {
+    const start: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @intCast(types.unit_record_stride);
+    var idx = start;
+    while (idx < start +% 0x33) : (idx += 1) {
+        const uptr = unit_list +% idx *% stride;
+        if (mem.readU8(uptr) != 0) {
+            const st = mem.readU8(uptr +% 1);
+            if ((st & types.UnitRecord.status_carried_mask) == 0) {
+                mem.writeU8(uptr +% 1, st & ~types.UnitRecord.status_acted_mask);
+            }
+        }
+    }
+}
+
+/// Return `1` in `r0` if unit at tile `(i16 r0, i16 r1)` can be resupplied (`0x0802588C`).
+pub fn canSupplyUnitAtTile() callconv(.c) void {
+    if (!abi.enter(0x0802588C)) return;
+    if (comptime hal.config.is_native) {
+        const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+        const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+        rt.r[0] = @intFromBool(canSupplyUnitAtTileNative(x, y));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    abi.pushLr();
+    abi.pushReg(4);
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const res: u32 = blk: {
+        if (x < 0) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(7);
+        const ws = mem.readU32(types.addr.camera_state_ptr);
+        const width: i16 = @bitCast(mem.readU16(ws));
+        if (x >= width) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(6);
+        if (y < 0) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(5);
+        const height: i16 = @bitCast(mem.readU16(ws +% 2));
+        if (y >= height) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(14);
+        const cell_idx: u32 = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+        const unit_idx = mem.readU8(ws +% types.MapWorkspace.unit_occupancy_layer_off +% cell_idx);
+        if (unit_idx == 0) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(8);
+        if ((unit_idx & 0xC0) != mem.readU16(types.addr.active_army_unit_base)) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(12);
+        const uptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, unit_idx) *% @as(u32, types.unit_record_stride);
+        if (uptr == mem.readU32(types.addr.active_unit_ptr)) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(8);
+        const unit_type = mem.readU8(uptr);
+        if (mem.readU8(types.addr.supply_eligible_table +% unit_type) == 0) {
+            abi.fetches(4);
+            break :blk 0;
+        }
+        abi.fetches(13);
+        const stats = types.UnitStats.entryAddr(unit_type);
+        const ammo = types.UnitRecord.primaryAmmo(mem.readU16(uptr +% 4));
+        const max_ammo = mem.readU8(stats +% types.UnitStats.max_ammo_off);
+        if (ammo != max_ammo) {
+            abi.fetches(3);
+            break :blk 1;
+        }
+        abi.fetches(8);
+        const fuel = types.UnitRecord.fuelValue(mem.readU8(uptr +% 6));
+        const max_fuel = mem.readU8(stats +% types.UnitStats.max_fuel_off);
+        rt.r[1] = max_fuel;
+        rt.r[2] = max_ammo;
+        rt.r[3] = mem.readU8(uptr +% 6);
+        if (fuel != max_fuel) {
+            abi.fetches(3);
+            break :blk 1;
+        }
+        abi.fetches(4);
+        break :blk 0;
+    };
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` in `r0` if unit pointers `r0` and `r1` can join (`0x08024664`).
+pub fn canJoinUnits() callconv(.c) void {
+    if (!abi.enter(0x08024664)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(canJoinUnitsNative(rt.r[0], rt.r[1]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const unit_a = rt.r[0];
+    const unit_b = rt.r[1];
+    var res: u32 = 0;
+    if (mem.readU8(unit_a) != mem.readU8(unit_b)) {
+        abi.fetches(4);
+    } else {
+        abi.fetches(31);
+        const unit_list = mem.readU32(types.addr.unit_list_ptr);
+        const army_a = types.UnitRecord.unitIndexFromOffset(unit_a -% unit_list) & 0xC0;
+        const army_b = types.UnitRecord.unitIndexFromOffset(unit_b -% unit_list) & 0xC0;
+        rt.r[1] = army_a;
+        rt.r[2] = unit_b -% unit_list;
+        rt.r[3] = 0xC0;
+        if (army_a != army_b) {
+            abi.fetches(4);
+        } else {
+            abi.fetches(5);
+            if (mem.readU8(unit_a +% @offsetOf(types.UnitRecord, "cargo_a")) != 0) {
+                abi.fetches(4);
+            } else {
+                abi.fetches(5);
+                if (mem.readU8(unit_b +% @offsetOf(types.UnitRecord, "cargo_a")) != 0) {
+                    abi.fetches(4);
+                } else {
+                    abi.fetches(7);
+                    const hp_raw = mem.readU8(unit_b +% @offsetOf(types.UnitRecord, "hp_flags"));
+                    const hp_val = hp_raw & 0x7F;
+                    if (hp_val == 0) {
+                        abi.fetches(3);
+                        res = 1;
+                    } else {
+                        abi.fetches(8);
+                        rt.r[0] = hp_val -% 1;
+                        rt.r[1] = 0xA;
+                        if (!bios.divSwiCall(0x080246CF)) return;
+                        abi.fetches(4);
+                        if (rt.r[0] != 9) {
+                            abi.fetches(3);
+                            res = 1;
+                        } else {
+                            abi.fetches(4);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` in `r0` if transport `r0` can carry cargo type `u8(r1)` (`0x08024614`).
+pub fn canTransportCarryType() callconv(.c) void {
+    if (!abi.enter(0x08024614)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @intFromBool(canTransportCarryTypeNative(rt.r[0], @truncate(rt.r[1])));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.pushLr();
+    abi.pushReg(4);
+    const t_ptr = rt.r[0];
+    const c_type: u8 = @truncate(rt.r[1]);
+    var res: u32 = 0;
+    const tbl = mem.readU32(types.UnitStats.entryAddr(mem.readU8(t_ptr)) +% types.UnitStats.transport_table_ptr_off);
+    rt.r[2] = t_ptr;
+    rt.r[3] = c_type;
+    if (tbl == 0) {
+        abi.fetches(4);
+    } else {
+        abi.fetches(7);
+        if (mem.readU8(tbl +% 1 +% c_type) == 0) {
+            abi.fetches(4);
+        } else {
+            abi.fetches(6);
+            const cap = mem.readU8(tbl);
+            var blocked = false;
+            if (cap == 2) {
+                abi.fetches(5);
+                blocked = mem.readU8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_b")) != 0;
+            }
+            if (blocked) {
+                abi.fetches(4);
+            } else {
+                abi.fetches(4);
+                if (cap == 1) {
+                    abi.fetches(5);
+                    blocked = mem.readU8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_a")) != 0;
+                }
+                if (blocked) {
+                    abi.fetches(4);
+                } else {
+                    abi.fetches(3);
+                    res = 1;
+                }
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Count non-empty unit slots for 1-based army `r0` (`0x080238D0`).
+pub fn countArmyUnits() callconv(.c) void {
+    if (!abi.enter(0x080238D0)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = countArmyUnitsNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(13);
+    abi.pushLr();
+    abi.pushReg(4);
+    const base = mem.readU32(types.addr.unit_list_ptr) +% (rt.r[0] *% 768) +% 12 -% 768;
+    const stride: u32 = @intCast(types.unit_record_stride);
+    const end_ptr = base +% (types.army_unit_slot_count *% stride);
+    var count: u32 = 0;
+    for (0..types.army_unit_slot_count) |i| {
+        abi.fetches(6);
+        if (mem.readU8(base +% @as(u32, @intCast(i)) *% stride) != 0) {
+            abi.fetches(3);
+            count += 1;
+        }
+        abi.fetches(6);
+    }
+    rt.r[1] = end_ptr;
+    rt.r[2] = 0xFFFF_FFFF;
+    rt.r[3] = count;
+    abi.fetches(6);
+    rt.cpuAdd(&rt.r[0], count, 0, true);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Clear acted flags on active army's non-carried units (`0x08024544`).
+pub fn resetActiveArmyUnitActedFlags() callconv(.c) void {
+    if (!abi.enter(0x08024544)) return;
+    if (comptime hal.config.is_native) {
+        resetActiveArmyUnitActedFlagsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const start: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const limit = start +% 0x33;
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @intCast(types.unit_record_stride);
+    abi.fetches(7);
+    var idx = start;
+    while (idx < limit) : (idx += 1) {
+        abi.fetches(7);
+        const uptr = unit_list +% idx *% stride;
+        if (mem.readU8(uptr) != 0) {
+            abi.fetches(7);
+            const st = mem.readU8(uptr +% 1);
+            rt.r[2] = st;
+            if ((st & types.UnitRecord.status_carried_mask) == 0) {
+                abi.fetches(5);
+                mem.writeU8(uptr +% 1, st & ~types.UnitRecord.status_acted_mask);
+            }
+        }
+        abi.fetches(8);
+    }
+    rt.r[1] = unit_list +% ((limit -% 1) *% stride);
+    rt.r[3] = limit;
+    rt.cpuSub(null, limit, limit, true);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
 test "entity table stride matches unit palette offset math" {
     try std.testing.expectEqual(@as(u32, 0x68), entity_stride);
     try std.testing.expectEqual(@as(u32, 5000), clampArmyFunds(2000, 3000));
@@ -2487,4 +2848,14 @@ test "unit native-signature helpers have typed non-register Zig signatures" {
     try std.testing.expect(@typeInfo(@TypeOf(canArmyTransportUnitNative)).@"fn".return_type.? == bool);
     try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(canUnitLoadUnitNative)).@"fn".param_types.len);
     try std.testing.expect(@typeInfo(@TypeOf(canUnitLoadUnitNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(canSupplyUnitAtTileNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(canSupplyUnitAtTileNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(canJoinUnitsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(canJoinUnitsNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(canTransportCarryTypeNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(canTransportCarryTypeNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(countArmyUnitsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(countArmyUnitsNative)).@"fn".return_type.? == u32);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(resetActiveArmyUnitActedFlagsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(resetActiveArmyUnitActedFlagsNative)).@"fn".return_type.? == void);
 }

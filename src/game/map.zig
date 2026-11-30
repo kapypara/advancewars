@@ -2087,6 +2087,184 @@ pub fn refreshViewportOverlayTiles() callconv(.c) void {
 }
 
 
+/// Initialize `dst_buf` fog visibility layer (`1` visible, `0` hidden in forest/reef unless occupied by an air unit).
+pub fn initFogVisibilityLayerNative(dst_buf: u32) void {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const width: i32 = @as(i16, @bitCast(mem.readU16(ws)));
+    const height: i32 = @as(i16, @bitCast(mem.readU16(ws +% 2)));
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const unit_stride: u32 = @intCast(types.unit_record_stride);
+    var y: i32 = 0;
+    while (y < height) : (y += 1) {
+        const row_off: i32 = @as(i16, @bitCast(mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))));
+        var x: i32 = 0;
+        while (x < width) : (x += 1) {
+            const cell_idx: u32 = @bitCast(row_off +% x);
+            const terrain = mem.readU8(ws +% types.MapWorkspace.fog_overlay_layer_off +% cell_idx) & 0x1F;
+            var visible: u8 = 1;
+            if (types.isFogHidingTerrain(terrain)) {
+                const occ = mem.readU8(ws +% types.MapWorkspace.unit_occupancy_layer_off +% cell_idx);
+                if (occ == 0) {
+                    visible = 0;
+                } else {
+                    const utype = mem.readU8(unit_list +% @as(u32, occ) *% unit_stride);
+                    if (!types.isAirUnitType(utype)) visible = 0;
+                }
+            }
+            mem.writeU8(dst_buf +% cell_idx, visible);
+        }
+    }
+}
+
+/// Populate `MapWorkspace.row_table_off[y] = y * width` for `0..height`.
+pub fn buildMapRowOffsetTableNative() void {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const width = mem.readU16(ws);
+    const height = mem.readU16(ws +% 2);
+    var y: u32 = 0;
+    while (y < height) {
+        mem.writeU16(types.MapWorkspace.rowEntryAddr(ws, y), @truncate(width *% y));
+        y = (y +% 1) & 0xFF;
+    }
+}
+
+/// Initialize fog visibility byte layer `r0` (`0x0801DF34`).
+pub fn initFogVisibilityLayer() callconv(.c) void {
+    if (!abi.enter(0x0801DF34)) return;
+    if (comptime hal.config.is_native) {
+        initFogVisibilityLayerNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r8 = rt.r[8];
+    const saved_r9 = rt.r[9];
+    const saved_r10 = rt.r[10];
+    const dst_buf = rt.r[0];
+    const ws0 = mem.readU32(types.addr.camera_state_ptr);
+    const height: i32 = @as(i16, @bitCast(mem.readU16(ws0 +% 2)));
+    var y: i32 = 0;
+    var x: i32 = 0;
+    if (height <= 0) {
+        rt.r[1] = types.addr.camera_state_ptr;
+        rt.r[2] = @bitCast(height);
+        rt.cpuSub(null, 0, @bitCast(height), true);
+    } else {
+        abi.fetches(3);
+        while (y < height) : (y += 1) {
+            abi.fetches(9);
+            const ws = mem.readU32(types.addr.camera_state_ptr);
+            const width: i32 = @as(i16, @bitCast(mem.readU16(ws)));
+            if (width > 0) {
+                abi.fetches(16);
+                x = 0;
+                while (x < width) : (x += 1) {
+                    abi.fetches(15);
+                    const ws_cur = mem.readU32(types.addr.camera_state_ptr);
+                    const row_off: i32 = @as(i16, @bitCast(mem.readU16(types.MapWorkspace.rowEntryAddr(ws_cur, @intCast(y)))));
+                    const cell_idx: u32 = @bitCast(row_off +% x);
+                    const terrain = mem.readU8(ws_cur +% types.MapWorkspace.fog_overlay_layer_off +% cell_idx) & 0x1F;
+                    if (!types.isFogHidingTerrain(terrain)) {
+                        abi.fetches(9);
+                        mem.writeU8(dst_buf +% cell_idx, 1);
+                    } else {
+                        abi.fetches(6);
+                        const occ = mem.readU8(ws_cur +% types.MapWorkspace.unit_occupancy_layer_off +% cell_idx);
+                        var visible: u8 = 0;
+                        if (occ != 0) {
+                            abi.fetches(15);
+                            const unit_list = mem.readU32(types.addr.unit_list_ptr);
+                            const utype = mem.readU8(unit_list +% @as(u32, occ) *% @as(u32, types.unit_record_stride));
+                            if (types.isAirUnitType(utype)) {
+                                abi.fetches(6);
+                                visible = 1;
+                            } else {
+                                abi.fetches(13);
+                            }
+                        } else {
+                            abi.fetches(13);
+                        }
+                        mem.writeU8(dst_buf +% cell_idx, visible);
+                    }
+                    abi.fetches(12);
+                }
+            }
+            abi.fetches(12);
+        }
+        rt.r[1] = @bitCast(y);
+        rt.r[2] = types.addr.camera_state_ptr;
+        rt.r[12] = @as(u32, @bitCast(y - 1)) << 16;
+        rt.cpuSub(null, @bitCast(y), @bitCast(height), true);
+    }
+    abi.fetches(10);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[10] = saved_r10;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
+/// Populate `MapWorkspace.row_table_off` row byte offsets (`0x0801F140`).
+pub fn buildMapRowOffsetTable() callconv(.c) void {
+    if (!abi.enter(0x0801F140)) return;
+    if (comptime hal.config.is_native) {
+        buildMapRowOffsetTableNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const ws0 = mem.readU32(types.addr.camera_state_ptr);
+    const h0 = mem.readU16(ws0 +% 2);
+    if (h0 == 0) {
+        rt.r[2] = types.addr.camera_state_ptr;
+        rt.r[3] = 0;
+        rt.cpuSub(null, 0, 0, true);
+    } else {
+        abi.fetches(4);
+        var y: u32 = 0;
+        var last_row: u32 = 0;
+        var last_h: u32 = h0;
+        while (true) {
+            abi.fetches(16);
+            const ws = mem.readU32(types.addr.camera_state_ptr);
+            const width = mem.readU16(ws);
+            last_row = width *% y;
+            mem.writeU16(types.MapWorkspace.rowEntryAddr(ws, y), @truncate(last_row));
+            y = (y +% 1) & 0xFF;
+            last_h = mem.readU16(ws +% 2);
+            if (y >= last_h) break;
+        }
+        rt.r[1] = last_row;
+        rt.r[2] = last_h;
+        rt.r[3] = y;
+        rt.cpuSub(null, y, last_h, true);
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
 test "wrapped 2x2 tilemap offset wraps inside 16x16 meta-grid" {
     try std.testing.expectEqual(@as(u16, 0), tileToPx(0));
     try std.testing.expectEqual(@as(u16, 16), tileToPx(1));
@@ -2103,4 +2281,8 @@ test "map typed call bridges have expected inline signatures" {
         try std.testing.expect(info.param_types[0].? == u32);
         try std.testing.expect(info.return_type.? == bool);
     }
+    try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(initFogVisibilityLayerNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(initFogVisibilityLayerNative)).@"fn".return_type.? == void);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(buildMapRowOffsetTableNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(buildMapRowOffsetTableNative)).@"fn".return_type.? == void);
 }
