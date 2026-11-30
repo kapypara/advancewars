@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
+const bios = @import("bios.zig");
 const dma = @import("dma.zig");
 const hw = @import("hw.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
@@ -12,6 +13,7 @@ const low_peel_6 = @import("legacy/low_peel_6.zig");
 const mem = @import("mem.zig");
 const proc = @import("proc.zig");
 const sound = @import("sound.zig");
+const state = @import("state.zig");
 const turn = @import("turn.zig");
 const types = @import("types.zig");
 const unit = @import("unit.zig");
@@ -680,6 +682,70 @@ pub fn func_0803BC48() callconv(.c) void {
     rt.r[6] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
     abi.popReturn();
+}
+
+/// Return current CO Power charge threshold in `r0` for army `i8(r0)`, scaled by repeat-use factor (`0x0801C018`).
+pub fn getCoPowerCost() callconv(.c) void {
+    if (!abi.enter(0x0801C018)) return;
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(4);
+    const army: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
+    const army_u: u32 = @bitCast(army);
+    rt.r[0] = army_u;
+    if (!abi.call(state.func_0801C108, 0x0801C025)) return;
+    abi.fetches(6);
+    const uses_first: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
+    var scale: u32 = types.CoPower.costScalePct(0);
+    if (uses_first <= 9) {
+        abi.fetches(5);
+        rt.r[0] = army_u;
+        if (!abi.call(state.func_0801C108, 0x0801C037)) return;
+        abi.fetches(11);
+        const uses: u8 = @truncate(rt.r[0]);
+        scale = types.CoPower.costScalePct(uses);
+    } else {
+        abi.fetches(4);
+        scale = 0xC8;
+    }
+    abi.fetches(21);
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army_u);
+    const co_id = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "co_id"));
+    const base_cost = mem.readU32(types.CoPower.entryAddr(co_id) +% types.CoPower.base_cost_off);
+    rt.r[2] = types.addr.co_data_table +% 8;
+    rt.r[3] = scale;
+    abi.setRegNz(&rt.r[0], base_cost *% scale);
+    abi.setRegNz(&rt.r[1], 0x64);
+    if (!bios.divSwiCall(0x0801C06F)) return;
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` in `r0` if army `u8(r0)` has charged enough funds/stars for CO Power (`0x0801C07C`).
+pub fn isCoPowerReady() callconv(.c) void {
+    if (!abi.enter(0x0801C07C)) return;
+    abi.fetches(9);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const army = rt.r[0] & 0xFF;
+    rt.r[0] = army;
+    if (!abi.call(func_0801C000, 0x0801C08B)) return;
+    abi.fetches(6);
+    const current_meter = rt.r[0];
+    rt.r[0] = army;
+    if (!abi.call(getCoPowerCost, 0x0801C093)) return;
+    abi.fetches(4);
+    const cost = rt.r[0];
+    rt.cpuSub(null, current_meter, cost, true);
+    const ready: u32 = if (rt.CPU_N == rt.CPU_V) 1 else 0;
+    abi.fetches(if (ready == 1) @as(u32, 3) else 4);
+    abi.setRegNz(&rt.r[0], ready);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    abi.popReturnR1();
 }
 
 

@@ -18583,7 +18583,7 @@ pub fn func_08018984() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
             rt.r[1] = abi.read8(rt.r[4] +% 0x1);
             rt.r[2] = abi.read8(rt.r[4] +% 0x2);
-            if (!abi.call(low_peel_7.func_0802425C, 0x080189D3)) return;
+            if (!abi.call(unit.createAndRegisterUnit, 0x080189D3)) return;
             continue :blk 8;
         },
         7 => {

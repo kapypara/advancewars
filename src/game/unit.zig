@@ -28,6 +28,7 @@ const state_mod = @import("state.zig");
 const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 const ui = @import("ui.zig");
+const turn = @import("turn.zig");
 
 /// Typed cross-module bridge looking up a unit stats/data record (`func_0801B8D4`).
 pub inline fn lookupUnitRecordCall(comptime ret_addr: u32) bool {
@@ -78,7 +79,7 @@ pub fn spawnMapUnit() callconv(.c) void {
     abi.setRegNz(&rt.r[0], @bitCast(@as(i32, x_s16)));
     abi.setRegNz(&rt.r[1], @bitCast(@as(i32, y_s16)));
     abi.setRegNz(&rt.r[2], @bitCast(@as(i32, id_s16)));
-    if (!abi.call(low_peel_7.func_0802425C, 0x080242EF)) return;
+    if (!abi.call(createAndRegisterUnit, 0x080242EF)) return;
 
     abi.fetches(5);
     const unit_ptr = rt.r[0];
@@ -1094,7 +1095,7 @@ pub fn func_0802C55C() callconv(.c) void {
     rt.r[0] = abi.read8(abi.read32(0x0802C570));
     if (!abi.call(state_mod.func_0802C540, 0x0802C567)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_1.func_08028B80, 0x0802C56B)) return;
+    if (!abi.call(turn.enterBattlePhase0xD, 0x0802C56B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1360,7 +1361,7 @@ pub fn func_0802C6B8() callconv(.c) void {
     rt.r[5] = 0;
     abi.write16(rt.r[4] +% 0x20, abi.read16(cam +% 4));
     abi.write16(rt.r[4] +% 0x22, abi.read16(cam +% 6));
-    if (!abi.call(low_peel_4.func_0803FB18, 0x0802C6D5)) return;
+    if (!abi.call(snapshotArmyTeamIds, 0x0802C6D5)) return;
 
     abi.fetches(17);
     rt.r[4] = abi.read32(0x0802C754);
@@ -1947,6 +1948,192 @@ pub fn func_0805E0AC() callconv(.c) void {
             0x0805E297, 0x0805E2AF,
         },
     });
+}
+
+/// Find the first free `UnitRecord` slot among the active army's 50 slots (`0x080240EC`).
+pub fn allocArmyUnitSlot() callconv(.c) void {
+    if (!abi.enter(0x080240EC)) return;
+    abi.fetches(9);
+    const base_slot: u32 = mem.readU16(types.addr.active_army_unit_base);
+    var slot_idx: u32 = base_slot +% 1;
+    const end_slot: u32 = base_slot +% (types.army_unit_slot_count + 1);
+    rt.r[2] = slot_idx;
+    rt.r[3] = end_slot;
+    rt.cpuSub(null, slot_idx, end_slot, true);
+    if (rt.CPU_N == rt.CPU_V) {
+        abi.fetches(3);
+        abi.setRegNz(&rt.r[0], 0);
+        abi.fetches(3);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    const list_base = mem.readU32(types.addr.unit_list_ptr);
+    var ptr: u32 = list_base +% slot_idx *% @as(u32, types.unit_record_stride);
+    while (true) {
+        abi.fetches(5);
+        const unit_type = mem.readU8(ptr +% @offsetOf(types.UnitRecord, "unit_type"));
+        rt.r[0] = unit_type;
+        rt.cpuSub(null, unit_type, 0, true);
+        if (unit_type == 0) {
+            abi.fetches(4);
+            abi.setRegNz(&rt.r[0], ptr);
+            rt.r[1] = ptr;
+            rt.r[2] = slot_idx;
+            abi.fetches(3);
+            abi.retLr();
+            return;
+        }
+        abi.fetches(6);
+        ptr +%= @as(u32, types.unit_record_stride);
+        slot_idx +%= 1;
+        rt.cpuSub(null, slot_idx, end_slot, true);
+        if (rt.CPU_N == rt.CPU_V) {
+            abi.fetches(3);
+            abi.setRegNz(&rt.r[0], 0);
+            rt.r[1] = ptr;
+            rt.r[2] = slot_idx;
+            abi.fetches(3);
+            abi.retLr();
+            return;
+        }
+    }
+}
+
+/// Initialize `UnitRecord` `r0` for unit type `i8(r1)` with max HP, stats fuel/ammo, and default flags (`0x080241DC`).
+pub fn initUnitRecordSupply() callconv(.c) void {
+    if (!abi.enter(0x080241DC)) return;
+    abi.fetches(51);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const slot_ptr = rt.r[0];
+    const type_i32: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[1]))));
+    const type_u: u32 = @bitCast(type_i32);
+
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "unit_type"), @truncate(type_u));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "status"), 1);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "fuel"), mem.readU8(slot_ptr +% @offsetOf(types.UnitRecord, "fuel")) & 0x7F);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags"), (mem.readU8(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F) | 0x64);
+
+    const stats_addr = types.addr.unit_stats_table +% type_u *% types.unit_stats_stride;
+    const max_fuel = mem.readU8(stats_addr +% 0x12) & 0x7F;
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "fuel"), max_fuel);
+
+    const max_ammo: u32 = mem.readU8(stats_addr +% 0x0D) & 0xF;
+    const prev_half = mem.readU16(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags"));
+    mem.writeU16(slot_ptr +% @offsetOf(types.UnitRecord, "hp_flags"), @truncate((@as(u32, prev_half) & 0xFFFF_F87F) | (max_ammo << 7)));
+    const pre_state_flags = mem.readU8(slot_ptr +% @offsetOf(types.UnitRecord, "state_flags"));
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "state_flags"), pre_state_flags & 0x7);
+
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "cargo_a"), 0);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "cargo_b"), 0);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "capture_pts"), 0);
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "flags_a"), 0);
+
+    var final_action: u8 = 0;
+    rt.cpuSub(null, type_u, 2, true);
+    if (type_i32 > 2 or type_i32 < 1) {
+        if (type_i32 <= 2) {
+            abi.fetches(4);
+            rt.cpuSub(null, type_u, 1, true);
+        }
+        abi.fetches(4);
+        final_action = 4;
+        abi.setRegNz(&rt.r[0], 4);
+    } else {
+        abi.fetches(4);
+        rt.cpuSub(null, type_u, 1, true);
+        abi.fetches(4);
+        final_action = 0;
+    }
+    mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "action_state"), final_action);
+    rt.r[1] = pre_state_flags;
+    rt.r[2] = prev_half;
+    rt.r[3] = 1;
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Allocate and initialize a `UnitRecord` at `(r0, r1)` of type `r2` and bump active army unit tally (`0x0802425C`).
+pub fn createAndRegisterUnit() callconv(.c) void {
+    if (!abi.enter(0x0802425C)) return;
+    abi.fetches(11);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const x: u16 = @truncate(rt.r[0]);
+    const y: u16 = @truncate(rt.r[1]);
+    const unit_type_s16: i16 = @bitCast(@as(u16, @truncate(rt.r[2])));
+    if (!abi.call(allocArmyUnitSlot, 0x0802426F)) return;
+    abi.fetches(5);
+    const slot_ptr = rt.r[0];
+    if (slot_ptr == 0) {
+        abi.fetches(4);
+        abi.setRegNz(&rt.r[0], 0);
+        rt.cpuSub(null, 0, 0, true);
+    } else {
+        abi.fetches(7);
+        const type_byte: u8 = @truncate(@as(u16, @bitCast(unit_type_s16)));
+        rt.r[0] = slot_ptr;
+        rt.r[1] = type_byte;
+        if (!abi.call(initUnitRecordSupply, 0x08024283)) return;
+        abi.fetches(18);
+        mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(x));
+        mem.writeU8(slot_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(y));
+        const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+        const count_addr = mem.entitySlotAddr(mem.entityTableBase(), active_army) +% 0x36 +% @as(u32, @bitCast(@as(i32, unit_type_s16)));
+        const count = mem.readU8(count_addr);
+        rt.r[1] = count_addr;
+        rt.r[2] = mem.entityTableBase();
+        rt.cpuSub(null, count, 0xFE, true);
+        if (count <= 0xFE) {
+            abi.fetches(4);
+            mem.writeU8(count_addr, count +% 1);
+        }
+        abi.fetches(3);
+        abi.setRegNz(&rt.r[0], slot_ptr);
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Snapshot army team IDs (`+0x1A` for slots `0..4`) into `addr.ai_army_team_snapshot` (`0x0803FB18`).
+pub fn snapshotArmyTeamIds() callconv(.c) void {
+    if (!abi.enter(0x0803FB18)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const entity_base = mem.entityTableBase();
+    for (0..5) |idx| {
+        abi.fetches(11);
+        const slot_addr = mem.entitySlotAddr(entity_base, @intCast(idx));
+        const team_id = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "army_id"));
+        mem.writeU8(types.addr.ai_army_team_snapshot +% @as(u32, @intCast(idx)), team_id);
+        rt.r[0] = types.addr.ai_army_team_snapshot +% @as(u32, @intCast(idx));
+        rt.r[1] = team_id;
+    }
+    rt.r[2] = 5;
+    rt.r[3] = 5 * types.entity_stride;
+    rt.cpuSub(null, 5, 4, true);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
 }
 
 

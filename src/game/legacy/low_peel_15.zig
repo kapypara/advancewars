@@ -6405,7 +6405,7 @@ pub fn func_0802ED3C() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_080240EC, 0x0802EDBF)) return;
+            if (!abi.call(unit.allocArmyUnitSlot, 0x0802EDBF)) return;
             continue :blk 22;
         },
         18 => {
@@ -20625,7 +20625,7 @@ pub fn func_0803FEFC() callconv(.c) void {
         26 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 34;
         },
         27 => {
@@ -21045,7 +21045,7 @@ pub fn func_0803FF00() callconv(.c) void {
         25 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 33;
         },
         26 => {

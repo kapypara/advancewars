@@ -55921,7 +55921,7 @@ pub fn func_0803FD88() callconv(.c) void {
         56 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 64;
         },
         57 => {
@@ -56553,7 +56553,7 @@ pub fn func_0803FDF6() callconv(.c) void {
         46 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 54;
         },
         47 => {
@@ -57180,7 +57180,7 @@ pub fn func_0803FDFA() callconv(.c) void {
         45 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 53;
         },
         46 => {
@@ -57802,7 +57802,7 @@ pub fn func_0803FDFC() callconv(.c) void {
         44 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 52;
         },
         45 => {

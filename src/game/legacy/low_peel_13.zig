@@ -2741,7 +2741,7 @@ pub fn func_0806490C() callconv(.c) void {
             pushRegs(&.{ 4, 14 });
             rt.r[4] = abi.read32(0x08064970);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_3.func_0801C07C, 0x08064917)) return;
+            if (!abi.call(co.isCoPowerReady, 0x08064917)) return;
             continue :blk 1;
         },
         1 => {

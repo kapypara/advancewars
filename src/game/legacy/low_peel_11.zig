@@ -6659,7 +6659,7 @@ pub fn func_08026BE0() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801C018, 0x08026BF7)) return;
+            if (!abi.call(co.getCoPowerCost, 0x08026BF7)) return;
             continue :blk 2;
         },
         2 => {
@@ -6679,7 +6679,7 @@ pub fn func_08026BE0() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801C018, 0x08026C01)) return;
+            if (!abi.call(co.getCoPowerCost, 0x08026C01)) return;
             continue :blk 6;
         },
         5 => {
@@ -6723,7 +6723,7 @@ pub fn func_08026BE0() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[4], rt.r[4] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801C018, 0x08026C29)) return;
+            if (!abi.call(co.getCoPowerCost, 0x08026C29)) return;
             continue :blk 12;
         },
         11 => {

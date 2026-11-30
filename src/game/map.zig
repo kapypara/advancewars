@@ -32,19 +32,19 @@ const unit = @import("unit.zig");
 /// Blank tile index (`0xBA << 1`) written into BG tilemap buffers (`0x0201_3340`).
 pub const blank_tile_entry: u16 = 0x0174;
 
-/// Typed cross-module bridge writing into a map tile grid layer (`func_08000D68`).
+/// Typed cross-module bridge writing into a map tile grid layer (`setMapTerrainTile` / `0x08000D68`).
 pub inline fn writeTileGridCall(comptime ret_addr: u32) bool {
-    return abi.call(low_peel_3.func_08000D68, ret_addr);
+    return abi.call(setMapTerrainTile, ret_addr);
 }
 
-/// Typed cross-module bridge reading from a map tile grid layer (`func_08000E04`).
+/// Typed cross-module bridge reading from a map tile grid layer (`setMapFogOverlayByte` / `0x08000E04`).
 pub inline fn readTileGridCall(comptime ret_addr: u32) bool {
-    return abi.call(low_peel_3.func_08000E04, ret_addr);
+    return abi.call(setMapFogOverlayByte, ret_addr);
 }
 
-/// Typed cross-module bridge querying a map tile attribute (`func_080011E4`).
+/// Typed cross-module bridge querying a map tile attribute (`isMapTileFogClear` / `0x080011E4`).
 pub inline fn queryTileAttrCall(comptime ret_addr: u32) bool {
-    return abi.call(low_peel_6.func_080011E4, ret_addr);
+    return abi.call(isMapTileFogClear, ret_addr);
 }
 
 /// Typed cross-module bridge updating a tile overlay grid cell (`func_0800E698`).
@@ -954,9 +954,9 @@ pub fn func_080191C4() callconv(.c) void {
     if (!abi.call(ui.func_080198FC, 0x080191D7)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_7.func_0801FF70, 0x080191DB)) return;
+    if (!abi.call(refreshViewportTerrainTiles, 0x080191DB)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_7.func_08020190, 0x080191DF)) return;
+    if (!abi.call(refreshViewportOverlayTiles, 0x080191DF)) return;
     abi.fetches(4);
     if (!abi.call(turn.func_08035230, 0x080191E3)) return;
     abi.fetches(4);
@@ -1057,7 +1057,7 @@ pub fn func_080203E8() callconv(.c) void {
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x080203F3)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_7.func_08020190, 0x080203F7)) return;
+    if (!abi.call(refreshViewportOverlayTiles, 0x080203F7)) return;
     abi.fetches(4);
     if (!abi.call(ui.func_080220F8, 0x080203FB)) return;
 
@@ -1778,6 +1778,223 @@ pub fn func_0801F7EC() callconv(.c) void {
     if (!dma.copyAutoAbiCall(0x0801F815)) return;
     abi.fetches(4);
     abi.popReturn();
+}
+
+/// Write `r2 & terrain_id_mask` into the map terrain tile layer at `(r0, r1)` when `@as(i32, r2) >= 0` (`0x08000D68`).
+pub fn setMapTerrainTile() callconv(.c) void {
+    if (!abi.enter(0x08000D68)) return;
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const x = rt.r[0];
+    const y = rt.r[1];
+    const val = rt.r[2];
+    rt.r[5] = x;
+    rt.r[4] = y;
+    rt.r[3] = val;
+    rt.cpuSub(null, val, 0, true);
+    if (rt.CPU_N == rt.CPU_V) {
+        abi.fetches(18);
+        const ws = mem.readU32(types.addr.camera_state_ptr);
+        const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+        const cell = row +% x;
+        const dst = types.MapWorkspace.tileAddrU16(ws, types.MapWorkspace.terrain_layer_off, cell);
+        const masked = val & types.MapWorkspace.terrain_id_mask;
+        mem.writeU16(dst, @truncate(masked));
+        rt.r[0] = types.MapWorkspace.terrain_id_mask;
+        rt.r[1] = dst;
+        rt.r[2] = ws;
+        rt.cpuAdd(&rt.r[3], masked, 0, false);
+        rt.updateNz(masked);
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
+/// Write fog/overlay byte `u8(r2)` into `fog_overlay_layer_off` at `(r0, r1)` and notify `0x080087A4` on `7` (`0x08000E04`).
+pub fn setMapFogOverlayByte() callconv(.c) void {
+    if (!abi.enter(0x08000E04)) return;
+    abi.fetches(19);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const x = rt.r[0];
+    const y = rt.r[1];
+    const val = rt.r[2];
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+    const cell = row +% x;
+    const dst = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell);
+    mem.writeU8(dst, @truncate(val));
+    rt.r[4] = x;
+    rt.r[5] = y;
+    rt.r[6] = types.MapWorkspace.row_table_off;
+    rt.r[0] = cell;
+    rt.r[1] = dst;
+    rt.r[3] = types.MapWorkspace.fog_overlay_layer_off;
+    rt.cpuSub(null, val, 0x7, true);
+    if (rt.CPU_Z) {
+        abi.fetches(6);
+        rt.r[0] = x;
+        rt.r[1] = y;
+        if (!abi.call(low_peel_6.func_080087A4, 0x08000E2F)) return;
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
+/// Return `1` in `r0` if map tile `(r0, r1)` is clear of fog/obscuring overlays (`0x080011E4`).
+pub fn isMapTileFogClear() callconv(.c) void {
+    if (!abi.enter(0x080011E4)) return;
+    abi.fetches(19);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const x = rt.r[0];
+    const y = rt.r[1];
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+    const overlay = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, row +% x));
+    var hidden_flag: u32 = 0;
+    if (overlay == 2) {
+        abi.fetches(6);
+        rt.r[0] = x;
+        rt.r[1] = y;
+        if (!abi.call(low_peel_6.func_080090B4, 0x0800120F)) return;
+        abi.fetches(4);
+        hidden_flag = rt.r[0];
+    } else {
+        abi.fetches(3);
+    }
+    abi.fetches(6);
+    rt.r[0] = x;
+    rt.r[1] = y;
+    if (!abi.call(low_peel_3.func_08008818, 0x0800122B)) return;
+    abi.fetches(5);
+    const sight_block = rt.r[0];
+    var clear: u32 = 0;
+    rt.cpuSub(null, overlay, 0x7, true);
+    if (overlay != 0x7) {
+        abi.fetches(4);
+        rt.cpuSub(null, overlay, 0xD, true);
+        if (overlay != 0xD) {
+            abi.fetches(4);
+            rt.cpuSub(null, overlay, 0x13, true);
+            if (overlay != 0x13) {
+                abi.fetches(4);
+                rt.cpuSub(null, sight_block, 0, true);
+                if (sight_block == 0) {
+                    abi.fetches(4);
+                    rt.cpuSub(null, hidden_flag, 0, true);
+                    if (hidden_flag == 0) {
+                        abi.fetches(3);
+                        clear = 1;
+                    }
+                }
+            }
+        }
+    }
+    abi.fetches(6);
+    abi.setRegNz(&rt.r[0], clear);
+    rt.r[1] = clear;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` in `r0` if a unit occupies `addr.unit_move_target`, else `0` (`0x0802DA30`).
+pub fn isMoveTargetTileOccupied() callconv(.c) void {
+    if (!abi.enter(0x0802DA30)) return;
+    abi.fetches(19);
+    abi.pushLr();
+    abi.pushReg(4);
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const tx = mem.readU16(types.addr.unit_move_target);
+    const ty = mem.readU16(types.addr.unit_move_target +% 2);
+    const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ty));
+    const cell = tx +% row;
+    const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
+    rt.r[3] = types.addr.unit_move_target;
+    rt.r[4] = types.MapWorkspace.row_table_off;
+    rt.r[2] = @as(u32, ty) << 1;
+    rt.r[1] = ws +% types.MapWorkspace.unit_layer_off +% cell;
+    rt.cpuSub(null, occ, 0, true);
+    const res: u32 = if (occ == 0) 0 else 1;
+    abi.fetches(if (occ == 0) 3 else 4);
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+fn forEachViewportTile(
+    comptime tile_fn: *const fn () callconv(.c) void,
+    comptime tile_ret: u32,
+    comptime dirty_fn: *const fn () callconv(.c) void,
+    comptime dirty_ret: u32,
+) void {
+    abi.fetches(4);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    var ty: u32 = 0;
+    while (ty < types.MapWorkspace.viewport_tiles) : (ty += 1) {
+        abi.fetches(4);
+        var tx: u32 = 0;
+        while (tx < types.MapWorkspace.viewport_tiles) : (tx += 1) {
+            abi.fetches(18);
+            const ws = mem.readU32(types.addr.camera_state_ptr);
+            const ox = types.MapWorkspace.viewportOriginTile(@bitCast(mem.readU16(ws +% 4)));
+            const oy = types.MapWorkspace.viewportOriginTile(@bitCast(mem.readU16(ws +% 6)));
+            const map_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, @intCast(tx)) +% ox)));
+            const map_y: u16 = @truncate(@as(u32, @bitCast(@as(i32, @intCast(ty)) +% oy)));
+            rt.r[0] = map_x;
+            rt.r[1] = map_y;
+            if (!abi.call(tile_fn, tile_ret)) return;
+            abi.fetches(7);
+        }
+        abi.fetches(6);
+    }
+    abi.fetches(4);
+    if (!abi.call(dirty_fn, dirty_ret)) return;
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
+/// Redraw all 16x16 visible viewport terrain tiles and mark BG dirty (`0x0801FF70`).
+pub fn refreshViewportTerrainTiles() callconv(.c) void {
+    if (!abi.enter(0x0801FF70)) return;
+    forEachViewportTile(low_peel_14.func_0801FDE8, 0x0801FF99, low_peel_1.func_08011814, 0x0801FFAF);
+}
+
+/// Redraw all 16x16 visible viewport overlay tiles and trigger overlay refresh (`0x08020190`).
+pub fn refreshViewportOverlayTiles() callconv(.c) void {
+    if (!abi.enter(0x08020190)) return;
+    forEachViewportTile(low_peel_14.func_0802000C, 0x080201B9, low_peel_1.func_08011824, 0x080201CF);
 }
 
 

@@ -13,6 +13,7 @@ const low_peel_10 = @import("legacy/low_peel_10.zig");
 const low_peel_11 = @import("legacy/low_peel_11.zig");
 const low_peel_12 = @import("legacy/low_peel_12.zig");
 const low_peel_14 = @import("legacy/low_peel_14.zig");
+const low_peel_15 = @import("legacy/low_peel_15.zig");
 const low_peel_19 = @import("legacy/low_peel_19.zig");
 const low_peel_2 = @import("legacy/low_peel_2.zig");
 const low_peel_3 = @import("legacy/low_peel_3.zig");
@@ -1609,6 +1610,51 @@ pub fn func_08030708() callconv(.c) void {
     rt.r[5] = abi.popReg();
     rt.r[6] = abi.popReg();
     abi.popReturn();
+}
+
+/// Enter battle turn sub-phase `0xD`, preserving the prior phase in `addr.pending_turn_phase` (`0x08028B80`).
+pub fn enterBattlePhase0xD() callconv(.c) void {
+    if (!abi.enter(0x08028B80)) return;
+    abi.fetches(6);
+    const cur = mem.readU16(types.addr.turn_phase);
+    rt.r[2] = types.addr.turn_phase;
+    rt.r[1] = cur;
+    rt.cpuSub(null, cur, 0xD, true);
+    if (cur != 0xD) {
+        abi.fetches(6);
+        mem.writeU16(types.addr.pending_turn_phase, cur);
+        mem.writeU16(types.addr.turn_phase, 0xD);
+        rt.r[0] = 0xD;
+    }
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Center map cursor on the `UnitRecord` referenced by proc halfword `+0x28` (`0x08046DB8`).
+pub fn focusAiUnitCursor() callconv(.c) void {
+    if (!abi.enter(0x08046DB8)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    const proc_ptr = rt.r[0];
+    const rel_slot = mem.readU16(proc_ptr +% 0x28);
+    rt.r[1] = proc_ptr;
+    rt.r[0] = rel_slot;
+    rt.cpuSub(null, rel_slot, 0, true);
+    if (rel_slot != 0) {
+        abi.fetches(16);
+        const abs_slot = @as(u32, rel_slot) +% mem.readU16(types.addr.active_army_unit_base);
+        const list_base = mem.readU32(types.addr.unit_list_ptr);
+        const unit_ptr: u32 = list_base +% abs_slot *% @as(u32, types.unit_record_stride);
+        rt.r[2] = types.addr.unit_list_ptr;
+        rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
+        rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
+        if (!abi.call(low_peel_15.func_0802928C, 0x08046DDF)) return;
+    }
+    abi.fetches(4);
+    const lr_val = abi.popReg();
+    rt.r[0] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
 }
 
 

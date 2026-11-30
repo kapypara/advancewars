@@ -42,6 +42,15 @@ pub inline fn popReturn() void {
     rt.recompReturn(lr_val);
 }
 
+/// Pop return address from the emulated GBA stack into `r1`/`r15` and return, preserving `r0`.
+pub inline fn popReturnR1() void {
+    const lr_val = rt.bus_read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[1] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
 /// Return to caller using `r14` (`bx lr`).
 pub inline fn retLr() void {
     rt.recompReturn(rt.r[14]);

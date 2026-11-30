@@ -19,10 +19,15 @@ pub const addr = struct {
     pub const camera_state_ptr: u32 = 0x0828_2CB4;
     pub const entity_table_ptr: u32 = 0x0828_2CBC;
     pub const unit_list_ptr: u32 = 0x0828_2CB8;
+    pub const unit_stats_table: u32 = 0x0828_3058;
+    pub const co_data_table: u32 = 0x0828_4A0C;
     pub const unit_data_table_9e88: u32 = 0x0828_9E88;
     pub const unit_cap_table_2ee5: u32 = 0x0828_2EE5;
     pub const turn_mode_ptr: u32 = 0x0828_BFFC;
     pub const map_overlay_ptr: u32 = 0x0828_C05C;
+    pub const active_army_unit_base: u32 = 0x0300_41E8;
+    pub const ai_army_team_snapshot: u32 = 0x0300_4480;
+    pub const pending_turn_phase: u32 = 0x0300_48C8;
 
     pub const main_callback_slot: u32 = 0x0300_0D8C;
     pub const script_flag_0da4: u32 = 0x0300_0DA4;
@@ -102,6 +107,9 @@ pub const reach_tile_br: u16 = 0x8173;
 pub const max_army_funds: u32 = 999_999;
 pub const unit_record_count: usize = 256;
 pub const unit_record_stride: usize = 12;
+pub const army_unit_slot_count: u32 = 50;
+pub const unit_stats_stride: u32 = 0x70;
+pub const co_data_stride: u32 = 292;
 
 /// Deferred VBlank DMA queue entry at `addr.dma_queue_buf` (`0x0201_0274`, stride 12 bytes).
 pub const DmaQueueEntry = extern struct {
@@ -118,6 +126,46 @@ pub const MapWorkspace = extern struct {
     height: u16,
     cam_x: i16,
     cam_y: i16,
+
+    pub const unit_layer_off: u32 = 0x0012;
+    pub const terrain_layer_off: u32 = 0x0A22;
+    pub const fog_overlay_layer_off: u32 = 0x1432;
+    pub const row_table_off: u32 = 0x4682;
+    pub const terrain_id_mask: u16 = 0x01FF;
+    pub const viewport_tiles: u16 = 16;
+
+    pub inline fn rowEntryAddr(base: u32, y: u32) u32 {
+        return base +% row_table_off +% (y << 1);
+    }
+
+    pub inline fn tileAddrU16(base: u32, layer_off: u32, cell_idx: u32) u32 {
+        return base +% layer_off +% (cell_idx << 1);
+    }
+
+    pub inline fn tileAddrU8(base: u32, layer_off: u32, cell_idx: u32) u32 {
+        return base +% layer_off +% cell_idx;
+    }
+
+    pub inline fn viewportOriginTile(cam_px: i16) i32 {
+        return @as(i32, cam_px) >> 4;
+    }
+};
+
+/// CO Power cost scaling and descriptor table helpers (`addr.co_data_table`, `0x0828_4A0C`).
+pub const CoPower = struct {
+    pub const base_cost_off: u32 = 8;
+
+    pub inline fn entryAddr(co_id: u8) u32 {
+        return addr.co_data_table +% @as(u32, co_id) *% co_data_stride;
+    }
+
+    pub inline fn costScalePct(uses: u8) u32 {
+        return if (uses <= 9) 100 + @as(u32, uses) * 20 else 200;
+    }
+
+    pub inline fn powerCost(base_cost: u32, uses: u8) u32 {
+        return (base_cost *% costScalePct(uses)) / 100;
+    }
 };
 
 pub const map_meta_4722_off: u32 = 0x4722;
@@ -223,12 +271,17 @@ pub const UnitEntity = extern struct {
 /// Map unit entry addressed by `addr.unit_list_ptr` (`0x0828_2CB8`, stride 12 bytes) and `BattleSideCtx.unit_ptr`.
 pub const UnitRecord = extern struct {
     unit_type: u8,
-    _pad01: u8,
+    status: u8,
     tile_x: u8,
     tile_y: u8,
     hp_flags: u8,
     state_flags: u8,
-    _pad06: [6]u8,
+    fuel: u8,
+    cargo_a: u8,
+    cargo_b: u8,
+    capture_pts: u8,
+    flags_a: u8,
+    action_state: u8,
 
     pub inline fn hp(self: UnitRecord) u8 {
         return self.hp_flags & 0x7F;
@@ -295,4 +348,14 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(usize, 10), @offsetOf(DmaQueueEntry, "mode"));
     try std.testing.expectEqual(@as(usize, 0x0201_57F8), addr.map_workspace);
     try std.testing.expectEqual(@as(usize, 0x0300_0E10), addr.proc_table);
+    try std.testing.expectEqual(@as(u32, 0x1000_468A), MapWorkspace.rowEntryAddr(0x1000_0000, 4));
+    try std.testing.expectEqual(@as(u32, 0x1000_0A36), MapWorkspace.tileAddrU16(0x1000_0000, MapWorkspace.terrain_layer_off, 10));
+    try std.testing.expectEqual(@as(u32, 0x1000_143C), MapWorkspace.tileAddrU8(0x1000_0000, MapWorkspace.fog_overlay_layer_off, 10));
+    try std.testing.expectEqual(@as(i32, -1), MapWorkspace.viewportOriginTile(-16));
+    try std.testing.expectEqual(@as(u32, 100), CoPower.costScalePct(0));
+    try std.testing.expectEqual(@as(u32, 120), CoPower.costScalePct(1));
+    try std.testing.expectEqual(@as(u32, 200), CoPower.costScalePct(5));
+    try std.testing.expectEqual(@as(u32, 280), CoPower.costScalePct(9));
+    try std.testing.expectEqual(@as(u32, 200), CoPower.costScalePct(10));
+    try std.testing.expectEqual(@as(u32, 1400), CoPower.powerCost(1000, 2));
 }

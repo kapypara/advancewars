@@ -526,7 +526,7 @@ pub fn func_0803FE00() callconv(.c) void {
         43 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_6.func_0801C018, 0x0804006F)) return;
+            if (!abi.call(co.getCoPowerCost, 0x0804006F)) return;
             continue :blk 51;
         },
         44 => {

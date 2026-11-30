@@ -157,12 +157,17 @@ test "typed pool slot address calculations match GBA memory strides" {
     try std.testing.expectEqual(@as(u32, 0x0200_000C), unitRecordAddr(0x0200_0000, 1));
     const rec = types.UnitRecord{
         .unit_type = 0,
-        ._pad01 = 0,
+        .status = 0,
         .tile_x = 0,
         .tile_y = 0,
         .hp_flags = 0x8A,
         .state_flags = 0,
-        ._pad06 = .{ 0, 0, 0, 0, 0, 0 },
+        .fuel = 0,
+        .cargo_a = 0,
+        .cargo_b = 0,
+        .capture_pts = 0,
+        .flags_a = 0,
+        .action_state = 0,
     };
     try std.testing.expectEqual(@as(u8, 10), rec.hp());
 }

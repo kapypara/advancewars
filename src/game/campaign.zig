@@ -698,7 +698,7 @@ pub fn func_0803CC90() callconv(.c) void {
     rt.r[1] = rt.r[0] & 0xFF;
     rt.r[0] = mission_tbl;
     rt.updateNz(rt.r[1]);
-    if (!abi.call(low_peel_7.func_080241DC, 0x0803CCA1)) return;
+    if (!abi.call(unit.initUnitRecordSupply, 0x0803CCA1)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803CCC4);
@@ -1185,7 +1185,7 @@ pub fn func_0803CCD0() callconv(.c) void {
     const ctx = abi.read32(0x0803CD34);
     rt.r[0] = ctx;
     rt.r[1] = card_id;
-    if (!abi.call(low_peel_7.func_080241DC, 0x0803CCF5)) return;
+    if (!abi.call(unit.initUnitRecordSupply, 0x0803CCF5)) return;
 
     abi.fetches(18);
     const state_ref = abi.read32(0x0803CD38);
@@ -1236,7 +1236,7 @@ pub fn func_0803CD40() callconv(.c) void {
     const ctx = abi.read32(0x0803CD80);
     rt.r[0] = ctx;
     rt.r[1] = card_id;
-    if (!abi.call(low_peel_7.func_080241DC, 0x0803CD59)) return;
+    if (!abi.call(unit.initUnitRecordSupply, 0x0803CD59)) return;
 
     abi.fetches(9);
     const state_ref = abi.read32(0x0803CD84);
@@ -1368,7 +1368,7 @@ pub fn func_0803F244() callconv(.c) void {
     if (!abi.call(low_peel_2.func_080395A8, 0x0803F25F)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_4.func_0803FB18, 0x0803F263)) return;
+    if (!abi.call(unit.snapshotArmyTeamIds, 0x0803F263)) return;
 
     abi.fetches(17);
     const char_bank = ((abi.read32(abi.read32(0x0803F290)) << 28) >> 30) << 14;

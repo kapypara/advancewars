@@ -3609,12 +3609,12 @@ pub fn func_0803C710() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_0801FF70, 0x0803C747)) return;
+            if (!abi.call(map.refreshViewportTerrainTiles, 0x0803C747)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08020190, 0x0803C74B)) return;
+            if (!abi.call(map.refreshViewportOverlayTiles, 0x0803C74B)) return;
             continue :blk 6;
         },
         6 => {
@@ -3678,12 +3678,12 @@ pub fn func_0803C82C() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_0801FF70, 0x0803C867)) return;
+            if (!abi.call(map.refreshViewportTerrainTiles, 0x0803C867)) return;
             continue :blk 6;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08020190, 0x0803C86B)) return;
+            if (!abi.call(map.refreshViewportOverlayTiles, 0x0803C86B)) return;
             continue :blk 7;
         },
         7 => {
@@ -8616,12 +8616,12 @@ pub fn func_080459C4() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_0801FF70, 0x080459FB)) return;
+            if (!abi.call(map.refreshViewportTerrainTiles, 0x080459FB)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08020190, 0x080459FF)) return;
+            if (!abi.call(map.refreshViewportOverlayTiles, 0x080459FF)) return;
             continue :blk 6;
         },
         6 => {

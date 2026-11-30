@@ -35,6 +35,7 @@ const sprite_anim = @import("../sprite_anim.zig");
 const state = @import("../state.zig");
 const tail_low = @import("tail_low.zig");
 const unit = @import("../unit.zig");
+const turn = @import("../turn.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -19482,7 +19483,7 @@ pub fn func_08018768() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[7] +% 0x0);
             rt.r[1] = abi.read8(rt.r[7] +% 0x1);
             rt.r[2] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_7.func_0802425C, 0x08018863)) return;
+            if (!abi.call(unit.createAndRegisterUnit, 0x08018863)) return;
             continue :blk 30;
         },
         28 => {
@@ -19846,7 +19847,7 @@ pub fn func_08018866() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[7] +% 0x0);
             rt.r[1] = abi.read8(rt.r[7] +% 0x1);
             rt.r[2] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_7.func_0802425C, 0x08018863)) return;
+            if (!abi.call(unit.createAndRegisterUnit, 0x08018863)) return;
             continue :blk 24;
         },
         21 => {
@@ -23417,7 +23418,7 @@ pub fn func_0801C640() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
             abi.write8(rt.r[4] +% 0x4, @truncate(rt.r[0]));
-            if (!abi.call(low_peel_7.func_0801FF70, 0x0801C731)) return;
+            if (!abi.call(map.refreshViewportTerrainTiles, 0x0801C731)) return;
             continue :blk 25;
         },
         25 => {
@@ -31792,7 +31793,7 @@ pub fn func_08023EDC() callconv(.c) void {
         },
         29 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_0801FF70, 0x080240BF)) return;
+            if (!abi.call(map.refreshViewportTerrainTiles, 0x080240BF)) return;
             continue :blk 31;
         },
         30 => {
@@ -31806,7 +31807,7 @@ pub fn func_08023EDC() callconv(.c) void {
         },
         31 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08020190, 0x080240C3)) return;
+            if (!abi.call(map.refreshViewportOverlayTiles, 0x080240C3)) return;
             continue :blk 34;
         },
         32 => {
@@ -32165,7 +32166,7 @@ pub fn func_08026178() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08028B80, 0x08026345)) return;
+            if (!abi.call(turn.enterBattlePhase0xD, 0x08026345)) return;
             continue :blk 21;
         },
         20 => {
