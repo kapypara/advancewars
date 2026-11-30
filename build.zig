@@ -266,6 +266,28 @@ pub fn build(b: *std.Build) void {
     const run_decomp_tests = b.addRunArtifact(decomp_tests);
     test_step.dependOn(&run_decomp_tests.step);
 
+    const native_shard_opts = b.addOptions();
+    native_shard_opts.addOption(bool, "enable_trace", enable_trace);
+    native_shard_opts.addOption(bool, "native_hal", true);
+
+    const native_rt_shard_mod = b.createModule(.{
+        .root_source_file = b.path("src/shard.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    native_rt_shard_mod.addOptions("build_options", native_shard_opts);
+
+    const decomp_native_test_mod = b.createModule(.{
+        .root_source_file = b.path("src/game/root.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    decomp_native_test_mod.addImport("runtime", native_rt_shard_mod);
+    const decomp_native_tests = b.addTest(.{
+        .root_module = decomp_native_test_mod,
+    });
+    const run_decomp_native_tests = b.addRunArtifact(decomp_native_tests);
+
     const rt_tests = b.addTest(.{
         .root_module = awre_rt_mod,
     });
@@ -522,4 +544,23 @@ pub fn build(b: *std.Build) void {
     smoke_cmd.has_side_effects = true;
     const smoke_step = b.step("smoke", "Run headless Field Training smoke test without touching game/aw.sav");
     smoke_step.dependOn(&smoke_cmd.step);
+
+    const smoke_exact_cmd = b.addSystemCommand(&.{
+        "bash",
+        "-c",
+        "set -euo pipefail; bash scripts/smoke.sh \"$1\" \"$2\" scratch/field_training.bmp && cmp -s scratch/field_training.bmp scratch/ref_ft.bmp && echo FT_EXACT && if [[ -f game/aw.sav ]]; then actual=$(sha256sum game/aw.sav | awk '{print $1}'); [[ \"$actual\" == bb3b5651dd61b18f01dc0225e389d4d3251c7bc30706aedb97c4eb74e3644622 ]] || { echo \"FAIL: game/aw.sav changed ($actual)\" >&2; exit 1; }; fi",
+        "_",
+    });
+    smoke_exact_cmd.addArtifactArg(awre_exe);
+    smoke_exact_cmd.addFileArg(rom_lazy);
+    smoke_exact_cmd.has_side_effects = true;
+
+    const verify_step = b.step("verify", "Run parallel verification suite (oracle-test, dual-HAL tests, wasm, conformance, FT_EXACT smoke)");
+    verify_step.dependOn(oracle_step);
+    verify_step.dependOn(test_step);
+    verify_step.dependOn(&run_decomp_native_tests.step);
+    verify_step.dependOn(b.getInstallStep());
+    verify_step.dependOn(wasm_step);
+    verify_step.dependOn(conformance_step);
+    verify_step.dependOn(&smoke_exact_cmd.step);
 }

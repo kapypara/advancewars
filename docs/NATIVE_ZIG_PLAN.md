@@ -133,6 +133,7 @@ Refactor subsystems bottom-up into typed Zig functions while keeping thin 3–5 
 ---
 
 ## Mandatory 6-Part Verification Gate (Every Milestone)
+Shortcut: `zig build verify -Doptimize=ReleaseFast --summary all` runs parts 1, 2, 4, 5 (conformance), and 6 in parallel in a single command (leaving only `-Dnative-hal=true` release smoke and targeted `GBA_VALIDATE_RANGE` checks when lifting new functions).
 1. `zig build oracle-test --summary all` (direct Native-vs-GBA-Interpreter differential oracle on `game/aw.gba`: 100% of lifted `*Native` functions agree bit-for-bit across edge cases)
 2. `zig build test --summary all` & `zig build test -Dnative-hal=true --summary all` (all unit, layout & signature tests pass across both HAL backends)
 3. `zig build -Dnative-hal=true -Doptimize=ReleaseFast` + 8,000-frame `bash scripts/smoke.sh` (native fast-path completion check)
