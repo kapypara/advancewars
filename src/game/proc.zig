@@ -23,6 +23,7 @@ const state = @import("state.zig");
 const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 const unit = @import("unit.zig");
+const pathfinding = @import("pathfinding.zig");
 
 /// Typed cross-module bridge clearing a proc slot (`func_08013BD0`) with exact ABI state.
 pub inline fn clearProcSlotCall(comptime ret_addr: u32) bool {
@@ -964,7 +965,7 @@ pub fn func_08017070() callconv(.c) void {
     rt.r[4] = entry_ptr;
     const script = abi.read32(entry_ptr);
     rt.r[0] = abi.read32(script +% 4);
-    if (!abi.call(low_peel_3.func_0801DE88, 0x0801708B)) return;
+    if (!abi.call(pathfinding.findTileInfoIndex, 0x0801708B)) return;
 
     abi.fetches(11);
     abi.write8(abi.read32(0x080170A0) +% 2, @truncate(rt.r[0]));

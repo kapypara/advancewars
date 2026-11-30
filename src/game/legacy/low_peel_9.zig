@@ -35,6 +35,7 @@ const state = @import("../state.zig");
 const tail_low = @import("tail_low.zig");
 const turn = @import("../turn.zig");
 const ui = @import("../ui.zig");
+const pathfinding = @import("../pathfinding.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -1127,7 +1128,7 @@ pub fn func_080607C4() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x08060840);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x080607DD)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x080607DD)) return;
             continue :blk 2;
         },
         2 => {

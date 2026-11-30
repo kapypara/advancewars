@@ -32,6 +32,7 @@ const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 const ui = @import("ui.zig");
 const unit = @import("unit.zig");
+const pathfinding = @import("pathfinding.zig");
 
 /// Compute byte address and mask (`u8`) for bit `bit_idx` inside a save bitset at `base + byte_off`.
 pub inline fn bitLocation(base: u32, byte_off: u32, bit_idx: u32) hal.save.BitLocation {
@@ -452,7 +453,7 @@ pub fn func_0803EEE8() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
 
     rt.r[4] = rt.r[1] & 0xFF;
-    if (!abi.call(low_peel_3.func_0801DE88, 0x0803EEF3)) return;
+    if (!abi.call(pathfinding.findTileInfoIndex, 0x0803EEF3)) return;
 
     abi.fetches(21);
     const bit_num = rt.r[0] & 0xFFFF;
@@ -812,7 +813,7 @@ pub fn func_0803EFE8() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[3] = rt.r[0];
-    if (!abi.call(low_peel_3.func_0801DE88, 0x0803EFF1)) return;
+    if (!abi.call(pathfinding.findTileInfoIndex, 0x0803EFF1)) return;
 
     abi.fetches(19);
     const idx = rt.r[0] & 0xFFFF;

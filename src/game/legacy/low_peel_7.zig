@@ -35,6 +35,7 @@ const turn = @import("../turn.zig");
 const ui = @import("../ui.zig");
 const unit = @import("../unit.zig");
 const co = @import("../co.zig");
+const pathfinding = @import("../pathfinding.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -9288,7 +9289,7 @@ pub fn func_0802DDFC() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802DE40);
             rt.r[0] = abi.read16(rt.r[1] +% 0x0);
             rt.r[1] = abi.read16(rt.r[1] +% 0x2);
-            if (!abi.call(low_peel_6.func_0801DBCC, 0x0802DE31)) return;
+            if (!abi.call(pathfinding.markOrthogonalNeighborsReachable, 0x0802DE31)) return;
             continue :blk 10;
         },
         10 => {
@@ -11122,7 +11123,7 @@ pub fn func_0802F8F4() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0802F8FF)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0802F8FF)) return;
             continue :blk 3;
         },
         3 => {
@@ -11186,7 +11187,7 @@ pub fn func_0802F8F6() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0802F8FF)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0802F8FF)) return;
             continue :blk 2;
         },
         2 => {
@@ -11245,7 +11246,7 @@ pub fn func_0802F8F8() callconv(.c) void {
         0 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0802F8FF)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0802F8FF)) return;
             continue :blk 1;
         },
         1 => {

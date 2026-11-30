@@ -17,6 +17,7 @@ pub const sprite_anim = @import("sprite_anim.zig");
 pub const campaign = @import("campaign.zig");
 pub const state = @import("state.zig");
 pub const map = @import("map.zig");
+pub const pathfinding = @import("pathfinding.zig");
 pub const ui = @import("ui.zig");
 pub const co = @import("co.zig");
 pub const unit = @import("unit.zig");
@@ -62,6 +63,7 @@ comptime {
     _ = campaign;
     _ = state;
     _ = map;
+    _ = pathfinding;
     _ = ui;
     _ = co;
     _ = unit;
@@ -108,6 +110,7 @@ test {
     _ = campaign;
     _ = state;
     _ = map;
+    _ = pathfinding;
     _ = ui;
     _ = co;
     _ = unit;

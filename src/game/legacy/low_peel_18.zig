@@ -38,6 +38,7 @@ const state = @import("../state.zig");
 const tail_low = @import("tail_low.zig");
 const ui = @import("../ui.zig");
 const unit = @import("../unit.zig");
+const pathfinding = @import("../pathfinding.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -22985,7 +22986,7 @@ pub fn func_08060078() callconv(.c) void {
             rt.r[1] = abi.read32(0x08060100);
             rt.r[8] = rt.r[1];
             rt.r[0] +%= rt.r[8];
-            if (!abi.call(low_peel_6.func_0801D148, 0x08060099)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x08060099)) return;
             continue :blk 1;
         },
         1 => {
@@ -23030,7 +23031,7 @@ pub fn func_08060078() callconv(.c) void {
             rt.r[4] = abi.read32(0x08060114);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.r[14] = 0x080600E9;
-            rt.g_ret = 0; low_peel_6.func_0801D148();
+            rt.g_ret = 0; pathfinding.bindReachabilityGrid();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080600E9)) return;
             continue :blk 6;
@@ -23605,7 +23606,7 @@ pub fn func_080602D8() callconv(.c) void {
             rt.r[7] = abi.read32(0x080604B0);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[7], true);
             rt.r[14] = 0x08060325;
-            rt.g_ret = 0; low_peel_6.func_0801D148();
+            rt.g_ret = 0; pathfinding.bindReachabilityGrid();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08060325)) return;
             continue :blk 9;
@@ -28667,7 +28668,7 @@ pub fn func_08067D70() callconv(.c) void {
             abi.fetches(6);
             rt.r[1] = abi.read32(0x08067E30);
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[1], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x08067DFD)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x08067DFD)) return;
             continue :blk 13;
         },
         12 => {

@@ -37,6 +37,7 @@ const tail_low = @import("tail_low.zig");
 const turn = @import("../turn.zig");
 const ui = @import("../ui.zig");
 const unit = @import("../unit.zig");
+const pathfinding = @import("../pathfinding.zig");
 
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |i| {
@@ -7939,7 +7940,7 @@ pub fn func_0802F648() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0802F7C8);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0802F6E9)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0802F6E9)) return;
             continue :blk 11;
         },
         9 => {
@@ -8353,7 +8354,7 @@ pub fn func_0802F7E4() callconv(.c) void {
         23 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0802F8FF)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0802F8FF)) return;
             continue :blk 24;
         },
         24 => {
@@ -15789,7 +15790,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(0x0803B078);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0803B04D)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0803B04D)) return;
             continue :blk 29;
         },
         26 => {
@@ -15902,7 +15903,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[4] = abi.read32(0x0803B0BC);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
-            if (!abi.call(low_peel_6.func_0801D148, 0x0803B0AD)) return;
+            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0803B0AD)) return;
             continue :blk 7;
         },
         39 => {

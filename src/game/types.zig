@@ -21,6 +21,8 @@ pub const addr = struct {
     pub const unit_list_ptr: u32 = 0x0828_2CB8;
     pub const unit_stats_table: u32 = 0x0828_3058;
     pub const co_data_table: u32 = 0x0828_4A0C;
+    pub const pathfinder_state_ptr: u32 = 0x0828_5ABC;
+    pub const tile_info_table: u32 = 0x0828_7478;
     pub const unit_data_table_9e88: u32 = 0x0828_9E88;
     pub const unit_cap_table_2ee5: u32 = 0x0828_2EE5;
     pub const turn_mode_ptr: u32 = 0x0828_BFFC;
@@ -130,6 +132,7 @@ pub const MapWorkspace = extern struct {
     pub const unit_layer_off: u32 = 0x0012;
     pub const terrain_layer_off: u32 = 0x0A22;
     pub const fog_overlay_layer_off: u32 = 0x1432;
+    pub const path_scratch_layer_off: u32 = 0x417A;
     pub const row_table_off: u32 = 0x4682;
     pub const terrain_id_mask: u16 = 0x01FF;
     pub const viewport_tiles: u16 = 16;
@@ -166,6 +169,15 @@ pub const CoPower = struct {
     pub inline fn powerCost(base_cost: u32, uses: u8) u32 {
         return (base_cost *% costScalePct(uses)) / 100;
     }
+};
+
+/// Pathfinding step direction opcodes terminated by `end = 4`.
+pub const PathDir = enum(u8) {
+    right = 0,
+    left = 1,
+    down = 2,
+    up = 3,
+    end = 4,
 };
 
 pub const map_meta_4722_off: u32 = 0x4722;
@@ -358,4 +370,7 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 280), CoPower.costScalePct(9));
     try std.testing.expectEqual(@as(u32, 200), CoPower.costScalePct(10));
     try std.testing.expectEqual(@as(u32, 1400), CoPower.powerCost(1000, 2));
+    try std.testing.expectEqual(@as(u8, 4), @intFromEnum(PathDir.end));
+    try std.testing.expectEqual(@as(u32, 0x0828_5ABC), addr.pathfinder_state_ptr);
+    try std.testing.expectEqual(@as(u32, 0x0828_7478), addr.tile_info_table);
 }

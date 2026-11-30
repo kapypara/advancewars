@@ -11,6 +11,7 @@ pub const proc = @import("proc.zig");
 pub const sprite_anim = @import("sprite_anim.zig");
 pub const state = @import("state.zig");
 pub const map = @import("map.zig");
+pub const pathfinding = @import("pathfinding.zig");
 pub const co = @import("co.zig");
 pub const unit = @import("unit.zig");
 pub const battle = @import("battle.zig");
@@ -52,6 +53,7 @@ comptime {
     _ = sprite_anim;
     _ = state;
     _ = map;
+    _ = pathfinding;
     _ = co;
     _ = unit;
     _ = battle;
