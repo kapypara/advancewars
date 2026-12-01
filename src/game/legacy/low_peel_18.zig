@@ -1,6 +1,7 @@
 //! Low-ROM (< 0x08080000) block-peeled wave 18 (>500 reachable lines, first 45).
 
 const std = @import("std");
+const ai = @import("../ai.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
@@ -27610,7 +27611,7 @@ pub fn func_080671E0() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
             rt.r[14] = 0x08067217;
-            rt.g_ret = 0; low_peel_8.func_0805F000();
+            rt.g_ret = 0; ai.countActiveArmyUnitsByClass();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x08067217)) return;
             continue :blk 8;
@@ -28425,7 +28426,7 @@ pub fn func_080671E0() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[4], 0x0, true);
             rt.r[0] = rt.r[9];
             rt.r[14] = 0x08067581;
-            rt.g_ret = 0; low_peel_9.func_080677B0();
+            rt.g_ret = 0; ai.countAiBuildQueueByType();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x08067581)) return;
             continue :blk 80;
@@ -28745,7 +28746,7 @@ pub fn func_08067D70() callconv(.c) void {
             rt.r[5] = abi.read32(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = abi.read32(rt.r[13] +% 0x4);
-            if (!abi.call(low_peel_9.func_08060A34, 0x08068073)) return;
+            if (!abi.call(ai.popLowestScoreTileIntoOut, 0x08068073)) return;
             continue :blk 22;
         },
         21 => {

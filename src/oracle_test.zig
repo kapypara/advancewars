@@ -14,6 +14,7 @@ const unit = game.unit;
 const battle = game.battle;
 const math = game.math;
 const turn = game.turn;
+const ai = game.ai;
 
 var oracle_initialized: bool = false;
 var oracle_bx_depth: i32 = 0;
@@ -2629,6 +2630,295 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
             try checkFlag(0x08037A2C, &turn.triggerMissionDayLe8Native);
             try checkFlag(0x08037A8C, &turn.triggerCampaignDayLimit10or14Native);
             try checkFlag(0x08037B0C, &turn.triggerCampaignDayLimit12or16Native);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 9H.1 — Tactical AI Foundation, Reachability Counters & Production
+// ---------------------------------------------------------------------------
+
+test "oracle 9H.1: tactical AI foundation, force counters, target queues & production" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
+    const zone_tbl = rt.bus_read32(types.addr.ai_zone_table_ptr);
+    const ai_profile = rt.bus_read32(types.addr.ai_profile_ptr);
+    const ai_build_q = rt.bus_read32(types.addr.ai_build_queue_ptr);
+
+    const writeAiUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, status: u8, x: u8, y: u8, fuel: u8, c9: u8) u32 {
+            const p = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, status);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            rt.bus_write8(p +% 6, fuel);
+            rt.bus_write8(p +% 9, c9);
+            return p;
+        }
+    }.w;
+
+    const setTileMap = struct {
+        fn t(map_ws: u32, x: u16, y: u16, ov: u8, zone: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), ov);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.ai_zone_layer_off, cell), zone);
+        }
+    }.t;
+
+    // 1. popLowestScoreAiNode (0x0805EFC0) & popNextAvailableAiTargetGroup (0x0805F150) & popLowestScoreTileIntoOut (0x08060A34)
+    const node_list = ws +% 0x5200;
+    const setupNodes = struct {
+        fn s(addr: u32) void {
+            // { x, y, score(i16) }, terminated with score < 0
+            const entries = [_][3]i32{ .{ 1, 2, 50 }, .{ 3, 1, 10 }, .{ 4, 5, 25 }, .{ 0, 0, -1 } };
+            for (entries, 0..) |e, i| {
+                const ep = addr +% @as(u32, @intCast(i * 4));
+                rt.bus_write8(ep +% 0, @intCast(e[0]));
+                rt.bus_write8(ep +% 1, @intCast(e[1]));
+                rt.bus_write16(ep +% 2, @bitCast(@as(i16, @intCast(e[2]))));
+            }
+        }
+    }.s;
+
+    rt.bus_write32(types.addr.ai_node_list_ptr, node_list);
+    setupNodes(node_list);
+    const n_node = ai.popLowestScoreAiNodeNative();
+    const n_mark = rt.bus_read16(node_list +% 4 +% 2);
+    setupNodes(node_list);
+    const i_node = runInterp(0x0805EFC0, .{ 0, 0, 0, 0 });
+    const i_mark = rt.bus_read16(node_list +% 4 +% 2);
+    try std.testing.expectEqual(i_node, n_node);
+    try std.testing.expectEqual(i_mark, n_mark);
+
+    setTileMap(ws, 3, 1, 0x01, 2); // full group
+    setTileMap(ws, 4, 5, 0x01, 3); // available group
+    setTileMap(ws, 1, 2, 0x01, 1);
+    const setupZones = struct {
+        fn s(ztbl: u32) void {
+            rt.bus_write8(ztbl +% 2 * 8 +% 3, 5); // exceeds limit=1
+            rt.bus_write8(ztbl +% 3 * 8 +% 3, 1); // == limit -> selected!
+            rt.bus_write8(ztbl +% 1 * 8 +% 3, 0);
+        }
+    }.s;
+    setupNodes(node_list);
+    setupZones(zone_tbl);
+    const n_grp = ai.popNextAvailableAiTargetGroupNative(1, 0);
+    const n_gcnt = rt.bus_read8(zone_tbl +% 3 * 8 +% 3);
+    setupNodes(node_list);
+    setupZones(zone_tbl);
+    const i_grp = runInterp(0x0805F150, .{ 1, 0, 0, 0 });
+    const i_gcnt = rt.bus_read8(zone_tbl +% 3 * 8 +% 3);
+    try std.testing.expectEqual(i_grp, n_grp);
+    try std.testing.expectEqual(i_gcnt, n_gcnt);
+
+    const out_pt = ws +% 0x5280;
+    for ([_]i32{ 0, 1, 2, 3 }) |_| {
+        // Test sequential pops until empty (0x270F)
+        setupNodes(node_list);
+        for (0..4) |_| {
+            rt.bus_write32(out_pt, 0);
+            const ns = ai.popLowestScoreTileIntoOutNative(node_list, out_pt);
+            const no = rt.bus_read32(out_pt);
+            _ = ns;
+            _ = no;
+        }
+        var n_buf: [20]u8 = undefined;
+        readBytes(node_list, &n_buf);
+        const nf_out = rt.bus_read32(out_pt);
+
+        setupNodes(node_list);
+        for (0..4) |_| {
+            rt.bus_write32(out_pt, 0);
+            _ = runInterp(0x08060A34, .{ node_list, out_pt, 0, 0 });
+        }
+        var i_buf: [20]u8 = undefined;
+        readBytes(node_list, &i_buf);
+        const if_out = rt.bus_read32(out_pt);
+        try std.testing.expectEqualSlices(u8, &i_buf, &n_buf);
+        try std.testing.expectEqual(if_out, nf_out);
+    }
+
+    // Single exact comparison of popLowestScoreTileIntoOut return value & out_pt
+    setupNodes(node_list);
+    const np_sc = ai.popLowestScoreTileIntoOutNative(node_list, out_pt);
+    const np_out = rt.bus_read32(out_pt);
+    setupNodes(node_list);
+    const ip_sc: i16 = @bitCast(@as(u16, @truncate(runInterp(0x08060A34, .{ node_list, out_pt, 0, 0 }))));
+    const ip_out = rt.bus_read32(out_pt);
+    try std.testing.expectEqual(ip_sc, np_sc);
+    try std.testing.expectEqual(ip_out, np_out);
+
+    // 2. fillAiMapByteGrid (0x0805F1B0) & getUnitEffectiveMoveRange (0x0805F22C)
+    const grid_base = ws +% 0x3000;
+    ai.fillAiMapByteGridNative(grid_base, 0x5A);
+    var nat_grid: [64]u8 = undefined;
+    readBytes(grid_base, &nat_grid);
+    ai.fillAiMapByteGridNative(grid_base, 0x00);
+    _ = runInterp(0x0805F1B0, .{ grid_base, 0x5A, 0, 0 });
+    var int_grid: [64]u8 = undefined;
+    readBytes(grid_base, &int_grid);
+    try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
+
+    const u_mv = writeAiUnit(unit_list, 5, 6, 0, 1, 1, 2, 0); // Tank (move=6) with fuel=2
+    const u_mv2 = writeAiUnit(unit_list, 6, 6, 0, 2, 2, 0x80 | 40, 0); // Tank with bit7 submerged/flag & fuel=40
+    for ([_]u32{ u_mv, u_mv2 }) |up| {
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x0805F22C, .{ up, 0, 0, 0 }))),
+            ai.getUnitEffectiveMoveRangeNative(up),
+        );
+    }
+
+    // 3. Force & reachability counters (0x0805F000, 0x0805F050, 0x0805F0A4, 0x0805F0E4, 0x0805F250..0x0805F6A4)
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    rt.bus_write8(types.addr.selected_unit_idx, 1);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_bit"), 0b0100); // Army 3 (a=2) is enemy
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_id"), 0);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "ally_mask"), 1);
+
+    const reach_buf = ws +% 0x5600;
+    for (0..8) |y| {
+        rt.bus_write32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2), reach_buf +% @as(u32, @intCast(y)) * 8);
+    }
+    pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
+    for (0..8) |x| rt.bus_write8(reach_buf +% 8 * 2 +% @as(u32, @intCast(x)), 3); // row y=2 reachable!
+
+    // Army 1 (idx 0..63): Infantry(1), Tank(6), Mech(2), Fighter(16), APC(12), Artillery(10)
+    _ = writeAiUnit(unit_list, 1, 1, 0, 1, 2, 99, 1); // Inf reachable, flag1
+    _ = writeAiUnit(unit_list, 2, 6, 0, 2, 2, 50, 1); // Tank reachable, flag1
+    _ = writeAiUnit(unit_list, 3, 2, 0, 2, 5, 70, 0); // Mech unreachable (y=5)
+    _ = writeAiUnit(unit_list, 4, 16, 0, 3, 2, 99, 0); // Fighter (role 4) reachable
+    _ = writeAiUnit(unit_list, 5, 12, 0, 4, 2, 70, 0); // APC (role 8, max_ammo=0) reachable
+    _ = writeAiUnit(unit_list, 6, 10, 0, 5, 2, 50, 2); // Artillery reachable, flag2
+    // Enemy Army 3 (idx 128..191): Inf(1) at (1,2), Tank(6) at (3,2)
+    _ = writeAiUnit(unit_list, 129, 1, 0, 1, 2, 99, 0);
+    _ = writeAiUnit(unit_list, 130, 6, 0, 3, 2, 50, 0);
+
+    for ([_]u32{ 0, 1, 2, 4 }) |cid| {
+        try std.testing.expectEqual(runInterp(0x0805F000, .{ cid, 0, 0, 0 }), ai.countActiveArmyUnitsByClassNative(cid));
+    }
+    for ([_]u32{ 0x01, 0x02, 0x10 }) |mm| {
+        try std.testing.expectEqual(runInterp(0x0805F050, .{ mm, 0, 0, 0 }), ai.countActiveArmyUnitsByMoveMaskNative(mm));
+    }
+    for ([_]u32{ 1, 6, 12, 16 }) |ut| {
+        try std.testing.expectEqual(runInterp(0x0805F0A4, .{ ut, 0, 0, 0 }), ai.countActiveArmyUnitsByTypeNative(ut));
+        try std.testing.expectEqual(runInterp(0x0805F0E4, .{ ut, 0, 0, 0 }), ai.countEnemyUnitsByTypeNative(ut));
+    }
+
+    try std.testing.expectEqual(runInterp(0x0805F250, .{ 0, 0, 0, 0 }), ai.countReachableAlliedRole2LowTypeNative());
+    try std.testing.expectEqual(runInterp(0x0805F314, .{ 0, 0, 0, 0 }), ai.countReachableAlliedRole2ArmedNative());
+    try std.testing.expectEqual(runInterp(0x0805F3D8, .{ 0, 0, 0, 0 }), ai.countReachableEnemyRole2Native());
+    try std.testing.expectEqual(runInterp(0x0805F484, .{ 0, 0, 0, 0 }), ai.countReachableAlliedInfantryNative());
+    try std.testing.expectEqual(runInterp(0x0805F520, .{ 0, 0, 0, 0 }), ai.countReachableEnemyInfantryNative());
+    try std.testing.expectEqual(runInterp(0x0805F6A4, .{ 0, 0, 0, 0 }), ai.countReachableActiveRole2Flag1Native());
+
+    // Capturable properties along reachable row y=2: neutral City (6) at (1,2), enemy HQ (2<<5|8) at (2,2), allied City (1<<5|6) at (3,2)
+    setTileMap(ws, 1, 2, 0x06, 0);
+    setTileMap(ws, 2, 2, (2 << 5) | 0x08, 0);
+    setTileMap(ws, 3, 2, (1 << 5) | 0x06, 0);
+    try std.testing.expectEqual(runInterp(0x0805F5BC, .{ 0, 0, 0, 0 }), ai.scoreReachableCapturablePropertiesNative());
+
+    // 4. initAiAttackRangeCap (0x0805FDDC), restoreAiTurnScratchAndResetActed (0x08066B48), addAiDayAggressionBonus (0x08067650)
+    const cap_out = ws +% 0x5290;
+    const inf_d7 = writeAiUnit(unit_list, 10, 1, 0, 0, 0, 99, 0); // type 1: move_domain=1 != 7
+    const apc_d7 = writeAiUnit(unit_list, 11, 21, 0, 0, 0, 99, 0); // Cruiser(21)/Carrier(22): check Cruiser(21) move_domain=0x20, wait test type with move_domain==7 if any or flag off/on
+    rt.bus_write8(ai_profile +% 0x0E, 10);
+    rt.bus_write8(ai_profile +% 0x03, 5);
+    for ([_]u8{ 0, 2 }) |fl| {
+        rt.bus_write8(types.addr.ai_flags_50e4, fl);
+        for ([_]u32{ inf_d7, apc_d7 }) |up| {
+            rt.bus_write32(types.addr.active_unit_ptr, up);
+            ai.initAiAttackRangeCapNative(cap_out);
+            const nv = rt.bus_read8(cap_out);
+            _ = runInterp(0x0805FDDC, .{ cap_out, 0, 0, 0 });
+            try std.testing.expectEqual(rt.bus_read8(cap_out), nv);
+        }
+    }
+
+    // restoreAiTurnScratchAndResetActed
+    const scr = types.addr.ai_scratch_50f0;
+    rt.bus_write8(scr +% 6, 2);
+    rt.bus_write8(scr +% 7, 15);
+    rt.bus_write8(scr +% 0x0C, 20);
+    rt.bus_write8(scr +% 0x0D, 35);
+    for (0..4) |k| rt.bus_write8(scr +% 0x0E +% @as(u32, @intCast(k)), @intCast(k + 1));
+    rt.bus_write8(unit_list +% 1 *% @as(u32, types.unit_record_stride) +% 1, 0x01); // acted bit set
+    ai.restoreAiTurnScratchAndResetActedNative();
+    var nat_wt: [8]u8 = undefined;
+    readBytes(types.addr.weather_turn_state, &nat_wt);
+    const n_acted = rt.bus_read8(unit_list +% 1 *% @as(u32, types.unit_record_stride) +% 1);
+
+    rt.bus_write8(unit_list +% 1 *% @as(u32, types.unit_record_stride) +% 1, 0x01);
+    rt.bus_write32(types.addr.weather_turn_state, 0);
+    rt.bus_write32(types.addr.weather_turn_state +% 4, 0);
+    _ = runInterp(0x08066B48, .{ 0, 0, 0, 0 });
+    var int_wt: [8]u8 = undefined;
+    readBytes(types.addr.weather_turn_state, &int_wt);
+    try std.testing.expectEqualSlices(u8, &int_wt, &nat_wt);
+    try std.testing.expectEqual(rt.bus_read8(unit_list +% 1 *% @as(u32, types.unit_record_stride) +% 1), n_acted);
+
+    // addAiDayAggressionBonus
+    for ([_]u16{ 2, 5, 25 }) |day| {
+        rt.bus_write16(types.addr.day_counter, day);
+        rt.bus_write16(cap_out, 12);
+        ai.addAiDayAggressionBonusNative(cap_out);
+        const nb = rt.bus_read16(cap_out);
+        rt.bus_write16(cap_out, 12);
+        _ = runInterp(0x08067650, .{ cap_out, 0, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read16(cap_out), nb);
+    }
+
+    // 5. Build queue, composition ratios & production tier (0x080677B0, 0x080677EC, 0x08067BD0)
+    const bq_entries = [_][4]u8{
+        .{ 1, 1, 6, 1 }, // Tank active
+        .{ 2, 2, 6, 0xFE }, // excluded (+3 == 0xFE)
+        .{ 3, 3, 1, 0 }, // Inf active
+        .{ 4, 4, 6, 2 }, // Tank active
+        .{ 0xFF, 0, 0, 0 }, // terminator (> 0xFE)
+    };
+    for (bq_entries, 0..) |e, i| {
+        for (0..4) |b| rt.bus_write8(ai_build_q +% @as(u32, @intCast(i * 4 + b)), e[b]);
+    }
+    for ([_]u32{ 1, 6, 10 }) |bt| {
+        try std.testing.expectEqual(
+            runInterp(0x080677B0, .{ bt, 0, 0, 0 }),
+            ai.countAiBuildQueueByTypeNative(bt),
+        );
+    }
+
+    // Composition ratios
+    rt.bus_write32(types.addr.ai_total_units, 10);
+    for (1..25) |u| {
+        const off: u32 = @intCast((u - 1) * 12);
+        rt.bus_write8(ai_profile +% off +% 0x1B, if (u == 1) 40 else if (u == 6) 20 else 0);
+    }
+    for (0..50) |k| rt.bus_write8(types.addr.ai_ratio_table +% @as(u32, @intCast(k)), 0xAA);
+    ai.computeAiUnitCompositionRatiosNative();
+    var nat_rat: [50]u8 = undefined;
+    readBytes(types.addr.ai_ratio_table, &nat_rat);
+    for (0..50) |k| rt.bus_write8(types.addr.ai_ratio_table +% @as(u32, @intCast(k)), 0xAA);
+    _ = runInterp(0x080677EC, .{ 0, 0, 0, 0 });
+    var int_rat: [50]u8 = undefined;
+    readBytes(types.addr.ai_ratio_table, &int_rat);
+    try std.testing.expectEqualSlices(u8, &int_rat, &nat_rat);
+
+    // Production tier rolls: class 0 has [0]=0xFF (weather fallback), class 1 has weighted thresholds
+    rt.bus_write8(ai_profile +% 0x14, 0xFF);
+    const w1 = [_]u8{ 20, 45, 70, 90, 0xFF, 0xFF, 0xFF };
+    for (w1, 0..) |wv, i| rt.bus_write8(ai_profile +% 12 +% 0x14 +% @as(u32, @intCast(i)), wv);
+    for ([_]u8{ 0, 3 }) |wx| {
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, wx);
+        for ([_]u8{ 0, 1 }) |uc| {
+            rt.bus_write32(types.addr.rng_seed, 0x0011_2233);
+            const nt = ai.rollAiProductionTierNative(uc);
+            rt.bus_write32(types.addr.rng_seed, 0x0011_2233);
+            const it: u8 = @truncate(runInterp(0x08067BD0, .{ uc, 0, 0, 0 }));
+            try std.testing.expectEqual(it, nt);
         }
     }
 }
