@@ -98,6 +98,21 @@ pub fn clearMapMetaTile2x2() callconv(.c) void {
     rt.recompReturn(lr_val);
 }
 
+/// Fill the entire map reachability grid (`addr.reachability_rows`) with `fill_val` (`0x0801D048`).
+pub fn fillReachabilityGridNative(fill_val: u8) void {
+    const ws = mem.cameraStateAddr();
+    const width: u32 = mem.readU16(ws);
+    const height: u32 = mem.readU16(ws +% 2);
+    var y: u32 = 0;
+    while (y < height) : (y += 1) {
+        const row = mem.readU32(types.addr.reachability_rows +% (y << 2));
+        var x: u32 = 0;
+        while (x < width) : (x += 1) {
+            mem.writeU8(row +% x, fill_val);
+        }
+    }
+}
+
 /// Fill the entire map reachability grid (`addr.reachability_rows`) with `u8(r0)` (`0x0801D048`).
 pub fn fillReachabilityGrid() callconv(.c) void {
     if (!abi.enter(0x0801D048)) return;

@@ -3968,3 +3968,189 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         );
     }
 }
+
+test "oracle 9H.5: AI Meteor targets, queue sorter & action-phase queue builders" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
+    const reach_buf = ws +% 0x5600;
+
+    for (0..8) |y| {
+        rt.bus_write32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2), reach_buf +% @as(u32, @intCast(y)) * 8);
+    }
+
+    const clearOccupancy = struct {
+        fn c(map_ws: u32) void {
+            for (0..8) |y| {
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, @intCast(y)));
+                for (0..8) |x| {
+                    const cell = @as(u32, row) +% @as(u32, @intCast(x));
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), 0);
+                }
+            }
+        }
+    }.c;
+
+    const placeUnit = struct {
+        fn p(map_ws: u32, base: u32, idx: u32, utype: u8, st1: u8, x: u8, y: u8, hp: u8) void {
+            const u = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(u +% 0, utype);
+            rt.bus_write8(u +% 1, st1);
+            rt.bus_write8(u +% 2, x);
+            rt.bus_write8(u +% 3, y);
+            rt.bus_write8(u +% 4, hp);
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), @truncate(idx));
+        }
+    }.p;
+
+    // 1. Meteor Strike evaluators (0x0806339C, 0x0806354C, 0x080636B4)
+    // Army 1 allied w/ Army 1, hostile to Army 2:
+    //   entity[1].ally_mask = 0b0001 (0=friendly vs team_bit 0b0010, non-zero=hostile vs Army 2 team_bit 0b0001? wait:
+    //   check unit.areArmiesHostileNative: (mask_a & bit_b) == 0 -> hostile when 0! Wait: let's match 0x0806339C:
+    //   In game: ally_mask has your team bits, team_bit has ENEMY bits! Wait: unit.zig says:
+    //   mask_a = ally_mask (+0x27), bit_b = team_bit (+0x28), areArmiesHostile = (mask_a & bit_b) == 0!
+    //   AND 0x0806339C iterates bit `slot` in entity[army_id].team_bit (+0x28) as enemy army indices!
+    //   So for Army 1 hostile to Army 2 (slot 1 -> bit 1 = 0b0010):
+    //   Army 1: ally_mask = 0b0001 (hostile to Army 2's team_bit=0b0010? Wait: 0b0001 & 0b0010 == 0 -> hostile=TRUE,
+    //           while 0b0001 & 0b0001 == 1 -> friendly=FALSE!).Wait: entity[1].team_bit MUST have bit 1 set so loop visits slot 1 (Army 2 units 64..127),
+    //   so set entity[1].ally_mask = 0b0010 (friendly bits if needed) -> for t_army=1 set entity[1].team_bit = 0b0010, for t_army=2 set entity[2].team_bit = 0b0001 ->
+    //   then (entity[1].ally_mask & entity[1].team_bit) = 2 != 0 -> NOT hostile; (entity[1].ally_mask & entity[2].team_bit) = 0 -> HOSTILE!)
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "ally_mask"), 0b0010);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010);
+    rt.bus_write8(entity_tbl +% 2 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "ally_mask"), 0b0001);
+    rt.bus_write8(entity_tbl +% 2 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_bit"), 0b0001);
+
+    // No units yet -> all 3 return 0
+    clearOccupancy(ws);
+    try std.testing.expectEqual(runInterp(0x0806339C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByValueNative(1));
+    try std.testing.expectEqual(runInterp(0x0806354C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByHpNative(1));
+    try std.testing.expectEqual(runInterp(0x080636B4, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByWeightedValueNative(1));
+
+    // Cluster A (enemy slot 1, idx 64..127): 2x Infantry(1) hp=100 + 1x Rockets(11, indirect 2x!) hp=80 near (1,1)
+    placeUnit(ws, unit_list, 64, 1, 0, 1, 1, 100);
+    placeUnit(ws, unit_list, 65, 1, 0, 2, 1, 100);
+    placeUnit(ws, unit_list, 66, 11, 0, 1, 2, 80);
+    // Cluster B (enemy slot 1): Md.Tank(5) hp=90 + low-hp Inf(1) hp=10 (skipped <= 10) + friendly Tank(6) hp=50 at (6,6)
+    placeUnit(ws, unit_list, 67, 5, 0, 5, 5, 90);
+    placeUnit(ws, unit_list, 68, 1, 0, 6, 5, 10);
+    placeUnit(ws, unit_list, 2, 6, 0, 6, 6, 50);
+
+    try std.testing.expectEqual(runInterp(0x0806339C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByValueNative(1));
+    try std.testing.expectEqual(runInterp(0x0806354C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByHpNative(1));
+    try std.testing.expectEqual(runInterp(0x080636B4, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByWeightedValueNative(1));
+
+    // 2. Action-phase queue sorter (0x080641CC)
+    // Seed unit types 1..15 with distinct move ranges
+    clearOccupancy(ws);
+    placeUnit(ws, unit_list, 1, 1, 0, 0, 0, 100);  // Inf (move 3)
+    placeUnit(ws, unit_list, 2, 6, 0, 1, 0, 100);  // Tank (move 6)
+    placeUnit(ws, unit_list, 3, 4, 0, 2, 0, 100);  // Recon (move 8)
+    placeUnit(ws, unit_list, 4, 16, 0, 3, 0, 100); // Fighter (move 9)
+    placeUnit(ws, unit_list, 5, 23, 0, 4, 0, 100); // Lander (move 6)
+
+    for ([_]struct { q: []const u8, asc: u32 }{
+        .{ .q = &.{}, .asc = 0 },
+        .{ .q = &.{1}, .asc = 1 },
+        .{ .q = &.{ 1, 2, 3, 4, 5 }, .asc = 0 },
+        .{ .q = &.{ 4, 3, 5, 1, 2 }, .asc = 1 },
+    }) |tc| {
+        const seedQ = struct {
+            fn f(items: []const u8) void {
+                for (0..16) |k| {
+                    rt.bus_write8(types.addr.ai_unit_queue_buf +% @as(u32, @intCast(k)), 0);
+                    rt.bus_write8(types.addr.ai_tie_buf_5110 +% @as(u32, @intCast(k)), 0xAA);
+                }
+                for (items, 0..) |it, k| {
+                    rt.bus_write8(types.addr.ai_unit_queue_buf +% @as(u32, @intCast(k)), it);
+                }
+            }
+        }.f;
+
+        seedQ(tc.q);
+        ai.sortAiUnitActionQueueByMoveRangeNative(tc.asc);
+        var nat_q: [16]u8 = undefined;
+        var nat_t: [16]u8 = undefined;
+        readBytes(types.addr.ai_unit_queue_buf, &nat_q);
+        readBytes(types.addr.ai_tie_buf_5110, &nat_t);
+
+        seedQ(tc.q);
+        _ = runInterp(0x080641CC, .{ tc.asc, 0, 0, 0 });
+        var int_q: [16]u8 = undefined;
+        var int_t: [16]u8 = undefined;
+        readBytes(types.addr.ai_unit_queue_buf, &int_q);
+        readBytes(types.addr.ai_tie_buf_5110, &int_t);
+
+        try std.testing.expectEqualSlices(u8, &int_q, &nat_q);
+        try std.testing.expectEqualSlices(u8, &int_t, &nat_t);
+    }
+
+    // 3. All 12 action-phase queue builders (0x080638A4..0x0806411C)
+    // Clear unit slots 0..63 then populate active army (base_idx = 0, slot 0 ignored, 1..63 scanned)
+    for (0..64) |idx| {
+        rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+    }
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    placeUnit(ws, unit_list, 0, 1, 0, 0, 0, 100);  // slot 0 -> intentionally skipped
+    placeUnit(ws, unit_list, 1, 1, 0, 0, 0, 100);  // Infantry (class 1)
+    placeUnit(ws, unit_list, 2, 2, 1, 0, 0, 100);  // Mech (class 1), acted (&1) -> skipped
+    placeUnit(ws, unit_list, 3, 2, 0, 0, 0, 100);  // Mech (class 1)
+    placeUnit(ws, unit_list, 4, 6, 0, 0, 0, 100);  // Tank (class 2)
+    placeUnit(ws, unit_list, 5, 4, 0, 0, 0, 100);  // Recon (class 2)
+    placeUnit(ws, unit_list, 6, 8, 0, 0, 0, 100);  // Artillery (class 3)
+    placeUnit(ws, unit_list, 7, 20, 0, 0, 0, 100); // T-Copter (class 4)
+    placeUnit(ws, unit_list, 8, 16, 0, 0, 0, 100); // Fighter (0x10)
+    placeUnit(ws, unit_list, 9, 17, 0, 0, 0, 100); // Bomber (0x11)
+    placeUnit(ws, unit_list, 10, 22, 0, 0, 0, 100); // Cruiser (class 5)
+    placeUnit(ws, unit_list, 11, 23, 0, 0, 0, 100); // Lander (class 6)
+    placeUnit(ws, unit_list, 12, 7, 0, 0, 0, 100); // APC (type 7)
+    placeUnit(ws, unit_list, 13, 19, 0, 0, 0, 100); // B-Copter (not fighter/bomber)
+
+    const builders = [_]struct { addr: u32, func: *const fn () void }{
+        .{ .addr = 0x080638A4, .func = &ai.queueAiPhaseInfantryCaptureNative },
+        .{ .addr = 0x08063964, .func = &ai.queueAiPhaseArtilleryHoldNative },
+        .{ .addr = 0x08063A1C, .func = &ai.queueAiPhaseTransportLoadNative },
+        .{ .addr = 0x08063ADC, .func = &ai.queueAiPhaseAirFightersBombersNative },
+        .{ .addr = 0x08063B8C, .func = &ai.queueAiPhaseNavalCombatNative },
+        .{ .addr = 0x08063CAC, .func = &ai.queueAiPhaseDirectCombatANative },
+        .{ .addr = 0x08063D6C, .func = &ai.queueAiPhaseInfantryAdvanceNative },
+        .{ .addr = 0x08063E24, .func = &ai.queueAiPhaseDirectCombatBNative },
+        .{ .addr = 0x08063EE4, .func = &ai.queueAiPhaseDirectCombatCNative },
+        .{ .addr = 0x08063FA4, .func = &ai.queueAiPhaseTransportUnloadNative },
+        .{ .addr = 0x08064064, .func = &ai.queueAiPhaseLandersNative },
+        .{ .addr = 0x0806411C, .func = &ai.queueAiPhaseApcSupplyNative },
+    };
+
+    for (builders) |b| {
+        for ([_]u32{ 0, 1 }) |sort_ord| {
+            rt.bus_write32(types.addr.ai_queue_sort_order, sort_ord);
+            for (0..32) |k| rt.bus_write8(types.addr.ai_unit_queue_buf +% @as(u32, @intCast(k)), 0xCC);
+            rt.bus_write32(types.addr.ai_phase_handler_ptr, 0);
+            rt.bus_write16(types.addr.ai_state_51b0, 0);
+            b.func();
+            var nat_qb: [32]u8 = undefined;
+            readBytes(types.addr.ai_unit_queue_buf, &nat_qb);
+            const nat_cur = rt.bus_read32(types.addr.ai_unit_queue_cursor);
+            const nat_hdl = rt.bus_read32(types.addr.ai_phase_handler_ptr);
+            const nat_st = rt.bus_read16(types.addr.ai_state_51b0);
+
+            for (0..32) |k| rt.bus_write8(types.addr.ai_unit_queue_buf +% @as(u32, @intCast(k)), 0xCC);
+            rt.bus_write32(types.addr.ai_phase_handler_ptr, 0);
+            rt.bus_write16(types.addr.ai_state_51b0, 0);
+            _ = runInterp(b.addr, .{ 0, 0, 0, 0 });
+            var int_qb: [32]u8 = undefined;
+            readBytes(types.addr.ai_unit_queue_buf, &int_qb);
+            const int_cur = rt.bus_read32(types.addr.ai_unit_queue_cursor);
+            const int_hdl = rt.bus_read32(types.addr.ai_phase_handler_ptr);
+            const int_st = rt.bus_read16(types.addr.ai_state_51b0);
+
+            try std.testing.expectEqualSlices(u8, &int_qb, &nat_qb);
+            try std.testing.expectEqual(int_cur, nat_cur);
+            try std.testing.expectEqual(int_hdl, nat_hdl);
+            try std.testing.expectEqual(int_st, nat_st);
+        }
+    }
+}

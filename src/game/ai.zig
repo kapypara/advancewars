@@ -3110,6 +3110,432 @@ pub fn isAiTurnModeActive() callconv(.c) void {
     abi.retLr();
 }
 
+const MeteorScoreMode = enum { value, hp, weighted_value };
+
+fn findBestMeteorTarget(army_id: u16, comptime mode: MeteorScoreMode) u32 {
+    const entity_tbl = mem.entityTableBase();
+    const units_base = mem.readU32(types.addr.unit_list_ptr);
+    const ws = mem.cameraStateAddr();
+    var best_score: i32 = 0;
+    var best_unit: u32 = 0;
+
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(entity_tbl, army_id) +% @offsetOf(types.UnitEntity, "team_bit"));
+    var slot: u32 = 0;
+    while (slot < 4) : (slot += 1) {
+        if (((@as(u32, enemy_mask) >> @as(u3, @intCast(slot))) & 1) == 0) continue;
+        const base_idx = slot << 6;
+        var off: u32 = 0;
+        while (off < 0x40) : (off += 1) {
+            const u_idx = base_idx +% off;
+            const u_ptr = units_base +% u_idx *% @as(u32, types.unit_record_stride);
+            if (mem.readU8(u_ptr) == 0) continue;
+
+            map.fillReachabilityGridNative(0xFF);
+            pathfinding.fillReachabilityDiamondNative(mem.readU8(u_ptr +% 2), mem.readU8(u_ptr +% 3), 2, 0);
+
+            var score: i32 = 0;
+            const w: i32 = @intCast(mem.readU16(ws));
+            const h: i32 = @intCast(mem.readU16(ws +% 2));
+            var y: i32 = 0;
+            while (y < h) : (y += 1) {
+                const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2));
+                const row_off = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+                var x: i32 = 0;
+                while (x < w) : (x += 1) {
+                    if (mem.readI8(reach_row +% @as(u32, @intCast(x))) < 0) continue;
+                    const cell = @as(u32, row_off) +% @as(u32, @intCast(x));
+                    const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, cell));
+                    if (occ == 0) continue;
+                    const t_ptr = units_base +% @as(u32, occ) *% @as(u32, types.unit_record_stride);
+                    const hp: u32 = mem.readU8(t_ptr +% 4) & 0x7F;
+                    if (hp <= 10) continue;
+
+                    const t_army: u16 = @intCast((@as(u32, occ) >> 6) +% 1);
+                    const term: u32 = switch (mode) {
+                        .hp => hp,
+                        .value => blk: {
+                            const cost_1hp: u32 = mem.readU16(types.UnitStats.entryAddr(mem.readU8(t_ptr)) +% types.UnitStats.repair_cost_1hp_off);
+                            break :blk @as(u32, @as(u16, @truncate(cost_1hp / 10))) *% hp;
+                        },
+                        .weighted_value => blk: {
+                            const t_type = mem.readU8(t_ptr);
+                            const mult: u32 = if (mem.readU8(types.UnitStats.entryAddr(t_type) +% types.UnitStats.min_range_off) > 1) 2 else 1;
+                            const cost_1hp: u32 = mem.readU16(types.UnitStats.entryAddr(t_type) +% types.UnitStats.repair_cost_1hp_off);
+                            break :blk (@as(u32, @as(u16, @truncate(cost_1hp / 10))) *% hp) *% mult;
+                        },
+                    };
+                    if (unit.areArmiesHostileNative(army_id, t_army)) {
+                        score -%= @bitCast(term);
+                    } else {
+                        score +%= @bitCast(term);
+                    }
+                }
+            }
+            if (score > best_score) {
+                best_score = score;
+                best_unit = u_idx & 0xFF;
+            }
+        }
+    }
+    return best_unit;
+}
+
+/// Find best Meteor Strike target unit index for `army_id` maximizing net unit cost value (`0x0806339C`).
+pub fn findBestMeteorTargetByValueNative(army_id: u16) u32 {
+    return findBestMeteorTarget(army_id, .value);
+}
+
+/// Find best Meteor Strike target unit index (`r0 = u16`) by value (`0x0806339C`).
+pub fn findBestMeteorTargetByValue() callconv(.c) void {
+    if (!abi.enter(0x0806339C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findBestMeteorTargetByValueNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.setRegNz(&rt.r[0], findBestMeteorTargetByValueNative(@truncate(rt.r[0])));
+    abi.retLr();
+}
+
+/// Find best Meteor Strike target unit index for `army_id` maximizing net HP impact (`0x0806354C`).
+pub fn findBestMeteorTargetByHpNative(army_id: u16) u32 {
+    return findBestMeteorTarget(army_id, .hp);
+}
+
+/// Find best Meteor Strike target unit index (`r0 = u16`) by HP (`0x0806354C`).
+pub fn findBestMeteorTargetByHp() callconv(.c) void {
+    if (!abi.enter(0x0806354C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findBestMeteorTargetByHpNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.setRegNz(&rt.r[0], findBestMeteorTargetByHpNative(@truncate(rt.r[0])));
+    abi.retLr();
+}
+
+/// Find best Meteor Strike target unit index for `army_id` maximizing weighted value (`2x` indirects) (`0x080636B4`).
+pub fn findBestMeteorTargetByWeightedValueNative(army_id: u16) u32 {
+    return findBestMeteorTarget(army_id, .weighted_value);
+}
+
+/// Find best Meteor Strike target unit index (`r0 = u16`) by weighted value (`0x080636B4`).
+pub fn findBestMeteorTargetByWeightedValue() callconv(.c) void {
+    if (!abi.enter(0x080636B4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findBestMeteorTargetByWeightedValueNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.setRegNz(&rt.r[0], findBestMeteorTargetByWeightedValueNative(@truncate(rt.r[0])));
+    abi.retLr();
+}
+
+/// Bubble-sort the zero-terminated unit index queue at `addr.ai_unit_queue_buf` by unit base movement range
+/// using `addr.ai_tie_buf_5110` (`ascending == 0` sorts descending, non-zero sorts ascending) (`0x080641CC`).
+pub fn sortAiUnitActionQueueByMoveRangeNative(ascending: u32) void {
+    const units_base = mem.readU32(types.addr.unit_list_ptr);
+    var count: u32 = 0;
+    while (true) {
+        const u_idx = mem.readU8(types.addr.ai_unit_queue_buf +% count);
+        if (u_idx == 0) break;
+        const u_type = mem.readU8(units_base +% @as(u32, u_idx) *% @as(u32, types.unit_record_stride));
+        const move_range = mem.readU8(types.UnitStats.entryAddr(u_type) +% types.UnitStats.move_range_off);
+        mem.writeU8(types.addr.ai_tie_buf_5110 +% count, move_range);
+        count += 1;
+    }
+    if (count <= 1) return;
+
+    const last_pair: i32 = @as(i32, @intCast(count)) - 2;
+    var i: i32 = 0;
+    while (i <= last_pair) : (i += 1) {
+        var j: i32 = last_pair;
+        while (j >= i) : (j -= 1) {
+            const ju: u32 = @intCast(j);
+            const k0 = mem.readU8(types.addr.ai_tie_buf_5110 +% ju);
+            const k1 = mem.readU8(types.addr.ai_tie_buf_5110 +% ju +% 1);
+            const should_swap = if (ascending == 0) (k0 < k1) else (k0 > k1);
+            if (should_swap) {
+                mem.writeU8(types.addr.ai_tie_buf_5110 +% ju, k1);
+                mem.writeU8(types.addr.ai_tie_buf_5110 +% ju +% 1, k0);
+                const q0 = mem.readU8(types.addr.ai_unit_queue_buf +% ju);
+                const q1 = mem.readU8(types.addr.ai_unit_queue_buf +% ju +% 1);
+                mem.writeU8(types.addr.ai_unit_queue_buf +% ju, q1);
+                mem.writeU8(types.addr.ai_unit_queue_buf +% ju +% 1, q0);
+            }
+        }
+    }
+}
+
+/// Sort AI unit action queue by move range (`r0 == 0` descending, else ascending) (`0x080641CC`).
+pub fn sortAiUnitActionQueueByMoveRange() callconv(.c) void {
+    if (!abi.enter(0x080641CC)) return;
+    if (comptime hal.config.is_native) {
+        sortAiUnitActionQueueByMoveRangeNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    sortAiUnitActionQueueByMoveRangeNative(rt.r[0]);
+    abi.retLr();
+}
+
+const AiQueueFilter = union(enum) {
+    unit_class: u8,
+    unit_type: u8,
+    fighter_or_bomber,
+};
+
+fn buildAiUnitActionPhaseQueue(comptime filter: AiQueueFilter, comptime sort_queue: bool, comptime handler_addr: u32) void {
+    mem.writeU32(types.addr.ai_unit_queue_cursor, types.addr.ai_unit_queue_buf);
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const units_base = mem.readU32(types.addr.unit_list_ptr);
+
+    var idx: u32 = base_idx +% 1;
+    const end_idx: u32 = base_idx +% 0x40;
+    while (idx < end_idx) : (idx += 1) {
+        const u_ptr = units_base +% idx *% @as(u32, types.unit_record_stride);
+        const u_type = mem.readU8(u_ptr);
+        if (u_type == 0) continue;
+        if ((mem.readU8(u_ptr +% 1) & 1) != 0) continue;
+        switch (filter) {
+            .unit_class => |cls| if (mem.readU8(types.UnitStats.entryAddr(u_type) +% types.UnitStats.unit_class_off) != cls) continue,
+            .unit_type => |ut| if (u_type != ut) continue,
+            .fighter_or_bomber => if ((u_type -% 0x10) > 1) continue,
+        }
+        const cur = mem.readU32(types.addr.ai_unit_queue_cursor);
+        mem.writeU8(cur, @truncate(idx));
+        mem.writeU32(types.addr.ai_unit_queue_cursor, cur +% 1);
+    }
+
+    mem.writeU8(mem.readU32(types.addr.ai_unit_queue_cursor), 0);
+    mem.writeU32(types.addr.ai_unit_queue_cursor, types.addr.ai_unit_queue_buf);
+    if (sort_queue) {
+        sortAiUnitActionQueueByMoveRangeNative(mem.readU32(types.addr.ai_queue_sort_order));
+    }
+    mem.writeU32(types.addr.ai_phase_handler_ptr, handler_addr);
+    mem.writeU16(types.addr.ai_state_51b0, 2);
+}
+
+/// Queue active army unacted infantry (`unit_class == 1`), sort, and arm capture phase handler (`0x080638A4`).
+pub fn queueAiPhaseInfantryCaptureNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 1 }, true, 0x0806_46B1);
+}
+
+/// Queue AI phase: infantry capture (`0x080638A4`).
+pub fn queueAiPhaseInfantryCapture() callconv(.c) void {
+    if (!abi.enter(0x080638A4)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseInfantryCaptureNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseInfantryCaptureNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted indirect artillery (`unit_class == 3`) and arm artillery hold handler (`0x08063964`).
+pub fn queueAiPhaseArtilleryHoldNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 3 }, false, 0x0806_4821);
+}
+
+/// Queue AI phase: artillery hold (`0x08063964`).
+pub fn queueAiPhaseArtilleryHold() callconv(.c) void {
+    if (!abi.enter(0x08063964)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseArtilleryHoldNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    queueAiPhaseArtilleryHoldNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted transports (`unit_class == 4`), sort, and arm transport load handler (`0x08063A1C`).
+pub fn queueAiPhaseTransportLoadNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 4 }, true, 0x0806_48A9);
+}
+
+/// Queue AI phase: transport load (`0x08063A1C`).
+pub fn queueAiPhaseTransportLoad() callconv(.c) void {
+    if (!abi.enter(0x08063A1C)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseTransportLoadNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseTransportLoadNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted Fighters/Bombers (`0x10..0x11`), sort, and arm combat handler (`0x08063ADC`).
+pub fn queueAiPhaseAirFightersBombersNative() void {
+    buildAiUnitActionPhaseQueue(.fighter_or_bomber, true, 0x0806_48ED);
+}
+
+/// Queue AI phase: fighters and bombers (`0x08063ADC`).
+pub fn queueAiPhaseAirFightersBombers() callconv(.c) void {
+    if (!abi.enter(0x08063ADC)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseAirFightersBombersNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    queueAiPhaseAirFightersBombersNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted naval combat units (`unit_class == 5`), sort, and arm combat handler (`0x08063B8C`).
+pub fn queueAiPhaseNavalCombatNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 5 }, true, 0x0806_48ED);
+}
+
+/// Queue AI phase: naval combat (`0x08063B8C`).
+pub fn queueAiPhaseNavalCombat() callconv(.c) void {
+    if (!abi.enter(0x08063B8C)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseNavalCombatNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseNavalCombatNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted direct-combat units (`unit_class == 2`), sort, and arm handler `0x08064981` (`0x08063CAC`).
+pub fn queueAiPhaseDirectCombatANative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 2 }, true, 0x0806_4981);
+}
+
+/// Queue AI phase: direct combat A (`0x08063CAC`).
+pub fn queueAiPhaseDirectCombatA() callconv(.c) void {
+    if (!abi.enter(0x08063CAC)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseDirectCombatANative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseDirectCombatANative();
+    abi.retLr();
+}
+
+/// Queue active army unacted infantry (`unit_class == 1`) and arm infantry advance handler (`0x08063D6C`).
+pub fn queueAiPhaseInfantryAdvanceNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 1 }, false, 0x0806_4C95);
+}
+
+/// Queue AI phase: infantry advance (`0x08063D6C`).
+pub fn queueAiPhaseInfantryAdvance() callconv(.c) void {
+    if (!abi.enter(0x08063D6C)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseInfantryAdvanceNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    queueAiPhaseInfantryAdvanceNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted direct-combat units (`unit_class == 2`), sort, and arm handler `0x080649B1` (`0x08063E24`).
+pub fn queueAiPhaseDirectCombatBNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 2 }, true, 0x0806_49B1);
+}
+
+/// Queue AI phase: direct combat B (`0x08063E24`).
+pub fn queueAiPhaseDirectCombatB() callconv(.c) void {
+    if (!abi.enter(0x08063E24)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseDirectCombatBNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseDirectCombatBNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted direct-combat units (`unit_class == 2`), sort, and arm handler `0x08064C59` (`0x08063EE4`).
+pub fn queueAiPhaseDirectCombatCNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 2 }, true, 0x0806_4C59);
+}
+
+/// Queue AI phase: direct combat C (`0x08063EE4`).
+pub fn queueAiPhaseDirectCombatC() callconv(.c) void {
+    if (!abi.enter(0x08063EE4)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseDirectCombatCNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseDirectCombatCNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted transports (`unit_class == 4`), sort, and arm unload handler (`0x08063FA4`).
+pub fn queueAiPhaseTransportUnloadNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 4 }, true, 0x0806_4C89);
+}
+
+/// Queue AI phase: transport unload (`0x08063FA4`).
+pub fn queueAiPhaseTransportUnload() callconv(.c) void {
+    if (!abi.enter(0x08063FA4)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseTransportUnloadNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(21);
+    queueAiPhaseTransportUnloadNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted landers (`unit_class == 6`) and arm lander handler (`0x08064064`).
+pub fn queueAiPhaseLandersNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_class = 6 }, false, 0x0806_4DF5);
+}
+
+/// Queue AI phase: landers (`0x08064064`).
+pub fn queueAiPhaseLanders() callconv(.c) void {
+    if (!abi.enter(0x08064064)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseLandersNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    queueAiPhaseLandersNative();
+    abi.retLr();
+}
+
+/// Queue active army unacted APCs (`unit_type == 7`) and arm supply handler (`0x0806411C`).
+pub fn queueAiPhaseApcSupplyNative() void {
+    buildAiUnitActionPhaseQueue(.{ .unit_type = 7 }, false, 0x0806_5035);
+}
+
+/// Queue AI phase: APC supply (`0x0806411C`).
+pub fn queueAiPhaseApcSupply() callconv(.c) void {
+    if (!abi.enter(0x0806411C)) return;
+    if (comptime hal.config.is_native) {
+        queueAiPhaseApcSupplyNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    queueAiPhaseApcSupplyNative();
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -3184,4 +3610,20 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(tryPickSecondCargoUnloadTileNative) == fn (i32, i32, u8, u32, u32) u8);
     try std.testing.expect(@TypeOf(findReachableEmptyTransportCopterTileNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(isAiTurnModeActiveNative) == fn () u8);
+    try std.testing.expect(@TypeOf(findBestMeteorTargetByValueNative) == fn (u16) u32);
+    try std.testing.expect(@TypeOf(findBestMeteorTargetByHpNative) == fn (u16) u32);
+    try std.testing.expect(@TypeOf(findBestMeteorTargetByWeightedValueNative) == fn (u16) u32);
+    try std.testing.expect(@TypeOf(sortAiUnitActionQueueByMoveRangeNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(queueAiPhaseInfantryCaptureNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseArtilleryHoldNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseTransportLoadNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseAirFightersBombersNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseNavalCombatNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseDirectCombatANative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseInfantryAdvanceNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseDirectCombatBNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseDirectCombatCNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseTransportUnloadNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseLandersNative) == fn () void);
+    try std.testing.expect(@TypeOf(queueAiPhaseApcSupplyNative) == fn () void);
 }

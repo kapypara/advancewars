@@ -89,14 +89,18 @@ pub const addr = struct {
     pub const ai_build_cursor_5004: u32 = 0x0300_5004;
     pub const ai_flags_5008: u32 = 0x0300_5008;
     pub const ai_sub_target_count_5014: u32 = 0x0300_5014;
+    pub const ai_unit_queue_buf: u32 = 0x0300_5020;
     pub const ai_ratio_table: u32 = 0x0300_5070;
     pub const ai_total_units: u32 = 0x0300_50A4;
     pub const ai_active_unit_role_50dc: u32 = 0x0300_50DC;
+    pub const ai_unit_queue_cursor: u32 = 0x0300_50E0;
     pub const ai_flags_50e4: u32 = 0x0300_50E4;
     pub const ai_scratch_50f0: u32 = 0x0300_50F0;
     pub const ai_prod_denom_5104: u32 = 0x0300_5104;
     pub const ai_tie_buf_5110: u32 = 0x0300_5110;
     pub const ai_unit_assigned_flags: u32 = 0x0300_5160;
+    pub const ai_phase_handler_ptr: u32 = 0x0300_51A8;
+    pub const ai_queue_sort_order: u32 = 0x0300_51AC;
     pub const ai_state_51b0: u32 = 0x0300_51B0;
     pub const ai_max_counter_loss_ptr: u32 = 0x0300_51B4;
     pub const ai_zone_quota_cap: u32 = 0x0300_51B8;
@@ -679,4 +683,8 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x083B_7E22), addr.ai_repair_unit_domain_table);
     try std.testing.expectEqual(@as(u32, 0x083B_7E3B), addr.ai_repair_terrain_domain_table);
     try std.testing.expectEqual(@as(u32, 0x3C72), MapWorkspace.ai_dropoff_layer_off);
+    try std.testing.expectEqual(@as(u32, 0x0300_5020), addr.ai_unit_queue_buf);
+    try std.testing.expectEqual(@as(u32, 0x0300_50E0), addr.ai_unit_queue_cursor);
+    try std.testing.expectEqual(@as(u32, 0x0300_51A8), addr.ai_phase_handler_ptr);
+    try std.testing.expectEqual(@as(u32, 0x0300_51AC), addr.ai_queue_sort_order);
 }
