@@ -83,7 +83,9 @@ pub const addr = struct {
     pub const unload_dir_delta_table: u32 = 0x0828_9EA0;
     pub const battle_lock_b: u32 = 0x0300_4470;
     pub const battle_turn_counter: u32 = 0x0300_4474;
+    pub const ai_turn_active_flag: u32 = 0x0300_4468;
     pub const weather_turn_state: u32 = 0x0300_4880;
+    pub const ai_strategic_route_table: u32 = 0x0202_383C;
     pub const ai_build_cursor_5004: u32 = 0x0300_5004;
     pub const ai_flags_5008: u32 = 0x0300_5008;
     pub const ai_sub_target_count_5014: u32 = 0x0300_5014;
@@ -116,6 +118,8 @@ pub const addr = struct {
     pub const ai_facility_queue_type_table: u32 = 0x083B_7DDC;
     pub const ai_unit_role_table: u32 = 0x083B_7DF0;
     pub const ai_resupply_priority_table: u32 = 0x083B_7E09;
+    pub const ai_repair_unit_domain_table: u32 = 0x083B_7E22;
+    pub const ai_repair_terrain_domain_table: u32 = 0x083B_7E3B;
     pub const dispcnt_shadow: u32 = 0x0300_337C;
     pub const bldcnt_shadow: u32 = 0x0300_3354;
     pub const bldalpha_shadow: u32 = 0x0300_3384;
@@ -200,6 +204,7 @@ pub const MapWorkspace = extern struct {
     pub const fog_layer_stride: u32 = 0x0508;
     pub const ai_threat_layer_off: u32 = 0x3262;
     pub const ai_supply_layer_off: u32 = 0x376A;
+    pub const ai_dropoff_layer_off: u32 = 0x3C72;
     pub const path_scratch_layer_off: u32 = 0x417A;
     pub const row_table_off: u32 = 0x4682;
     pub const terrain_id_mask: u16 = 0x01FF;
@@ -669,4 +674,9 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u8, 0x03), terrain_id_mountain);
     try std.testing.expectEqual(@as(u8, 0x02), UnitRecord.status_hidden_mask);
     try std.testing.expectEqual(@as(u8, 0x04), UnitRecord.status_spotted_mask);
+    try std.testing.expectEqual(@as(u32, 0x0202_383C), addr.ai_strategic_route_table);
+    try std.testing.expectEqual(@as(u32, 0x0300_4468), addr.ai_turn_active_flag);
+    try std.testing.expectEqual(@as(u32, 0x083B_7E22), addr.ai_repair_unit_domain_table);
+    try std.testing.expectEqual(@as(u32, 0x083B_7E3B), addr.ai_repair_terrain_domain_table);
+    try std.testing.expectEqual(@as(u32, 0x3C72), MapWorkspace.ai_dropoff_layer_off);
 }

@@ -3627,3 +3627,344 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
         ai.selectLowestRatioAiBuildUnitTypeNative(),
     );
 }
+
+test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
+    const node_buf = ws +% 0x5200;
+    const out_pt = ws +% 0x5400;
+    const out_y = ws +% 0x5404;
+    const grp_ptr = ws +% 0x5408;
+    const slot_ptr = ws +% 0x540C;
+    const reach_buf = ws +% 0x5600;
+
+    rt.bus_write32(types.addr.ai_node_list_ptr, node_buf);
+    for (0..8) |y| {
+        rt.bus_write32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2), reach_buf +% @as(u32, @intCast(y)) * 8);
+    }
+
+    const writeU = struct {
+        fn w(base: u32, idx: u32, utype: u8, st1: u8, x: u8, y: u8, c7: u8, c8: u8, cb: u8) u32 {
+            const p = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, st1);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            rt.bus_write8(p +% 7, c7);
+            rt.bus_write8(p +% 8, c8);
+            rt.bus_write8(p +% 0xB, cb);
+            return p;
+        }
+    }.w;
+
+    const setTile = struct {
+        fn s(map_ws: u32, x: u16, y: u16, occ: u8, terr: u8, drop: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), occ);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), terr);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.ai_dropoff_layer_off, cell), drop);
+        }
+    }.s;
+
+    // Clear map & reachability grid
+    for (0..8) |y| {
+        for (0..8) |x| {
+            setTile(ws, @intCast(x), @intCast(y), 0, 0x01, 0);
+            rt.bus_write8(reach_buf +% @as(u32, @intCast(y)) * 8 +% @as(u32, @intCast(x)), 0xFF);
+        }
+    }
+
+    // Army 1 = player (team 1, owner mask 1<<5), Army 2 = enemy (team 2, owner mask 2<<5)
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write16(types.addr.active_army_owner_mask, 1 << 5);
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_id"), 1);
+    rt.bus_write8(entity_tbl +% 2 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_id"), 2);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010);
+    rt.bus_write8(entity_tbl +% 2 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_bit"), 0b0001);
+
+    // 1. collectReachableFriendlyRepairFacilities (0x0806121C)
+    // Tank (type 6 -> role 2 -> factory tid 0x0A) vs Fighter (type 16 -> airport tid 0x0E)
+    const tank_u = writeU(unit_list, 1, 6, 0, 1, 1, 0, 0, 0);
+    const tank_status5 = writeU(unit_list, 2, 6, 0, 2, 1, 0, 0, 5);
+    _ = writeU(unit_list, 3, 1, 0, 3, 1, 0, 0, 0); // other unit
+    setTile(ws, 0, 1, 0, (1 << 5) | 0x0A, 0); // open friendly factory
+    setTile(ws, 1, 1, 1, (1 << 5) | 0x0A, 0); // self-occupied non-status-5
+    setTile(ws, 2, 1, 2, (1 << 5) | 0x0A, 0); // self-occupied status-5 (excluded)
+    setTile(ws, 3, 1, 3, (1 << 5) | 0x0A, 0); // other unit occupied (excluded)
+    setTile(ws, 4, 1, 0, (1 << 5) | 0x0E, 0); // friendly airport (wrong facility)
+    setTile(ws, 5, 1, 0, (2 << 5) | 0x0A, 0); // enemy factory (excluded)
+    for (0..6) |x| rt.bus_write8(reach_buf +% 1 * 8 +% @as(u32, @intCast(x)), @intCast(x + 1));
+
+    for ([_]struct { idx: u8, ptr: u32 }{
+        .{ .idx = 1, .ptr = tank_u },
+        .{ .idx = 2, .ptr = tank_status5 },
+    }) |tc| {
+        rt.bus_write8(types.addr.selected_unit_idx, tc.idx);
+        rt.bus_write32(types.addr.active_unit_ptr, tc.ptr);
+        for (0..32) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
+        ai.collectReachableFriendlyRepairFacilitiesNative(node_buf);
+        var nat_b: [32]u8 = undefined;
+        readBytes(node_buf, &nat_b);
+
+        for (0..32) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
+        _ = runInterp(0x0806121C, .{ node_buf, 0, 0, 0 });
+        var int_b: [32]u8 = undefined;
+        readBytes(node_buf, &int_b);
+        try std.testing.expectEqualSlices(u8, &int_b, &nat_b);
+    }
+
+    // 2. collectReachableSupplyUnits (0x0806138C) & collectReachableFriendlyRepairOrCarrierTiles (0x080614A8)
+    _ = writeU(unit_list, 4, 7, 0, 1, 2, 0, 0, 0); // APC visible, reachable
+    _ = writeU(unit_list, 5, 7, 0x08, 2, 2, 0, 0, 0); // APC flag & 8 (excluded)
+    _ = writeU(unit_list, 6, 22, 0, 3, 2, 0, 0, 0); // Cruiser c7=0, c8=0 (empty)
+    _ = writeU(unit_list, 7, 22, 0, 4, 2, 9, 0, 0); // Cruiser c7=9, c8=0
+    _ = writeU(unit_list, 8, 22, 0, 5, 2, 9, 10, 0); // Cruiser c7=9, c8=10 (full)
+    const copter_u = writeU(unit_list, 9, 19, 0, 0, 2, 0, 0, 0); // B-Copter (0x13)
+    const tcpt_u = writeU(unit_list, 10, 20, 0, 0, 3, 0, 0, 0); // T-Copter (0x14)
+    const air_ftr = writeU(unit_list, 11, 16, 0, 0, 4, 0, 0, 0); // Fighter (0x10)
+
+    setTile(ws, 1, 2, 4, 0x01, 0);
+    setTile(ws, 2, 2, 5, 0x01, 0);
+    setTile(ws, 3, 2, 6, 0x10, 0); // sea + Cruiser
+    setTile(ws, 4, 2, 7, 0x10, 0);
+    setTile(ws, 5, 2, 8, 0x10, 0);
+    setTile(ws, 6, 2, 0, (1 << 5) | 0x06, 0); // open friendly city
+    setTile(ws, 7, 2, 0, (1 << 5) | 0x0E, 0); // open friendly airport
+    for (1..8) |x| rt.bus_write8(reach_buf +% 2 * 8 +% @as(u32, @intCast(x)), @intCast(x));
+
+    for ([_]u32{ tank_u, copter_u, tcpt_u, air_ftr }) |up| {
+        rt.bus_write32(types.addr.active_unit_ptr, up);
+        for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
+        ai.collectReachableSupplyUnitsNative(node_buf);
+        var nat_su: [40]u8 = undefined;
+        readBytes(node_buf, &nat_su);
+        for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
+        _ = runInterp(0x0806138C, .{ node_buf, 0, 0, 0 });
+        var int_su: [40]u8 = undefined;
+        readBytes(node_buf, &int_su);
+        try std.testing.expectEqualSlices(u8, &int_su, &nat_su);
+
+        for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
+        ai.collectReachableFriendlyRepairOrCarrierTilesNative(node_buf);
+        var nat_rc: [40]u8 = undefined;
+        readBytes(node_buf, &nat_rc);
+        for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
+        _ = runInterp(0x080614A8, .{ node_buf, 0, 0, 0 });
+        var int_rc: [40]u8 = undefined;
+        readBytes(node_buf, &int_rc);
+        try std.testing.expectEqualSlices(u8, &int_rc, &nat_rc);
+    }
+
+    // 3. Strategic Route Table: 0x080625FC, 0x080626E0, 0x080627C4
+    // Army 1 -> +0xC00, Group 0 (+0x00 slots, +0x60 entries), Group 1 (+0x20 slots, +0x60+0x3E0 entries)
+    const route_base1 = types.addr.ai_strategic_route_table +% 1 *% 0xC00;
+    // Group 0 entries: (1,0) plain enemy, (2,0) allied tid=8, (3,0) enemy tid=8, 0xFF end
+    setTile(ws, 1, 0, 0, (2 << 5) | 0x01, 0);
+    setTile(ws, 2, 0, 0, (1 << 5) | 0x08, 0);
+    setTile(ws, 3, 0, 0, (2 << 5) | 0x08, 0);
+    rt.bus_write8(route_base1 +% 0x60 +% 0 * 8 + 0, 1);
+    rt.bus_write8(route_base1 +% 0x60 +% 0 * 8 + 1, 0);
+    rt.bus_write8(route_base1 +% 0x60 +% 1 * 8 + 0, 2);
+    rt.bus_write8(route_base1 +% 0x60 +% 1 * 8 + 1, 0);
+    rt.bus_write8(route_base1 +% 0x60 +% 2 * 8 + 0, 3);
+    rt.bus_write8(route_base1 +% 0x60 +% 2 * 8 + 1, 0);
+    rt.bus_write8(route_base1 +% 0x60 +% 3 * 8 + 0, 0xFF);
+    // Group 2 empty (immediate 0xFF)
+    rt.bus_write8(route_base1 +% 2 *% 0x3E0 +% 0x60, 0xFF);
+
+    rt.bus_write8(types.addr.selected_unit_idx, 1);
+    for ([_]u32{ 0, 2 }) |g| {
+        rt.bus_write32(out_pt, 0xDEAD);
+        rt.bus_write32(out_y, 0xBEEF);
+        const nr = ai.findUnalliedTerrain8InStrategicRouteNative(g, out_pt, out_y);
+        const nx = rt.bus_read32(out_pt);
+        const ny = rt.bus_read32(out_y);
+        rt.bus_write32(out_pt, 0xDEAD);
+        rt.bus_write32(out_y, 0xBEEF);
+        const ir: u8 = @truncate(runInterp(0x080625FC, .{ g, out_pt, out_y, 0 }));
+        try std.testing.expectEqual(ir, nr);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), nx);
+        try std.testing.expectEqual(rt.bus_read32(out_y), ny);
+    }
+
+    // Group 1 slots: slot 0 -> entry 0 (0xFE separator), slot 1 -> entry 1 ((2,0) allied -> skipped -> entry 2 -> (3,0) enemy!), slot 2 -> 0xFF
+    rt.bus_write8(route_base1 +% (1 << 5) +% 0, 0);
+    rt.bus_write8(route_base1 +% (1 << 5) +% 1, 1);
+    rt.bus_write8(route_base1 +% (1 << 5) +% 2, 0xFF);
+    const g1_entries = route_base1 +% 1 *% 0x3E0 +% 0x60;
+    rt.bus_write8(g1_entries +% 0 * 8 + 0, 0xFE);
+    rt.bus_write8(g1_entries +% 1 * 8 + 0, 2);
+    rt.bus_write8(g1_entries +% 1 * 8 + 1, 0);
+    rt.bus_write8(g1_entries +% 2 * 8 + 0, 3);
+    rt.bus_write8(g1_entries +% 2 * 8 + 1, 0);
+    rt.bus_write8(g1_entries +% 3 * 8 + 0, 0xFE);
+
+    for ([_]u32{ 0, 2 }) |start_slot| {
+        rt.bus_write32(grp_ptr, 1);
+        rt.bus_write32(slot_ptr, start_slot);
+        rt.bus_write32(out_pt, 0);
+        rt.bus_write32(out_y, 0);
+        const nr1 = ai.findNextUnalliedStrategicRouteTargetNative(grp_ptr, slot_ptr, out_pt, out_y);
+        const ns1 = rt.bus_read32(slot_ptr);
+        const nx1 = rt.bus_read32(out_pt);
+        const ny1 = rt.bus_read32(out_y);
+        rt.bus_write32(slot_ptr, start_slot);
+        rt.bus_write32(out_pt, 0);
+        rt.bus_write32(out_y, 0);
+        const ir1: u8 = @truncate(runInterp(0x080626E0, .{ grp_ptr, slot_ptr, out_pt, out_y }));
+        try std.testing.expectEqual(ir1, nr1);
+        try std.testing.expectEqual(rt.bus_read32(slot_ptr), ns1);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), nx1);
+        try std.testing.expectEqual(rt.bus_read32(out_y), ny1);
+
+        rt.bus_write32(slot_ptr, start_slot);
+        rt.bus_write32(out_pt, 0);
+        rt.bus_write32(out_y, 0);
+        const nr2 = ai.readStrategicRouteWaypointNative(grp_ptr, slot_ptr, out_pt, out_y);
+        const ns2 = rt.bus_read32(slot_ptr);
+        const nx2 = rt.bus_read32(out_pt);
+        const ny2 = rt.bus_read32(out_y);
+        rt.bus_write32(slot_ptr, start_slot);
+        rt.bus_write32(out_pt, 0);
+        rt.bus_write32(out_y, 0);
+        const ir2: u8 = @truncate(runInterp(0x080627C4, .{ grp_ptr, slot_ptr, out_pt, out_y }));
+        try std.testing.expectEqual(ir2, nr2);
+        try std.testing.expectEqual(rt.bus_read32(slot_ptr), ns2);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), nx2);
+        try std.testing.expectEqual(rt.bus_read32(out_y), ny2);
+    }
+
+    // 4. Dropoff collection (0x08062A90) & Lander unload finder (0x08062A0C) & Infantry passability (0x08062C90, 0x08062CFC)
+    setTile(ws, 0, 5, 0, 0x10, 1); // sea dropoff, neighbors plain (1,5) passable!
+    setTile(ws, 1, 5, 0, 0x01, 0); // plain
+    setTile(ws, 7, 7, 0, 0x10, 1); // sea dropoff surrounded by sea (not infantry-passable)
+    setTile(ws, 6, 7, 0, 0x10, 0);
+    setTile(ws, 7, 6, 0, 0x10, 0);
+    rt.bus_write8(reach_buf +% 5 * 8 + 0, 4);
+    rt.bus_write8(reach_buf +% 7 * 8 + 7, 1);
+
+    for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
+    ai.collectReachableDropoffLayerTilesNative();
+    var n_drp: [24]u8 = undefined;
+    readBytes(node_buf, &n_drp);
+    for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
+    _ = runInterp(0x08062A90, .{ 0, 0, 0, 0 });
+    var i_drp: [24]u8 = undefined;
+    readBytes(node_buf, &i_drp);
+    try std.testing.expectEqualSlices(u8, &i_drp, &n_drp);
+
+    const lander_u = writeU(unit_list, 12, 23, 0, 0, 5, 3, 0, 0); // Lander carrying unit 3 (Infantry)
+    rt.bus_write8(lander_u +% @offsetOf(types.UnitRecord, "fuel"), 99);
+    rt.bus_write32(types.addr.active_unit_ptr, lander_u);
+    // Test matching tile (0,5) within move range, and fallback when only far/non-infantry-adj node exists
+    const seedNodes1 = struct {
+        fn f(nb: u32) void {
+            rt.bus_write8(nb +% 0, 7);
+            rt.bus_write8(nb +% 1, 7);
+            rt.bus_write16(nb +% 2, 1);
+            rt.bus_write8(nb +% 4, 0);
+            rt.bus_write8(nb +% 5, 5);
+            rt.bus_write16(nb +% 6, 4);
+            rt.bus_write16(nb +% 10, 0xFFFF);
+        }
+    }.f;
+    seedNodes1(node_buf);
+    rt.bus_write32(out_pt, 0);
+    const n_lu1 = ai.findReachableLanderUnloadTileNative(out_pt);
+    const n_lup1 = rt.bus_read32(out_pt);
+    seedNodes1(node_buf);
+    rt.bus_write32(out_pt, 0);
+    const i_lu1: u8 = @truncate(runInterp(0x08062A0C, .{ out_pt, 0, 0, 0 }));
+    try std.testing.expectEqual(@as(u8, 1), n_lu1);
+    try std.testing.expectEqual(i_lu1, n_lu1);
+    try std.testing.expectEqual(rt.bus_read32(out_pt), n_lup1);
+
+    // Force fallback branch (only out-of-range node (0,5) with score 99)
+    rt.bus_write8(node_buf +% 0, 0);
+    rt.bus_write8(node_buf +% 1, 5);
+    rt.bus_write16(node_buf +% 2, 99);
+    rt.bus_write16(node_buf +% 6, 0xFFFF);
+    rt.bus_write32(out_pt, 0);
+    const n_lu2 = ai.findReachableLanderUnloadTileNative(out_pt);
+    const n_lup2 = rt.bus_read32(out_pt);
+    rt.bus_write8(node_buf +% 0, 0);
+    rt.bus_write8(node_buf +% 1, 5);
+    rt.bus_write16(node_buf +% 2, 99);
+    rt.bus_write16(node_buf +% 6, 0xFFFF);
+    rt.bus_write32(out_pt, 0);
+    const i_lu2: u8 = @truncate(runInterp(0x08062A0C, .{ out_pt, 0, 0, 0 }));
+    try std.testing.expectEqual(i_lu2, n_lu2);
+    try std.testing.expectEqual(rt.bus_read32(out_pt), n_lup2);
+
+    // 5. findCargoUnloadTileAt (0x08062B4C), tryPickPassableTileForUnitType (0x08062C10), tryPickSecondCargoUnloadTile (0x08062E30)
+    // (0,5) is open sea? Wait: for Lander cargo unload, shoal/port (0x0D/0x0B) vs sea (0x10)
+    setTile(ws, 2, 5, 0, 0x0D, 0); // shoal, open, neighbor (1,5) is plain
+    for ([_][2]i32{ .{ 0, 5 }, .{ 2, 5 }, .{ 1, 2 } }) |xy| {
+        rt.bus_write32(out_pt, 0x1111);
+        const nc = ai.findCargoUnloadTileAtNative(xy[0], xy[1], out_pt);
+        const ncp = rt.bus_read32(out_pt);
+        rt.bus_write32(out_pt, 0x1111);
+        const ic: u8 = @truncate(runInterp(0x08062B4C, .{ @bitCast(xy[0]), @bitCast(xy[1]), out_pt, 0 }));
+        try std.testing.expectEqual(ic, nc);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), ncp);
+    }
+
+    for ([_][3]i32{ .{ -1, 0, 1 }, .{ 1, 5, 1 }, .{ 7, 7, 1 }, .{ 1, 2, 1 } }) |tc| {
+        rt.bus_write32(out_pt, 0x7777);
+        ai.tryPickPassableTileForUnitTypeNative(tc[0], tc[1], @intCast(tc[2]), out_pt);
+        const npk = rt.bus_read32(out_pt);
+        rt.bus_write32(out_pt, 0x7777);
+        _ = runInterp(0x08062C10, .{ @bitCast(tc[0]), @bitCast(tc[1]), @intCast(tc[2]), out_pt });
+        try std.testing.expectEqual(rt.bus_read32(out_pt), npk);
+
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08062CFC, .{ @bitCast(tc[0]), @bitCast(tc[1]), 0, 0 }))),
+            ai.isTilePassableForInfantryNative(tc[0], tc[1]),
+        );
+    }
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x08062C90, .{ 2, 5, 0, 0 }))), ai.hasAdjacentInfantryPassableTileNative(2, 5));
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x08062C90, .{ 7, 7, 0, 0 }))), ai.hasAdjacentInfantryPassableTileNative(7, 7));
+
+    rt.bus_write32(types.addr.ai_build_cursor_5004, 2);
+    for ([_]struct { x: i32, y: i32, dir: u32 }{
+        .{ .x = -1, .y = 0, .dir = 1 },
+        .{ .x = 1, .y = 5, .dir = 2 }, // excluded dir_id
+        .{ .x = 1, .y = 5, .dir = 3 }, // valid
+        .{ .x = 7, .y = 7, .dir = 1 }, // impassable for Infantry
+    }) |tc| {
+        rt.bus_write32(out_pt, 0x8888);
+        const nr = ai.tryPickSecondCargoUnloadTileNative(tc.x, tc.y, 1, tc.dir, out_pt);
+        const np = rt.bus_read32(out_pt);
+        rt.bus_write32(out_pt, 0x8888);
+        const ir: u8 = @truncate(runInterpStack(0x08062E30, .{ @bitCast(tc.x), @bitCast(tc.y), 1, tc.dir }, &.{out_pt}));
+        try std.testing.expectEqual(ir, nr);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), np);
+    }
+
+    // 6. findReachableEmptyTransportCopterTile (0x08063188) & isAiTurnModeActive (0x08063890)
+    _ = writeU(unit_list, 13, 20, 0, 4, 4, 3, 0, 0); // T-Copter loaded (cargo0=3)
+    _ = writeU(unit_list, 14, 20, 0, 5, 4, 0, 0, 0); // T-Copter empty, unreachable (-1)
+    _ = writeU(unit_list, 15, 20, 0, 6, 4, 0, 0, 0); // T-Copter empty, reachable!
+    rt.bus_write8(reach_buf +% 4 * 8 + 4, 2);
+    rt.bus_write8(reach_buf +% 4 * 8 + 5, 0xFF);
+    rt.bus_write8(reach_buf +% 4 * 8 + 6, 3);
+    rt.bus_write32(out_pt, 0x9999);
+    ai.findReachableEmptyTransportCopterTileNative(out_pt);
+    const n_tc = rt.bus_read32(out_pt);
+    rt.bus_write32(out_pt, 0x9999);
+    _ = runInterp(0x08063188, .{ out_pt, 0, 0, 0 });
+    try std.testing.expectEqual(rt.bus_read32(out_pt), n_tc);
+
+    for ([_]u8{ 0, 1, 2 }) |v| {
+        rt.bus_write8(types.addr.ai_turn_active_flag, v);
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08063890, .{ 0, 0, 0, 0 }))),
+            ai.isAiTurnModeActiveNative(),
+        );
+    }
+}

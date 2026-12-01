@@ -3977,7 +3977,7 @@ pub fn func_08065338() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(low_peel_16.func_0806121C, 0x08065389)) return;
+            if (!abi.call(ai.collectReachableFriendlyRepairFacilities, 0x08065389)) return;
             continue :blk 4;
         },
         4 => {
@@ -4115,7 +4115,7 @@ pub fn func_08065438() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_16.func_0806138C, 0x0806545F)) return;
+            if (!abi.call(ai.collectReachableSupplyUnits, 0x0806545F)) return;
             continue :blk 3;
         },
         3 => {
@@ -4190,7 +4190,7 @@ pub fn func_08065438() callconv(.c) void {
             rt.r[0] = abi.read32(0x080654A8);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[8] = rt.r[0];
-            if (!abi.call(low_peel_17.func_080614A8, 0x080654A5)) return;
+            if (!abi.call(ai.collectReachableFriendlyRepairOrCarrierTiles, 0x080654A5)) return;
             continue :blk 11;
         },
         9 => {

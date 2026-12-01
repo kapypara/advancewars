@@ -3628,7 +3628,7 @@ pub fn func_08062ECC() callconv(.c) void {
             abi.fetches(6);
             rt.r[2] = rt.r[13] +% 0x4;
             rt.r[1] = rt.r[13];
-            if (!abi.call(low_peel_17.func_080625FC, 0x08062EE3)) return;
+            if (!abi.call(ai.findUnalliedTerrain8InStrategicRoute, 0x08062EE3)) return;
             continue :blk 2;
         },
         2 => {

@@ -1,6 +1,7 @@
 //! Low-ROM (< 0x08080000) block-peeled wave 15 (251..500 reachable lines, next 87).
 
 const std = @import("std");
+const ai = @import("../ai.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
@@ -12373,7 +12374,7 @@ pub fn func_08035F80() callconv(.c) void {
         },
         35 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_2.func_08063890, 0x08036065)) return;
+            if (!abi.call(ai.isAiTurnModeActive, 0x08036065)) return;
             continue :blk 37;
         },
         36 => {
