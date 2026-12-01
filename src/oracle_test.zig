@@ -3343,3 +3343,287 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     _ = runInterp(0x08061710, .{ score_pt, 0, 0, 0 });
     try std.testing.expectEqual(rt.bus_read32(score_pt), n_resup);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 9H.3 — AI Production Strategy, Facility Queue & Tile Evaluators
+// ---------------------------------------------------------------------------
+
+test "oracle 9H.3: AI production strategy, facility queue & transport/tile evaluators" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
+    const zone_tbl = rt.bus_read32(types.addr.ai_zone_table_ptr);
+    const ai_profile = rt.bus_read32(types.addr.ai_profile_ptr);
+    const ai_build_q = rt.bus_read32(types.addr.ai_build_queue_ptr);
+    const node_buf = ws +% 0x5200;
+    const out_pt = ws +% 0x5400;
+    const reach_buf = ws +% 0x5600;
+
+    rt.bus_write32(types.addr.ai_node_list_ptr, node_buf);
+    for (0..8) |y| {
+        rt.bus_write32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2), reach_buf +% @as(u32, @intCast(y)) * 8);
+    }
+
+    const writeU = struct {
+        fn w(base: u32, idx: u32, utype: u8, x: u8, y: u8, c9: u8) u32 {
+            const p = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            rt.bus_write8(p +% 9, c9);
+            return p;
+        }
+    }.w;
+
+    const setTile = struct {
+        fn s(map_ws: u32, x: u16, y: u16, occ: u8, terr: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), occ);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), terr);
+        }
+    }.s;
+
+    // 1. isTileNearEnemyHq (0x080619F8) & canActiveUnitStopOnTile (0x080604D0) & updateAiActiveUnitRole (0x08061A64)
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write16(types.addr.active_army_owner_mask, 1 << 5);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010); // Army 2 enemy
+    rt.bus_write8(entity_tbl +% 2 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "hq_x"), 4);
+    rt.bus_write8(entity_tbl +% 2 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "hq_y"), 4);
+
+    for ([_][2]u16{ .{ 4, 4 }, .{ 2, 2 }, .{ 6, 6 }, .{ 1, 4 }, .{ 4, 7 } }) |pt| {
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x080619F8, .{ pt[0], pt[1], 0, 0 }))),
+            ai.isTileNearEnemyHqNative(pt[0], pt[1]),
+        );
+    }
+
+    const tank_u = writeU(unit_list, 1, 6, 1, 1, 1);
+    const inf_u = writeU(unit_list, 2, 1, 1, 2, 1);
+    const ftr_u = writeU(unit_list, 3, 16, 1, 3, 0); // role 4, c9&7 == 0
+    const ftr_u2 = writeU(unit_list, 4, 16, 1, 4, 1); // role 4, c9&7 == 1
+    for ([_]u32{ tank_u, ftr_u, ftr_u2 }) |up| {
+        rt.bus_write32(types.addr.active_unit_ptr, up);
+        rt.bus_write8(types.addr.ai_active_unit_role_50dc, 0xAA);
+        ai.updateAiActiveUnitRoleNative();
+        const nr = rt.bus_read8(types.addr.ai_active_unit_role_50dc);
+        rt.bus_write8(types.addr.ai_active_unit_role_50dc, 0xAA);
+        _ = runInterp(0x08061A64, .{ 0, 0, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read8(types.addr.ai_active_unit_role_50dc), nr);
+    }
+
+    setTile(ws, 0, 0, 2, 0x01); // occupied by unit 2
+    setTile(ws, 1, 1, 1, 0x01); // occupied by self (selected=1) on plain
+    setTile(ws, 2, 1, 0, (1 << 5) | 0x06); // friendly city (prod_flag=0)
+    setTile(ws, 3, 1, 0, (1 << 5) | 0x0E); // friendly base/airport (prod_flag=1)
+    setTile(ws, 4, 1, 0, (0 << 5) | 0x06); // neutral city
+    setTile(ws, 5, 4, 0, (2 << 5) | 0x06); // enemy city near HQ (4,4)
+    setTile(ws, 0, 7, 0, (2 << 5) | 0x06); // enemy city far from HQ
+    rt.bus_write8(types.addr.selected_unit_idx, 1);
+    for ([_]u32{ tank_u, inf_u }) |up| {
+        rt.bus_write32(types.addr.active_unit_ptr, up);
+        for ([_]u8{ 0, 1 }) |role| {
+            rt.bus_write8(types.addr.ai_active_unit_role_50dc, role);
+            for ([_]u8{ 0, 2 }) |fl| {
+                rt.bus_write8(types.addr.ai_flags_5008, fl);
+                for ([_][2]i16{ .{ 0, 0 }, .{ 1, 1 }, .{ 2, 1 }, .{ 3, 1 }, .{ 4, 1 }, .{ 5, 4 }, .{ 0, 7 } }) |pt| {
+                    try std.testing.expectEqual(
+                        @as(u8, @truncate(runInterp(0x080604D0, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }))),
+                        ai.canActiveUnitStopOnTileNative(pt[0], pt[1]),
+                    );
+                }
+            }
+        }
+    }
+
+    // 2. Shore/port pickers & collectors (0x08061E14, 0x08061DC0, 0x0806164C, 0x08061808)
+    for (0..8) |y| {
+        for (0..8) |x| {
+            setTile(ws, @intCast(x), @intCast(y), 0, 0x01);
+            rt.bus_write8(reach_buf +% @as(u32, @intCast(y)) * 8 +% @as(u32, @intCast(x)), 0xFF);
+        }
+    }
+    setTile(ws, 2, 3, 0, 0x0D); // shoal
+    setTile(ws, 4, 3, 0, 0x0B); // port
+    rt.bus_write8(reach_buf +% 3 * 8 + 2, 0x78); // excluded by != 0x78
+    rt.bus_write8(reach_buf +% 3 * 8 + 4, 3); // valid port!
+    rt.bus_write32(out_pt, 0xAAAA_BBBB);
+    ai.tryPickAdjacentShoreOrPortTileNative(4, 3, out_pt);
+    const n_sp = rt.bus_read32(out_pt);
+    rt.bus_write32(out_pt, 0xAAAA_BBBB);
+    _ = runInterp(0x08061E14, .{ 4, 3, out_pt, 0 });
+    try std.testing.expectEqual(rt.bus_read32(out_pt), n_sp);
+
+    for ([_][2]i32{ .{ 3, 3 }, .{ 0, 0 } }) |xy| {
+        rt.bus_write32(out_pt, 0);
+        const nr = ai.findAdjacentShoreOrPortTileNative(xy[0], xy[1], out_pt);
+        const np = rt.bus_read32(out_pt);
+        rt.bus_write32(out_pt, 0);
+        const ir: u8 = @truncate(runInterp(0x08061DC0, .{ @bitCast(xy[0]), @bitCast(xy[1]), out_pt, 0 }));
+        try std.testing.expectEqual(ir, nr);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), np);
+    }
+
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    _ = writeU(unit_list, 5, 1, 3, 3, 0x18); // Inf eligible, adjacent port (4,3)
+    _ = writeU(unit_list, 6, 1, 6, 6, 0x18); // Inf no adjacent shore/port
+    _ = writeU(unit_list, 7, 23, 1, 6, 0x00); // Lander cargo=0 (<2)
+    _ = writeU(unit_list, 8, 23, 2, 6, 0x80); // Lander cargo=2 (>1)
+    rt.bus_write8(reach_buf +% 3 * 8 + 3, 2);
+    rt.bus_write8(reach_buf +% 6 * 8 + 6, 4);
+    rt.bus_write8(types.addr.ai_unit_assigned_flags +% 5, 0);
+    for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
+    ai.collectReachableCargoPickupUnitsNative(node_buf);
+    var n_pick: [24]u8 = undefined;
+    readBytes(node_buf, &n_pick);
+    for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
+    _ = runInterp(0x0806164C, .{ node_buf, 0, 0, 0 });
+    var i_pick: [24]u8 = undefined;
+    readBytes(node_buf, &i_pick);
+    try std.testing.expectEqualSlices(u8, &i_pick, &n_pick);
+
+    for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
+    const nlnd = ai.collectActiveArmyAvailableLandersNative(node_buf);
+    var n_lnd: [24]u8 = undefined;
+    readBytes(node_buf, &n_lnd);
+    for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
+    const ilnd: i32 = @bitCast(runInterp(0x08061808, .{ node_buf, 0, 0, 0 }));
+    var i_lnd: [24]u8 = undefined;
+    readBytes(node_buf, &i_lnd);
+    try std.testing.expectEqual(ilnd, nlnd);
+    try std.testing.expectEqualSlices(u8, &i_lnd, &n_lnd);
+
+    // 3. Open non-property pickers (0x08063210, 0x0806198C) & transport domain category (0x080625CC)
+    setTile(ws, 5, 3, 0, 0x01); // open plain
+    rt.bus_write8(reach_buf +% 3 * 8 + 5, 2);
+    rt.bus_write32(out_pt, 0x5555_6666);
+    ai.tryPickAdjacentOpenNonPropertyTileNative(5, 3, out_pt);
+    const n_onp = rt.bus_read32(out_pt);
+    rt.bus_write32(out_pt, 0x5555_6666);
+    _ = runInterp(0x08063210, .{ 5, 3, out_pt, 0 });
+    try std.testing.expectEqual(rt.bus_read32(out_pt), n_onp);
+
+    rt.bus_write32(out_pt, (3 << 16) | 4); // (4,3) -> has (5,3)
+    const nof = ai.findAdjacentOpenNonPropertyTileNative(out_pt);
+    const nofp = rt.bus_read32(out_pt);
+    rt.bus_write32(out_pt, (3 << 16) | 4);
+    const iof: u8 = @truncate(runInterp(0x0806198C, .{ out_pt, 0, 0, 0 }));
+    try std.testing.expectEqual(iof, nof);
+    try std.testing.expectEqual(rt.bus_read32(out_pt), nofp);
+
+    for ([_]u32{ 1, 6, 16 }) |ut| { // 1=inf (dom 1), 6=tank (dom 2?), 16=ftr (dom 0x10)
+        rt.bus_write32(types.addr.ai_prod_denom_5104, ut);
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x080625CC, .{ 0, 0, 0, 0 }))),
+            ai.getAiTransportMoveDomainCategoryNative(),
+        );
+    }
+
+    // 4. Facility queue builder (0x08067684)
+    setTile(ws, 1, 2, 0, (1 << 5) | 0x0E); // owned empty base/airport (tid=0x0E -> queue_type=2)
+    setTile(ws, 2, 2, 1, (1 << 5) | 0x0A); // owned occupied -> skipped
+    setTile(ws, 3, 2, 0, (1 << 5) | 0x0A); // owned empty -> included (queue_type=4)
+    setTile(ws, 4, 2, 0, (2 << 5) | 0x0A); // enemy -> skipped
+    rt.bus_write8(zone_tbl +% 0 * 8 + 0, 1);
+    rt.bus_write8(zone_tbl +% 0 * 8 + 1, 1);
+    rt.bus_write8(zone_tbl +% 0 * 8 + 2, 2);
+    rt.bus_write8(zone_tbl +% 1 * 8 + 0, 2);
+    rt.bus_write8(zone_tbl +% 1 * 8 + 1, 2);
+    rt.bus_write8(zone_tbl +% 1 * 8 + 2, 2);
+    rt.bus_write8(zone_tbl +% 2 * 8 + 0, 3);
+    rt.bus_write8(zone_tbl +% 2 * 8 + 1, 3);
+    rt.bus_write8(zone_tbl +% 2 * 8 + 2, 2);
+    rt.bus_write8(zone_tbl +% 3 * 8 + 0, 4);
+    rt.bus_write8(zone_tbl +% 3 * 8 + 1, 4);
+    rt.bus_write8(zone_tbl +% 3 * 8 + 2, 2);
+    rt.bus_write8(zone_tbl +% 4 * 8 + 0, 0xFF);
+
+    rt.bus_write32(types.addr.ai_build_cursor_5004, 99);
+    const n_bq = ai.buildAiProductionFacilityQueueNative();
+    var nat_bq: [24]u8 = undefined;
+    readBytes(ai_build_q, &nat_bq);
+    const n_cur = rt.bus_read32(types.addr.ai_build_cursor_5004);
+    rt.bus_write32(types.addr.ai_build_cursor_5004, 99);
+    const i_bq: i32 = @bitCast(runInterp(0x08067684, .{ 0, 0, 0, 0 }));
+    var int_bq: [24]u8 = undefined;
+    readBytes(ai_build_q, &int_bq);
+    try std.testing.expectEqual(i_bq, n_bq);
+    try std.testing.expectEqual(rt.bus_read32(types.addr.ai_build_cursor_5004), n_cur);
+    try std.testing.expectEqualSlices(u8, &int_bq, &nat_bq);
+
+    // Add a Port too (tid=0x0B -> queue_type=6) for transport/sub evaluators
+    setTile(ws, 5, 2, 0, (1 << 5) | 0x0B);
+    rt.bus_write8(zone_tbl +% 4 * 8 + 0, 5);
+    rt.bus_write8(zone_tbl +% 4 * 8 + 1, 5);
+    rt.bus_write8(zone_tbl +% 4 * 8 + 2, 2);
+    rt.bus_write8(zone_tbl +% 5 * 8 + 0, 0xFF);
+    _ = ai.buildAiProductionFacilityQueueNative();
+
+    // 5. Transport & sub production evaluators (0x080670A0, 0x080670EC, 0x08067154, 0x08067064, 0x080671AC)
+    rt.bus_write8(ai_profile +% 4, 25); // T-Copter thresh
+    rt.bus_write8(ai_profile +% 5, 20); // APC thresh (flags&1)
+    rt.bus_write8(ai_profile +% 6, 30); // APC thresh (!flags&1)
+    rt.bus_write8(ai_profile +% 7, 20); // Lander thresh
+    rt.bus_write8(ai_profile +% 0x22, 1); // Min ground units for lander
+    rt.bus_write32(types.addr.ai_prod_denom_5104, 10);
+    rt.bus_write32(types.addr.ai_sub_target_count_5014, 2);
+
+    for ([_]struct { addr: u32, func: *const fn () void }{
+        .{ .addr = 0x080670A0, .func = &ai.evaluateAiTCopterNeedNative },
+        .{ .addr = 0x080670EC, .func = &ai.evaluateAiApcNeedNative },
+        .{ .addr = 0x08067154, .func = &ai.evaluateAiLanderNeedNative },
+        .{ .addr = 0x08067064, .func = &ai.evaluateAiTransportProductionNeedsNative },
+        .{ .addr = 0x080671AC, .func = &ai.evaluateAiSubmarineNeedNative },
+    }) |tc| {
+        for ([_]u8{ 0, 3 }) |fl| {
+            rt.bus_write8(types.addr.ai_flags_50e4, fl);
+            rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+            tc.func();
+            const nv = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
+            rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+            _ = runInterp(tc.addr, .{ 0, 0, 0, 0 });
+            try std.testing.expectEqual(rt.bus_read8(types.addr.ai_scratch_50f0 +% 6), nv);
+        }
+    }
+
+    // 6. Affordability filter, ratio tie-breaker & composition selector (0x08067850, 0x08067978, 0x08067624)
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "co_id"), 1);
+    rt.bus_write8(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "active_flag"), 0);
+    rt.bus_write32(entity_tbl +% 1 *% @as(u32, types.entity_stride) +% @offsetOf(types.UnitEntity, "gold"), 5000);
+    rt.bus_write32(types.addr.ai_total_units, 10);
+    rt.bus_write8(ai_profile +% 8, 50); // max ratio
+    for (1..25) |u| {
+        const off: u32 = @intCast((u - 1) * 12);
+        rt.bus_write8(ai_profile +% off +% 0x1B, if (u == 1) 40 else if (u == 6) 60 else 10);
+    }
+
+    rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+    ai.chooseAiCompositionBuildUnitNative();
+    const n_chosen = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
+    var nat_rat: [50]u8 = undefined;
+    readBytes(types.addr.ai_ratio_table, &nat_rat);
+
+    rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+    _ = runInterp(0x08067624, .{ 0, 0, 0, 0 });
+    var int_rat: [50]u8 = undefined;
+    readBytes(types.addr.ai_ratio_table, &int_rat);
+    try std.testing.expectEqual(rt.bus_read8(types.addr.ai_scratch_50f0 +% 6), n_chosen);
+    try std.testing.expectEqualSlices(u8, &int_rat, &nat_rat);
+
+    // Explicitly test tie-breaker + max ratio rejection (0xFF)
+    for (1..25) |u| rt.bus_write16(types.addr.ai_ratio_table +% (@as(u32, @intCast(u)) << 1), 10);
+    rt.bus_write16(types.addr.ai_ratio_table +% (1 << 1), 5);
+    rt.bus_write16(types.addr.ai_ratio_table +% (6 << 1), 5);
+    try std.testing.expectEqual(
+        @as(u8, @truncate(runInterp(0x08067978, .{ 0, 0, 0, 0 }))),
+        ai.selectLowestRatioAiBuildUnitTypeNative(),
+    );
+    for (1..25) |u| rt.bus_write16(types.addr.ai_ratio_table +% (@as(u32, @intCast(u)) << 1), 120);
+    try std.testing.expectEqual(
+        @as(u8, @truncate(runInterp(0x08067978, .{ 0, 0, 0, 0 }))),
+        ai.selectLowestRatioAiBuildUnitTypeNative(),
+    );
+}

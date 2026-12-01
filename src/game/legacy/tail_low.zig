@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const ai = @import("../ai.zig");
 const clusters_low = @import("clusters_low.zig");
 const clusters_low_2 = @import("clusters_low_2.zig");
 const dispatch = @import("../dispatch.zig");
@@ -726,7 +727,7 @@ pub fn func_080642C8() callconv(.c) void {
         10 => {
             abi.fetches(5);
             abi.write8(rt.r[4] +% 0xA, @truncate(rt.r[0]));
-            switch (callCheckJumpTarget(low_peel_9.func_08061A64, 0x080643AF, 0x080643CF)) {
+            switch (callCheckJumpTarget(ai.updateAiActiveUnitRole, 0x080643AF, 0x080643CF)) {
                 .jumped => continue :blk 14,
                 .ret => return,
                 .next => continue :blk 11,

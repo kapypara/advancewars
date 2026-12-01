@@ -3611,64 +3611,6 @@ pub fn func_08061DA0() callconv(.c) void {
     }
 }
 
-pub fn func_080625CC() callconv(.c) void {
-    if (!abi.enter(0x080625CC)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(12);
-            rt.r[2] = abi.read32(0x080625EC);
-            rt.r[0] = abi.read32(0x080625F0);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[1] << 3);
-            rt.cpuSub(&rt.r[0], rt.r[0], rt.r[1], true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 4);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x14);
-            rt.cpuSub(null, rt.r[0], 0x2, true);
-            if (rt.CPU_Z) {
-                continue :blk 2;
-            }
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[0], 0x2, true);
-            if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                continue :blk 4;
-            }
-            continue :blk 3;
-        },
-        2 => {
-            abi.fetches(4);
-            abi.setRegNz(&rt.r[0], 0x1);
-            continue :blk 5;
-        },
-        3 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[0], 0x4, true);
-            if (!rt.CPU_Z) {
-                continue :blk 4;
-            }
-            continue :blk 6;
-        },
-        4 => {
-            abi.fetches(3);
-            abi.setRegNz(&rt.r[0], 0x0);
-            continue :blk 5;
-        },
-        5 => {
-            abi.fetches(3);
-            rt.recompReturn(rt.r[14]); return;
-        },
-        6 => {
-            abi.fetches(4);
-            abi.setRegNz(&rt.r[0], 0x2);
-            continue :blk 5;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_08062ECC() callconv(.c) void {
     if (!abi.enter(0x08062ECC)) return;
     blk: switch (@as(u32, 0)) {
@@ -3679,7 +3621,7 @@ pub fn func_08062ECC() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[2], 0x0, true);
-            if (!abi.call(func_080625CC, 0x08062EDB)) return;
+            if (!abi.call(ai.getAiTransportMoveDomainCategory, 0x08062EDB)) return;
             continue :blk 1;
         },
         1 => {

@@ -1940,6 +1940,611 @@ pub fn findBestResupplyTargetUnit() callconv(.c) void {
     abi.retLr();
 }
 
+/// Return `1` if `(x, y)` lies within the `5x5` neighborhood around any enemy army HQ (`0x080619F8`).
+pub fn isTileNearEnemyHqNative(x: u16, y: u16) u8 {
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const entity_tbl = mem.entityTableBase();
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(entity_tbl, active_army) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    for (0..4) |i| {
+        if (((enemy_mask >> @as(u3, @intCast(i))) & 1) == 0) continue;
+        const entry = mem.entitySlotAddr(entity_tbl, i + 1);
+        const hx: u16 = mem.readU8(entry +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")));
+        const hy: u16 = mem.readU8(entry +% @as(u32, @offsetOf(types.UnitEntity, "hq_y")));
+        const dx: u16 = x -% hx +% 2;
+        const dy: u16 = y -% hy +% 2;
+        if (dx <= 4 and dy <= 4) return 1;
+    }
+    return 0;
+}
+
+/// Return `1` in `r0` if `(u16(r0), u16(r1))` is near any enemy HQ (`0x080619F8`).
+pub fn isTileNearEnemyHq() callconv(.c) void {
+    if (!abi.enter(0x080619F8)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = isTileNearEnemyHqNative(@truncate(rt.r[0]), @truncate(rt.r[1]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    abi.setRegNz(&rt.r[0], isTileNearEnemyHqNative(@truncate(rt.r[0]), @truncate(rt.r[1])));
+    abi.retLr();
+}
+
+/// Return `1` if the active AI unit can legally stop on `(x, y)` given occupancy, production blocking, and HQ proximity (`0x080604D0`).
+pub fn canActiveUnitStopOnTileNative(x: i16, y: i16) u8 {
+    const map_ws = mem.cameraStateAddr();
+    const uy: u32 = @bitCast(@as(i32, y));
+    const ux: u32 = @bitCast(@as(i32, x));
+    const tile_off = @as(u32, mem.readU16(map_ws +% types.MapWorkspace.row_table_off +% (uy << 1))) +% ux;
+    const occ = mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% tile_off);
+    if (occ != 0 and occ != mem.readU8(types.addr.selected_unit_idx)) return 0;
+
+    const tile_byte = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% tile_off);
+    const tid = tile_byte & 0x1F;
+    if (mem.readU8(types.addr.ai_capture_terrain_table +% tid) == 0) return 1;
+
+    const owner_bits = tile_byte & 0xE0;
+    if (@as(u16, owner_bits) == mem.readU16(types.addr.active_army_owner_mask)) {
+        const prod_flag = mem.readU8(types.addr.ai_production_terrain_table +% tid);
+        if (prod_flag == 0) return 1;
+        if (prod_flag == mem.readU8(types.addr.ai_active_unit_role_50dc)) return 1;
+        return if ((mem.readU8(types.addr.ai_flags_5008) & 0x02) != 0) 1 else 0;
+    }
+    if (owner_bits == 0) return 0;
+    const act_type = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
+    if (act_type <= 2) return 1;
+    return isTileNearEnemyHqNative(@bitCast(x), @bitCast(y));
+}
+
+/// Return `1` in `r0` if active AI unit can stop on `(i16(r0), i16(r1))` (`0x080604D0`).
+pub fn canActiveUnitStopOnTile() callconv(.c) void {
+    if (!abi.enter(0x080604D0)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canActiveUnitStopOnTileNative(@bitCast(@as(u16, @truncate(rt.r[0]))), @bitCast(@as(u16, @truncate(rt.r[1]))));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(23);
+    abi.setRegNz(&rt.r[0], canActiveUnitStopOnTileNative(@bitCast(@as(u16, @truncate(rt.r[0]))), @bitCast(@as(u16, @truncate(rt.r[1])))));
+    abi.retLr();
+}
+
+/// Cache the active unit's AI role in `addr.ai_active_unit_role_50dc` (clearing role 4 when flag9 low bits == 0) (`0x08061A64`).
+pub fn updateAiActiveUnitRoleNative() void {
+    const u_ptr = mem.readU32(types.addr.active_unit_ptr);
+    const u_type = mem.readU8(u_ptr);
+    const role = mem.readU8(types.addr.ai_unit_role_table +% u_type);
+    if (role == 4 and (mem.readU8(u_ptr +% @as(u32, @offsetOf(types.UnitRecord, "capture_pts"))) & 0x07) == 0) {
+        mem.writeU8(types.addr.ai_active_unit_role_50dc, 0);
+    } else {
+        mem.writeU8(types.addr.ai_active_unit_role_50dc, role);
+    }
+}
+
+/// Update `addr.ai_active_unit_role_50dc` for active unit (`0x08061A64`).
+pub fn updateAiActiveUnitRole() callconv(.c) void {
+    if (!abi.enter(0x08061A64)) return;
+    if (comptime hal.config.is_native) {
+        updateAiActiveUnitRoleNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(13);
+    updateAiActiveUnitRoleNative();
+    abi.retLr();
+}
+
+fn isShoreOrPortCandidate(x: i32, y: i32) bool {
+    if (x < 0 or y < 0) return false;
+    const map_ws = mem.cameraStateAddr();
+    const map_w: i32 = @intCast(mem.readU16(map_ws));
+    const map_h: i32 = @intCast(mem.readU16(map_ws +% 2));
+    if (x >= map_w or y >= map_h) return false;
+
+    const ux: u32 = @intCast(x);
+    const uy: u32 = @intCast(y);
+    const tile_off = @as(u32, mem.readU16(map_ws +% types.MapWorkspace.row_table_off +% (uy << 1))) +% ux;
+    const occ = mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% tile_off);
+    if (occ != 0 and occ != mem.readU8(types.addr.selected_unit_idx)) return false;
+
+    const reach = mem.readI8(mem.readU32(types.addr.reachability_rows +% (uy << 2)) +% ux);
+    if (reach < 0 or reach == 0x78 or reach == 0x79) return false;
+
+    const tid = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% tile_off) & 0x1F;
+    return tid == 0x0D or tid == 0x0B;
+}
+
+/// Write `(x, y)` to `out_pos_ptr` if `(x, y)` is in-bounds, open/self-occupied, reachable (`!= 0x78, 0x79`), and shoal or port (`0x08061E14`).
+pub fn tryPickAdjacentShoreOrPortTileNative(x: i32, y: i32, out_pos_ptr: u32) void {
+    if (!isShoreOrPortCandidate(x, y)) return;
+    mem.writeU16(out_pos_ptr, @truncate(@as(u32, @intCast(x))));
+    mem.writeU16(out_pos_ptr +% 2, @truncate(@as(u32, @intCast(y))));
+}
+
+/// Try picking adjacent shore/port tile `(i32(r0), i32(r1))` into `r2` (`0x08061E14`).
+pub fn tryPickAdjacentShoreOrPortTile() callconv(.c) void {
+    if (!abi.enter(0x08061E14)) return;
+    if (comptime hal.config.is_native) {
+        tryPickAdjacentShoreOrPortTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    tryPickAdjacentShoreOrPortTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+    abi.retLr();
+}
+
+/// Find a reachable shore or port tile adjacent to `(x, y)` into `out_pos_ptr`, returning `1` if found or `0` (`0x08061DC0`).
+pub fn findAdjacentShoreOrPortTileNative(x: i32, y: i32, out_pos_ptr: u32) u8 {
+    mem.writeU16(out_pos_ptr, 0x270F);
+    const offsets = [_][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
+    for (offsets) |d| {
+        tryPickAdjacentShoreOrPortTileNative(x + d[0], y + d[1], out_pos_ptr);
+    }
+    return if (mem.readU16(out_pos_ptr) == 0x270F) 0 else 1;
+}
+
+/// Find adjacent shore/port tile for `(i32(r0), i32(r1))` into `r2`, returning `1`/`0` in `r0` (`0x08061DC0`).
+pub fn findAdjacentShoreOrPortTile() callconv(.c) void {
+    if (!abi.enter(0x08061DC0)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findAdjacentShoreOrPortTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    abi.setRegNz(&rt.r[0], findAdjacentShoreOrPortTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]));
+    abi.retLr();
+}
+
+/// Collect reachable unassigned active-army units eligible for shore/port cargo pickup (`0x0806164C`).
+pub fn collectReachableCargoPickupUnitsNative(out_nodes_ptr: u32) void {
+    var out_ptr = out_nodes_ptr;
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    if (base_idx >= base_idx +% 0x40) {
+        mem.writeU16(out_ptr +% 2, 0xFFFF);
+        return;
+    }
+    const unit_list = mem.unitListBase();
+    for (0..64) |i| {
+        const idx = base_idx +% @as(u32, @intCast(i));
+        const u_ptr = mem.unitRecordAddr(unit_list, idx);
+        if (mem.readU8(u_ptr) == 0) continue;
+        if ((mem.readU8(u_ptr +% @as(u32, @offsetOf(types.UnitRecord, "capture_pts"))) & 0x38) != 0x18) continue;
+        if (mem.readU8(types.addr.ai_unit_assigned_flags +% (idx & 0x3F)) != 0) continue;
+        const ux = mem.readU8(u_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
+        const uy = mem.readU8(u_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
+        const reach = mem.readI8(mem.readU32(types.addr.reachability_rows +% (@as(u32, uy) << 2)) +% ux);
+        if (reach == -1) continue;
+        var has_adj = false;
+        const offsets = [_][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
+        for (offsets) |d| {
+            if (isShoreOrPortCandidate(@as(i32, ux) + d[0], @as(i32, uy) + d[1])) {
+                has_adj = true;
+                break;
+            }
+        }
+        if (!has_adj) continue;
+        mem.writeU8(out_ptr, ux);
+        mem.writeU8(out_ptr +% 1, uy);
+        mem.writeI16(out_ptr +% 2, @as(i16, reach));
+        out_ptr +%= 4;
+    }
+    mem.writeU16(out_ptr +% 2, 0xFFFF);
+}
+
+/// Collect reachable cargo pickup unit nodes into `r0` (`0x0806164C`).
+pub fn collectReachableCargoPickupUnits() callconv(.c) void {
+    if (!abi.enter(0x0806164C)) return;
+    if (comptime hal.config.is_native) {
+        collectReachableCargoPickupUnitsNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(13);
+    collectReachableCargoPickupUnitsNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Collect active-army landers with fewer than 2 cargo slots used (`capture_pts >> 6 <= 1`) into `out_nodes_ptr` (`0x08061808`).
+pub fn collectActiveArmyAvailableLandersNative(out_nodes_ptr: u32) i32 {
+    var out_ptr = out_nodes_ptr;
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    if (base_idx < base_idx +% 0x40) {
+        const unit_list = mem.unitListBase();
+        for (0..64) |i| {
+            const u_ptr = mem.unitRecordAddr(unit_list, base_idx +% @as(u32, @intCast(i)));
+            if (mem.readU8(u_ptr) != 0x17) continue;
+            if ((mem.readU8(u_ptr +% @as(u32, @offsetOf(types.UnitRecord, "capture_pts"))) >> 6) > 1) continue;
+            mem.writeU8(out_ptr, mem.readU8(u_ptr +% @offsetOf(types.UnitRecord, "tile_x")));
+            mem.writeU8(out_ptr +% 1, mem.readU8(u_ptr +% @offsetOf(types.UnitRecord, "tile_y")));
+            mem.writeU16(out_ptr +% 2, 0);
+            out_ptr +%= 4;
+        }
+    }
+    mem.writeU16(out_ptr +% 2, 0xFFFF);
+    return @as(i32, @bitCast(out_ptr -% mem.readU32(types.addr.ai_node_list_ptr))) >> 2;
+}
+
+/// Collect active-army available landers into `r0`, returning count relative to `*ai_node_list_ptr` (`0x08061808`).
+pub fn collectActiveArmyAvailableLanders() callconv(.c) void {
+    if (!abi.enter(0x08061808)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @bitCast(collectActiveArmyAvailableLandersNative(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    abi.setRegNz(&rt.r[0], @bitCast(collectActiveArmyAvailableLandersNative(rt.r[0])));
+    abi.retLr();
+}
+
+fn isOpenNonPropertyCandidate(x: i32, y: i32) bool {
+    if (x < 0 or y < 0) return false;
+    const map_ws = mem.cameraStateAddr();
+    const map_w: i32 = @intCast(mem.readU16(map_ws));
+    const map_h: i32 = @intCast(mem.readU16(map_ws +% 2));
+    if (x >= map_w or y >= map_h) return false;
+
+    const ux: u32 = @intCast(x);
+    const uy: u32 = @intCast(y);
+    const tile_off = @as(u32, mem.readU16(map_ws +% types.MapWorkspace.row_table_off +% (uy << 1))) +% ux;
+    if (mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% tile_off) != 0) return false;
+    if (mem.readI8(mem.readU32(types.addr.reachability_rows +% (uy << 2)) +% ux) < 0) return false;
+
+    const tid = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% tile_off) & 0x1F;
+    return tid != 0x0D and tid != 0x0B and mem.readU8(types.addr.ai_capture_terrain_table +% tid) == 0;
+}
+
+/// Write `(x, y)` to `out_pos_ptr` if `(x, y)` is in-bounds, empty, reachable, and non-shore/non-port/non-property (`0x08063210`).
+pub fn tryPickAdjacentOpenNonPropertyTileNative(x: i32, y: i32, out_pos_ptr: u32) void {
+    if (!isOpenNonPropertyCandidate(x, y)) return;
+    mem.writeU16(out_pos_ptr, @truncate(@as(u32, @intCast(x))));
+    mem.writeU16(out_pos_ptr +% 2, @truncate(@as(u32, @intCast(y))));
+}
+
+/// Try picking open non-property tile `(i32(r0), i32(r1))` into `r2` (`0x08063210`).
+pub fn tryPickAdjacentOpenNonPropertyTile() callconv(.c) void {
+    if (!abi.enter(0x08063210)) return;
+    if (comptime hal.config.is_native) {
+        tryPickAdjacentOpenNonPropertyTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    tryPickAdjacentOpenNonPropertyTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+    abi.retLr();
+}
+
+/// Replace `*pos_ptr` `{x, y}` with an adjacent reachable open non-property tile if one exists, returning `1` or `0` (`0x0806198C`).
+pub fn findAdjacentOpenNonPropertyTileNative(pos_ptr: u32) u8 {
+    const cx: i32 = @intCast(mem.readU16(pos_ptr));
+    const cy: i32 = @intCast(mem.readU16(pos_ptr +% 2));
+    var best_x: u16 = 0x270F;
+    var best_y: u16 = 0;
+    const offsets = [_][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
+    for (offsets) |d| {
+        const nx = cx + d[0];
+        const ny = cy + d[1];
+        if (isOpenNonPropertyCandidate(nx, ny)) {
+            best_x = @truncate(@as(u32, @intCast(nx)));
+            best_y = @truncate(@as(u32, @intCast(ny)));
+        }
+    }
+    if (best_x == 0x270F) return 0;
+    mem.writeU16(pos_ptr, best_x);
+    mem.writeU16(pos_ptr +% 2, best_y);
+    return 1;
+}
+
+/// Replace `*r0` `{x, y}` with adjacent open non-property tile if found, returning `1`/`0` in `r0` (`0x0806198C`).
+pub fn findAdjacentOpenNonPropertyTile() callconv(.c) void {
+    if (!abi.enter(0x0806198C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findAdjacentOpenNonPropertyTileNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    abi.setRegNz(&rt.r[0], findAdjacentOpenNonPropertyTileNative(rt.r[0]));
+    abi.retLr();
+}
+
+/// Return transport move domain category (`1` for domain `2`, `2` for domain `4`, else `0`) for `*addr.ai_prod_denom_5104` (`0x080625CC`).
+pub fn getAiTransportMoveDomainCategoryNative() u8 {
+    const u_type = mem.readU32(types.addr.ai_prod_denom_5104);
+    const domain = mem.readU8(types.addr.unit_stats_table +% u_type *% types.unit_stats_stride +% types.UnitStats.move_domain_off);
+    return if (domain == 2) 1 else if (domain == 4) 2 else 0;
+}
+
+/// Return AI transport move domain category (`0/1/2`) in `r0` (`0x080625CC`).
+pub fn getAiTransportMoveDomainCategory() callconv(.c) void {
+    if (!abi.enter(0x080625CC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = getAiTransportMoveDomainCategoryNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    abi.setRegNz(&rt.r[0], getAiTransportMoveDomainCategoryNative());
+    abi.retLr();
+}
+
+/// Queue T-Copter (`0x14`) in `ai_scratch_50f0 + 6` when Airport available and active ratio is below profile threshold (`0x080670A0`).
+pub fn evaluateAiTCopterNeedNative() void {
+    if (countAiBuildQueueByTypeNative(4) == 0) return;
+    const cnt: i32 = @bitCast(countActiveArmyUnitsByTypeNative(0x14));
+    const denom = mem.readI32(types.addr.ai_prod_denom_5104);
+    const pct: i32 = if (denom == 0) 100 else math.divSigned32(cnt *% 100, denom);
+    if (pct < @as(i32, mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 4))) {
+        mem.writeU8(types.addr.ai_scratch_50f0 +% 6, 0x14);
+    }
+}
+
+/// Evaluate T-Copter production need (`0x080670A0`).
+pub fn evaluateAiTCopterNeed() callconv(.c) void {
+    if (!abi.enter(0x080670A0)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiTCopterNeedNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    evaluateAiTCopterNeedNative();
+    abi.retLr();
+}
+
+/// Queue APC (`0x07`) in `ai_scratch_50f0 + 6` when Base available and active ratio is below profile threshold (`0x080670EC`).
+pub fn evaluateAiApcNeedNative() void {
+    if (countAiBuildQueueByTypeNative(2) == 0) return;
+    const cnt: i32 = @bitCast(countActiveArmyUnitsByTypeNative(0x07));
+    const denom = mem.readI32(types.addr.ai_prod_denom_5104);
+    const pct: i32 = if (denom == 0) 100 else math.divSigned32(cnt *% 100, denom);
+    const prof = mem.readU32(types.addr.ai_profile_ptr);
+    const thresh: i32 = if ((mem.readU8(types.addr.ai_flags_50e4) & 1) != 0) mem.readU8(prof +% 5) else mem.readU8(prof +% 6);
+    if (pct < thresh) {
+        mem.writeU8(types.addr.ai_scratch_50f0 +% 6, 0x07);
+    }
+}
+
+/// Evaluate APC production need (`0x080670EC`).
+pub fn evaluateAiApcNeed() callconv(.c) void {
+    if (!abi.enter(0x080670EC)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiApcNeedNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    evaluateAiApcNeedNative();
+    abi.retLr();
+}
+
+/// Queue Lander (`0x17`) in `ai_scratch_50f0 + 6` when Port available and Lander-to-ground ratio is below threshold (`0x08067154`).
+pub fn evaluateAiLanderNeedNative() void {
+    if (countAiBuildQueueByTypeNative(6) == 0) return;
+    const cnt: i32 = @bitCast(countActiveArmyUnitsByTypeNative(0x17));
+    const ground: i32 = @bitCast(countActiveArmyUnitsByMoveMaskNative(0x07));
+    const pct: i32 = if (ground == 0) 100 else math.divSigned32(cnt *% 100, ground);
+    const prof = mem.readU32(types.addr.ai_profile_ptr);
+    if (ground <= @as(i32, mem.readU8(prof +% 0x22))) return;
+    if (pct < @as(i32, mem.readU8(prof +% 7))) {
+        mem.writeU8(types.addr.ai_scratch_50f0 +% 6, 0x17);
+    }
+}
+
+/// Evaluate Lander production need (`0x08067154`).
+pub fn evaluateAiLanderNeed() callconv(.c) void {
+    if (!abi.enter(0x08067154)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiLanderNeedNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    evaluateAiLanderNeedNative();
+    abi.retLr();
+}
+
+/// Evaluate T-Copter, APC, and Lander production needs into `ai_scratch_50f0 + 6` if nothing is queued yet (`0x08067064`).
+pub fn evaluateAiTransportProductionNeedsNative() void {
+    if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) != 0) return;
+    if ((mem.readU8(types.addr.ai_flags_50e4) & 1) != 0) evaluateAiTCopterNeedNative();
+    evaluateAiApcNeedNative();
+    if ((mem.readU8(types.addr.ai_flags_50e4) & 2) != 0) evaluateAiLanderNeedNative();
+}
+
+/// Evaluate AI transport production needs (`0x08067064`).
+pub fn evaluateAiTransportProductionNeeds() callconv(.c) void {
+    if (!abi.enter(0x08067064)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiTransportProductionNeedsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(7);
+    evaluateAiTransportProductionNeedsNative();
+    abi.retLr();
+}
+
+/// Queue Submarine (`0x18`) in `ai_scratch_50f0 + 6` if below target count and a Port is available (`0x080671AC`).
+pub fn evaluateAiSubmarineNeedNative() void {
+    if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) != 0) return;
+    const sub_cnt: i32 = @bitCast(countActiveArmyUnitsByTypeNative(0x18));
+    if (mem.readI32(types.addr.ai_sub_target_count_5014) <= sub_cnt) return;
+    if (countAiBuildQueueByTypeNative(6) == 0) return;
+    mem.writeU8(types.addr.ai_scratch_50f0 +% 6, 0x18);
+}
+
+/// Evaluate Submarine production need (`0x080671AC`).
+pub fn evaluateAiSubmarineNeed() callconv(.c) void {
+    if (!abi.enter(0x080671AC)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiSubmarineNeedNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(7);
+    evaluateAiSubmarineNeedNative();
+    abi.retLr();
+}
+
+/// Scan `*addr.ai_zone_table_ptr` for unoccupied owned production facilities and populate `*addr.ai_build_queue_ptr` (`0x08067684`).
+pub fn buildAiProductionFacilityQueueNative() i32 {
+    mem.writeU32(types.addr.ai_build_cursor_5004, 0);
+    const zone_tbl = mem.readU32(types.addr.ai_zone_table_ptr);
+    const build_q = mem.readU32(types.addr.ai_build_queue_ptr);
+    const map_ws = mem.cameraStateAddr();
+    var count: i32 = 0;
+    var off: u32 = 0;
+    while (mem.readU8(zone_tbl +% off) != 0xFF) : (off +%= 8) {
+        const fx = mem.readU8(zone_tbl +% off +% 1);
+        const fy = mem.readU8(zone_tbl +% off +% 2);
+        if (map.isOwnedProductionFacilityAtTileNative(@intCast(fx), @intCast(fy)) != 1) continue;
+        const tile_off = @as(u32, mem.readU16(map_ws +% types.MapWorkspace.row_table_off +% (@as(u32, fy) << 1))) +% fx;
+        if (mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% tile_off) != 0) continue;
+        const tid = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% tile_off) & 0x1F;
+        const fac_kind = mem.readU8(types.addr.ai_facility_queue_type_table +% tid);
+        if (fac_kind == 0) continue;
+        const dst = build_q +% @as(u32, @intCast(count)) * 4;
+        mem.writeU8(dst +% 0, fx);
+        mem.writeU8(dst +% 1, fy);
+        mem.writeU8(dst +% 2, fac_kind);
+        mem.writeU8(dst +% 3, 0x7F);
+        count += 1;
+    }
+    mem.writeU8(build_q +% @as(u32, @intCast(count)) * 4, 0xFF);
+    return count;
+}
+
+/// Build AI production facility queue and return entry count in `r0` (`0x08067684`).
+pub fn buildAiProductionFacilityQueue() callconv(.c) void {
+    if (!abi.enter(0x08067684)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = @bitCast(buildAiProductionFacilityQueueNative());
+        abi.retLr();
+        return;
+    }
+    abi.fetches(19);
+    abi.setRegNz(&rt.r[0], @bitCast(buildAiProductionFacilityQueueNative()));
+    abi.retLr();
+}
+
+/// Mark `ai_ratio_table[1..24]` as `0xFF` whenever the required facility is absent from build queue or adjusted unit cost exceeds army gold (`0x08067850`).
+pub fn filterAiProductionRatiosByAffordabilityNative() void {
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const army_ptr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    const co_id = mem.readU8(army_ptr +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+    const power_active: u32 = mem.readU8(army_ptr +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")));
+    const co_off = types.CoPower.coOffset(co_id, co_enabled);
+    const scale_pct: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off +% (power_active << 7) +% types.CoPower.deploy_cost_scale_pct_off));
+    const army_gold = mem.readU32(army_ptr +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+    for (1..25) |uidx| {
+        const u: u32 = @intCast(uidx);
+        const req_fac = mem.readU8(types.addr.ai_unit_role_table +% u);
+        if (countAiBuildQueueByTypeNative(req_fac) == 0) {
+            mem.writeU16(types.addr.ai_ratio_table +% (u << 1), 0xFF);
+            continue;
+        }
+        const base_cost: i32 = @intCast(mem.readU16(types.UnitStats.entryAddr(@truncate(u)) +% types.UnitStats.repair_cost_1hp_off));
+        const mod_ptr = mem.readU32(types.addr.co_data_table +% co_off +% types.CoPower.unit_mod_table_off +% (power_active << 7) +% (u << 2));
+        const cost_delta: i32 = mem.readI16(mod_ptr);
+        const adj_cost: u32 = @bitCast(math.divSigned32((base_cost +% cost_delta) *% scale_pct, 100) *% 10);
+        if (adj_cost > army_gold) {
+            mem.writeU16(types.addr.ai_ratio_table +% (u << 1), 0xFF);
+        }
+    }
+}
+
+/// Filter `ai_ratio_table` entries by facility availability and army gold (`0x08067850`).
+pub fn filterAiProductionRatiosByAffordability() callconv(.c) void {
+    if (!abi.enter(0x08067850)) return;
+    if (comptime hal.config.is_native) {
+        filterAiProductionRatiosByAffordabilityNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(11);
+    filterAiProductionRatiosByAffordabilityNative();
+    abi.retLr();
+}
+
+/// Select the lowest-ratio unit type `1..24` under `profile[+8]`, breaking ties by highest `profile[+0x1B]` target weight (`0x08067978`).
+pub fn selectLowestRatioAiBuildUnitTypeNative() u8 {
+    var min_ratio: i32 = 0xFF;
+    var best_type: u8 = 0;
+    for (1..25) |uidx| {
+        const u: u32 = @intCast(uidx);
+        const r: i32 = mem.readI16(types.addr.ai_ratio_table +% (u << 1));
+        if (r < min_ratio) {
+            min_ratio = r;
+            best_type = @intCast(u);
+        }
+    }
+    const prof = mem.readU32(types.addr.ai_profile_ptr);
+    if (min_ratio > @as(i32, mem.readU8(prof +% 8))) return 0xFF;
+
+    var tie_count: u8 = 0;
+    for (1..25) |uidx| {
+        const u: u32 = @intCast(uidx);
+        if (@as(i32, mem.readI16(types.addr.ai_ratio_table +% (u << 1))) == min_ratio) {
+            mem.writeU8(types.addr.ai_tie_buf_5110 +% tie_count, @intCast(u));
+            tie_count +%= 1;
+        }
+    }
+    if (tie_count <= 1) return mem.readU8(types.addr.ai_tie_buf_5110);
+
+    var best_w: i32 = 0;
+    for (0..tie_count) |i| {
+        const cand = mem.readU8(types.addr.ai_tie_buf_5110 +% @as(u32, @intCast(i)));
+        const w: i32 = mem.readU8(prof +% (@as(u32, cand -% 1) * 12) +% 0x1B);
+        if (w > best_w) {
+            best_w = w;
+            best_type = cand;
+        }
+    }
+    return best_type;
+}
+
+/// Return lowest-ratio AI build unit type or `0xFF` in `r0` (`0x08067978`).
+pub fn selectLowestRatioAiBuildUnitType() callconv(.c) void {
+    if (!abi.enter(0x08067978)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = selectLowestRatioAiBuildUnitTypeNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.setRegNz(&rt.r[0], selectLowestRatioAiBuildUnitTypeNative());
+    abi.retLr();
+}
+
+/// Compute composition ratios, filter by affordability/facilities, and store chosen build unit type in `ai_scratch_50f0 + 6` (`0x08067624`).
+pub fn chooseAiCompositionBuildUnitNative() void {
+    if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) != 0) return;
+    computeAiUnitCompositionRatiosNative();
+    filterAiProductionRatiosByAffordabilityNative();
+    const chosen = selectLowestRatioAiBuildUnitTypeNative();
+    if (chosen != 0xFF) {
+        mem.writeU8(types.addr.ai_scratch_50f0 +% 6, chosen);
+    }
+}
+
+/// Choose AI composition build unit (`0x08067624`).
+pub fn chooseAiCompositionBuildUnit() callconv(.c) void {
+    if (!abi.enter(0x08067624)) return;
+    if (comptime hal.config.is_native) {
+        chooseAiCompositionBuildUnitNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(7);
+    chooseAiCompositionBuildUnitNative();
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -1980,4 +2585,23 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(collectReachableActiveArmyInfantryTilesNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(collectReachableActiveArmyLanderTilesNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(findBestResupplyTargetUnitNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(isTileNearEnemyHqNative) == fn (u16, u16) u8);
+    try std.testing.expect(@TypeOf(canActiveUnitStopOnTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(updateAiActiveUnitRoleNative) == fn () void);
+    try std.testing.expect(@TypeOf(tryPickAdjacentShoreOrPortTileNative) == fn (i32, i32, u32) void);
+    try std.testing.expect(@TypeOf(findAdjacentShoreOrPortTileNative) == fn (i32, i32, u32) u8);
+    try std.testing.expect(@TypeOf(collectReachableCargoPickupUnitsNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(collectActiveArmyAvailableLandersNative) == fn (u32) i32);
+    try std.testing.expect(@TypeOf(tryPickAdjacentOpenNonPropertyTileNative) == fn (i32, i32, u32) void);
+    try std.testing.expect(@TypeOf(findAdjacentOpenNonPropertyTileNative) == fn (u32) u8);
+    try std.testing.expect(@TypeOf(getAiTransportMoveDomainCategoryNative) == fn () u8);
+    try std.testing.expect(@TypeOf(evaluateAiTCopterNeedNative) == fn () void);
+    try std.testing.expect(@TypeOf(evaluateAiApcNeedNative) == fn () void);
+    try std.testing.expect(@TypeOf(evaluateAiLanderNeedNative) == fn () void);
+    try std.testing.expect(@TypeOf(evaluateAiTransportProductionNeedsNative) == fn () void);
+    try std.testing.expect(@TypeOf(evaluateAiSubmarineNeedNative) == fn () void);
+    try std.testing.expect(@TypeOf(buildAiProductionFacilityQueueNative) == fn () i32);
+    try std.testing.expect(@TypeOf(filterAiProductionRatiosByAffordabilityNative) == fn () void);
+    try std.testing.expect(@TypeOf(selectLowestRatioAiBuildUnitTypeNative) == fn () u8);
+    try std.testing.expect(@TypeOf(chooseAiCompositionBuildUnitNative) == fn () void);
 }
