@@ -3366,7 +3366,7 @@ pub fn func_08068A64() callconv(.c) void {
             abi.write16(rt.r[6] +% 0x0, @truncate(rt.r[4]));
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(low_peel_4.func_08024CD0, 0x08068A89)) return;
+            if (!abi.call(unit.isArmyAlive, 0x08068A89)) return;
             continue :blk 4;
         },
         4 => {

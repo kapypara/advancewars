@@ -700,7 +700,7 @@ pub fn func_08040328() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x5F, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_4.func_08024CD0, 0x08040337)) return;
+            if (!abi.call(unit.isArmyAlive, 0x08040337)) return;
             continue :blk 1;
         },
         1 => {
@@ -24283,7 +24283,7 @@ pub fn func_08060A90() callconv(.c) void {
             rt.r[5] = rt.r[9];
             abi.setRegNz(&rt.r[0], rt.r[5] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(low_peel_11.func_08023DD0, 0x08060B45)) return;
+            if (!abi.call(map.isSubmergedUnitVisible, 0x08060B45)) return;
             continue :blk 21;
         },
         20 => {
@@ -24292,7 +24292,7 @@ pub fn func_08060A90() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[7] +% 0x2);
             rt.r[2] = abi.read8(rt.r[7] +% 0x3);
-            if (!abi.call(low_peel_14.func_0801E7D8, 0x08060B59)) return;
+            if (!abi.call(map.isTileVisibleInFog, 0x08060B59)) return;
             continue :blk 22;
         },
         21 => {
@@ -25014,7 +25014,7 @@ pub fn func_08060AE6() callconv(.c) void {
             rt.r[5] = rt.r[9];
             abi.setRegNz(&rt.r[0], rt.r[5] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(low_peel_11.func_08023DD0, 0x08060B45)) return;
+            if (!abi.call(map.isSubmergedUnitVisible, 0x08060B45)) return;
             continue :blk 18;
         },
         17 => {
@@ -25023,7 +25023,7 @@ pub fn func_08060AE6() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[7] +% 0x2);
             rt.r[2] = abi.read8(rt.r[7] +% 0x3);
-            if (!abi.call(low_peel_14.func_0801E7D8, 0x08060B59)) return;
+            if (!abi.call(map.isTileVisibleInFog, 0x08060B59)) return;
             continue :blk 19;
         },
         18 => {
@@ -25982,7 +25982,7 @@ pub fn func_08060D02() callconv(.c) void {
             rt.r[5] = rt.r[9];
             abi.setRegNz(&rt.r[0], rt.r[5] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(low_peel_11.func_08023DD0, 0x08060B45)) return;
+            if (!abi.call(map.isSubmergedUnitVisible, 0x08060B45)) return;
             continue :blk 39;
         },
         36 => {
@@ -25991,7 +25991,7 @@ pub fn func_08060D02() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[7] +% 0x2);
             rt.r[2] = abi.read8(rt.r[7] +% 0x3);
-            if (!abi.call(low_peel_14.func_0801E7D8, 0x08060B59)) return;
+            if (!abi.call(map.isTileVisibleInFog, 0x08060B59)) return;
             continue :blk 40;
         },
         37 => {

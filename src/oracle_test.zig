@@ -67,6 +67,20 @@ fn runInterp(thumb_addr: u32, args: [4]u32) u32 {
     return rt.r[0];
 }
 
+fn runInterpStack(thumb_addr: u32, args: [4]u32, stack_args: []const u32) u32 {
+    rt.r[0] = args[0];
+    rt.r[1] = args[1];
+    rt.r[2] = args[2];
+    rt.r[3] = args[3];
+    const sp = 0x0300_7F00 -% @as(u32, @intCast(stack_args.len * 4));
+    for (stack_args, 0..) |v, i| {
+        rt.bus_write32(sp +% @as(u32, @intCast(i * 4)), v);
+    }
+    rt.r[13] = sp;
+    rt.awre_run_iwram_function(thumb_addr | 1);
+    return rt.r[0];
+}
+
 fn readBytes(addr: u32, out: []u8) void {
     for (out, 0..) |*b, i| {
         b.* = rt.bus_read8(addr +% @as(u32, @intCast(i)));
@@ -1598,5 +1612,337 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
         try std.testing.expectEqual(ic, nc);
         try std.testing.expectEqualSlices(u8, &int_c1, &nat_c1);
         try std.testing.expectEqualSlices(u8, &int_c2, &nat_c2);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 9E — Fog of War, Vision Propagation, Forest/Reef Stealth & Submarine Detection
+// ---------------------------------------------------------------------------
+
+test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine detection" {
+    resetWram();
+
+    const ws = seedMapDimensions(10, 10);
+    const unit_list = ws +% 0x4800; // EWRAM backing unit list
+    rt.bus_write32(types.addr.unit_list_ptr, unit_list);
+    const entity_tbl = ws +% 0x5200; // 5 slots (0..4) * 0x68
+    rt.bus_write32(types.addr.entity_table_ptr, entity_tbl);
+
+    const entityPtr = struct {
+        fn p(tbl: u32, slot: u16) u32 {
+            return tbl +% @as(u32, slot) *% @as(u32, types.entity_stride);
+        }
+    }.p;
+
+    const setupEntityFull = struct {
+        fn s(tbl: u32, slot: u16, ctrl: u8, defeated: u16, team: u8, co_id: u8, active_pwr: u8) void {
+            const ea = tbl +% @as(u32, slot) *% @as(u32, types.entity_stride);
+            rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "controller_type"), ctrl);
+            rt.bus_write16(ea +% @offsetOf(types.UnitEntity, "defeated_flag"), defeated);
+            rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "team_id"), team);
+            rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "co_id"), co_id);
+            rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "active_flag"), active_pwr);
+        }
+    }.s;
+
+    const setTile = struct {
+        fn t(map_ws: u32, x: u32, y: u32, fog_overlay_byte: u8, vis: u8, occ_vis: u8, occ_hidden: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), fog_overlay_byte);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_visibility_layer_off, cell), vis);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), occ_vis);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), occ_hidden);
+        }
+    }.t;
+
+    const writeUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, status: u8, x: u8, y: u8) u32 {
+            const u = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(u +% 0, utype);
+            rt.bus_write8(u +% 1, status);
+            rt.bus_write8(u +% 2, x);
+            rt.bus_write8(u +% 3, y);
+            return u;
+        }
+    }.w;
+
+    // 1. isArmyAlive (0x08024CD0) & getArmyTeamRelation (0x0801E038)
+    setupEntityFull(entity_tbl, 1, 1, 0, 1, 0, 0);
+    setupEntityFull(entity_tbl, 2, 2, 0, 1, 1, 0);
+    setupEntityFull(entity_tbl, 3, 2, 1, 2, 2, 0);
+    setupEntityFull(entity_tbl, 4, 0, 0, 2, 3, 0);
+    for ([_]u8{ 0, 1, 2, 3, 4 }) |a| {
+        const na = unit.isArmyAliveNative(a);
+        const ia: u8 = @truncate(runInterp(0x08024CD0, .{ a, 0, 0, 0 }));
+        try std.testing.expectEqual(ia, na);
+        for ([_]u16{ 1, 2, 3, 4 }) |b| {
+            const nr = unit.getArmyTeamRelationNative(a, b);
+            const ir: u16 = @truncate(runInterp(0x0801E038, .{ a, b, 0, 0 }));
+            try std.testing.expectEqual(ir, nr);
+        }
+    }
+
+    // 2. hasOtherHumanTeammate (0x0801E07C), hasMultipleHostileHumanTeams (0x0801E0E4), updateArmyFogViewerMasks (0x0801E188)
+    const configs = [_][4]struct { ctrl: u8, def: u16, team: u8 }{
+        // Single human vs single CPU
+        .{ .{ .ctrl = 1, .def = 0, .team = 1 }, .{ .ctrl = 2, .def = 0, .team = 2 }, .{ .ctrl = 0, .def = 0, .team = 0 }, .{ .ctrl = 0, .def = 0, .team = 0 } },
+        // Co-op 2 humans on team 1 vs 2 CPUs on team 2
+        .{ .{ .ctrl = 1, .def = 0, .team = 1 }, .{ .ctrl = 1, .def = 0, .team = 1 }, .{ .ctrl = 2, .def = 0, .team = 2 }, .{ .ctrl = 2, .def = 0, .team = 2 } },
+        // 3 hostile teams with 2 humans + 1 CPU (CPU active triggers fallback/multi-hostile check)
+        .{ .{ .ctrl = 1, .def = 0, .team = 1 }, .{ .ctrl = 1, .def = 0, .team = 2 }, .{ .ctrl = 2, .def = 0, .team = 3 }, .{ .ctrl = 1, .def = 1, .team = 4 } },
+        // All CPUs (neither human -> secondary fallback bit 2 set on active)
+        .{ .{ .ctrl = 2, .def = 0, .team = 1 }, .{ .ctrl = 2, .def = 0, .team = 2 }, .{ .ctrl = 2, .def = 0, .team = 3 }, .{ .ctrl = 0, .def = 0, .team = 0 } },
+    };
+    for (configs) |cfg| {
+        for (cfg, 0..) |c, i| {
+            setupEntityFull(entity_tbl, @intCast(i + 1), c.ctrl, c.def, c.team, 0, 0);
+        }
+        for ([_]u16{ 1, 2, 3, 4 }) |active| {
+            rt.bus_write16(types.addr.active_cursor_state, active);
+
+            const nh = unit.hasOtherHumanTeammateNative(active);
+            const ih: u8 = @truncate(runInterp(0x0801E07C, .{ active, 0, 0, 0 }));
+            try std.testing.expectEqual(ih, nh);
+
+            const nm = unit.hasMultipleHostileHumanTeamsNative(active);
+            const im: u8 = @truncate(runInterp(0x0801E0E4, .{ active, 0, 0, 0 }));
+            try std.testing.expectEqual(im, nm);
+
+            var nat_masks: [5]u8 = undefined;
+            var int_masks: [5]u8 = undefined;
+            map.updateArmyFogViewerMasksNative();
+            for (0..5) |s| nat_masks[s] = rt.bus_read8(entityPtr(entity_tbl, @intCast(s)) +% @offsetOf(types.UnitEntity, "flags_1c"));
+            const np = rt.bus_read16(types.addr.fog_layer_primary_idx);
+            const ns = rt.bus_read16(types.addr.fog_layer_secondary_idx);
+
+            _ = runInterp(0x0801E188, .{ 0, 0, 0, 0 });
+            for (0..5) |s| int_masks[s] = rt.bus_read8(entityPtr(entity_tbl, @intCast(s)) +% @offsetOf(types.UnitEntity, "flags_1c"));
+            const ip = rt.bus_read16(types.addr.fog_layer_primary_idx);
+            const is = rt.bus_read16(types.addr.fog_layer_secondary_idx);
+
+            try std.testing.expectEqualSlices(u8, &int_masks, &nat_masks);
+            try std.testing.expectEqual(ip, np);
+            try std.testing.expectEqual(is, ns);
+        }
+    }
+
+    // 3. markFogShroudedDiamondOnReachGrid (0x0801E378) & markUnitFogAttackRange (0x0801E5F8)
+    const reach_buf = ws +% 0x5600;
+    for (0..10) |y| {
+        rt.bus_write32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2), reach_buf +% @as(u32, @intCast(y)) * 10);
+    }
+    for (0..10) |y| {
+        for (0..10) |x| {
+            const vis: u8 = if (((x +% y) & 1) == 0) 0 else 1;
+            setTile(ws, @intCast(x), @intCast(y), 0x01, vis, 0, 0);
+        }
+    }
+    var nat_reach: [100]u8 = undefined;
+    var int_reach: [100]u8 = undefined;
+    pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
+    map.markFogShroudedDiamondOnReachGridNative(4, 4, 3, 2);
+    readBytes(reach_buf, &nat_reach);
+    pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
+    _ = runInterp(0x0801E378, .{ 4, 4, 3, 2 });
+    readBytes(reach_buf, &int_reach);
+    try std.testing.expectEqualSlices(u8, &int_reach, &nat_reach);
+
+    // markUnitFogAttackRange across direct Tank(5), indirect Rockets(11) w/ Grit(CO 2) power on/off
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+    for ([_]u8{ 5, 11 }) |utype| {
+        for ([_]u8{ 0, 1 }) |pwr| {
+            setupEntityFull(entity_tbl, 1, 1, 0, 1, 2, pwr);
+            const u = writeUnit(unit_list, 1, utype, 0, 1, 2);
+            pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
+            map.markUnitFogAttackRangeNative(1, 2, u);
+            readBytes(reach_buf, &nat_reach);
+
+            pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
+            _ = runInterp(0x0801E5F8, .{ 1, 2, u, 0 });
+            readBytes(reach_buf, &int_reach);
+            try std.testing.expectEqualSlices(u8, &int_reach, &nat_reach);
+        }
+    }
+
+    // 4. isAlliedSpotterAtTile (0x08023D54), isTileVisibleInFog (0x0801E7D8), isSubmergedUnitVisible (0x08023DD0)
+    setupEntityFull(entity_tbl, 1, 1, 0, 1, 7, 0); // Sonja
+    setupEntityFull(entity_tbl, 2, 1, 0, 2, 0, 0); // Enemy Andy
+    setupEntityFull(entity_tbl, 3, 1, 0, 1, 1, 0); // Allied Max
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    _ = writeUnit(unit_list, 2, 1, 0, 4, 4); // Army 1 visible spotter
+    _ = writeUnit(unit_list, 3, 1, types.UnitRecord.status_spotted_mask, 4, 5); // Army 1 stealth-spotted
+    _ = writeUnit(unit_list, 4, 1, 0, 4, 6); // Army 1 unspotted cloaked
+    _ = writeUnit(unit_list, 130, 16, 0, 2, 2); // Army 3 air Fighter overhead
+    _ = writeUnit(unit_list, 66, 24, types.UnitRecord.status_submerged_mask, 6, 6); // Enemy submerged Sub
+    _ = writeUnit(unit_list, 67, 24, 0, 7, 6); // Enemy surfaced Sub
+    _ = writeUnit(unit_list, 5, 24, types.UnitRecord.status_submerged_mask, 8, 6); // Allied submerged Sub
+    _ = writeUnit(unit_list, 68, 24, types.UnitRecord.status_submerged_mask, 5, 4); // Enemy submerged Sub adjacent to spotter (4,4)
+
+    setTile(ws, 4, 4, 0x01, 1, 2, 2);
+    setTile(ws, 4, 5, 0x04, 1, 0, 3);
+    setTile(ws, 4, 6, 0x04, 1, 0, 4);
+    setTile(ws, 2, 2, 0x04, 1, 130, 130); // Air unit over Forest
+    setTile(ws, 5, 5, 0x04, 1, 0, 0);     // Empty Forest next to spotted (4,5)
+    setTile(ws, 7, 7, 0x13, 1, 0, 0);     // Isolated Reef
+    setTile(ws, 6, 6, 0x2F, 1, 66, 66);   // Owned(1) port? bit 0x20 == army 1 port tile!
+    setTile(ws, 8, 8, 0x0F, 0, 0, 0);     // Fogged sea
+
+    for ([_]u8{ 0, 1 }) |fog_on| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_on);
+        for ([_]u8{ 0, 1 }) |pwr| { // Sonja power 1 pierces hiding!
+            setupEntityFull(entity_tbl, 1, 1, 0, 1, 7, pwr);
+            for ([_][2]i16{ .{ 4, 4 }, .{ 4, 5 }, .{ 4, 6 }, .{ 2, 2 }, .{ 5, 5 }, .{ 7, 7 }, .{ 8, 8 } }) |pt| {
+                const ns = map.isAlliedSpotterAtTileNative(pt[0], pt[1]);
+                const is: u8 = @truncate(runInterp(0x08023D54, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }));
+                try std.testing.expectEqual(is, ns);
+
+                const nv = map.isTileVisibleInFogNative(1, @intCast(pt[0]), @intCast(pt[1]));
+                const iv: u8 = @truncate(runInterp(0x0801E7D8, .{ 1, @intCast(pt[0]), @intCast(pt[1]), 0 }));
+                try std.testing.expectEqual(iv, nv);
+            }
+        }
+    }
+
+    // Also test non-piercing port tile vs neutral sea tile for isSubmergedUnitVisible
+    setTile(ws, 6, 6, 0x0F, 1, 66, 66); // Neutral sea
+    _ = writeUnit(unit_list, 69, 24, types.UnitRecord.status_submerged_mask, 6, 7);
+    setTile(ws, 6, 7, 0x29, 1, 69, 69); // Army 1 (0x20) owned Port (0x09)
+    for ([_]u16{ 0, 5, 66, 67, 68, 69 }) |uidx| {
+        const nsub = map.isSubmergedUnitVisibleNative(uidx);
+        const isub: u8 = @truncate(runInterp(0x08023DD0, .{ uidx, 0, 0, 0 }));
+        try std.testing.expectEqual(isub, nsub);
+    }
+
+    // 5. addVisionDiamondToFogLayer (0x0801E948), applyArmyVisionDiamond (0x0801EB68),
+    //    applyUnitVision (0x0801EC90), rebuildArmyFogVision (0x0801EE60), rebuildAllFogLayers (0x0801EF60)
+    rt.bus_write16(types.addr.fog_layer_primary_idx, 0);
+    rt.bus_write16(types.addr.fog_layer_secondary_idx, 1);
+    const p_buf = types.MapWorkspace.fogLayerAddr(ws, 0);
+    const s_buf = types.MapWorkspace.fogLayerAddr(ws, 1);
+
+    // Clear all unit slots & set deterministic terrain grid with Forest(4), Mountain(3), Reef(0x13), and owned properties
+    @memset(@as([*]u8, @ptrFromInt(@intFromPtr(rt.ewram.?) + (unit_list - 0x0200_0000)))[0 .. 256 * types.unit_record_stride], 0);
+    for (0..10) |y| {
+        for (0..10) |x| {
+            var ov: u8 = 0x01; // Plains
+            if (x == 3 and y == 3) ov = 0x03; // Mountain
+            if (x == 5 and y == 3) ov = 0x04; // Forest
+            if (x == 3 and y == 6) ov = 0x13; // Reef
+            if (x == 1 and y == 1) ov = 0x26; // Army 1 City
+            if (x == 8 and y == 8) ov = 0x47; // Army 2 Base
+            setTile(ws, @intCast(x), @intCast(y), ov, 1, 0, 0);
+        }
+    }
+    // Overhead air unit on Forest tile (5, 3) -> visible through fog diamond!
+    _ = writeUnit(unit_list, 10, 16, 0, 5, 3);
+    setTile(ws, 5, 3, 0x04, 1, 10, 10);
+
+    var nat_fog: [2 * 0x508]u8 = undefined;
+    var int_fog: [2 * 0x508]u8 = undefined;
+
+    // Test addVisionDiamondToFogLayerNative radius=0 and radius=3 with delta +1 & -1 (0xFF), Sonja pwr 0 & 1
+    for ([_]u8{ 0, 1 }) |pwr| {
+        setupEntityFull(entity_tbl, 1, 1, 0, 1, 7, pwr);
+        for ([_]i16{ 0, 3 }) |rad| {
+            for ([_]u8{ 1, 0xFF }) |delta| {
+                pathfinding.fillMapByteLayerNative(p_buf, 0);
+                map.addVisionDiamondToFogLayerNative(3, 3, rad, p_buf, delta, 1);
+                readBytes(p_buf, nat_fog[0..100]);
+
+                pathfinding.fillMapByteLayerNative(p_buf, 0);
+                _ = runInterpStack(
+                    0x0801E948,
+                    .{ 3, 3, @bitCast(@as(i32, rad)), p_buf },
+                    &.{ delta, 1 },
+                );
+                readBytes(p_buf, int_fog[0..100]);
+                try std.testing.expectEqualSlices(u8, int_fog[0..100], nat_fog[0..100]);
+            }
+        }
+    }
+
+    // Test applyArmyVisionDiamondNative across flags_1c = 0, 1, 2, 3
+    for ([_]u8{ 0, 1, 2, 3 }) |vmask| {
+        rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "flags_1c"), vmask);
+        pathfinding.fillMapByteLayerNative(p_buf, 0);
+        pathfinding.fillMapByteLayerNative(s_buf, 0);
+        map.applyArmyVisionDiamondNative(4, 4, 2, 1, 1);
+        readBytes(p_buf, nat_fog[0..100]);
+        readBytes(s_buf, nat_fog[0x508 .. 0x508 + 100]);
+
+        pathfinding.fillMapByteLayerNative(p_buf, 0);
+        pathfinding.fillMapByteLayerNative(s_buf, 0);
+        _ = runInterpStack(0x0801EB68, .{ 4, 4, 2, 1 }, &.{1});
+        readBytes(p_buf, int_fog[0..100]);
+        readBytes(s_buf, int_fog[0x508 .. 0x508 + 100]);
+        try std.testing.expectEqualSlices(u8, int_fog[0..100], nat_fog[0..100]);
+        try std.testing.expectEqualSlices(u8, int_fog[0x508 .. 0x508 + 100], nat_fog[0x508 .. 0x508 + 100]);
+    }
+
+    // Test applyUnitVisionNative across Clear/Rain(weather=2), Infantry on Mountain, Artillery, hidden unit, Sonja
+    _ = writeUnit(unit_list, 1, 1, 0, 3, 3); // Infantry on Mountain (+3)
+    _ = writeUnit(unit_list, 2, 10, 0, 2, 5); // Artillery base_v=1
+    _ = writeUnit(unit_list, 3, 1, types.UnitRecord.status_hidden_mask, 4, 4); // Hidden (skipped!)
+    _ = writeUnit(unit_list, 65, 6, 0, 7, 7); // Army 2 Recon base_v=5
+    rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "flags_1c"), 1);
+    rt.bus_write8(entityPtr(entity_tbl, 2) +% @offsetOf(types.UnitEntity, "flags_1c"), 2);
+    for ([_]u8{ 0, 2 }) |weather| { // 0=Clear, 2=Rain
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, weather);
+        for ([_]u8{ 1, 2, 3, 65 }) |uidx| {
+            pathfinding.fillMapByteLayerNative(p_buf, 0);
+            pathfinding.fillMapByteLayerNative(s_buf, 0);
+            map.applyUnitVisionNative(uidx, 1);
+            readBytes(p_buf, nat_fog[0..100]);
+            readBytes(s_buf, nat_fog[0x508 .. 0x508 + 100]);
+
+            pathfinding.fillMapByteLayerNative(p_buf, 0);
+            pathfinding.fillMapByteLayerNative(s_buf, 0);
+            _ = runInterp(0x0801EC90, .{ uidx, 1, 0, 0 });
+            readBytes(p_buf, int_fog[0..100]);
+            readBytes(s_buf, int_fog[0x508 .. 0x508 + 100]);
+            try std.testing.expectEqualSlices(u8, int_fog[0..100], nat_fog[0..100]);
+            try std.testing.expectEqualSlices(u8, int_fog[0x508 .. 0x508 + 100], nat_fog[0x508 .. 0x508 + 100]);
+        }
+    }
+
+    // Test rebuildArmyFogVisionNative (0x0801EE60) & rebuildAllFogLayersNative (0x0801EF60)
+    // Put a unit in slot 50 of Army 1 (index 50) to verify 0..=50 loop bound!
+    _ = writeUnit(unit_list, 50, 6, 0, 9, 1);
+    setupEntityFull(entity_tbl, 1, 1, 0, 1, 7, 0);
+    setupEntityFull(entity_tbl, 2, 2, 0, 2, 0, 0);
+    setupEntityFull(entity_tbl, 3, 0, 0, 3, 0, 0);
+    setupEntityFull(entity_tbl, 4, 0, 0, 4, 0, 0);
+    rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "flags_1c"), 1);
+    rt.bus_write8(entityPtr(entity_tbl, 2) +% @offsetOf(types.UnitEntity, "flags_1c"), 2);
+
+    pathfinding.fillMapByteLayerNative(p_buf, 0);
+    pathfinding.fillMapByteLayerNative(s_buf, 0);
+    map.rebuildArmyFogVisionNative(1);
+    readBytes(p_buf, nat_fog[0..100]);
+    pathfinding.fillMapByteLayerNative(p_buf, 0);
+    pathfinding.fillMapByteLayerNative(s_buf, 0);
+    _ = runInterp(0x0801EE60, .{ 1, 0, 0, 0 });
+    readBytes(p_buf, int_fog[0..100]);
+    try std.testing.expectEqualSlices(u8, int_fog[0..100], nat_fog[0..100]);
+
+    // Test rebuildAllFogLayers across fog OFF/ON and active = Human(1) / CPU(2)
+    for ([_]u8{ 0, 1 }) |fog_on| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_on);
+        for ([_]u16{ 1, 2 }) |active| {
+            rt.bus_write16(types.addr.active_cursor_state, active);
+            map.updateArmyFogViewerMasksNative();
+
+            map.rebuildAllFogLayersNative();
+            readBytes(p_buf, nat_fog[0..100]);
+            readBytes(s_buf, nat_fog[0x508 .. 0x508 + 100]);
+
+            _ = runInterp(0x0801EF60, .{ 0, 0, 0, 0 });
+            readBytes(p_buf, int_fog[0..100]);
+            readBytes(s_buf, int_fog[0x508 .. 0x508 + 100]);
+
+            try std.testing.expectEqualSlices(u8, int_fog[0..100], nat_fog[0..100]);
+            try std.testing.expectEqualSlices(u8, int_fog[0x508 .. 0x508 + 100], nat_fog[0x508 .. 0x508 + 100]);
+        }
     }
 }

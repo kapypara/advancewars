@@ -2983,7 +2983,7 @@ pub fn func_08024D88() callconv(.c) void {
     abi.pushLr();
     abi.write16(abi.read32(0x08024D98), 0);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(low_peel_14.func_0801E188, 0x08024D95)) return;
+    if (!abi.call(map.updateArmyFogViewerMasks, 0x08024D95)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -4105,7 +4105,7 @@ pub fn func_0802E3FC() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(cur)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(cur +% 2)));
     rt.r[2] = abi.read32(abi.read32(0x0802E434));
-    if (!abi.call(low_peel_10.func_0801E5F8, 0x0802E417)) return;
+    if (!abi.call(map.markUnitFogAttackRange, 0x0802E417)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0802E438);
@@ -7089,7 +7089,8 @@ pub fn func_08027B7C() callconv(.c) void {
 
     abi.fetches(8);
     rt.r[13] +%= 0xC;
-    rt.r[8] = abi.popReg();
+    rt.r[3] = abi.popReg();
+    rt.r[8] = rt.r[3];
     rt.r[4] = abi.popReg();
     rt.r[5] = abi.popReg();
     rt.r[6] = abi.popReg();

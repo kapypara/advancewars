@@ -1837,7 +1837,7 @@ const ScreenUiAccumCfg = struct {
 };
 
 fn runUiMetricAccumAndPalDma(comptime cfg: ScreenUiAccumCfg) bool {
-    const slot_ids = [_]u32{ 0, 1, 2, 3, 62, 63, 64, 65, 68, 67, 45 };
+    const slot_ids = [_]u32{ 0x00, 0x01, 0x02, 0x03, 0x62, 0x63, 0x64, 0x65, 0x68, 0x67, 0x45 };
     const ptr_holder = abi.read32(cfg.ptr_pool);
     const base_obj = abi.read32(ptr_holder);
     if (cfg.save_r9_zero) rt.r[9] = 0;
@@ -2001,9 +2001,7 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
 
     abi.fetches(42);
     const disp = abi.read32(pools.disp);
-    abi.write8(disp +% 0, (abi.read8(disp +% 0) & 0x3F) | 0x40);
-    abi.write8(disp +% 0, abi.read8(disp +% 0) & 0xE2);
-    abi.write8(disp +% 0, (abi.read8(disp +% 0) | 0x02) & 0xE0);
+    abi.write8(disp +% 0, (abi.read8(disp +% 0) & 0x20) | 0x42);
     abi.write8(disp +% 1, (abi.read8(disp +% 1) | 0x1D) & 0xFD);
     abi.write16(abi.read32(pools.bg0), 0x000F);
     abi.write16(abi.read32(pools.bg1), 0x0006);
@@ -2127,11 +2125,13 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         if (!abi.call(low_peel_13.func_0806E4B8, 0x0806EE37)) return;
         abi.fetches(16);
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 1);
+        rt.r[1] = 0;
         abi.write16(abi.read32(timer_ptr) +% 4, 0);
     }
 
     rt.r[13] +%= 4;
-    rt.r[8] = abi.popReg();
+    rt.r[3] = abi.popReg();
+    rt.r[8] = rt.r[3];
     if (!is_ending) rt.r[9] = abi.popReg();
     rt.r[4] = abi.popReg();
     rt.r[5] = abi.popReg();
@@ -2948,7 +2948,7 @@ pub fn func_080749A0() callconv(.c) void {
 
     abi.fetches(18);
     const p54 = abi.read32(0x08074B54);
-    abi.write8(p54 +% 1, (abi.read8(p54 +% 1) | 1) & 0xE0);
+    abi.write8(p54 +% 1, (abi.read8(p54 +% 1) & 0xE0) | 0x01);
     if (!abi.call(low_peel_3.func_080104D4, 0x08074A2B)) return;
     abi.fetches(4);
     if (!abi.call(hw.clearWindowShadows, 0x08074A2F)) return;

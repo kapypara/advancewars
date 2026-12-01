@@ -537,6 +537,13 @@ pub fn build(b: *std.Build) void {
     const conformance_step = b.step("conformance", "Run 165/165 lockstep conformance check without touching game/aw.sav");
     conformance_step.dependOn(&conformance_cmd.step);
 
+    const vs_conformance_cmd = b.addSystemCommand(&.{ "bash", "scripts/vs_conformance.sh" });
+    vs_conformance_cmd.addArtifactArg(awre_exe);
+    vs_conformance_cmd.addFileArg(rom_lazy);
+    vs_conformance_cmd.has_side_effects = true;
+    const vs_conformance_step = b.step("vs-conformance", "Run lockstep conformance and BLDCNT checks through VS Mode TEAMS/RULES");
+    vs_conformance_step.dependOn(&vs_conformance_cmd.step);
+
     const smoke_cmd = b.addSystemCommand(&.{ "bash", "scripts/smoke.sh" });
     smoke_cmd.addArtifactArg(awre_exe);
     smoke_cmd.addFileArg(rom_lazy);
@@ -555,12 +562,13 @@ pub fn build(b: *std.Build) void {
     smoke_exact_cmd.addFileArg(rom_lazy);
     smoke_exact_cmd.has_side_effects = true;
 
-    const verify_step = b.step("verify", "Run parallel verification suite (oracle-test, dual-HAL tests, wasm, conformance, FT_EXACT smoke)");
+    const verify_step = b.step("verify", "Run parallel verification suite (oracle-test, dual-HAL tests, wasm, conformance, vs-conformance, FT_EXACT smoke)");
     verify_step.dependOn(oracle_step);
     verify_step.dependOn(test_step);
     verify_step.dependOn(&run_decomp_native_tests.step);
     verify_step.dependOn(b.getInstallStep());
     verify_step.dependOn(wasm_step);
     verify_step.dependOn(conformance_step);
+    verify_step.dependOn(vs_conformance_step);
     verify_step.dependOn(&smoke_exact_cmd.step);
 }

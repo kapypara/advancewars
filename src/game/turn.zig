@@ -277,7 +277,8 @@ pub fn func_08035018() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(unit.func_0802A9D8, 0x0803501F)) return;
     abi.fetches(7);
-    abi.write16(abi.read32(0x08035028), 0xA);
+    rt.r[1] = abi.read32(0x08035028);
+    abi.write16(rt.r[1], 0xA);
     abi.popReturn();
 }
 

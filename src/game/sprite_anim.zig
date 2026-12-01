@@ -329,9 +329,9 @@ pub fn func_08014B54() callconv(.c) void {
 
     rt.r[1] = old3;
     rt.r[2] = old2;
-    rt.r[8] = abi.read32(rt.r[13]);
+    rt.r[3] = abi.read32(rt.r[13]);
+    rt.r[8] = rt.r[3];
     rt.r[13] +%= 4;
-    rt.r[3] = rt.r[8];
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
     rt.r[5] = abi.read32(rt.r[13]);
@@ -1333,7 +1333,8 @@ pub fn func_080123A8() callconv(.c) void {
     abi.fetches(11);
     rt.r[0] = proc_ptr;
     rt.r[13] +%= 0x10;
-    rt.r[8] = abi.read32(rt.r[13]);
+    rt.r[3] = abi.read32(rt.r[13]);
+    rt.r[8] = rt.r[3];
     rt.r[13] +%= 4;
     rt.r[9] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;

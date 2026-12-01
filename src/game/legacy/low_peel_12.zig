@@ -22147,7 +22147,7 @@ pub fn func_0805FF00() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[5], rt.r[0], rt.r[1], true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_08024CD0, 0x0805FF1D)) return;
+            if (!abi.call(unit.isArmyAlive, 0x0805FF1D)) return;
             continue :blk 1;
         },
         1 => {

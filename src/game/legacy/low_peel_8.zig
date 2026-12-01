@@ -2347,7 +2347,7 @@ pub fn func_0803A664() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_08024CD0, 0x0803A671)) return;
+            if (!abi.call(unit.isArmyAlive, 0x0803A671)) return;
             continue :blk 2;
         },
         2 => {

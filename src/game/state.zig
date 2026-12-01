@@ -741,9 +741,11 @@ pub fn func_0803E400() callconv(.c) void {
 
     abi.fetches(25);
     abi.write8(rt.r[5] +% 0xC, @truncate(rt.r[4]));
+    rt.r[2] = 0;
     inline for ([_]u32{ 0x39, 0x3A, 0x3B, 0x3C, 0x2C }) |off| {
         abi.write8(rt.r[5] +% off, 0);
     }
+    rt.r[1] = 1;
     inline for ([_]u32{ 0xD, 0x7, 0x8, 0x2D, 0x0 }) |off| {
         abi.write8(rt.r[5] +% off, 1);
     }

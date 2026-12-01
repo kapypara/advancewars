@@ -428,7 +428,7 @@ pub fn func_0807C49E() callconv(.c) void {
     popRegsSeq(&.{4});
     rt.r[3] = abi.popReg();
     rt.r[13] +%= 4;
-    dispatch.awre_cpu_bx(rt.r[3]);
+    rt.r[15] = rt.r[3]; rt.recompReturn(rt.r[3]); return;
 }
 
 pub fn func_08077A5A() callconv(.c) void {

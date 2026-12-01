@@ -71,11 +71,16 @@ pub const addr = struct {
     pub const battle_ui_state: u32 = 0x0300_4310;
     pub const army_alive_table: u32 = 0x0300_4348;
     pub const battle_lock_a: u32 = 0x0300_43C8;
+    pub const fog_layer_primary_idx: u32 = 0x0300_43CC;
     pub const day_counter: u32 = 0x0300_4420;
+    pub const fog_layer_secondary_idx: u32 = 0x0300_4428;
     pub const battle_lock_b: u32 = 0x0300_4470;
     pub const battle_turn_counter: u32 = 0x0300_4474;
     pub const saved_cursor_tile: u32 = 0x0300_4444;
     pub const irq_handler_table: u32 = 0x0300_6630;
+    pub const army_tile_owner_mask_table: u32 = 0x0828_2F18;
+    pub const army_unit_base_idx_table: u32 = 0x0828_2F22;
+    pub const controller_fog_mask_table: u32 = 0x0808_0D42;
     pub const dispcnt_shadow: u32 = 0x0300_337C;
     pub const bldcnt_shadow: u32 = 0x0300_3354;
     pub const bldalpha_shadow: u32 = 0x0300_3384;
@@ -151,6 +156,7 @@ pub const MapWorkspace = extern struct {
     pub const terrain_layer_off: u32 = 0x0A22;
     pub const fog_overlay_layer_off: u32 = 0x1432;
     pub const fog_visibility_layer_off: u32 = 0x1E42;
+    pub const fog_layer_stride: u32 = 0x0508;
     pub const path_scratch_layer_off: u32 = 0x417A;
     pub const row_table_off: u32 = 0x4682;
     pub const terrain_id_mask: u16 = 0x01FF;
@@ -158,6 +164,10 @@ pub const MapWorkspace = extern struct {
 
     pub inline fn rowEntryAddr(base: u32, y: u32) u32 {
         return base +% row_table_off +% (y << 1);
+    }
+
+    pub inline fn fogLayerAddr(base: u32, layer_idx: u32) u32 {
+        return base +% fog_visibility_layer_off +% layer_idx *% fog_layer_stride;
     }
 
     pub inline fn tileAddrU16(base: u32, layer_off: u32, cell_idx: u32) u32 {
@@ -184,6 +194,8 @@ pub const CoPower = struct {
     pub const mod_attack_pct_off: u32 = 0x05;
     pub const mod_defense_pct_off: u32 = 0x06;
     pub const mod_repair_cost_delta_off: u32 = 0x02;
+    pub const mod_vision_bonus_off: u32 = 0x08;
+    pub const pierce_hiding_off: u32 = 0x25;
     pub const day1_income_bonus_off: u32 = 0x26;
     pub const daily_income_bonus_off: u32 = 0x28;
     pub const luck_bonus_off: u32 = 0x2A;
@@ -213,6 +225,7 @@ pub const CoPower = struct {
 /// Unit stats descriptor offsets (`addr.unit_stats_table`, `0x0828_3058`, stride `0x70`).
 pub const UnitStats = struct {
     pub const max_ammo_off: u32 = 0x0D;
+    pub const base_vision_off: u32 = 0x0E;
     pub const min_range_off: u32 = 0x10;
     pub const max_range_off: u32 = 0x11;
     pub const max_fuel_off: u32 = 0x12;
@@ -239,6 +252,7 @@ pub const PathfinderState = struct {
     pub const max_bfs_queue_len: i32 = 0x15C;
 };
 
+pub const terrain_id_mountain: u8 = 0x03;
 pub const terrain_id_forest: u8 = 0x04;
 pub const terrain_id_reef: u8 = 0x13;
 pub const unit_type_air_min: u8 = 0x10;
@@ -257,6 +271,7 @@ pub const BattleUiState = struct {
     pub const fixed_luck_off: u32 = 0x06;
     pub const co_enabled_off: u32 = 0x08;
     pub const transport_enabled_off: u32 = 0x0D;
+    pub const fog_enabled_off: u32 = 0x0D;
     pub const funds_per_property_off: u32 = 0x28;
     pub const weather_off: u32 = 0x2C;
 };
@@ -364,7 +379,8 @@ pub const UnitEntity = extern struct {
     city_count: u8,
     base_count: u8,
     airport_count: u8,
-    _pad10: [6]u8,
+    _pad10: [4]u8,
+    defeated_flag: u16,
     kill_count: u16,
     max_kill_count: u16,
     army_id: u8,
@@ -400,6 +416,8 @@ pub const UnitRecord = extern struct {
     action_state: u8,
 
     pub const status_acted_mask: u8 = 0x01;
+    pub const status_hidden_mask: u8 = 0x02;
+    pub const status_spotted_mask: u8 = 0x04;
     pub const status_carried_mask: u8 = 0x08;
     pub const status_submerged_mask: u8 = 0x20;
 
@@ -477,6 +495,7 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(usize, 0x0D), @offsetOf(UnitEntity, "city_count"));
     try std.testing.expectEqual(@as(usize, 0x0E), @offsetOf(UnitEntity, "base_count"));
     try std.testing.expectEqual(@as(usize, 0x0F), @offsetOf(UnitEntity, "airport_count"));
+    try std.testing.expectEqual(@as(usize, 0x14), @offsetOf(UnitEntity, "defeated_flag"));
     try std.testing.expectEqual(@as(usize, 0x16), @offsetOf(UnitEntity, "kill_count"));
     try std.testing.expectEqual(@as(usize, 0x18), @offsetOf(UnitEntity, "max_kill_count"));
     try std.testing.expectEqual(@as(usize, 0x1A), @offsetOf(UnitEntity, "army_id"));
@@ -567,4 +586,17 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x1A), UnitStats.ammo_cost_off);
     try std.testing.expectEqual(@as(u32, 0x2D), CoPower.cost_scale_pct_off);
     try std.testing.expectEqual(@as(u32, 0x31), CoPower.capture_speed_shift_off);
+    try std.testing.expectEqual(@as(u32, 0x0300_43CC), addr.fog_layer_primary_idx);
+    try std.testing.expectEqual(@as(u32, 0x0300_4428), addr.fog_layer_secondary_idx);
+    try std.testing.expectEqual(@as(u32, 0x0828_2F18), addr.army_tile_owner_mask_table);
+    try std.testing.expectEqual(@as(u32, 0x0828_2F22), addr.army_unit_base_idx_table);
+    try std.testing.expectEqual(@as(u32, 0x0808_0D42), addr.controller_fog_mask_table);
+    try std.testing.expectEqual(@as(u32, 0x1000_234A), MapWorkspace.fogLayerAddr(0x1000_0000, 1));
+    try std.testing.expectEqual(@as(u32, 0x25), CoPower.pierce_hiding_off);
+    try std.testing.expectEqual(@as(u32, 0x08), CoPower.mod_vision_bonus_off);
+    try std.testing.expectEqual(@as(u32, 0x0E), UnitStats.base_vision_off);
+    try std.testing.expectEqual(@as(u32, 0x0D), BattleUiState.fog_enabled_off);
+    try std.testing.expectEqual(@as(u8, 0x03), terrain_id_mountain);
+    try std.testing.expectEqual(@as(u8, 0x02), UnitRecord.status_hidden_mask);
+    try std.testing.expectEqual(@as(u8, 0x04), UnitRecord.status_spotted_mask);
 }

@@ -54,12 +54,14 @@ const SeenEntry = struct {
     addr: u32 = 0,
     calls: u16 = 0,
     failed: bool = false,
+    skipped: bool = false,
     seen: u32 = 0,
 };
 
 var v_seen: [32768]SeenEntry = @splat(.{});
 var v_funcs: i32 = 0;
 var v_fail: i32 = 0;
+var v_skipped: i32 = 0;
 
 pub var g_validating: bool = false;
 pub var validate_deadline: u32 = 0;
@@ -72,6 +74,7 @@ var filter_init: bool = false;
 var filter_lo: u32 = 0;
 var filter_hi: u32 = 0xFFFF_FFFF;
 var filter_from: u32 = 0;
+var deadline_frames: u32 = 2;
 var every_init: bool = false;
 var validate_every: u32 = 1;
 
@@ -98,10 +101,20 @@ pub fn printSummary(enabled: bool) void {
             }
         }
     }
-    core.gba.logPrint("validate: {d}/{d} functions agree (native vs interpreter)\n", .{
-        v_funcs - v_fail,
-        v_funcs,
-    });
+    const tested = v_funcs - v_skipped;
+    const agreed = tested - v_fail;
+    if (v_skipped > 0) {
+        core.gba.logPrint("validate: {d}/{d} functions agree (native vs interpreter, {d} skipped by deadline)\n", .{
+            agreed,
+            tested,
+            v_skipped,
+        });
+    } else {
+        core.gba.logPrint("validate: {d}/{d} functions agree (native vs interpreter)\n", .{
+            agreed,
+            tested,
+        });
+    }
 }
 
 pub fn runValidate(
@@ -126,6 +139,10 @@ pub fn runValidate(
         }
         if (host_jmp.getenv("GBA_VALIDATE_FROM")) |f_env| {
             filter_from = @truncate(@as(u64, @bitCast(@as(i64, host_jmp.atol(f_env)))));
+        }
+        if (host_jmp.getenv("GBA_VALIDATE_DEADLINE_FRAMES")) |d_env| {
+            const parsed = host_jmp.atol(d_env);
+            deadline_frames = if (parsed >= 1) @intCast(parsed) else 1;
         }
     }
     if (addr < filter_lo or addr > filter_hi or frame_count < filter_from) return 0;
@@ -164,12 +181,16 @@ pub fn runValidate(
     const sp0 = host.regs()[13];
     const lr0 = host.regs()[14];
 
-    validate_deadline = host.getCycleCounter() +% 2 * cycles_per_frame;
+    validate_deadline = host.getCycleCounter() +% deadline_frames *% cycles_per_frame;
     host.setRet(0);
     if (host_jmp.awre_validate_call0(native_fn) != 0) {
         host.stateLoad(&s0);
         host.setBxDepth(bx_depth0);
         host.setRet(0);
+        if (!v_seen[h].skipped) {
+            v_seen[h].skipped = true;
+            v_skipped += 1;
+        }
         v_seen[h].calls = 0xFFFF;
         g_validating = false;
         return 0;
@@ -178,13 +199,17 @@ pub fn runValidate(
     host.stateSave(&s_native);
 
     host.stateLoad(&s0);
-    validate_deadline = host.getCycleCounter() +% 2 * cycles_per_frame;
+    validate_deadline = host.getCycleCounter() +% deadline_frames *% cycles_per_frame;
     host.setRet(0);
     host_jmp.pending_call_u32 = run_iwram_fn;
     if (host_jmp.awre_validate_call_u32(host_jmp.trampolineCallU32, target) != 0) {
         host.stateLoad(&s0);
         host.setBxDepth(bx_depth0);
         host.setRet(0);
+        if (!v_seen[h].skipped) {
+            v_seen[h].skipped = true;
+            v_skipped += 1;
+        }
         v_seen[h].calls = 0xFFFF;
         g_validating = false;
         return 0;

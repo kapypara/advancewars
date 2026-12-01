@@ -8356,7 +8356,7 @@ pub fn func_0801F000() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F009)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F009)) return;
             continue :blk 3;
         },
         2 => {
@@ -8368,19 +8368,19 @@ pub fn func_0801F000() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F00F)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F00F)) return;
             continue :blk 4;
         },
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F015)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F015)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F01B)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F01B)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -8393,25 +8393,25 @@ pub fn func_0801F002() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F009)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F009)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F00F)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F00F)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F015)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F015)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(low_peel_10.func_0801EE60, 0x0801F01B)) return;
+            if (!abi.call(map.rebuildArmyFogVision, 0x0801F01B)) return;
             continue :blk 4;
         },
         4 => {
@@ -9114,7 +9114,7 @@ pub fn func_08023908() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x1);
             rt.cpuSub(&rt.r[1], 0, rt.r[1], true);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(low_peel_14.func_0801EC90, 0x08023935)) return;
+            if (!abi.call(map.applyUnitVision, 0x08023935)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -9156,7 +9156,7 @@ pub fn func_08023940() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(low_peel_14.func_0801EC90, 0x0802396B)) return;
+            if (!abi.call(map.applyUnitVision, 0x0802396B)) return;
             continue :blk 1;
         },
         else => unreachable,
