@@ -4154,3 +4154,264 @@ test "oracle 9H.5: AI Meteor targets, queue sorter & action-phase queue builders
         }
     }
 }
+
+test "oracle 9H.6: AI target filters, CO power gates, and transport loader match interpreter" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const reach_buf = ws +% 0x5600;
+    for (0..8) |y| {
+        rt.bus_write32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2), reach_buf +% @as(u32, @intCast(y)) * 8);
+    }
+
+    const writeUFull = struct {
+        fn w(base: u32, idx: u32, utype: u8, st1: u8, x: u8, y: u8, hp: u8, fuel: u8, c7: u8, c8: u8, c9: u8) u32 {
+            const u = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(u +% 0, utype);
+            rt.bus_write8(u +% 1, st1);
+            rt.bus_write8(u +% 2, x);
+            rt.bus_write8(u +% 3, y);
+            rt.bus_write8(u +% 4, hp);
+            rt.bus_write8(u +% 6, fuel);
+            rt.bus_write8(u +% 7, c7);
+            rt.bus_write8(u +% 8, c8);
+            rt.bus_write8(u +% 9, c9);
+            return u;
+        }
+    }.w;
+
+    const clearMap = struct {
+        fn c(map_ws: u32, rbuf: u32) void {
+            for (0..64) |k| rt.bus_write8(rbuf +% @as(u32, @intCast(k)), 0);
+            for (0..8) |y| {
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, @intCast(y)));
+                for (0..8) |x| {
+                    const cell = @as(u32, row) +% @as(u32, @intCast(x));
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), 0x01); // Plains
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), 0);
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_visibility_layer_off, cell), 0);
+                }
+            }
+        }
+    }.c;
+
+    // 1. collectReachableHighDamageTargets (0x08060A90)
+    clearMap(ws, reach_buf);
+    for (0..128) |idx| rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write8(types.addr.selected_unit_idx, 1); // army = (1>>6)+1 = 1
+    rt.bus_write32(types.addr.ai_build_cursor_5004, 1);
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+    const e1 = seedEntity(1, 1, 1, 0); // CO 1 (Max), active_flag=1
+    rt.bus_write8(e1 +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010); // enemy slot 1 (64..127)
+    rt.bus_write8(e1 +% @offsetOf(types.UnitEntity, "ally_mask"), 0b0010);
+    rt.bus_write32(e1 +% @offsetOf(types.UnitEntity, "gold"), 10000);
+    const e2 = seedEntity(2, 0, 0, 0);
+    rt.bus_write8(e2 +% @offsetOf(types.UnitEntity, "team_bit"), 0b0001);
+    rt.bus_write8(e2 +% @offsetOf(types.UnitEntity, "ally_mask"), 0b0001);
+
+    // Active attacker: Tank(6) at (0,0), fuel bit7 = 1
+    const active_tank = writeUFull(unit_list, 1, 6, 0, 0, 0, 100, 0x80, 0, 0, 0);
+    rt.bus_write32(types.addr.active_unit_ptr, active_tank);
+    // Enemy targets:
+    // idx 64: Infantry(1) at (1,1), reach=2 -> high damage, visible
+    _ = writeUFull(unit_list, 64, 1, 0, 1, 1, 100, 50, 0, 0, 0);
+    rt.bus_write8(reach_buf +% 1 * 8 + 1, 2);
+    // idx 65: Infantry(1) at (2,1), reach=0 -> excluded (must be strictly > 0)
+    _ = writeUFull(unit_list, 65, 1, 0, 2, 1, 100, 50, 0, 0, 0);
+    rt.bus_write8(reach_buf +% 1 * 8 + 2, 0);
+    // idx 66: Infantry(1) at (3,1), reach=-1 -> excluded
+    _ = writeUFull(unit_list, 66, 1, 0, 3, 1, 100, 50, 0, 0, 0);
+    rt.bus_write8(reach_buf +% 1 * 8 + 3, 0xFF);
+    // idx 67: Submarine(0x18) at (4,1), submerged unspotted -> excluded
+    _ = writeUFull(unit_list, 67, 0x18, types.UnitRecord.status_submerged_mask, 4, 1, 100, 50, 0, 0, 0);
+    rt.bus_write8(reach_buf +% 1 * 8 + 4, 3);
+    // idx 68: Recon(4) at (5,1), reach=4 -> high damage, included when fog off; fog-hidden when fog on
+    _ = writeUFull(unit_list, 68, 4, 0, 5, 1, 100, 50, 0, 0, 0);
+    rt.bus_write8(reach_buf +% 1 * 8 + 5, 4);
+    // idx 69: Neo/MdTank(5) at (6,1), reach=5 -> lower damage
+    _ = writeUFull(unit_list, 69, 5, 0, 6, 1, 100, 50, 0, 0, 0);
+    rt.bus_write8(reach_buf +% 1 * 8 + 6, 5);
+
+    const out_buf: u32 = 0x0203_9000;
+    for ([_]u8{ 0, 1 }) |fog_on| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_on);
+        if (fog_on == 1) {
+            // Reveal only (1,1) in fog vision layer for army 1 (`bit (army_id - 1)` = 1)
+            const row1 = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, 1));
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_visibility_layer_off, @as(u32, row1) +% 1), 1);
+        }
+        for (0..32) |k| rt.bus_write8(out_buf +% @as(u32, @intCast(k)), 0xDD);
+        ai.collectReachableHighDamageTargetsNative(out_buf);
+        var nat_res: [32]u8 = undefined;
+        readBytes(out_buf, &nat_res);
+
+        for (0..32) |k| rt.bus_write8(out_buf +% @as(u32, @intCast(k)), 0xDD);
+        _ = runInterp(0x08060A90, .{ out_buf, 0, 0, 0 });
+        var int_res: [32]u8 = undefined;
+        readBytes(out_buf, &int_res);
+
+        try std.testing.expectEqualSlices(u8, &int_res, &nat_res);
+    }
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, 0);
+
+    // 2. clearAiUnitAssignedFlags (0x08061DA0)
+    for (0..64) |k| rt.bus_write8(types.addr.ai_unit_assigned_flags +% @as(u32, @intCast(k)), @truncate(0xA0 +% k));
+    ai.clearAiUnitAssignedFlagsNative();
+    var nat_flags: [64]u8 = undefined;
+    readBytes(types.addr.ai_unit_assigned_flags, &nat_flags);
+    for (0..64) |k| rt.bus_write8(types.addr.ai_unit_assigned_flags +% @as(u32, @intCast(k)), @truncate(0xA0 +% k));
+    _ = runInterp(0x08061DA0, .{ 0, 0, 0, 0 });
+    var int_flags: [64]u8 = undefined;
+    readBytes(types.addr.ai_unit_assigned_flags, &int_flags);
+    try std.testing.expectEqualSlices(u8, &int_flags, &nat_flags);
+
+    // 3. pickTileIfUnalliedTerrain8InRoute (0x08062ECC)
+    const active_inf = writeUFull(unit_list, 1, 1, 0, 0, 0, 100, 99, 0, 0, 0); // Infantry -> cat 0
+    rt.bus_write32(types.addr.active_unit_ptr, active_inf);
+    const route_base = types.addr.ai_strategic_route_table +% 1 *% 0xC00 +% 0 *% 0x3E0 +% 0x60;
+    const out_tile: u32 = 0x0203_9100;
+    // Empty route (`0xFF`)
+    rt.bus_write8(route_base, 0xFF);
+    rt.bus_write32(out_tile, 0xCAFE_BABE);
+    ai.pickTileIfUnalliedTerrain8InRouteNative(7, 5, out_tile);
+    const nat_empty_tile = rt.bus_read32(out_tile);
+    rt.bus_write32(out_tile, 0xCAFE_BABE);
+    _ = runInterp(0x08062ECC, .{ 7, 5, out_tile, 0 });
+    try std.testing.expectEqual(rt.bus_read32(out_tile), nat_empty_tile);
+    // Unallied terrain-8 tile in route at (3, 4)
+    const row4 = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, 4));
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row4) +% 3), 0x08);
+    rt.bus_write8(route_base +% 0, 3);
+    rt.bus_write8(route_base +% 1, 4);
+    rt.bus_write8(route_base +% 8, 0xFF);
+    rt.bus_write32(out_tile, 0xCAFE_BABE);
+    ai.pickTileIfUnalliedTerrain8InRouteNative(7, 5, out_tile);
+    const nat_found_tile = rt.bus_read32(out_tile);
+    rt.bus_write32(out_tile, 0xCAFE_BABE);
+    _ = runInterp(0x08062ECC, .{ 7, 5, out_tile, 0 });
+    try std.testing.expectEqual(rt.bus_read32(out_tile), nat_found_tile);
+
+    // 4. consumeAiCoPowerDelayFlag (0x080632AC)
+    for ([_]u32{ 0, 15, 16, 42 }) |cnt| {
+        rt.bus_write32(types.addr.ai_co_power_counter, cnt);
+        const nr = ai.consumeAiCoPowerDelayFlagNative();
+        const nc = rt.bus_read32(types.addr.ai_co_power_counter);
+        rt.bus_write32(types.addr.ai_co_power_counter, cnt);
+        const ir: u8 = @truncate(runInterp(0x080632AC, .{ 0, 0, 0, 0 }));
+        const ic = rt.bus_read32(types.addr.ai_co_power_counter);
+        try std.testing.expectEqual(ir, nr);
+        try std.testing.expectEqual(ic, nc);
+    }
+
+    // 5. shouldAiUseHealCoPower (0x080632C4)
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    for (0..64) |idx| rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+    _ = writeUFull(unit_list, 0, 1, 0, 0, 0, 50, 99, 0, 0, 0); // slot 0 low HP -> skipped!
+    _ = writeUFull(unit_list, 1, 1, 0, 1, 0, 100, 99, 0, 0, 0); // slot 1 full HP (100)
+    rt.bus_write32(types.addr.ai_co_power_counter, 2);
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.shouldAiUseHealCoPowerNative());
+    rt.bus_write32(types.addr.ai_co_power_counter, 1);
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.shouldAiUseHealCoPowerNative());
+    _ = writeUFull(unit_list, 2, 6, 0, 2, 0, 0x5A, 99, 0, 0, 0); // HP=90 (0x5A) -> triggers heal
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.shouldAiUseHealCoPowerNative());
+
+    // 6. shouldAiUseWeatherCoPower (0x08063324)
+    for ([_]u32{ 1, 2 }) |cnt| {
+        rt.bus_write32(types.addr.ai_co_power_counter, cnt);
+        for ([_]u8{ 0, 1 }) |w| {
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, w);
+            for ([_]u8{ 0, 1, 2, 3, 4 }) |wm| {
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_mode_off, wm);
+                try std.testing.expectEqual(
+                    @as(u8, @truncate(runInterp(0x08063324, .{ 0, 0, 0, 0 }))),
+                    ai.shouldAiUseWeatherCoPowerNative(),
+                );
+            }
+        }
+    }
+
+    // 7. selectRandomMeteorTargetUnit (0x08063358) across mod 0, 1, 2
+    _ = writeUFull(unit_list, 64, 1, 0, 1, 1, 100, 99, 0, 0, 0);
+    _ = writeUFull(unit_list, 65, 11, 0, 1, 2, 80, 99, 0, 0, 0);
+    _ = writeUFull(unit_list, 66, 5, 0, 5, 5, 90, 99, 0, 0, 0);
+    var seen_mod = [_]bool{ false, false, false };
+    var probe: u32 = 1;
+    while (!(seen_mod[0] and seen_mod[1] and seen_mod[2])) : (probe +%= 17) {
+        rt.bus_write32(types.addr.rng_seed, probe);
+        const mod3 = math.nextRngNative() % 3;
+        if (seen_mod[mod3]) continue;
+        seen_mod[mod3] = true;
+
+        rt.bus_write32(types.addr.rng_seed, probe);
+        const nat_u = ai.selectRandomMeteorTargetUnitNative(1);
+        const nat_rng = rt.bus_read32(types.addr.rng_seed);
+
+        rt.bus_write32(types.addr.rng_seed, probe);
+        const int_u: u8 = @truncate(runInterp(0x08063358, .{ 1, 0, 0, 0 }));
+        const int_rng = rt.bus_read32(types.addr.rng_seed);
+
+        try std.testing.expectEqual(int_u, nat_u);
+        try std.testing.expectEqual(int_rng, nat_rng);
+    }
+
+    // 8. findReachableTransportToLoadActiveUnit (0x08066664, r1 = out_tile_ptr!)
+    clearMap(ws, reach_buf);
+    for (0..64) |idx| rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    const inf_loader = writeUFull(unit_list, 0, 1, 0, 0, 0, 100, 99, 0, 0, 0x18); // role bits = 0x18 (Lander eligible)
+    rt.bus_write32(types.addr.active_unit_ptr, inf_loader);
+    rt.bus_write8(reach_buf +% 0 * 8 + 1, 2); // (1,0) reachable
+    rt.bus_write8(reach_buf +% 0 * 8 + 2, 3); // (2,0) reachable
+    rt.bus_write8(reach_buf +% 0 * 8 + 3, 4); // (3,0) reachable
+
+    const seedTransports = struct {
+        fn s(base: u32, mode: u8) void {
+            // slot 1: APC(7) at (1,0): mode 0 = empty/unused; mode 1 = already c9=0x40
+            const apc_c9: u8 = if (mode == 0) 0x00 else 0x40;
+            const apc_c7: u8 = if (mode == 2) 5 else 0;
+            _ = writeUFull(base, 1, 7, 0, 1, 0, 100, 99, apc_c7, 0, apc_c9);
+            // slot 2: Lander(0x17) at (2,0) (plains or shoal)
+            _ = writeUFull(base, 2, 0x17, 0, 2, 0, 100, 99, 0, if (mode == 2) @as(u8, 6) else 0, 0x05);
+            // slot 3: T-Copter(0x14) at (3,0)
+            _ = writeUFull(base, 3, 0x14, 0, 3, 0, 100, 99, 0, 0, 0x02);
+        }
+    }.s;
+
+    // Make (2,0) Shoal (0x10) so Lander is terrain-valid there
+    const row0 = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, 0));
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row0) +% 2), 0x10);
+
+    for ([_]u8{ 0, 1, 2 }) |mode| {
+        seedTransports(unit_list, mode);
+        rt.bus_write32(out_tile, 0xDEAD_BEEF);
+        ai.findReachableTransportToLoadActiveUnitNative(out_tile);
+        const nat_t = rt.bus_read32(out_tile);
+        const nat_c9_1 = rt.bus_read8(unit_list +% 1 * 12 + 9);
+        const nat_c9_2 = rt.bus_read8(unit_list +% 2 * 12 + 9);
+        const nat_c9_3 = rt.bus_read8(unit_list +% 3 * 12 + 9);
+
+        seedTransports(unit_list, mode);
+        rt.bus_write32(out_tile, 0xDEAD_BEEF);
+        _ = runInterp(0x08066664, .{ 0, out_tile, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read32(out_tile), nat_t);
+        try std.testing.expectEqual(rt.bus_read8(unit_list +% 1 * 12 + 9), nat_c9_1);
+        try std.testing.expectEqual(rt.bus_read8(unit_list +% 2 * 12 + 9), nat_c9_2);
+        try std.testing.expectEqual(rt.bus_read8(unit_list +% 3 * 12 + 9), nat_c9_3);
+    }
+
+    // 9. finishAiUnitActionSubstate (0x08066D4C)
+    rt.bus_write16(types.addr.ai_state_51b0, 9);
+    rt.bus_write16(types.addr.ai_action_substate_5010, 7);
+    ai.finishAiUnitActionSubstateNative();
+    const nat_51b0 = rt.bus_read16(types.addr.ai_state_51b0);
+    const nat_5010 = rt.bus_read16(types.addr.ai_action_substate_5010);
+
+    rt.bus_write16(types.addr.ai_state_51b0, 9);
+    rt.bus_write16(types.addr.ai_action_substate_5010, 7);
+    _ = runInterp(0x08066D4C, .{ 0, 0, 0, 0 });
+    try std.testing.expectEqual(rt.bus_read16(types.addr.ai_state_51b0), nat_51b0);
+    try std.testing.expectEqual(rt.bus_read16(types.addr.ai_action_substate_5010), nat_5010);
+}

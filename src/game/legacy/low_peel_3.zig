@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const ai = @import("../ai.zig");
 const campaign = @import("../campaign.zig");
 const co = @import("../co.zig");
 const dispatch = @import("../dispatch.zig");
@@ -8218,7 +8219,7 @@ pub fn func_0801C9DC() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x0801CA10);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_12.func_08063358, 0x0801C9E9)) return;
+            if (!abi.call(ai.selectRandomMeteorTargetUnit, 0x0801C9E9)) return;
             continue :blk 1;
         },
         1 => {

@@ -3030,7 +3030,7 @@ pub fn func_08065B30() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_18.func_08060A90, 0x08065B63)) return;
+            if (!abi.call(ai.collectReachableHighDamageTargets, 0x08065B63)) return;
             continue :blk 4;
         },
         4 => {
@@ -3323,7 +3323,7 @@ pub fn func_080665B8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 29);
             rt.r[6] = rt.r[13] +% 0x4;
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_17.func_08066664, 0x080665E1)) return;
+            if (!abi.call(ai.findReachableTransportToLoadActiveUnit, 0x080665E1)) return;
             continue :blk 2;
         },
         2 => {
@@ -3610,7 +3610,7 @@ pub fn func_080667A4() callconv(.c) void {
         9 => {
             abi.fetches(4);
             rt.r[14] = 0x08066815;
-            rt.g_ret = 0; low_peel_2.func_08066D4C();
+            rt.g_ret = 0; ai.finishAiUnitActionSubstate();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x08066815)) return;
             continue :blk 1;

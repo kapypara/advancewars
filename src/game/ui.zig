@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
+const ai = @import("ai.zig");
 const battle = @import("battle.zig");
 const bios = @import("bios.zig");
 const campaign = @import("campaign.zig");
@@ -2595,7 +2596,7 @@ pub fn func_0805A5B4() callconv(.c) void {
 /// Trigger UI action `0x08061DA0` (`0x08064900`).
 pub fn func_08064900() callconv(.c) void {
     if (!abi.enter(0x08064900)) return;
-    callVoidForward(low_peel_5.func_08061DA0, 0x08064907);
+    callVoidForward(ai.clearAiUnitAssignedFlags, 0x08064907);
 }
 
 /// Trigger UI action `0x08066040` (`0x08064C88`).

@@ -2718,9 +2718,12 @@ pub fn collectReachableFriendlyRepairOrCarrierTiles() callconv(.c) void {
     abi.retLr();
 }
 
-/// Scan strategic route entries for `group_idx` to find the first unallied terrain-`0x08` tile,
-/// writing `(x, y)` to `(out_x_ptr, out_y_ptr)` and returning `1` on match (`0x080625FC`).
-pub fn findUnalliedTerrain8InStrategicRouteNative(group_idx: u32, out_x_ptr: u32, out_y_ptr: u32) u8 {
+const RouteTileCoords = struct {
+    x: u8,
+    y: u8,
+};
+
+fn findUnalliedTerrain8InRouteCoords(group_idx: u32) ?RouteTileCoords {
     const army_id: u32 = mem.readU16(types.addr.active_cursor_state);
     const base = types.addr.ai_strategic_route_table +% army_id *% 0xC00 +% group_idx *% 0x3E0 +% 0x60;
     const ws = mem.cameraStateAddr();
@@ -2729,15 +2732,24 @@ pub fn findUnalliedTerrain8InStrategicRouteNative(group_idx: u32, out_x_ptr: u32
     var i: u32 = 0;
     while (i < 32) : (i += 1) {
         const ex = mem.readU8(base +% (i << 3));
-        if (ex == 0xFF) return 0;
+        if (ex == 0xFF) return null;
         const ey = mem.readU8(base +% (i << 3) +% 1);
         const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ey))) +% ex;
         const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
         if ((tile_byte & 0x1F) == 0x08 and !unit.isUnitAlliedWithTileOwnerNative(selected_idx, tile_byte)) {
-            mem.writeU32(out_x_ptr, ex);
-            mem.writeU32(out_y_ptr, ey);
-            return 1;
+            return .{ .x = ex, .y = ey };
         }
+    }
+    return null;
+}
+
+/// Scan strategic route entries for `group_idx` to find the first unallied terrain-`0x08` tile,
+/// writing `(x, y)` to `(out_x_ptr, out_y_ptr)` and returning `1` on match (`0x080625FC`).
+pub fn findUnalliedTerrain8InStrategicRouteNative(group_idx: u32, out_x_ptr: u32, out_y_ptr: u32) u8 {
+    if (findUnalliedTerrain8InRouteCoords(group_idx)) |coords| {
+        mem.writeU32(out_x_ptr, coords.x);
+        mem.writeU32(out_y_ptr, coords.y);
+        return 1;
     }
     return 0;
 }
@@ -3536,6 +3548,306 @@ pub fn queueAiPhaseApcSupply() callconv(.c) void {
     abi.retLr();
 }
 
+fn calcCoScaledWeaponDamage(table_base: u32, atk_type: u8, def_type: u8, active_army: u32) i32 {
+    const base = mem.readU8(table_base +% (@as(u32, atk_type) -% 1) *% 24 +% (@as(u32, def_type) -% 1));
+    if (base == 0) return 0;
+
+    const entity_ptr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    const co_id = mem.readU8(entity_ptr +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+    const pwr: u32 = mem.readU8(entity_ptr +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")));
+    const co_off = types.CoPower.coOffset(co_id, co_enabled);
+
+    const mod_ptr = mem.readU32(types.addr.co_data_table +% co_off +% types.CoPower.unit_mod_table_off +% (pwr << 7) +% (@as(u32, atk_type) << 2));
+    const unit_atk: i32 = @intCast(mem.readU8(mod_ptr +% types.CoPower.mod_attack_pct_off));
+    const d1 = math.divSigned32(@as(i32, base) *% unit_atk, 100);
+    const global_atk: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off +% (pwr << 7) +% types.CoPower.global_attack_off));
+    return math.divSigned32(d1 *% global_atk, 100);
+}
+
+/// Collect visible, strictly reachable (`reach > 0`) enemy units whose CO-scaled best weapon damage
+/// exceeds `0x1387 / funds_tier_scale` into `out_ptr_in`, terminated by `0xFFFF` at `+2` (`0x08060A90`).
+pub fn collectReachableHighDamageTargetsNative(out_ptr_in: u32) void {
+    const active_army: u32 = (@as(u32, mem.readU8(types.addr.selected_unit_idx)) >> 6) +% 1;
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const atk_type = mem.readU8(active_unit);
+    const funds_tier = getAiFundsTierNative(mem.readU8(active_unit +% 6) >> 7);
+    const mult: u32 = mem.readU8(types.addr.ai_funds_tier_dmg_scale_table +% funds_tier);
+
+    const cur_army: u16 = mem.readU16(types.addr.active_cursor_state);
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), cur_army) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @as(u32, types.unit_record_stride);
+
+    var out_ptr = out_ptr_in;
+    for (0..4) |slot| {
+        if (((enemy_mask >> @intCast(slot)) & 1) == 0) continue;
+        const start_idx: u32 = @as(u32, @intCast(slot)) << 6;
+        for (start_idx..start_idx + 64) |uidx| {
+            const u_idx: u32 = @intCast(uidx);
+            const u_ptr = unit_list +% u_idx *% stride;
+            const def_type = mem.readU8(u_ptr);
+            if (def_type == 0) continue;
+
+            const ux = mem.readU8(u_ptr +% 2);
+            const uy = mem.readU8(u_ptr +% 3);
+            const reach: i8 = mem.readI8(mem.readU32(types.addr.reachability_rows +% @as(u32, uy) *% 4) +% ux);
+            if (reach <= 0) continue;
+
+            if (def_type == 0x18 and map.isSubmergedUnitVisibleNative(@truncate(u_idx)) == 0) continue;
+            if (map.isTileVisibleInFogNative(@truncate(cur_army), ux, uy) == 0) continue;
+
+            const p_dmg = calcCoScaledWeaponDamage(types.addr.primary_damage_table, atk_type, def_type, active_army);
+            const s_dmg = calcCoScaledWeaponDamage(types.addr.secondary_damage_table, atk_type, def_type, active_army);
+            const best_i32 = @max(p_dmg, s_dmg);
+            const best_dmg: u32 = @as(u16, @truncate(@as(u32, @bitCast(best_i32))));
+            if (((mult *% best_dmg) & 0xFFFF) > 0x1387) {
+                mem.writeU8(out_ptr, ux);
+                mem.writeU8(out_ptr +% 1, uy);
+                mem.writeU16(out_ptr +% 2, @bitCast(@as(i16, reach)));
+                out_ptr +%= 4;
+            }
+        }
+    }
+    mem.writeU16(out_ptr +% 2, 0xFFFF);
+}
+
+/// Collect reachable high-damage enemy targets into `r0` (`0x08060A90`).
+pub fn collectReachableHighDamageTargets() callconv(.c) void {
+    if (!abi.enter(0x08060A90)) return;
+    if (comptime hal.config.is_native) {
+        collectReachableHighDamageTargetsNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(19);
+    collectReachableHighDamageTargetsNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Zero all 64 bytes of `addr.ai_unit_assigned_flags` (`0x08061DA0`).
+pub fn clearAiUnitAssignedFlagsNative() void {
+    for (0..64) |i| {
+        mem.writeU8(types.addr.ai_unit_assigned_flags +% @as(u32, @intCast(i)), 0);
+    }
+}
+
+/// Clear per-unit AI assigned flags (`0x08061DA0`).
+pub fn clearAiUnitAssignedFlags() callconv(.c) void {
+    if (!abi.enter(0x08061DA0)) return;
+    if (comptime hal.config.is_native) {
+        clearAiUnitAssignedFlagsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    clearAiUnitAssignedFlagsNative();
+    abi.retLr();
+}
+
+/// Write `(x, y)` (`u16` pair) to `out_tile_ptr` if an unallied terrain-`0x08` exists
+/// in the strategic route for the active transport domain category (`0x08062ECC`).
+pub fn pickTileIfUnalliedTerrain8InRouteNative(x: u32, y: u32, out_tile_ptr: u32) void {
+    const cat = getAiTransportMoveDomainCategoryNative();
+    if (findUnalliedTerrain8InRouteCoords(cat) != null) {
+        mem.writeU16(out_tile_ptr, @truncate(x));
+        mem.writeU16(out_tile_ptr +% 2, @truncate(y));
+    }
+}
+
+/// Select `(r0, r1)` into `r2` when an unallied terrain-8 route target exists (`0x08062ECC`).
+pub fn pickTileIfUnalliedTerrain8InRoute() callconv(.c) void {
+    if (!abi.enter(0x08062ECC)) return;
+    if (comptime hal.config.is_native) {
+        pickTileIfUnalliedTerrain8InRouteNative(rt.r[0], rt.r[1], rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    pickTileIfUnalliedTerrain8InRouteNative(rt.r[0], rt.r[1], rt.r[2]);
+    abi.retLr();
+}
+
+/// If `addr.ai_co_power_counter > 15`, reset it to `1` and return `1`; else return `0` (`0x080632AC`).
+pub fn consumeAiCoPowerDelayFlagNative() u8 {
+    if (mem.readU32(types.addr.ai_co_power_counter) > 15) {
+        mem.writeU32(types.addr.ai_co_power_counter, 1);
+        return 1;
+    }
+    return 0;
+}
+
+/// Consume AI CO Power delay counter (`0x080632AC`).
+pub fn consumeAiCoPowerDelayFlag() callconv(.c) void {
+    if (!abi.enter(0x080632AC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = consumeAiCoPowerDelayFlagNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    abi.setRegNz(&rt.r[0], consumeAiCoPowerDelayFlagNative());
+    abi.retLr();
+}
+
+/// Return `1` when `ai_co_power_counter <= 1` and any active-army unit slot `1..63` has `HP <= 90` (`0x080632C4`).
+pub fn shouldAiUseHealCoPowerNative() u8 {
+    if (mem.readU32(types.addr.ai_co_power_counter) > 1) return 0;
+
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @as(u32, types.unit_record_stride);
+
+    var count: u32 = 0;
+    for (base_idx + 1..base_idx + 64) |idx| {
+        const u_ptr = unit_list +% @as(u32, @intCast(idx)) *% stride;
+        if (mem.readU8(u_ptr) == 0) continue;
+        if ((mem.readU8(u_ptr +% 4) & 0x7F) <= 0x5A) {
+            count += 1;
+        }
+    }
+    return if (count != 0) 1 else 0;
+}
+
+/// Check whether AI should trigger healing CO Power (`0x080632C4`).
+pub fn shouldAiUseHealCoPower() callconv(.c) void {
+    if (!abi.enter(0x080632C4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = shouldAiUseHealCoPowerNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.setRegNz(&rt.r[0], shouldAiUseHealCoPowerNative());
+    abi.retLr();
+}
+
+/// Return `1` when `ai_co_power_counter <= 1` and weather is clear or already matching weather mode 2..3 (`0x08063324`).
+pub fn shouldAiUseWeatherCoPowerNative() u8 {
+    if (mem.readU32(types.addr.ai_co_power_counter) > 1) return 0;
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_off) != 1) return 1;
+    const mode = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_mode_off);
+    return if ((mode -% 2) <= 1) 1 else 0;
+}
+
+/// Check whether AI should trigger weather CO Power (`0x08063324`).
+pub fn shouldAiUseWeatherCoPower() callconv(.c) void {
+    if (!abi.enter(0x08063324)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = shouldAiUseWeatherCoPowerNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    abi.setRegNz(&rt.r[0], shouldAiUseWeatherCoPowerNative());
+    abi.retLr();
+}
+
+/// Randomly select one of the three Meteor Strike targeting heuristics (`% 3`) for `army_id` (`0x08063358`).
+pub fn selectRandomMeteorTargetUnitNative(army_id: u16) u8 {
+    const r = math.nextRngNative() % 3;
+    return @truncate(switch (r) {
+        0 => findBestMeteorTargetByValueNative(army_id),
+        1 => findBestMeteorTargetByHpNative(army_id),
+        else => findBestMeteorTargetByWeightedValueNative(army_id),
+    });
+}
+
+/// Randomly select Meteor target unit index for `r0` (`u16`) (`0x08063358`).
+pub fn selectRandomMeteorTargetUnit() callconv(.c) void {
+    if (!abi.enter(0x08063358)) return;
+    const army_id: u16 = @truncate(rt.r[0]);
+    if (comptime hal.config.is_native) {
+        rt.r[0] = selectRandomMeteorTargetUnitNative(army_id);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.setRegNz(&rt.r[0], selectRandomMeteorTargetUnitNative(army_id));
+    abi.retLr();
+}
+
+/// Scan active-army units (`0..63`) for an eligible reachable transport for `active_unit`,
+/// writing its `(x, y)` `u16` pair into `out_tile_ptr` or updating transport priority bits (`0x08066664`).
+pub fn findReachableTransportToLoadActiveUnitNative(out_tile_ptr: u32) void {
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @as(u32, types.unit_record_stride);
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const active_type = mem.readU8(active_unit);
+    const ws = mem.cameraStateAddr();
+
+    for (base_idx..base_idx + 64) |idx| {
+        const u_ptr = unit_list +% @as(u32, @intCast(idx)) *% stride;
+        const u_type = mem.readU8(u_ptr);
+        if (u_type == 0) continue;
+        if ((mem.readU8(u_ptr +% 1) & 8) != 0) continue;
+
+        const ux = mem.readU8(u_ptr +% 2);
+        const uy = mem.readU8(u_ptr +% 3);
+        const reach: i8 = mem.readI8(mem.readU32(types.addr.reachability_rows +% @as(u32, uy) *% 4) +% ux);
+        if (reach < 0) continue;
+
+        const transport_tbl = mem.readU32(types.UnitStats.entryAddr(u_type) +% types.UnitStats.transport_table_ptr_off);
+        if (mem.readU8(transport_tbl +% 1 +% active_type) == 0) continue;
+
+        const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, uy))) +% ux;
+        const terrain_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
+        if (mem.readU8(transport_tbl +% 0x1A +% terrain_id) == 0) continue;
+
+        if (u_type == 0x07 or u_type == 0x14) {
+            const c9 = mem.readU8(u_ptr +% 9);
+            if ((c9 & 0xC0) == 0 and mem.readU8(u_ptr +% 7) == 0) {
+                mem.writeU16(out_tile_ptr, ux);
+                mem.writeU16(out_tile_ptr +% 2, uy);
+                return;
+            }
+            mem.writeU8(u_ptr +% 9, (c9 & 0x3F) | 0x40);
+        } else if (u_type == 0x17) {
+            if ((mem.readU8(active_unit +% 9) & 0x38) != 0x18) continue;
+            const c9 = mem.readU8(u_ptr +% 9);
+            if ((c9 & 0xC0) != 0x80 and mem.readU8(u_ptr +% 8) == 0) {
+                mem.writeU16(out_tile_ptr, ux);
+                mem.writeU16(out_tile_ptr +% 2, uy);
+                return;
+            }
+            mem.writeU8(u_ptr +% 9, (c9 & 0x3F) | 0x80);
+        }
+    }
+}
+
+/// Find a reachable transport to load active unit, writing target tile to `r1` (`0x08066664`).
+pub fn findReachableTransportToLoadActiveUnit() callconv(.c) void {
+    if (!abi.enter(0x08066664)) return;
+    if (comptime hal.config.is_native) {
+        findReachableTransportToLoadActiveUnitNative(rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    findReachableTransportToLoadActiveUnitNative(rt.r[1]);
+    abi.retLr();
+}
+
+/// Finish the current AI unit action substate (`ai_state_51b0 = 2`, `ai_action_substate_5010 = 0`) (`0x08066D4C`).
+pub fn finishAiUnitActionSubstateNative() void {
+    mem.writeU16(types.addr.ai_state_51b0, 2);
+    mem.writeU16(types.addr.ai_action_substate_5010, 0);
+}
+
+/// Finish AI unit action substate (`0x08066D4C`).
+pub fn finishAiUnitActionSubstate() callconv(.c) void {
+    if (!abi.enter(0x08066D4C)) return;
+    if (comptime hal.config.is_native) {
+        finishAiUnitActionSubstateNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    finishAiUnitActionSubstateNative();
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -3626,4 +3938,13 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(queueAiPhaseTransportUnloadNative) == fn () void);
     try std.testing.expect(@TypeOf(queueAiPhaseLandersNative) == fn () void);
     try std.testing.expect(@TypeOf(queueAiPhaseApcSupplyNative) == fn () void);
+    try std.testing.expect(@TypeOf(collectReachableHighDamageTargetsNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(clearAiUnitAssignedFlagsNative) == fn () void);
+    try std.testing.expect(@TypeOf(pickTileIfUnalliedTerrain8InRouteNative) == fn (u32, u32, u32) void);
+    try std.testing.expect(@TypeOf(consumeAiCoPowerDelayFlagNative) == fn () u8);
+    try std.testing.expect(@TypeOf(shouldAiUseHealCoPowerNative) == fn () u8);
+    try std.testing.expect(@TypeOf(shouldAiUseWeatherCoPowerNative) == fn () u8);
+    try std.testing.expect(@TypeOf(selectRandomMeteorTargetUnitNative) == fn (u16) u8);
+    try std.testing.expect(@TypeOf(findReachableTransportToLoadActiveUnitNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(finishAiUnitActionSubstateNative) == fn () void);
 }

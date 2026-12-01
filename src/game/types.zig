@@ -88,6 +88,7 @@ pub const addr = struct {
     pub const ai_strategic_route_table: u32 = 0x0202_383C;
     pub const ai_build_cursor_5004: u32 = 0x0300_5004;
     pub const ai_flags_5008: u32 = 0x0300_5008;
+    pub const ai_action_substate_5010: u32 = 0x0300_5010;
     pub const ai_sub_target_count_5014: u32 = 0x0300_5014;
     pub const ai_unit_queue_buf: u32 = 0x0300_5020;
     pub const ai_ratio_table: u32 = 0x0300_5070;
@@ -99,6 +100,7 @@ pub const addr = struct {
     pub const ai_prod_denom_5104: u32 = 0x0300_5104;
     pub const ai_tie_buf_5110: u32 = 0x0300_5110;
     pub const ai_unit_assigned_flags: u32 = 0x0300_5160;
+    pub const ai_co_power_counter: u32 = 0x0300_51A0;
     pub const ai_phase_handler_ptr: u32 = 0x0300_51A8;
     pub const ai_queue_sort_order: u32 = 0x0300_51AC;
     pub const ai_state_51b0: u32 = 0x0300_51B0;
@@ -113,6 +115,7 @@ pub const addr = struct {
     pub const army_enemy_bit_table: u32 = 0x0808_1839;
     pub const controller_fog_mask_table: u32 = 0x0808_0D42;
     pub const ai_trade_cost_weights_table: u32 = 0x0811_A8E8;
+    pub const ai_funds_tier_dmg_scale_table: u32 = 0x0811_A900;
     pub const ai_funds_tier_thresholds: u32 = 0x0811_A906;
     pub const adv_campaign_par_days_table: u32 = 0x082E_A3D0;
     pub const ai_profile_ptr: u32 = 0x083B_7CE4;
@@ -687,4 +690,7 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x0300_50E0), addr.ai_unit_queue_cursor);
     try std.testing.expectEqual(@as(u32, 0x0300_51A8), addr.ai_phase_handler_ptr);
     try std.testing.expectEqual(@as(u32, 0x0300_51AC), addr.ai_queue_sort_order);
+    try std.testing.expectEqual(@as(u32, 0x0300_5010), addr.ai_action_substate_5010);
+    try std.testing.expectEqual(@as(u32, 0x0300_51A0), addr.ai_co_power_counter);
+    try std.testing.expectEqual(@as(u32, 0x0811_A900), addr.ai_funds_tier_dmg_scale_table);
 }
