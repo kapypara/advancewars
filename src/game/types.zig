@@ -68,12 +68,17 @@ pub const addr = struct {
     pub const cursor_tile_y: u32 = 0x0300_36A6;
     pub const active_cursor_state: u32 = 0x0300_36AC;
     pub const menu_guard: u32 = 0x0300_4280;
+    pub const selected_unit_idx: u32 = 0x0300_41F8;
+    pub const unload_dir_idx: u32 = 0x0300_4200;
     pub const battle_ui_state: u32 = 0x0300_4310;
     pub const army_alive_table: u32 = 0x0300_4348;
     pub const battle_lock_a: u32 = 0x0300_43C8;
     pub const fog_layer_primary_idx: u32 = 0x0300_43CC;
+    pub const move_fuel_cost: u32 = 0x0300_43D0;
     pub const day_counter: u32 = 0x0300_4420;
+    pub const active_army_owner_mask: u32 = 0x0300_4424;
     pub const fog_layer_secondary_idx: u32 = 0x0300_4428;
+    pub const unload_dir_delta_table: u32 = 0x0828_9EA0;
     pub const battle_lock_b: u32 = 0x0300_4470;
     pub const battle_turn_counter: u32 = 0x0300_4474;
     pub const saved_cursor_tile: u32 = 0x0300_4444;
@@ -200,7 +205,9 @@ pub const CoPower = struct {
     pub const daily_income_bonus_off: u32 = 0x28;
     pub const luck_bonus_off: u32 = 0x2A;
     pub const bad_luck_off: u32 = 0x2B;
+    pub const deploy_cost_scale_pct_off: u32 = 0x2C;
     pub const cost_scale_pct_off: u32 = 0x2D;
+    pub const heal_bonus_off: u32 = 0x2E;
     pub const global_attack_off: u32 = 0x2F;
     pub const global_defense_off: u32 = 0x30;
     pub const capture_speed_shift_off: u32 = 0x31;
@@ -234,6 +241,7 @@ pub const UnitStats = struct {
     pub const repair_cost_1hp_off: u32 = 0x18;
     pub const ammo_cost_off: u32 = 0x1A;
     pub const transport_table_ptr_off: u32 = 0x20;
+    pub const terrain_move_cost_off: u32 = 0x4C;
     pub const move_type_off: u32 = 0x60;
 
     pub inline fn entryAddr(unit_type: u8) u32 {
@@ -269,11 +277,13 @@ pub inline fn isFogHidingTerrain(terrain_id: u8) bool {
 /// Battle UI / global match settings struct offsets at `addr.battle_ui_state` (`0x0300_4310`).
 pub const BattleUiState = struct {
     pub const fixed_luck_off: u32 = 0x06;
+    pub const co_powers_enabled_off: u32 = 0x07;
     pub const co_enabled_off: u32 = 0x08;
     pub const transport_enabled_off: u32 = 0x0D;
     pub const fog_enabled_off: u32 = 0x0D;
     pub const funds_per_property_off: u32 = 0x28;
     pub const weather_off: u32 = 0x2C;
+    pub const skip_fuel_off: u32 = 0x32;
 };
 
 /// Pathfinding step direction opcodes terminated by `end = 4`.
@@ -398,6 +408,10 @@ pub const UnitEntity = extern struct {
     hq_x: u8,
     hq_y: u8,
     _pad2b: [0x3D]u8,
+
+    pub const prod_flags_base_off: u32 = 0x4F;
+    pub const co_power_used_off: u32 = 0x24;
+    pub const defeated_flag_off: u32 = 0x14;
 };
 
 /// Map unit entry addressed by `addr.unit_list_ptr` (`0x0828_2CB8`, stride 12 bytes) and `BattleSideCtx.unit_ptr`.

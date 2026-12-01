@@ -26666,7 +26666,7 @@ pub fn func_080649B0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[7] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[14] = 0x08064A27;
-            rt.g_ret = 0; low_peel_7.func_08025B68();
+            rt.g_ret = 0; map.canActiveUnitCaptureTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x08064A27)) return;
             continue :blk 38;

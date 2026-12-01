@@ -456,7 +456,7 @@ pub fn func_0804C3CC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], rt.r[0], true);
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[4] = rt.sext8(abi.read8(rt.r[0] +% rt.r[4]));
-            if (!abi.call(low_peel_4.func_08025540, 0x0804C443)) return;
+            if (!abi.call(unit.findFirstHumanArmy, 0x0804C443)) return;
             continue :blk 8;
         },
         5 => {
@@ -535,7 +535,7 @@ pub fn func_0804C3CC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], rt.r[0], true);
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[4] = rt.sext8(abi.read8(rt.r[0] +% rt.r[4]));
-            if (!abi.call(low_peel_4.func_08025540, 0x0804C50B)) return;
+            if (!abi.call(unit.findFirstHumanArmy, 0x0804C50B)) return;
             continue :blk 15;
         },
         11 => {

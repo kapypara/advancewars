@@ -908,10 +908,8 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
     resetWram();
 
     const ws = seedMapDimensions(10, 10);
-    const unit_list = ws +% 0x4800; // EWRAM backing unit list
-    rt.bus_write32(types.addr.unit_list_ptr, unit_list);
-    const entity_tbl = ws +% 0x5200; // 4 armies * 0x68
-    rt.bus_write32(types.addr.entity_table_ptr, entity_tbl);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
 
     const atk_ctx = types.addr.battle_ctx_attacker;
     const def_ctx = types.addr.battle_ctx_defender;
@@ -1266,10 +1264,8 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
     resetWram();
 
     const ws = seedMapDimensions(8, 6);
-    const unit_list = ws +% 0x4800;
-    rt.bus_write32(types.addr.unit_list_ptr, unit_list);
-    const entity_tbl = ws +% 0x5200; // 5 slots * 0x68
-    rt.bus_write32(types.addr.entity_table_ptr, entity_tbl);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
 
     const writeUnit = struct {
         fn w(base: u32, idx: u32, utype: u8, hp: u8, ammo: u8, fuel: u8, upper_flags: u16) u32 {
@@ -1623,10 +1619,8 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
     resetWram();
 
     const ws = seedMapDimensions(10, 10);
-    const unit_list = ws +% 0x4800; // EWRAM backing unit list
-    rt.bus_write32(types.addr.unit_list_ptr, unit_list);
-    const entity_tbl = ws +% 0x5200; // 5 slots (0..4) * 0x68
-    rt.bus_write32(types.addr.entity_table_ptr, entity_tbl);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
 
     const entityPtr = struct {
         fn p(tbl: u32, slot: u16) u32 {
@@ -1944,5 +1938,376 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
             try std.testing.expectEqualSlices(u8, int_fog[0..100], nat_fog[0..100]);
             try std.testing.expectEqualSlices(u8, int_fog[0x508 .. 0x508 + 100], nat_fog[0x508 .. 0x508 + 100]);
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 9F — Unit Action Execution & CO Powers
+// ---------------------------------------------------------------------------
+
+test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, unload & join" {
+    resetWram();
+
+    const ws = seedMapDimensions(10, 10);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
+
+    const setTile = struct {
+        fn s(map_ws: u32, x: u16, y: u16, ov: u8, u_occ: u8, occ: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), u_occ);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), occ);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), ov);
+        }
+    }.s;
+
+    const entityPtr = struct {
+        fn e(tbl: u32, slot: u32) u32 {
+            return tbl +% slot *% @as(u32, types.entity_stride);
+        }
+    }.e;
+
+    const writeFullUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, status: u8, x: u8, y: u8, hp: u8, ammo: u8, state_f: u8, fuel: u8, cargo0: u8, cargo1: u8) u32 {
+            const p: u32 = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, status);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            const word: u16 = (@as(u16, hp & 0x7F)) | ((@as(u16, ammo & 0x0F)) << 7) | ((@as(u16, state_f) & 0xF8) << 8);
+            rt.bus_write16(p +% 4, word);
+            rt.bus_write8(p +% 5, state_f);
+            rt.bus_write8(p +% 6, fuel);
+            rt.bus_write8(p +% 7, cargo0);
+            rt.bus_write8(p +% 8, cargo1);
+            return p;
+        }
+    }.w;
+
+    const seedEntity9F = struct {
+        fn s(tbl: u32, slot: u32, ctrl: u8, co_id: u8, active: u8, meter: i32, used: u8, c25: u8, team_id: u8, ally_mask: u8, team_bit: u8) u32 {
+            const ea = tbl +% slot *% @as(u32, types.entity_stride);
+            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), 12_345);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "controller_type")), ctrl);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "co_id")), co_id);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")), active);
+            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "funds")), @bitCast(meter));
+            rt.bus_write8(ea +% types.UnitEntity.co_power_used_off, used);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "counter25")), c25);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), team_id);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "ally_mask")), ally_mask);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), team_bit);
+            rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")), 1);
+            return ea;
+        }
+    }.s;
+
+    // 1. addCoPowerMeter (0x0801BF68) & tryActivateCoPower (0x0801C0A4)
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+    for ([_]u8{ 0, 1 }) |pwr_on| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_powers_enabled_off, pwr_on);
+        for ([_]u8{ 0, 1 }) |active| {
+            for ([_]i32{ -10, 0, 45_000, 100_000 }) |init_m| {
+                const ea = seedEntity9F(entity_tbl, 1, 1, 0, active, init_m, 0, 2, 0, 1, 1);
+                co.addCoPowerMeterNative(1, 25_000);
+                const nm: i32 = @bitCast(rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "funds"))));
+
+                _ = seedEntity9F(entity_tbl, 1, 1, 0, active, init_m, 0, 2, 0, 1, 1);
+                _ = runInterp(0x0801BF68, .{ 1, 25_000, 0, 0 });
+                const im: i32 = @bitCast(rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "funds"))));
+                try std.testing.expectEqual(im, nm);
+            }
+        }
+    }
+
+    for ([_]u8{ 0, 1 }) |used| {
+        for ([_]i32{ 0, 49_999, 50_000, 120_000 }) |meter| {
+            const ea = seedEntity9F(entity_tbl, 1, 1, 0, 0, meter, used, 0, 0, 1, 1);
+            const nret = co.tryActivateCoPowerNative(1);
+            const nused = rt.bus_read8(ea +% types.UnitEntity.co_power_used_off);
+
+            _ = seedEntity9F(entity_tbl, 1, 1, 0, 0, meter, used, 0, 0, 1, 1);
+            const iret: u8 = @truncate(runInterp(0x0801C0A4, .{ 1, 0, 0, 0 }));
+            const iused = rt.bus_read8(ea +% types.UnitEntity.co_power_used_off);
+            try std.testing.expectEqual(iret, nret);
+            try std.testing.expectEqual(iused, nused);
+        }
+    }
+
+    // 2. applyCoPowerHealUnit (0x0801C264) across Andy (co_id=0) & Nell (co_id=11) with CoPower off/on
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    for ([_]u8{ 0, 1 }) |co_en| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_en);
+        for ([_]u8{ 0, 1 }) |active| {
+            const ea = seedEntity9F(entity_tbl, 1, 1, 0, active, 0, 0, 0, 0, 1, 1);
+            const uh = writeFullUnit(unit_list, 1, 3, 0, 2, 2, 43, 4, 0, 20, 0, 0);
+            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), 500);
+            co.applyCoPowerHealUnitNative(uh);
+            const n_hp = rt.bus_read16(uh +% 4);
+            const n_gold = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+
+            _ = seedEntity9F(entity_tbl, 1, 1, 0, active, 0, 0, 0, 0, 1, 1);
+            _ = writeFullUnit(unit_list, 1, 3, 0, 2, 2, 43, 4, 0, 20, 0, 0);
+            rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), 500);
+            _ = runInterp(0x0801C264, .{ uh, 0, 0, 0 });
+            const i_hp = rt.bus_read16(uh +% 4);
+            const i_gold = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+            try std.testing.expectEqual(i_hp, n_hp);
+            try std.testing.expectEqual(i_gold, n_gold);
+            try std.testing.expectEqual(@as(u32, 500), n_gold);
+        }
+    }
+
+    // 3. findFirstHumanArmy (0x08025540), reviveAlliedDefeatedArmies (0x08025564), clearArmyProductionFlags (0x080255C4)
+    const ctrl_cases = [_][4]u8{
+        .{ 2, 2, 2, 0 },
+        .{ 2, 1, 2, 0 },
+        .{ 1, 2, 1, 0 },
+        .{ 0, 0, 2, 1 },
+    };
+    for (ctrl_cases) |cc| {
+        for (0..4) |idx| {
+            _ = seedEntity9F(entity_tbl, @intCast(idx + 1), cc[idx], 0, 0, 0, 0, 0, 0, 1, 1);
+        }
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08025540, .{ 0, 0, 0, 0 }))),
+            unit.findFirstHumanArmyNative(),
+        );
+    }
+
+    // reviveAlliedDefeatedArmies: Army 1 alive (team 0), Army 3 defeated (team 0), Army 2 dead (team 1), Army 4 defeated (team 1)
+    const setupRevive = struct {
+        fn s(tbl: u32) void {
+            const configs = [_]struct { slot: u32, ctrl: u8, team: u8, ally: u8, tbit: u8, hqx: u8, def: u16 }{
+                .{ .slot = 1, .ctrl = 1, .team = 0, .ally = 0x5, .tbit = 0x1, .hqx = 1, .def = 0 },
+                .{ .slot = 2, .ctrl = 2, .team = 1, .ally = 0xA, .tbit = 0x2, .hqx = 0xFF, .def = 1 },
+                .{ .slot = 3, .ctrl = 2, .team = 0, .ally = 0x5, .tbit = 0x4, .hqx = 0xFF, .def = 1 },
+                .{ .slot = 4, .ctrl = 2, .team = 1, .ally = 0xA, .tbit = 0x8, .hqx = 0xFF, .def = 1 },
+            };
+            for (configs) |c| {
+                const ea = tbl +% c.slot *% @as(u32, types.entity_stride);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "controller_type")), c.ctrl);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), c.team);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "ally_mask")), c.ally);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), c.tbit);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")), c.hqx);
+                rt.bus_write16(ea +% types.UnitEntity.defeated_flag_off, c.def);
+            }
+        }
+    }.s;
+    setupRevive(entity_tbl);
+    rt.bus_write8(types.addr.army_alive_table +% 1, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 2, 0);
+    rt.bus_write8(types.addr.army_alive_table +% 3, 0);
+    rt.bus_write8(types.addr.army_alive_table +% 4, 0);
+    unit.reviveAlliedDefeatedArmiesNative();
+    var nat_rev: [4]u16 = undefined;
+    for (0..4) |i| nat_rev[i] = rt.bus_read16(entityPtr(entity_tbl, @intCast(i + 1)) +% types.UnitEntity.defeated_flag_off);
+
+    setupRevive(entity_tbl);
+    _ = runInterp(0x08025564, .{ 0, 0, 0, 0 });
+    for (0..4) |i| {
+        const irev = rt.bus_read16(entityPtr(entity_tbl, @intCast(i + 1)) +% types.UnitEntity.defeated_flag_off);
+        try std.testing.expectEqual(irev, nat_rev[i]);
+    }
+    try std.testing.expectEqual(@as(u16, 0), nat_rev[2]); // Army 3 revived
+    try std.testing.expectEqual(@as(u16, 1), nat_rev[3]); // Army 4 remains defeated
+
+    // clearArmyProductionFlags (0x080255C4)
+    for (0..0x20) |k| rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.prod_flags_base_off +% @as(u32, @intCast(k)), 0xAA);
+    unit.clearArmyProductionFlagsNative(1);
+    var nat_pf: [0x20]u8 = undefined;
+    readBytes(entityPtr(entity_tbl, 1) +% types.UnitEntity.prod_flags_base_off, &nat_pf);
+
+    for (0..0x20) |k| rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.prod_flags_base_off +% @as(u32, @intCast(k)), 0xAA);
+    _ = runInterp(0x080255C4, .{ 1, 0, 0, 0 });
+    var int_pf: [0x20]u8 = undefined;
+    readBytes(entityPtr(entity_tbl, 1) +% types.UnitEntity.prod_flags_base_off, &int_pf);
+    try std.testing.expectEqualSlices(u8, &int_pf, &nat_pf);
+
+    // 4. Unload / Load / Capture / Production predicates (0x080255EC, 0x0802566C, 0x08025944, 0x080259C4, 0x08025A34, 0x08025AA4, 0x08025B68, 0x08025C18)
+    for (0..10) |y| {
+        for (0..10) |x| setTile(ws, @intCast(x), @intCast(y), 0x01, 0, 0);
+    }
+    setTile(ws, 0, 0, 0x01, 0, 0);          // Plains (empty)
+    setTile(ws, 1, 0, 0x0F, 0, 0);          // Sea (impassable for Infantry, ok for Lander)
+    setTile(ws, 2, 0, 0x06, 2, 2);          // Neutral City occupied by unit 2
+    setTile(ws, 1, 1, 0x2F, 0, 0);          // Sea/Shore tile near transport
+    setTile(ws, 2, 1, (2 << 5) | 0x0A, 0, 0); // Army 2 Base
+    setTile(ws, 3, 1, (1 << 5) | 0x0B, 0, 0); // Army 1 Airport
+    setTile(ws, 4, 1, (1 << 5) | 0x0E, 0, 0); // Army 1 Port
+    setTile(ws, 5, 1, (1 << 5) | 0x06, 0, 0); // Army 1 City
+
+    // APC (type 12) at (1,2) with Infantry (type 1, slot 2) and Mech (type 2, slot 3); Lander (type 20) at (3,3) on Shoal (0x10)
+    const inf2 = writeFullUnit(unit_list, 2, 1, 0, 2, 0, 80, 9, 0, 99, 0, 0);
+    _ = writeFullUnit(unit_list, 3, 2, 0, 2, 0, 70, 3, 0, 70, 0, 0);
+    const apc4 = writeFullUnit(unit_list, 4, 12, 0x10, 2, 2, 100, 0, 0, 70, 2, 3);
+    const lnd5 = writeFullUnit(unit_list, 5, 20, 0x10, 4, 4, 100, 0, 0, 99, 2, 0);
+    _ = seedEntity9F(entity_tbl, 1, 1, 0, 0, 0, 0, 0, 0, 0x1, 0x1);
+    _ = seedEntity9F(entity_tbl, 2, 2, 0, 0, 0, 0, 0, 1, 0x2, 0x2);
+
+    // Test canUnloadCargoAtTileNative & getCargoUnloadDirectionMaskNative around bounds/occupied/sea/plains
+    for ([_][3]i32{ .{ -1, 0, 1 }, .{ 0, -1, 1 }, .{ 10, 0, 1 }, .{ 0, 10, 1 }, .{ 0, 0, 1 }, .{ 1, 0, 1 }, .{ 2, 0, 1 }, .{ 1, 0, 20 } }) |c| {
+        const nu = map.canUnloadCargoAtTileNative(@intCast(c[0]), @intCast(c[1]), @intCast(c[2]));
+        const iu: u8 = @truncate(runInterp(0x080255EC, .{ @bitCast(c[0]), @bitCast(c[1]), @intCast(c[2]), 0 }));
+        try std.testing.expectEqual(iu, nu);
+    }
+    for ([_][3]i32{ .{ 0, 0, 0 }, .{ 0, 0, 2 }, .{ 2, 1, 2 }, .{ 1, 1, 2 }, .{ 9, 9, 3 } }) |m| {
+        const nm = map.getCargoUnloadDirectionMaskNative(@intCast(m[0]), @intCast(m[1]), @intCast(m[2]));
+        const im: u8 = @truncate(runInterp(0x0802566C, .{ @bitCast(m[0]), @bitCast(m[1]), @intCast(m[2]), 0 }));
+        try std.testing.expectEqual(im, nm);
+    }
+
+    // canTransportUnloadAnyCargo / Slot0 / Slot1 on APC (Plains (2,2), Sea (1,1)) & Lander (Shoal 0x10 vs Sea 0x0F)
+    setTile(ws, 4, 4, 0x10, 0, 0); // Shoal
+    setTile(ws, 5, 5, 0x0F, 0, 0); // Deep sea (Lander cannot unload on deep sea!)
+    for ([_]struct { ptr: u32, x: i16, y: i16 }{
+        .{ .ptr = apc4, .x = 2, .y = 2 },
+        .{ .ptr = apc4, .x = 1, .y = 1 },
+        .{ .ptr = lnd5, .x = 4, .y = 4 },
+        .{ .ptr = lnd5, .x = 5, .y = 5 },
+    }) |tc| {
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08025944, .{ tc.ptr, @bitCast(@as(i32, tc.x)), @bitCast(@as(i32, tc.y)), 0 }))),
+            map.canTransportUnloadAnyCargoNative(tc.ptr, tc.x, tc.y),
+        );
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x080259C4, .{ tc.ptr, @bitCast(@as(i32, tc.x)), @bitCast(@as(i32, tc.y)), 0 }))),
+            map.canTransportUnloadSlot0Native(tc.ptr, tc.x, tc.y),
+        );
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08025A34, .{ tc.ptr, @bitCast(@as(i32, tc.x)), @bitCast(@as(i32, tc.y)), 0 }))),
+            map.canTransportUnloadSlot1Native(tc.ptr, tc.x, tc.y),
+        );
+    }
+
+    // canActiveUnitLoadAtTile (0x08025AA4)
+    rt.bus_write8(types.addr.selected_unit_idx, 2);
+    rt.bus_write32(types.addr.active_unit_ptr, inf2);
+    setTile(ws, 2, 2, 0x01, 4, 4); // Army 1 APC (can load Inf)
+    setTile(ws, 4, 4, 0x10, 5, 5); // Army 1 Lander on Shoal
+    setTile(ws, 5, 5, 0x0F, 5, 5); // Lander index at (5,5) on deep Sea
+    const enemy_apc = writeFullUnit(unit_list, 65, 12, 0, 6, 6, 100, 0, 0, 70, 0, 0);
+    _ = enemy_apc;
+    setTile(ws, 6, 6, 0x01, 65, 65);
+    for ([_][2]i16{ .{ 0, 0 }, .{ 2, 2 }, .{ 4, 4 }, .{ 5, 5 }, .{ 6, 6 } }) |pt| {
+        const nl = map.canActiveUnitLoadAtTileNative(pt[0], pt[1]);
+        const il: u8 = @truncate(runInterp(0x08025AA4, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }));
+        try std.testing.expectEqual(il, nl);
+    }
+
+    // canActiveUnitCaptureTile (0x08025B68) & isOwnedProductionFacilityAtTile (0x08025C18)
+    rt.bus_write16(types.addr.active_army_owner_mask, 0x20); // Army 1 mask (1 << 5)
+    for ([_]u8{ 0x01, 0x06, 0x08, 0x0A, 0x0B, 0x0E, 0x11, 0x12, 0x13 }) |tid| {
+        for ([_]u8{ 0x00, 0x20, 0x40 }) |owner| {
+            setTile(ws, 7, 7, owner | tid, 0, 0);
+            try std.testing.expectEqual(
+                @as(u8, @truncate(runInterp(0x08025B68, .{ 7, 7, 0, 0 }))),
+                map.canActiveUnitCaptureTileNative(7, 7),
+            );
+            try std.testing.expectEqual(
+                @as(u8, @truncate(runInterp(0x08025C18, .{ 7, 7, 0, 0 }))),
+                map.isOwnedProductionFacilityAtTileNative(7, 7),
+            );
+        }
+    }
+
+    // 5. unloadCargoSlot (0x08026400) — slot 0 compacts slot 1, slot 1 clears carried, empty transport clears bit 0x10
+    rt.bus_write32(types.addr.active_unit_ptr, apc4);
+    rt.bus_write16(types.addr.unit_move_target, 3);
+    rt.bus_write16(types.addr.unit_move_target +% 2, 4);
+    for ([_]i16{ 0, 1 }) |slot_i| {
+        for (0..4) |dir| {
+            rt.bus_write16(types.addr.unload_dir_idx, @intCast(dir));
+            _ = writeFullUnit(unit_list, 2, 1, 0x0A, 2, 2, 80, 9, 0, 99, 0, 0);
+            _ = writeFullUnit(unit_list, 3, 2, 0x0A, 2, 2, 70, 3, 0, 70, 0, 0);
+            _ = writeFullUnit(unit_list, 4, 12, 0x10, 3, 4, 100, 0, 0, 70, 2, 3);
+            unit.unloadCargoSlotNative(slot_i);
+            var n_units: [16 * types.unit_record_stride]u8 = undefined;
+            readBytes(unit_list, &n_units);
+
+            _ = writeFullUnit(unit_list, 2, 1, 0x0A, 2, 2, 80, 9, 0, 99, 0, 0);
+            _ = writeFullUnit(unit_list, 3, 2, 0x0A, 2, 2, 70, 3, 0, 70, 0, 0);
+            _ = writeFullUnit(unit_list, 4, 12, 0x10, 3, 4, 100, 0, 0, 70, 2, 3);
+            _ = runInterp(0x08026400, .{ @bitCast(@as(i32, slot_i)), 0, 0, 0 });
+            var i_units: [16 * types.unit_record_stride]u8 = undefined;
+            readBytes(unit_list, &i_units);
+            try std.testing.expectEqualSlices(u8, &i_units, &n_units);
+        }
+    }
+
+    // Single cargo unload clears 0x10 flag on transport
+    rt.bus_write16(types.addr.unload_dir_idx, 1);
+    _ = writeFullUnit(unit_list, 2, 1, 0x08, 2, 2, 80, 9, 0, 99, 0, 0);
+    _ = writeFullUnit(unit_list, 4, 12, 0x10, 3, 4, 100, 0, 0, 70, 2, 0);
+    unit.unloadCargoSlotNative(0);
+    try std.testing.expectEqual(@as(u8, 0), rt.bus_read8(apc4 +% 1) & 0x10);
+    try std.testing.expectEqual(@as(u8, 4), rt.bus_read8(inf2 +% 2));
+
+    // 6. executeUnitJoin (0x0802649C) — HP <= 10 & HP > 10 with refund, fuel burn/cap, ammo cap, sub bit7 merge
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write16(types.addr.unit_move_target, 5);
+    rt.bus_write16(types.addr.unit_move_target +% 2, 6);
+    for ([_]struct { skip_f: u8, hp_a: u8, hp_t: u8, fuel_a: u8, fuel_t: u8 }{
+        .{ .skip_f = 0, .hp_a = 35, .hp_t = 42, .fuel_a = 10, .fuel_t = 12 },        // HP <= 10 + fuel burn
+        .{ .skip_f = 1, .hp_a = 80, .hp_t = 65, .fuel_a = 0x80 | 55, .fuel_t = 40 }, // HP > 10 refund + submerged bit7 merge + fuel clamp
+        .{ .skip_f = 0, .hp_a = 0, .hp_t = 50, .fuel_a = 20, .fuel_t = 0x80 | 5 },   // target bit7 inherited
+    }) |jc| {
+        const setupJoin = struct {
+            fn s(tbl: u32, ubase: u32, map_ws: u32, skip_f: u8, hp_a: u8, hp_t: u8, fuel_a: u8, fuel_t: u8) u32 {
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, 6));
+                rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, @as(u32, row) +% 5), 6);
+                const ea = tbl +% 1 *% @as(u32, types.entity_stride);
+                rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), 2_000);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "co_id")), 0);
+                rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")), 0);
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off, skip_f);
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, 0);
+                rt.bus_write8(types.addr.move_fuel_cost, 3);
+                rt.bus_write16(types.addr.unit_move_origin, 0);
+                rt.bus_write16(types.addr.unit_move_origin +% 2, 0);
+                const p: u32 = ubase +% 6 *% @as(u32, types.unit_record_stride);
+                const pa: u32 = ubase +% 7 *% @as(u32, types.unit_record_stride);
+                // Submarine (type 24): max_ammo=6, max_fuel=60
+                rt.bus_write8(p +% 0, 24);
+                rt.bus_write8(p +% 1, 0);
+                rt.bus_write16(p +% 4, (@as(u16, hp_t & 0x7F)) | (4 << 7) | (0x5 << 11));
+                rt.bus_write8(p +% 6, fuel_t);
+                rt.bus_write8(pa +% 0, 24);
+                rt.bus_write8(pa +% 1, 0);
+                rt.bus_write16(pa +% 4, (@as(u16, hp_a & 0x7F)) | (4 << 7) | (0x3 << 11));
+                rt.bus_write8(pa +% 6, fuel_a);
+                rt.bus_write32(types.addr.active_unit_ptr, pa);
+                return pa;
+            }
+        }.s;
+
+        const pa_nat = setupJoin(entity_tbl, unit_list, ws, jc.skip_f, jc.hp_a, jc.hp_t, jc.fuel_a, jc.fuel_t);
+        unit.executeUnitJoinNative();
+        var n_act: [types.unit_record_stride]u8 = undefined;
+        readBytes(pa_nat, &n_act);
+        const n_t0 = rt.bus_read8(unit_list +% 6 *% @as(u32, types.unit_record_stride));
+        const n_gold = rt.bus_read32(entityPtr(entity_tbl, 1) +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+        const n_ox = rt.bus_read16(types.addr.unit_move_origin);
+        const n_oy = rt.bus_read16(types.addr.unit_move_origin +% 2);
+        const n_fc = rt.bus_read8(types.addr.move_fuel_cost);
+
+        _ = setupJoin(entity_tbl, unit_list, ws, jc.skip_f, jc.hp_a, jc.hp_t, jc.fuel_a, jc.fuel_t);
+        _ = runInterp(0x0802649C, .{ 0, 0, 0, 0 });
+        var i_act: [types.unit_record_stride]u8 = undefined;
+        readBytes(pa_nat, &i_act);
+        const i_t0 = rt.bus_read8(unit_list +% 6 *% @as(u32, types.unit_record_stride));
+        const i_gold = rt.bus_read32(entityPtr(entity_tbl, 1) +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+        const i_ox = rt.bus_read16(types.addr.unit_move_origin);
+        const i_oy = rt.bus_read16(types.addr.unit_move_origin +% 2);
+        const i_fc = rt.bus_read8(types.addr.move_fuel_cost);
+
+        try std.testing.expectEqualSlices(u8, &i_act, &n_act);
+        try std.testing.expectEqual(i_t0, n_t0);
+        try std.testing.expectEqual(i_gold, n_gold);
+        try std.testing.expectEqual(i_ox, n_ox);
+        try std.testing.expectEqual(i_oy, n_oy);
+        try std.testing.expectEqual(i_fc, n_fc);
     }
 }

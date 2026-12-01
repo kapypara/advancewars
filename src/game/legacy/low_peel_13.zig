@@ -8,6 +8,7 @@ const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
 const clusters_low_2 = @import("clusters_low_2.zig");
 const co = @import("../co.zig");
+const map = @import("../map.zig");
 const dispatch = @import("../dispatch.zig");
 const dma = @import("../dma.zig");
 const hw = @import("../hw.zig");
@@ -3672,7 +3673,7 @@ pub fn func_080650B8() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.asrConst(rt.r[0], 16));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_7.func_08025B68, 0x0806512F)) return;
+            if (!abi.call(map.canActiveUnitCaptureTile, 0x0806512F)) return;
             continue :blk 12;
         },
         12 => {
@@ -7672,7 +7673,7 @@ pub fn func_08067684() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x1);
             rt.r[1] = abi.read8(rt.r[1] +% 0x2);
-            if (!abi.call(low_peel_7.func_08025C18, 0x080676BB)) return;
+            if (!abi.call(map.isOwnedProductionFacilityAtTile, 0x080676BB)) return;
             continue :blk 4;
         },
         4 => {

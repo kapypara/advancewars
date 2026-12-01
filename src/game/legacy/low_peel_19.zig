@@ -47920,7 +47920,7 @@ pub fn func_08020868() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_7.func_08025C18, 0x08020949)) return;
+            if (!abi.call(map.isOwnedProductionFacilityAtTile, 0x08020949)) return;
             continue :blk 56;
         },
         46 => {
@@ -50718,7 +50718,7 @@ pub fn func_0802CF04() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 2));
             rt.cpuAdd(&rt.r[1], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read32(rt.r[13] +% 0x8);
-            if (!abi.call(low_peel_6.func_0801BF68, 0x0802D3A9)) return;
+            if (!abi.call(co.addCoPowerMeter, 0x0802D3A9)) return;
             continue :blk 39;
         },
         39 => {
@@ -51076,7 +51076,7 @@ pub fn func_0802CF04() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 2));
             rt.cpuAdd(&rt.r[1], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read32(rt.r[13] +% 0xC);
-            if (!abi.call(low_peel_6.func_0801BF68, 0x0802D5A7)) return;
+            if (!abi.call(co.addCoPowerMeter, 0x0802D5A7)) return;
             continue :blk 72;
         },
         72 => {

@@ -4537,6 +4537,427 @@ pub fn hasMultipleHostileHumanTeams() callconv(.c) void {
     }
 }
 
+/// Return first human army ID (`1..4`, `controller_type == 1`), or `0` (`0x08025540`).
+pub fn findFirstHumanArmyNative() u8 {
+    const base = mem.entityTableBase();
+    var army: u8 = 1;
+    while (army <= 4) : (army += 1) {
+        if (mem.readU8(mem.entitySlotAddr(base, army) +% @offsetOf(types.UnitEntity, "controller_type")) == 1) {
+            return army;
+        }
+    }
+    return 0;
+}
+
+/// Return first human-controlled army ID (`1..4`), or `0` (`0x08025540`).
+pub fn findFirstHumanArmy() callconv(.c) void {
+    if (!abi.enter(0x08025540)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findFirstHumanArmyNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    const base = mem.entityTableBase();
+    var army: u32 = 1;
+    var cur = base +% @as(u32, entity_stride);
+    while (army <= 4) : (army += 1) {
+        abi.fetches(5);
+        const ctrl = mem.readU8(cur +% @offsetOf(types.UnitEntity, "controller_type"));
+        rt.r[2] = ctrl;
+        rt.cpuSub(null, ctrl, 1, true);
+        if (ctrl == 1) {
+            abi.fetches(5);
+            rt.r[1] = army;
+            abi.setRegNz(&rt.r[0], army & 0xFF);
+            abi.fetches(3);
+            abi.retLr();
+            return;
+        }
+        abi.fetches(6);
+        cur +%= @as(u32, entity_stride);
+    }
+    rt.r[0] = cur;
+    rt.r[1] = army;
+    abi.fetches(3);
+    abi.setRegNz(&rt.r[0], 0);
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Clear `defeated_flag` on any allied non-empty army sharing `team_id` with a live army (`0x08025564`).
+pub fn reviveAlliedDefeatedArmiesNative() void {
+    const base = mem.entityTableBase();
+    var army: u8 = 1;
+    while (army <= 4) : (army += 1) {
+        if (isArmyAliveNative(army) == 0) continue;
+        const team_a = mem.readU8(mem.entitySlotAddr(base, army) +% @offsetOf(types.UnitEntity, "team_id"));
+        var ally: u8 = 1;
+        while (ally <= 4) : (ally += 1) {
+            if (ally == army) continue;
+            const slot_b = mem.entitySlotAddr(base, ally);
+            if (mem.readU8(slot_b +% @offsetOf(types.UnitEntity, "controller_type")) == 0) continue;
+            if (mem.readU8(slot_b +% @offsetOf(types.UnitEntity, "team_id")) == team_a) {
+                mem.writeU16(slot_b +% types.UnitEntity.defeated_flag_off, 0);
+            }
+        }
+    }
+}
+
+/// Clear `defeated_flag` on allied non-empty armies sharing a team with any surviving army (`0x08025564`).
+pub fn reviveAlliedDefeatedArmies() callconv(.c) void {
+    if (!abi.enter(0x08025564)) return;
+    if (comptime hal.config.is_native) {
+        reviveAlliedDefeatedArmiesNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(4);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    var r6: u32 = 1;
+    while (r6 <= 4) : (r6 += 1) {
+        abi.fetches(6);
+        rt.r[0] = r6 & 0xFF;
+        if (!abi.call(isArmyAlive, 0x08025571)) return;
+        abi.fetches(6);
+        const alive = @as(u8, @truncate(rt.r[0]));
+        const r7 = r6 +% 1;
+        if (alive != 0) {
+            abi.fetches(5);
+            const entity_ptr = types.addr.entity_table_ptr;
+            const base = mem.entityTableBase();
+            rt.r[12] = entity_ptr;
+            var r5: u32 = 1;
+            while (r5 <= 4) : (r5 += 1) {
+                abi.fetches(4);
+                if (r5 != r6) {
+                    abi.fetches(11);
+                    const slot_b = mem.entitySlotAddr(base, r5);
+                    if (mem.readU8(slot_b +% @offsetOf(types.UnitEntity, "controller_type")) != 0) {
+                        abi.fetches(12);
+                        const slot_a = mem.entitySlotAddr(base, r6);
+                        if (mem.readU8(slot_b +% @offsetOf(types.UnitEntity, "team_id")) ==
+                            mem.readU8(slot_a +% @offsetOf(types.UnitEntity, "team_id")))
+                        {
+                            abi.fetches(4);
+                            abi.write16(slot_b +% types.UnitEntity.defeated_flag_off, 0);
+                        }
+                    }
+                }
+                abi.fetches(5);
+            }
+        }
+        abi.fetches(5);
+        _ = r7;
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Clear per-army production/build availability flags `+0x50..+0x67` for `army` (`0x080255C4`).
+pub fn clearArmyProductionFlagsNative(army: u32) void {
+    const base = mem.entitySlotAddr(mem.entityTableBase(), army) +% types.UnitEntity.prod_flags_base_off;
+    var i: u32 = 1;
+    while (i <= 0x18) : (i += 1) {
+        mem.writeU8(base +% i, 0);
+    }
+}
+
+/// Clear per-army production flags (`+0x50..+0x67`) for army `r0` (`0x080255C4`).
+pub fn clearArmyProductionFlags() callconv(.c) void {
+    if (!abi.enter(0x080255C4)) return;
+    if (comptime hal.config.is_native) {
+        clearArmyProductionFlagsNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(4);
+    const army = rt.r[0];
+    const slot_off = army *% @as(u32, entity_stride);
+    const base = mem.entityTableBase() +% slot_off +% types.UnitEntity.prod_flags_base_off;
+    var i: u32 = 1;
+    while (i <= 0x18) : (i += 1) {
+        abi.fetches(10);
+        abi.write8(base +% i, 0);
+    }
+    rt.r[1] = slot_off;
+    rt.r[2] = i;
+    rt.r[3] = 0;
+    abi.setRegNz(&rt.r[0], base +% 0x18);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Disembark cargo unit from `active_unit` slot `slot` (`0` or `1`) onto adjacent target tile (`0x08026400`).
+pub fn unloadCargoSlotNative(slot: i16) void {
+    const unit_base = mem.readU32(types.addr.unit_list_ptr);
+    const active = mem.readU32(types.addr.active_unit_ptr);
+    const slot_off: i32 = slot;
+    const cargo_idx = mem.readU8(@as(u32, @bitCast(@as(i32, @bitCast(active)) + 7 + slot_off)));
+    const cargo_ptr = unit_base +% @as(u32, cargo_idx) *% @as(u32, types.unit_record_stride);
+
+    // Clear hidden (0x02) and carried (0x08) flags (`& 0xF5`).
+    mem.writeU8(cargo_ptr +% 1, mem.readU8(cargo_ptr +% 1) & 0xF5);
+
+    const dir: i32 = @as(i16, @bitCast(mem.readU16(types.addr.unload_dir_idx)));
+    const delta_addr: u32 = @bitCast(@as(i32, @bitCast(types.addr.unload_dir_delta_table)) + dir * 4);
+    const dx = mem.readU8(delta_addr);
+    const dy = mem.readU8(delta_addr +% 2);
+    const tx = mem.readU8(types.addr.unit_move_target);
+    const ty = mem.readU8(types.addr.unit_move_target +% 2);
+    mem.writeU8(cargo_ptr +% 2, tx +% dx);
+    mem.writeU8(cargo_ptr +% 3, ty +% dy);
+
+    mem.writeU8(@as(u32, @bitCast(@as(i32, @bitCast(active)) + 7 + slot_off)), 0);
+    if (slot == 0) {
+        const cargo_b = mem.readU8(active +% 8);
+        if (cargo_b != 0) {
+            mem.writeU8(active +% 7, cargo_b);
+            mem.writeU8(active +% 8, 0);
+        }
+    }
+    if (mem.readU8(active +% 7) == 0) {
+        mem.writeU8(active +% 1, mem.readU8(active +% 1) & 0xEF);
+    }
+}
+
+/// Disembark cargo unit from `active_unit` slot `i16(r0)` using `[0x0300_4200]` direction (`0x08026400`).
+pub fn unloadCargoSlot() callconv(.c) void {
+    if (!abi.enter(0x08026400)) return;
+    if (comptime hal.config.is_native) {
+        unloadCargoSlotNative(@bitCast(@as(u16, @truncate(rt.r[0]))));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(52);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const slot_s16: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    unloadCargoSlotNative(slot_s16);
+    if (slot_s16 == 0) abi.fetches(6);
+    abi.fetches(6);
+    if (mem.readU8(mem.readU32(types.addr.active_unit_ptr) +% 7) == 0) abi.fetches(6);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
+fn joinUnitDispHp(hp7: u32) u32 {
+    if (hp7 == 0) return 0;
+    return @as(u32, @intCast(@divTrunc(@as(i32, @intCast(hp7)) - 1, 10) + 1));
+}
+
+/// Merge `active_unit` into damaged friendly unit at `unit_move_target`, refunding surplus HP (`0x0802649C`).
+pub fn executeUnitJoinNative() void {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const tx = mem.readU16(types.addr.unit_move_target);
+    const ty = mem.readU16(types.addr.unit_move_target +% 2);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ty))) +% tx;
+    const target_idx = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, cell));
+    const target_ptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, target_idx) *% @as(u32, types.unit_record_stride);
+    const active_ptr = mem.readU32(types.addr.active_unit_ptr);
+
+    var total_disp: u8 = @truncate(
+        joinUnitDispHp(mem.readU8(target_ptr +% 4) & 0x7F) +%
+            joinUnitDispHp(mem.readU8(active_ptr +% 4) & 0x7F),
+    );
+    if (total_disp > 10) {
+        const active_army = mem.readU16(types.addr.active_cursor_state);
+        const unit_type = mem.readU8(active_ptr);
+        const base_cost: i32 = @intCast(mem.readU16(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.repair_cost_1hp_off));
+        const mod_cost: i32 = @as(i16, @bitCast(mem.readU16(co.unitModifierPtrNative(active_army, unit_type))));
+        const co_off = co.armyCoTableOffsetNative(active_army);
+        const pct: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off.co_off +% co_off.active_off +% types.CoPower.deploy_cost_scale_pct_off));
+        const unit_cost: i32 = @divTrunc((base_cost +% mod_cost) *% pct, 100);
+        const refund: u32 = @bitCast((@as(i32, total_disp) - 10) *% unit_cost);
+        addArmyFundsNative(active_army, refund);
+        total_disp = 10;
+    }
+
+    const hp7_new: u8 = @truncate((@as(u32, total_disp) *% 10) & 0x7F);
+    mem.writeU8(active_ptr +% 4, (mem.readU8(active_ptr +% 4) & 0x80) | hp7_new);
+    mem.writeU8(active_ptr +% 5, (mem.readU8(target_ptr +% 5) & 0xF8) | (mem.readU8(active_ptr +% 5) & 0x07));
+
+    const a6 = mem.readU8(active_ptr +% 6);
+    const t6 = mem.readU8(target_ptr +% 6);
+    if ((a6 >> 7) < (t6 >> 7)) {
+        mem.writeU8(active_ptr +% 6, (a6 & 0x7F) | ((t6 >> 7) << 7));
+    }
+
+    const a_hw = mem.readU16(active_ptr +% 4);
+    const t_hw = mem.readU16(target_ptr +% 4);
+    const unit_type = mem.readU8(active_ptr);
+    const max_ammo = mem.readU8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.max_ammo_off);
+    const ammo_sum = ((a_hw >> 7) & 0xF) +% ((t_hw >> 7) & 0xF);
+    const merged_ammo: u32 = if (ammo_sum <= max_ammo) (ammo_sum & 0xF) else (max_ammo & 0xF);
+    mem.writeU16(active_ptr +% 4, @truncate((@as(u32, a_hw) & 0xFFFF_F87F) | (merged_ammo << 7)));
+
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) == 0 and
+        mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off) == 0)
+    {
+        consumeUnitFuelNative(active_ptr, mem.readU8(types.addr.move_fuel_cost));
+        mem.writeU8(types.addr.move_fuel_cost, 0);
+    }
+
+    const a6_cur = mem.readU8(active_ptr +% 6);
+    const t6_cur = mem.readU8(target_ptr +% 6);
+    const fuel_sum = (a6_cur & 0x7F) +% (t6_cur & 0x7F);
+    const max_fuel = mem.readU8(types.UnitStats.entryAddr(mem.readU8(active_ptr)) +% types.UnitStats.max_fuel_off);
+    const merged_fuel: u32 = if (fuel_sum <= max_fuel) (fuel_sum & 0x7F) else (max_fuel & 0x7F);
+    mem.writeU8(active_ptr +% 6, (a6_cur & 0x80) | @as(u8, @truncate(merged_fuel)));
+
+    mem.writeU8(target_ptr, 0);
+    commitUnitMoveOriginNative();
+}
+
+/// Merge `active_unit` into target unit at `unit_move_target` (`0x0802649C`).
+pub fn executeUnitJoin() callconv(.c) void {
+    if (!abi.enter(0x0802649C)) return;
+    if (comptime hal.config.is_native) {
+        executeUnitJoinNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(35);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r10 = rt.r[10];
+    const saved_r9 = rt.r[9];
+    const saved_r8 = rt.r[8];
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const tx = mem.readU16(types.addr.unit_move_target);
+    const ty = mem.readU16(types.addr.unit_move_target +% 2);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ty))) +% tx;
+    const target_idx = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, cell));
+    const target_ptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, target_idx) *% @as(u32, types.unit_record_stride);
+    const active_ptr = mem.readU32(types.addr.active_unit_ptr);
+
+    const t_hp7: u32 = mem.readU8(target_ptr +% 4) & 0x7F;
+    var r4: u32 = 0;
+    if (t_hp7 != 0) {
+        abi.fetches(8);
+        rt.r[0] = t_hp7 -% 1;
+        rt.r[1] = 0xA;
+        if (!bios.divSwiCall(0x080264EB)) return;
+        abi.fetches(4);
+        r4 = rt.r[0] +% 1;
+    } else {
+        abi.fetches(3);
+    }
+    abi.fetches(9);
+    const a_hp7: u32 = mem.readU8(active_ptr +% 4) & 0x7F;
+    var r6: u32 = 0;
+    if (a_hp7 != 0) {
+        abi.fetches(8);
+        rt.r[0] = a_hp7 -% 1;
+        rt.r[1] = 0xA;
+        if (!bios.divSwiCall(0x08026521)) return;
+        abi.fetches(7);
+        r6 = (r4 +% 1 +% rt.r[0]) & 0xFF;
+    } else {
+        abi.fetches(4);
+        r6 = r4 & 0xFF;
+    }
+    abi.fetches(5);
+    if (r6 > 0xA) {
+        abi.fetches(31);
+        const active_army = mem.readU16(types.addr.active_cursor_state);
+        const unit_type = mem.readU8(active_ptr);
+        const base_cost: i32 = @intCast(mem.readU16(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.repair_cost_1hp_off));
+        const mod_cost: i32 = @as(i16, @bitCast(mem.readU16(co.unitModifierPtrNative(active_army, unit_type))));
+        const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+        abi.fetches(if (co_enabled) @as(u32, 32) else 19);
+        const co_off = co.armyCoTableOffsetNative(active_army);
+        const pct: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off.co_off +% co_off.active_off +% types.CoPower.deploy_cost_scale_pct_off));
+        abi.fetches(9);
+        rt.r[0] = @as(u32, @bitCast(base_cost +% mod_cost)) *% @as(u32, @intCast(pct));
+        rt.r[1] = 0x64;
+        if (!math.divSigned32Call(0x080265F5)) return;
+        abi.fetches(8);
+        const unit_cost_val = @divTrunc((base_cost +% mod_cost) *% pct, 100);
+        rt.r[1] = (r6 -% 0xA) *% @as(u32, @bitCast(unit_cost_val));
+        rt.r[0] = active_army;
+        if (!abi.call(addArmyFunds, 0x08026601)) return;
+        abi.fetches(3);
+        r6 = 0xA;
+    }
+
+    abi.fetches(34);
+    const hp7_new: u8 = @truncate((r6 *% 10) & 0x7F);
+    abi.write8(active_ptr +% 4, (mem.readU8(active_ptr +% 4) & 0x80) | hp7_new);
+    abi.write8(active_ptr +% 5, (mem.readU8(target_ptr +% 5) & 0xF8) | (mem.readU8(active_ptr +% 5) & 0x07));
+    const a6 = mem.readU8(active_ptr +% 6);
+    const t6 = mem.readU8(target_ptr +% 6);
+    if ((a6 >> 7) < (t6 >> 7)) {
+        abi.fetches(8);
+        abi.write8(active_ptr +% 6, (a6 & 0x7F) | ((t6 >> 7) << 7));
+    }
+
+    abi.fetches(20);
+    const a_hw = mem.readU16(active_ptr +% 4);
+    const t_hw = mem.readU16(target_ptr +% 4);
+    const unit_type = mem.readU8(active_ptr);
+    const max_ammo = mem.readU8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.max_ammo_off);
+    const ammo_sum = ((a_hw >> 7) & 0xF) +% ((t_hw >> 7) & 0xF);
+    const merged_ammo: u32 = if (ammo_sum <= max_ammo) (ammo_sum & 0xF) else (max_ammo & 0xF);
+    abi.write16(active_ptr +% 4, @truncate((@as(u32, a_hw) & 0xFFFF_F87F) | (merged_ammo << 7)));
+
+    abi.fetches(12);
+    const skip_fuel = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off);
+    const fuel_rule = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off);
+    if (skip_fuel == 0) abi.fetches(5);
+    if (skip_fuel == 0 and fuel_rule == 0) {
+        abi.fetches(8);
+        rt.r[0] = active_ptr;
+        rt.r[1] = mem.readU8(types.addr.move_fuel_cost);
+        if (!abi.call(consumeUnitFuel, 0x080266B1)) return;
+        abi.fetches(3);
+        abi.write8(types.addr.move_fuel_cost, 0);
+    }
+
+    abi.fetches(21);
+    const a6_cur = mem.readU8(active_ptr +% 6);
+    const t6_cur = mem.readU8(target_ptr +% 6);
+    const fuel_sum = (a6_cur & 0x7F) +% (t6_cur & 0x7F);
+    const max_fuel = mem.readU8(types.UnitStats.entryAddr(mem.readU8(active_ptr)) +% types.UnitStats.max_fuel_off);
+    const merged_fuel: u32 = if (fuel_sum <= max_fuel) (fuel_sum & 0x7F) else (max_fuel & 0x7F);
+    abi.write8(active_ptr +% 6, (a6_cur & 0x80) | @as(u8, @truncate(merged_fuel)));
+    abi.fetches(16);
+    abi.write8(target_ptr, 0);
+    if (!abi.call(commitUnitMoveOrigin, 0x08026713)) return;
+
+    abi.fetches(10);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[10] = saved_r10;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
 test "entity table stride matches unit palette offset math" {
     try std.testing.expectEqual(@as(u32, 0x68), entity_stride);
     try std.testing.expectEqual(@as(u32, 5000), clampArmyFunds(2000, 3000));
@@ -4591,4 +5012,9 @@ test "unit native-signature helpers have typed non-register Zig signatures" {
     try std.testing.expect(@TypeOf(getArmyTeamRelationNative) == fn (u16, u16) u16);
     try std.testing.expect(@TypeOf(hasOtherHumanTeammateNative) == fn (u16) u8);
     try std.testing.expect(@TypeOf(hasMultipleHostileHumanTeamsNative) == fn (u32) u8);
+    try std.testing.expect(@TypeOf(findFirstHumanArmyNative) == fn () u8);
+    try std.testing.expect(@TypeOf(reviveAlliedDefeatedArmiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(clearArmyProductionFlagsNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(unloadCargoSlotNative) == fn (i16) void);
+    try std.testing.expect(@TypeOf(executeUnitJoinNative) == fn () void);
 }

@@ -4720,7 +4720,7 @@ pub fn func_080646B0() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read8(rt.r[1] +% 0x2);
             rt.r[1] = abi.read8(rt.r[1] +% 0x3);
-            if (!abi.call(low_peel_7.func_08025B68, 0x080646D7)) return;
+            if (!abi.call(map.canActiveUnitCaptureTile, 0x080646D7)) return;
             continue :blk 2;
         },
         2 => {
@@ -4977,7 +4977,7 @@ pub fn func_080646B0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[6] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[14] = 0x08064731;
-            rt.g_ret = 0; low_peel_7.func_08025B68();
+            rt.g_ret = 0; map.canActiveUnitCaptureTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08064731)) return;
             continue :blk 27;
@@ -10540,7 +10540,7 @@ pub fn func_080669A0() callconv(.c) void {
         15 => {
             abi.fetches(4);
             rt.r[14] = 0x08066A91;
-            rt.g_ret = 0; low_peel_15.func_0802649C();
+            rt.g_ret = 0; unit.executeUnitJoin();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x08066A91)) return;
             continue :blk 32;
@@ -10985,7 +10985,7 @@ pub fn func_08066D64() callconv(.c) void {
             abi.write16(rt.r[7] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = rt.r[8];
             rt.r[14] = 0x08066E4B;
-            rt.g_ret = 0; low_peel_7.func_08026400();
+            rt.g_ret = 0; unit.unloadCargoSlot();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08066E4B)) return;
             continue :blk 10;

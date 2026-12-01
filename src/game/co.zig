@@ -730,6 +730,232 @@ pub fn func_0803BC48() callconv(.c) void {
     abi.popReturn();
 }
 
+/// Compute CO Power charge threshold (`i32`) for `army_slot` scaled by repeat uses.
+pub fn getCoPowerCostNative(army_slot: u8) i32 {
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    const uses_raw = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "counter25"));
+    const uses_i8: i8 = @bitCast(uses_raw);
+    const scale: u32 = if (uses_i8 <= 9) types.CoPower.costScalePct(uses_raw) else 0xC8;
+    const co_id = mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "co_id"));
+    const base_cost = mem.readU32(types.CoPower.entryAddr(co_id) +% types.CoPower.base_cost_off);
+    return @divTrunc(@as(i32, @bitCast(base_cost *% scale)), 100);
+}
+
+/// Return `1` if `army_slot` has charged enough CO Power funds (`0x0801C07C`).
+pub fn isCoPowerReadyNative(army_slot: u8) u8 {
+    const cur: i32 = @bitCast(getCoMeterNative(army_slot));
+    return if (cur >= getCoPowerCostNative(army_slot)) 1 else 0;
+}
+
+/// Add `amount` to `army_slot` CO Power meter (`+0x20`), clamped to current CO Power cost (`0x0801BF68`).
+pub fn addCoPowerMeterNative(army_slot: u8, amount: i32) void {
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_powers_enabled_off) == 0) return;
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    if (mem.readU8(slot_addr +% @offsetOf(types.UnitEntity, "active_flag")) != 0) return;
+    const cur: i32 = @bitCast(mem.readU32(slot_addr +% @offsetOf(types.UnitEntity, "funds")));
+    if (cur < 0) return;
+    const cost = getCoPowerCostNative(army_slot);
+    const sum = cur +% amount;
+    const clamped: i32 = if (sum <= cost) sum else cost;
+    mem.writeU32(slot_addr +% @offsetOf(types.UnitEntity, "funds"), @bitCast(clamped));
+}
+
+/// Add `r1` to army `u8(r0)` CO Power meter, clamped to CO Power cost (`0x0801BF68`).
+pub fn addCoPowerMeter() callconv(.c) void {
+    if (!abi.enter(0x0801BF68)) return;
+    if (comptime hal.config.is_native) {
+        addCoPowerMeterNative(@truncate(rt.r[0]), @bitCast(rt.r[1]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r8 = rt.r[8];
+    const amount: i32 = @bitCast(rt.r[1]);
+    const army: u8 = @truncate(rt.r[0]);
+    rt.r[8] = rt.r[1];
+    rt.r[6] = army;
+    const powers_on = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_powers_enabled_off);
+    rt.r[0] = powers_on;
+    rt.cpuSub(null, powers_on, 0, true);
+    if (powers_on != 0) {
+        abi.fetches(5);
+        rt.r[0] = army;
+        if (!abi.call(state.func_0801BFD0, 0x0801BF83)) return;
+        abi.fetches(5);
+        const active_masked = (rt.r[0] << 16) >> 16;
+        rt.r[0] = rt.r[0] << 16;
+        rt.cpuSub(null, active_masked, 0, true);
+        if (active_masked == 0) {
+            abi.fetches(11);
+            const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army);
+            const cur: i32 = @bitCast(mem.readU32(slot_addr +% @offsetOf(types.UnitEntity, "funds")));
+            rt.r[4] = @bitCast(cur);
+            rt.r[5] = @as(u32, army) *% @as(u32, types.entity_stride);
+            rt.r[7] = types.addr.entity_table_ptr;
+            rt.cpuSub(null, @bitCast(cur), 0, true);
+            if (cur >= 0) {
+                abi.fetches(6);
+                rt.r[4] = @bitCast(cur +% amount);
+                rt.r[0] = army;
+                if (!abi.call(getCoPowerCost, 0x0801BFA3)) return;
+                abi.fetches(4);
+                const cost: i32 = @bitCast(rt.r[0]);
+                const sum: i32 = cur +% amount;
+                rt.cpuSub(null, @bitCast(sum), @bitCast(cost), true);
+                if (sum > cost) {
+                    abi.fetches(5);
+                    rt.r[0] = army;
+                    if (!abi.call(getCoPowerCost, 0x0801BFAD)) return;
+                } else {
+                    abi.fetches(6);
+                    abi.setRegNz(&rt.r[0], @bitCast(sum));
+                }
+                abi.fetches(8);
+                rt.r[1] = slot_addr;
+                abi.write32(slot_addr +% @offsetOf(types.UnitEntity, "funds"), rt.r[0]);
+            }
+        }
+    }
+    abi.fetches(7);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Mark CO Power as used for `army_slot` if not yet used and gauge is full (`0x0801C0A4`).
+pub fn tryActivateCoPowerNative(army_slot: u8) u8 {
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    if (mem.readU8(slot_addr +% types.UnitEntity.co_power_used_off) != 0) return 0;
+    if (isCoPowerReadyNative(army_slot) == 0) return 0;
+    mem.writeU8(slot_addr +% types.UnitEntity.co_power_used_off, 1);
+    return 1;
+}
+
+/// Mark CO Power as used (`+0x24 = 1`) for army `u8(r0)` if eligible and ready (`0x0801C0A4`).
+pub fn tryActivateCoPower() callconv(.c) void {
+    if (!abi.enter(0x0801C0A4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = tryActivateCoPowerNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const army: u8 = @truncate(rt.r[0]);
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), army);
+    const used = mem.readU8(slot_addr +% types.UnitEntity.co_power_used_off);
+    rt.r[2] = army;
+    rt.r[4] = @as(u32, army) *% @as(u32, types.entity_stride);
+    rt.r[5] = types.addr.entity_table_ptr;
+    rt.r[0] = used;
+    rt.cpuSub(null, used, 0, true);
+    var res: u32 = 0;
+    if (used == 0) {
+        abi.fetches(5);
+        rt.r[0] = army;
+        if (!abi.call(isCoPowerReady, 0x0801C0C5)) return;
+        abi.fetches(5);
+        const ready = @as(u8, @truncate(rt.r[0]));
+        rt.cpuSub(null, ready, 0, true);
+        if (ready != 0) {
+            abi.fetches(9);
+            abi.write8(slot_addr +% types.UnitEntity.co_power_used_off, 1);
+            rt.r[1] = 1;
+            res = 1;
+        } else {
+            abi.fetches(3);
+        }
+    } else {
+        abi.fetches(3);
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Temporarily grant max army funds, heal `unit_ptr` by CO Power heal formula, then restore funds (`0x0801C264`).
+pub fn applyCoPowerHealUnitNative(unit_ptr: u32) void {
+    const active_army = mem.readU16(types.addr.active_cursor_state);
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
+    const saved_gold = mem.readU32(slot_addr +% @offsetOf(types.UnitEntity, "gold"));
+    mem.writeU32(slot_addr +% @offsetOf(types.UnitEntity, "gold"), types.max_army_funds);
+
+    const unit_type = mem.readU8(unit_ptr);
+    const unit_mod = @as(i8, @bitCast(mem.readU8(unitModifierPtrNative(active_army, unit_type) +% 0x04)));
+    const off = armyCoTableOffsetNative(active_army);
+    const co_heal: i32 = mem.readU8(types.addr.co_data_table +% off.co_off +% off.active_off +% types.CoPower.heal_bonus_off);
+    const heal_steps: u16 = @truncate(@as(u32, @bitCast(@as(i32, unit_mod) +% co_heal +% 2)));
+    _ = unit.repairUnitHpNative(unit_ptr, heal_steps, 0);
+
+    const end_army = mem.readU16(types.addr.active_cursor_state);
+    const end_slot = mem.entitySlotAddr(mem.entityTableBase(), end_army);
+    mem.writeU32(end_slot +% @offsetOf(types.UnitEntity, "gold"), saved_gold);
+}
+
+/// Apply CO Power heal step formula to unit `r0` while temporarily shielding army gold (`0x0801C264`).
+pub fn applyCoPowerHealUnit() callconv(.c) void {
+    if (!abi.enter(0x0801C264)) return;
+    if (comptime hal.config.is_native) {
+        applyCoPowerHealUnitNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(37);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r9 = rt.r[9];
+    const saved_r8 = rt.r[8];
+    const unit_ptr = rt.r[0];
+    const active_army = mem.readU16(types.addr.active_cursor_state);
+    const slot_addr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
+    const saved_gold = mem.readU32(slot_addr +% @offsetOf(types.UnitEntity, "gold"));
+    abi.write32(slot_addr +% @offsetOf(types.UnitEntity, "gold"), types.max_army_funds);
+
+    const unit_type = mem.readU8(unit_ptr);
+    const unit_mod: i32 = @as(i8, @bitCast(mem.readU8(unitModifierPtrNative(active_army, unit_type) +% 0x04)));
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    abi.fetches(if (co_enabled) @as(u32, 32) else 22);
+    const off = armyCoTableOffsetNative(active_army);
+    const co_heal: i32 = mem.readU8(types.addr.co_data_table +% off.co_off +% off.active_off +% types.CoPower.heal_bonus_off);
+    const heal_steps: u32 = @bitCast(@as(i32, (@as(i16, @truncate(unit_mod +% co_heal +% 2)))));
+    rt.r[0] = unit_ptr;
+    rt.r[1] = heal_steps;
+    rt.r[2] = 0;
+    rt.r[8] = types.addr.battle_ui_state;
+    rt.r[9] = saved_gold;
+    rt.r[12] = unit_ptr;
+    if (!abi.call(unit.repairUnitHp, 0x0801C327)) return;
+
+    abi.fetches(17);
+    const end_army = mem.readU16(types.addr.active_cursor_state);
+    const end_slot = mem.entitySlotAddr(mem.entityTableBase(), end_army);
+    abi.write32(end_slot +% @offsetOf(types.UnitEntity, "gold"), saved_gold);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
 /// Return current CO Power charge threshold in `r0` for army `i8(r0)`, scaled by repeat-use factor (`0x0801C018`).
 pub fn getCoPowerCost() callconv(.c) void {
     if (!abi.enter(0x0801C018)) return;
@@ -1033,4 +1259,9 @@ test "CO portrait ROM stride helpers align with GBA tables" {
     try std.testing.expect(@typeInfo(@TypeOf(getTerrainDefenseStarsNative)).@"fn".return_type.? == i8);
     try std.testing.expect(@typeInfo(@TypeOf(canDirectUnitFireNative)).@"fn".return_type.? == bool);
     try std.testing.expect(@typeInfo(@TypeOf(canIndirectUnitFireNative)).@"fn".return_type.? == bool);
+    try std.testing.expect(@TypeOf(getCoPowerCostNative) == fn (u8) i32);
+    try std.testing.expect(@TypeOf(isCoPowerReadyNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(addCoPowerMeterNative) == fn (u8, i32) void);
+    try std.testing.expect(@TypeOf(tryActivateCoPowerNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(applyCoPowerHealUnitNative) == fn (u32) void);
 }

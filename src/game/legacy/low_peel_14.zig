@@ -27409,7 +27409,7 @@ pub fn func_08020900() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_7.func_08025C18, 0x08020949)) return;
+            if (!abi.call(map.isOwnedProductionFacilityAtTile, 0x08020949)) return;
             continue :blk 5;
         },
         4 => {

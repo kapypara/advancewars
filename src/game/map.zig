@@ -6016,6 +6016,523 @@ pub fn rebuildAllFogLayers() callconv(.c) void {
     }
 }
 
+/// Return `1` if cargo of unit type `cargo_unit_type` can unload onto `(x, y)` (`0x080255EC`).
+pub fn canUnloadCargoAtTileNative(x: i16, y: i16, cargo_unit_type: u32) u8 {
+    if (x < 0 or y < 0) return 0;
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const map_w: i32 = @intCast(mem.readU16(ws +% 0));
+    const map_h: i32 = @intCast(mem.readU16(ws +% 2));
+    if (x >= map_w or y >= map_h) return 0;
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) != 0) return 0;
+    const terrain_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
+    const move_cost: i8 = @bitCast(mem.readU8(
+        types.addr.unit_stats_table +% cargo_unit_type *% types.unit_stats_stride +%
+            types.UnitStats.terrain_move_cost_off +% terrain_id,
+    ));
+    return if (move_cost >= 0) 1 else 0;
+}
+
+/// Return `1` if cargo unit type `r2` can disembark onto `(i16(r0), i16(r1))` (`0x080255EC`).
+pub fn canUnloadCargoAtTile() callconv(.c) void {
+    if (!abi.enter(0x080255EC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canUnloadCargoAtTileNative(
+            @bitCast(@as(u16, @truncate(rt.r[0]))),
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+            rt.r[2],
+        );
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const res = canUnloadCargoAtTileNative(x, y, rt.r[2]);
+    if (x >= 0) {
+        abi.fetches(6);
+        if (y >= 0) {
+            abi.fetches(7);
+            const ws = mem.readU32(types.addr.camera_state_ptr);
+            if (x < @as(i32, mem.readU16(ws))) {
+                abi.fetches(5);
+                if (y < @as(i32, mem.readU16(ws +% 2))) {
+                    abi.fetches(14);
+                    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+                    if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) == 0) {
+                        abi.fetches(19);
+                    }
+                }
+            }
+        }
+    }
+    abi.fetches(if (res != 0) @as(u32, 4) else 3);
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return 4-bit adjacent unload mask (`0x1`=up, `0x2`=down, `0x4`=left, `0x8`=right) around `(x, y)` (`0x0802566C`).
+pub fn getCargoUnloadDirectionMaskNative(x: i16, y: i16, cargo_unit_idx: u32) u8 {
+    if (cargo_unit_idx == 0) return 0;
+    const cargo_ptr = mem.readU32(types.addr.unit_list_ptr) +% cargo_unit_idx *% @as(u32, types.unit_record_stride);
+    const cargo_type = mem.readU8(cargo_ptr);
+    var mask: u8 = 0;
+    if (canUnloadCargoAtTileNative(x -% 1, y, cargo_type) == 1) mask |= 0x4;
+    if (canUnloadCargoAtTileNative(x +% 1, y, cargo_type) == 1) mask |= 0x8;
+    if (canUnloadCargoAtTileNative(x, y -% 1, cargo_type) == 1) mask |= 0x1;
+    if (canUnloadCargoAtTileNative(x, y +% 1, cargo_type) == 1) mask |= 0x2;
+    return mask;
+}
+
+/// Return 4-bit adjacent unload direction bitmask in `r0` for `(i16(r0), i16(r1), cargo_idx=r2)` (`0x0802566C`).
+pub fn getCargoUnloadDirectionMask() callconv(.c) void {
+    if (!abi.enter(0x0802566C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = getCargoUnloadDirectionMaskNative(
+            @bitCast(@as(u16, @truncate(rt.r[0]))),
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+            rt.r[2],
+        );
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r8 = rt.r[8];
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const cargo_idx = rt.r[2];
+    var mask: u32 = 0;
+    if (cargo_idx == 0) {
+        abi.fetches(4);
+    } else {
+        abi.fetches(18);
+        const cargo_ptr = mem.readU32(types.addr.unit_list_ptr) +% cargo_idx *% @as(u32, types.unit_record_stride);
+        const cargo_type = mem.readU8(cargo_ptr);
+
+        rt.r[0] = @bitCast(@as(i32, x -% 1));
+        rt.r[1] = @bitCast(@as(i32, y));
+        rt.r[2] = cargo_type;
+        if (!abi.call(canUnloadCargoAtTile, 0x080256A1)) return;
+        abi.fetches(6);
+        if (@as(u8, @truncate(rt.r[0])) == 1) {
+            abi.fetches(3);
+            mask = 0x4;
+        }
+
+        abi.fetches(9);
+        rt.r[0] = @bitCast(@as(i32, x +% 1));
+        rt.r[1] = @bitCast(@as(i32, y));
+        rt.r[2] = cargo_type;
+        if (!abi.call(canUnloadCargoAtTile, 0x080256B9)) return;
+        abi.fetches(6);
+        if (@as(u8, @truncate(rt.r[0])) == 1) {
+            abi.fetches(4);
+            mask |= 0x8;
+        }
+
+        abi.fetches(12);
+        rt.r[0] = @bitCast(@as(i32, x));
+        rt.r[1] = @bitCast(@as(i32, y -% 1));
+        rt.r[2] = cargo_type;
+        if (!abi.call(canUnloadCargoAtTile, 0x080256D9)) return;
+        abi.fetches(6);
+        if (@as(u8, @truncate(rt.r[0])) == 1) {
+            abi.fetches(4);
+            mask |= 0x1;
+        }
+
+        abi.fetches(10);
+        rt.r[0] = @bitCast(@as(i32, x));
+        rt.r[1] = @bitCast(@as(i32, y +% 1));
+        rt.r[2] = cargo_type;
+        if (!abi.call(canUnloadCargoAtTile, 0x080256F5)) return;
+        abi.fetches(6);
+        if (@as(u8, @truncate(rt.r[0])) == 1) {
+            abi.fetches(6);
+            mask = (mask | 0x2) & 0xFF;
+        }
+        abi.fetches(3);
+    }
+    abi.setRegNz(&rt.r[0], mask);
+    abi.fetches(7);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+fn canTransportUnloadTerrainOkWithAddr(transport_ptr: u32, x: i16, y: i16) struct { ok: bool, tbl_entry_addr: u32, tile_byte: u8 } {
+    const unit_type = mem.readU8(transport_ptr);
+    const tbl_ptr = mem.readU32(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.transport_table_ptr_off);
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+    const terrain_id = tile_byte & 0x1F;
+    const tbl_entry_addr = tbl_ptr +% 0x1A +% terrain_id;
+    return .{ .ok = mem.readU8(tbl_entry_addr) != 0, .tbl_entry_addr = tbl_entry_addr, .tile_byte = tile_byte };
+}
+
+fn canTransportUnloadTerrainOk(transport_ptr: u32, x: i16, y: i16) bool {
+    return canTransportUnloadTerrainOkWithAddr(transport_ptr, x, y).ok;
+}
+
+fn canTransportUnloadAbi(comptime mode: enum { any, slot0, slot1 }) void {
+    abi.fetches(35);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const transport_ptr = rt.r[0];
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[2])));
+    var res: u32 = 0;
+    const terr_chk = canTransportUnloadTerrainOkWithAddr(transport_ptr, x, y);
+    if (!terr_chk.ok) {
+        abi.fetches(3);
+        rt.r[2] = types.MapWorkspace.fog_overlay_layer_off;
+        rt.r[3] = terr_chk.tile_byte;
+    } else {
+        switch (mode) {
+            .any => {
+                abi.fetches(7);
+                rt.r[0] = @bitCast(@as(i32, x));
+                rt.r[1] = @bitCast(@as(i32, y));
+                rt.r[2] = mem.readU8(transport_ptr +% 7);
+                if (!abi.call(getCargoUnloadDirectionMask, 0x08025991)) return;
+                abi.fetches(5);
+                if (@as(u8, @truncate(rt.r[0])) != 0) {
+                    abi.fetches(4);
+                    res = 1;
+                } else {
+                    abi.fetches(7);
+                    rt.r[0] = @bitCast(@as(i32, x));
+                    rt.r[1] = @bitCast(@as(i32, y));
+                    rt.r[2] = mem.readU8(transport_ptr +% 8);
+                    if (!abi.call(getCargoUnloadDirectionMask, 0x080259A1)) return;
+                    abi.fetches(5);
+                    if (@as(u8, @truncate(rt.r[0])) != 0) {
+                        abi.fetches(4);
+                        res = 1;
+                    } else {
+                        abi.fetches(3);
+                    }
+                }
+            },
+            .slot0 => {
+                abi.fetches(7);
+                rt.r[0] = @bitCast(@as(i32, x));
+                rt.r[1] = @bitCast(@as(i32, y));
+                rt.r[2] = mem.readU8(transport_ptr +% 7);
+                if (!abi.call(getCargoUnloadDirectionMask, 0x08025A11)) return;
+                abi.fetches(5);
+                if (@as(u8, @truncate(rt.r[0])) != 0) {
+                    abi.fetches(3);
+                    res = 1;
+                } else {
+                    abi.fetches(4);
+                }
+            },
+            .slot1 => {
+                abi.fetches(7);
+                rt.r[0] = @bitCast(@as(i32, x));
+                rt.r[1] = @bitCast(@as(i32, y));
+                rt.r[2] = mem.readU8(transport_ptr +% 8);
+                if (!abi.call(getCargoUnloadDirectionMask, 0x08025A81)) return;
+                abi.fetches(5);
+                if (@as(u8, @truncate(rt.r[0])) != 0) {
+                    abi.fetches(3);
+                    res = 1;
+                } else {
+                    abi.fetches(4);
+                }
+            },
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` if `transport_ptr` at `(x, y)` can unload either cargo slot (`0x08025944`).
+pub fn canTransportUnloadAnyCargoNative(transport_ptr: u32, x: i16, y: i16) u8 {
+    if (!canTransportUnloadTerrainOk(transport_ptr, x, y)) return 0;
+    if (getCargoUnloadDirectionMaskNative(x, y, mem.readU8(transport_ptr +% 7)) != 0) return 1;
+    if (getCargoUnloadDirectionMaskNative(x, y, mem.readU8(transport_ptr +% 8)) != 0) return 1;
+    return 0;
+}
+
+/// Return `1` if transport `r0` at `(i16(r1), i16(r2))` can unload any carried unit (`0x08025944`).
+pub fn canTransportUnloadAnyCargo() callconv(.c) void {
+    if (!abi.enter(0x08025944)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canTransportUnloadAnyCargoNative(
+            rt.r[0],
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+            @bitCast(@as(u16, @truncate(rt.r[2]))),
+        );
+        abi.retLr();
+        return;
+    }
+    canTransportUnloadAbi(.any);
+}
+
+/// Return `1` if `transport_ptr` at `(x, y)` can unload cargo slot 0 (`0x080259C4`).
+pub fn canTransportUnloadSlot0Native(transport_ptr: u32, x: i16, y: i16) u8 {
+    if (!canTransportUnloadTerrainOk(transport_ptr, x, y)) return 0;
+    return if (getCargoUnloadDirectionMaskNative(x, y, mem.readU8(transport_ptr +% 7)) != 0) 1 else 0;
+}
+
+/// Return `1` if transport `r0` at `(i16(r1), i16(r2))` can unload cargo slot 0 (`0x080259C4`).
+pub fn canTransportUnloadSlot0() callconv(.c) void {
+    if (!abi.enter(0x080259C4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canTransportUnloadSlot0Native(
+            rt.r[0],
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+            @bitCast(@as(u16, @truncate(rt.r[2]))),
+        );
+        abi.retLr();
+        return;
+    }
+    canTransportUnloadAbi(.slot0);
+}
+
+/// Return `1` if `transport_ptr` at `(x, y)` can unload cargo slot 1 (`0x08025A34`).
+pub fn canTransportUnloadSlot1Native(transport_ptr: u32, x: i16, y: i16) u8 {
+    if (!canTransportUnloadTerrainOk(transport_ptr, x, y)) return 0;
+    return if (getCargoUnloadDirectionMaskNative(x, y, mem.readU8(transport_ptr +% 8)) != 0) 1 else 0;
+}
+
+/// Return `1` if transport `r0` at `(i16(r1), i16(r2))` can unload cargo slot 1 (`0x08025A34`).
+pub fn canTransportUnloadSlot1() callconv(.c) void {
+    if (!abi.enter(0x08025A34)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canTransportUnloadSlot1Native(
+            rt.r[0],
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+            @bitCast(@as(u16, @truncate(rt.r[2]))),
+        );
+        abi.retLr();
+        return;
+    }
+    canTransportUnloadAbi(.slot1);
+}
+
+/// Return `1` if `active_unit` can load onto an allied transport at `(x, y)` (`0x08025AA4`).
+pub fn canActiveUnitLoadAtTileNative(x: i16, y: i16) u8 {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const occ_idx = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
+    if (occ_idx == 0) return 0;
+    const sel_idx: i16 = @intCast(mem.readU8(types.addr.selected_unit_idx));
+    if (!unit.areUnitsSameTeamNative(occ_idx, sel_idx)) return 0;
+    const transport_ptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, occ_idx) *% @as(u32, types.unit_record_stride);
+    const cargo_type = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
+    if (!unit.canTransportCarryTypeNative(transport_ptr, cargo_type)) return 0;
+    return if (canTransportUnloadTerrainOk(transport_ptr, x, y)) 1 else 0;
+}
+
+/// Return `1` if `active_unit` can load onto the transport at `(i16(r0), i16(r1))` (`0x08025AA4`).
+pub fn canActiveUnitLoadAtTile() callconv(.c) void {
+    if (!abi.enter(0x08025AA4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canActiveUnitLoadAtTileNative(
+            @bitCast(@as(u16, @truncate(rt.r[0]))),
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+        );
+        abi.retLr();
+        return;
+    }
+    abi.fetches(32);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r10 = rt.r[10];
+    const saved_r9 = rt.r[9];
+    const saved_r8 = rt.r[8];
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const occ_addr = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell);
+    const occ_idx = mem.readU8(occ_addr);
+    var res: u32 = 0;
+    if (occ_idx == 0) {
+        abi.fetches(3);
+        rt.r[2] = occ_addr;
+    } else {
+        abi.fetches(7);
+        rt.r[0] = occ_idx;
+        rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
+        if (!abi.call(unit.areUnitsSameTeam, 0x08025AEB)) return;
+        abi.fetches(5);
+        if (@as(u8, @truncate(rt.r[0])) == 0) {
+            abi.fetches(3);
+        } else {
+            abi.fetches(9);
+            const transport_ptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, occ_idx) *% @as(u32, types.unit_record_stride);
+            rt.r[0] = transport_ptr;
+            rt.r[1] = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
+            if (!abi.call(unit.canTransportCarryType, 0x08025AFF)) return;
+            abi.fetches(5);
+            if (@as(u8, @truncate(rt.r[0])) == 0) {
+                abi.fetches(3);
+            } else {
+                abi.fetches(28);
+                const terr_chk = canTransportUnloadTerrainOkWithAddr(transport_ptr, x, y);
+                rt.r[2] = terr_chk.tbl_entry_addr;
+                if (terr_chk.ok) {
+                    abi.fetches(4);
+                    res = 1;
+                } else {
+                    abi.fetches(3);
+                }
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(9);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[10] = saved_r10;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` if tile `(x, y)` is a capturable property not already owned by an allied army (`0x08025B68`).
+pub fn canActiveUnitCaptureTileNative(x: i16, y: i16) u8 {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+    const sel_idx: u16 = mem.readU8(types.addr.selected_unit_idx);
+    if (unit.isUnitAlliedWithTileOwnerNative(sel_idx, tile_byte)) return 0;
+    return switch (tile_byte & 0x1F) {
+        0x06, 0x08, 0x0A, 0x0B, 0x0E, 0x11, 0x12 => 1,
+        else => 0,
+    };
+}
+
+/// Return `1` if `(i16(r0), i16(r1))` is a capturable non-allied property tile (`0x08025B68`).
+pub fn canActiveUnitCaptureTile() callconv(.c) void {
+    if (!abi.enter(0x08025B68)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = canActiveUnitCaptureTileNative(
+            @bitCast(@as(u16, @truncate(rt.r[0]))),
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+        );
+        abi.retLr();
+        return;
+    }
+    abi.fetches(23);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+    rt.r[0] = mem.readU8(types.addr.selected_unit_idx);
+    rt.r[1] = tile_byte;
+    if (!abi.call(unit.isUnitAlliedWithTileOwner, 0x08025B93)) return;
+    abi.fetches(6);
+    var res: u32 = 0;
+    if (@as(u8, @truncate(rt.r[0])) == 1) {
+        abi.fetches(3);
+    } else {
+        abi.fetches(17);
+        rt.r[2] = types.MapWorkspace.row_table_off;
+        const tid = tile_byte & 0x1F;
+        if (tid < 0x6 or tid > 0x12) {
+            abi.fetches(3);
+        } else {
+            abi.fetches(7);
+            res = switch (tid) {
+                0x06, 0x08, 0x0A, 0x0B, 0x0E, 0x11, 0x12 => 1,
+                else => 0,
+            };
+            abi.fetches(if (res != 0) @as(u32, 4) else 3);
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturnR1();
+}
+
+inline fn isOwnedProductionFacilityTile(tile_byte: u8) u8 {
+    if ((tile_byte & 0xE0) != mem.readU16(types.addr.active_army_owner_mask)) return 0;
+    return switch (tile_byte & 0x1F) {
+        0x0A, 0x0B, 0x0E => 1,
+        else => 0,
+    };
+}
+
+/// Return `1` if tile `(x, y)` is a Base (`0x0A`), Airport (`0x0B`), or Port (`0x0E`) owned by the active army (`0x08025C18`).
+pub fn isOwnedProductionFacilityAtTileNative(x: i16, y: i16) u8 {
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+    return isOwnedProductionFacilityTile(tile_byte);
+}
+
+/// Return `1` if `(i16(r0), i16(r1))` is an active-army Base, Airport, or Port (`0x08025C18`).
+pub fn isOwnedProductionFacilityAtTile() callconv(.c) void {
+    if (!abi.enter(0x08025C18)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = isOwnedProductionFacilityAtTileNative(
+            @bitCast(@as(u16, @truncate(rt.r[0]))),
+            @bitCast(@as(u16, @truncate(rt.r[1]))),
+        );
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    abi.pushLr();
+    abi.pushReg(4);
+    const x: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const y: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
+    const ws = mem.readU32(types.addr.camera_state_ptr);
+    const row = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row) +% @as(u32, @intCast(x))));
+    rt.r[2] = row;
+    rt.r[3] = tile_byte;
+    const res = isOwnedProductionFacilityTile(tile_byte);
+    abi.fetches(if (res != 0) @as(u32, 10) else 6);
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
 test "wrapped 2x2 tilemap offset wraps inside 16x16 meta-grid" {
     try std.testing.expectEqual(@as(u16, 0), tileToPx(0));
     try std.testing.expectEqual(@as(u16, 16), tileToPx(1));
@@ -6050,4 +6567,12 @@ test "map typed call bridges have expected inline signatures" {
     try std.testing.expect(@TypeOf(applyUnitVisionNative) == fn (u8, u8) void);
     try std.testing.expect(@TypeOf(rebuildArmyFogVisionNative) == fn (u16) void);
     try std.testing.expect(@TypeOf(rebuildAllFogLayersNative) == fn () void);
+    try std.testing.expect(@TypeOf(canUnloadCargoAtTileNative) == fn (i16, i16, u32) u8);
+    try std.testing.expect(@TypeOf(getCargoUnloadDirectionMaskNative) == fn (i16, i16, u32) u8);
+    try std.testing.expect(@TypeOf(canTransportUnloadAnyCargoNative) == fn (u32, i16, i16) u8);
+    try std.testing.expect(@TypeOf(canTransportUnloadSlot0Native) == fn (u32, i16, i16) u8);
+    try std.testing.expect(@TypeOf(canTransportUnloadSlot1Native) == fn (u32, i16, i16) u8);
+    try std.testing.expect(@TypeOf(canActiveUnitLoadAtTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(canActiveUnitCaptureTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(isOwnedProductionFacilityAtTileNative) == fn (i16, i16) u8);
 }

@@ -465,7 +465,7 @@ pub fn func_080370D0() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(low_peel_4.func_080255C4, 0x080370D9)) return;
+    if (!abi.call(unit.clearArmyProductionFlags, 0x080370D9)) return;
     abi.fetches(4);
     abi.popReturn();
 }
