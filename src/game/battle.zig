@@ -2596,12 +2596,17 @@ pub fn computeSidePowerAndLuckNative(ctx_addr: u32) void {
 
 /// Simulate full battle between `atk_unit_idx` (temporarily at `atk_pos_ptr`) and `def_unit_idx` (`0x08023550`).
 pub fn simulateCombatNative(atk_unit_idx: i16, def_unit_idx: i16, atk_pos_ptr: u32) void {
+    simulateCombatAtNative(atk_unit_idx, def_unit_idx, mem.readU16(atk_pos_ptr), mem.readU16(atk_pos_ptr +% 2));
+}
+
+/// Simulate full battle between `atk_unit_idx` (temporarily at `(atk_x, atk_y)`) and `def_unit_idx` (`0x08023550`).
+pub fn simulateCombatAtNative(atk_unit_idx: i16, def_unit_idx: i16, atk_x: u16, atk_y: u16) void {
     const unit_list_base = mem.unitListBase();
     const atk_uptr = unit_list_base +% @as(u32, @bitCast(@as(i32, atk_unit_idx) *% @as(i32, types.unit_record_stride)));
     const orig_x = mem.readU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_x"));
     const orig_y = mem.readU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_y"));
-    mem.writeU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(mem.readU16(atk_pos_ptr)));
-    mem.writeU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(mem.readU16(atk_pos_ptr +% 2)));
+    mem.writeU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(atk_x));
+    mem.writeU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(atk_y));
     defer {
         mem.writeU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_x"), orig_x);
         mem.writeU8(atk_uptr +% @offsetOf(types.UnitRecord, "tile_y"), orig_y);

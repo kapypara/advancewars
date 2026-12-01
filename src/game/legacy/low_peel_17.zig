@@ -5503,7 +5503,7 @@ pub fn func_08064C94() callconv(.c) void {
             rt.r[0] = abi.read32(0x08064DDC);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x08064DA5;
-            rt.g_ret = 0; low_peel_16.func_08060858();
+            rt.g_ret = 0; ai.collectReachableCapturableProperties();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08064DA5)) return;
             continue :blk 37;
@@ -7355,7 +7355,7 @@ pub fn func_08065900() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_12.func_08060938, 0x0806592D)) return;
+            if (!abi.call(ai.expandReachabilityByActiveUnitRange, 0x0806592D)) return;
             continue :blk 3;
         },
         3 => {
@@ -7378,7 +7378,7 @@ pub fn func_08065900() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[14] = 0x0806595F;
-            rt.g_ret = 0; low_peel_12.func_0806103C();
+            rt.g_ret = 0; ai.collectReachableActiveArmyInfantryTiles();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806595F)) return;
             continue :blk 7;
@@ -7387,7 +7387,7 @@ pub fn func_08065900() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[14] = 0x08065947;
-            rt.g_ret = 0; low_peel_12.func_0806112C();
+            rt.g_ret = 0; ai.collectReachableActiveArmyLanderTiles();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08065947)) return;
             continue :blk 8;
@@ -7629,13 +7629,13 @@ pub fn func_080659D0() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_12.func_08060938, 0x080659FD)) return;
+            if (!abi.call(ai.expandReachabilityByActiveUnitRange, 0x080659FD)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(low_peel_16.func_08060858, 0x08065A03)) return;
+            if (!abi.call(ai.collectReachableCapturableProperties, 0x08065A03)) return;
             continue :blk 4;
         },
         4 => {
@@ -7733,7 +7733,7 @@ pub fn func_080659D0() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
             rt.r[14] = 0x08065A67;
-            rt.g_ret = 0; low_peel_12.func_08060980();
+            rt.g_ret = 0; ai.assignAiZoneTargetFromNodeList();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x08065A67)) return;
             continue :blk 17;

@@ -13,6 +13,10 @@ pub inline fn readU8(addr: u32) u8 {
     return abi.read8(addr);
 }
 
+pub inline fn readI8(addr: u32) i8 {
+    return @bitCast(abi.read8(addr));
+}
+
 pub inline fn readU16(addr: u32) u16 {
     return abi.read16(addr);
 }
@@ -23,6 +27,10 @@ pub inline fn readI16(addr: u32) i16 {
 
 pub inline fn readU32(addr: u32) u32 {
     return abi.read32(addr);
+}
+
+pub inline fn readI32(addr: u32) i32 {
+    return @bitCast(abi.read32(addr));
 }
 
 pub inline fn writeU8(addr: u32, val: u8) void {

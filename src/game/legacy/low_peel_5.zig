@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
 const campaign = @import("../campaign.zig");
 const clusters_low_2 = @import("clusters_low_2.zig");
@@ -3272,7 +3273,7 @@ pub fn func_0805FCEE() callconv(.c) void {
             rt.cpuSub(&rt.r[1], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_12.func_0805FD30, 0x0805FCF9)) return;
+            if (!abi.call(ai.tryPickAdjacentPassableTile, 0x0805FCF9)) return;
             continue :blk 1;
         },
         1 => {
@@ -3280,7 +3281,7 @@ pub fn func_0805FCEE() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_12.func_0805FD30, 0x0805FD03)) return;
+            if (!abi.call(ai.tryPickAdjacentPassableTile, 0x0805FD03)) return;
             continue :blk 2;
         },
         2 => {
@@ -3391,7 +3392,7 @@ pub fn func_08060806() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_12.func_08060980, 0x0806081F)) return;
+            if (!abi.call(ai.assignAiZoneTargetFromNodeList, 0x0806081F)) return;
             continue :blk 4;
         },
         4 => {
@@ -3448,7 +3449,7 @@ pub fn func_08060808() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_12.func_08060980, 0x0806081F)) return;
+            if (!abi.call(ai.assignAiZoneTargetFromNodeList, 0x0806081F)) return;
             continue :blk 3;
         },
         3 => {
@@ -3500,7 +3501,7 @@ pub fn func_0806080A() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_12.func_08060980, 0x0806081F)) return;
+            if (!abi.call(ai.assignAiZoneTargetFromNodeList, 0x0806081F)) return;
             continue :blk 2;
         },
         2 => {
@@ -3542,7 +3543,7 @@ pub fn func_08060816() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_12.func_08060980, 0x0806081F)) return;
+            if (!abi.call(ai.assignAiZoneTargetFromNodeList, 0x0806081F)) return;
             continue :blk 1;
         },
         1 => {

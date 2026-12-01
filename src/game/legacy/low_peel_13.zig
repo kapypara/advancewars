@@ -2348,7 +2348,7 @@ pub fn func_08064820() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_12.func_08061710, 0x08064839)) return;
+            if (!abi.call(ai.findBestResupplyTargetUnit, 0x08064839)) return;
             continue :blk 3;
         },
         3 => {
@@ -2382,7 +2382,7 @@ pub fn func_08064820() callconv(.c) void {
             rt.r[5] = rt.r[13] +% 0x8;
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806485B;
-            rt.g_ret = 0; low_peel_12.func_0805FB08();
+            rt.g_ret = 0; ai.findBestAdjacentAttackTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806485B)) return;
             continue :blk 7;
@@ -3365,7 +3365,7 @@ pub fn func_08065034() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_12.func_08061710, 0x08065061)) return;
+            if (!abi.call(ai.findBestResupplyTargetUnit, 0x08065061)) return;
             continue :blk 4;
         },
         4 => {
@@ -3751,7 +3751,7 @@ pub fn func_08065300() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_16.func_0805F7E0, 0x08065311)) return;
+            if (!abi.call(ai.collectAiAttackCandidates, 0x08065311)) return;
             continue :blk 3;
         },
         3 => {
@@ -3771,7 +3771,7 @@ pub fn func_08065300() callconv(.c) void {
         5 => {
             abi.fetches(4);
             rt.r[14] = 0x08065319;
-            rt.g_ret = 0; low_peel_12.func_0805F778();
+            rt.g_ret = 0; ai.selectBestAiAttackCandidate();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08065319)) return;
             continue :blk 7;
@@ -4618,7 +4618,7 @@ pub fn func_08065870() callconv(.c) void {
         7 => {
             abi.fetches(4);
             rt.r[14] = 0x080658B1;
-            rt.g_ret = 0; low_peel_12.func_08060938();
+            rt.g_ret = 0; ai.expandReachabilityByActiveUnitRange();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080658B1)) return;
             continue :blk 12;
@@ -4673,7 +4673,7 @@ pub fn func_08065870() callconv(.c) void {
             rt.r[4] = rt.r[13] +% 0x8;
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x080658B9;
-            rt.g_ret = 0; low_peel_16.func_0805FE38();
+            rt.g_ret = 0; ai.findNearestEnemyHqTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080658B9)) return;
             continue :blk 16;
@@ -4811,7 +4811,7 @@ pub fn func_08065A90() callconv(.c) void {
             rt.r[0] = abi.read32(0x08065AC8);
             rt.r[6] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_16.func_08060858, 0x08065A9F)) return;
+            if (!abi.call(ai.collectReachableCapturableProperties, 0x08065A9F)) return;
             continue :blk 1;
         },
         1 => {
@@ -4911,7 +4911,7 @@ pub fn func_08065A90() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
             rt.r[14] = 0x08065B05;
-            rt.g_ret = 0; low_peel_12.func_08060980();
+            rt.g_ret = 0; ai.assignAiZoneTargetFromNodeList();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08065B05)) return;
             continue :blk 14;
@@ -5083,7 +5083,7 @@ pub fn func_08065B30() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_12.func_08060938, 0x08065B5D)) return;
+            if (!abi.call(ai.expandReachabilityByActiveUnitRange, 0x08065B5D)) return;
             continue :blk 3;
         },
         3 => {

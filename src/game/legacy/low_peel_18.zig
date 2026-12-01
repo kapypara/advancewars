@@ -24117,7 +24117,7 @@ pub fn func_08060A90() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[0] = abi.read8(rt.r[0] +% 0x6);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 7);
-            if (!abi.call(low_peel_9.func_08060ED8, 0x08060ABF)) return;
+            if (!abi.call(ai.getAiFundsTier, 0x08060ABF)) return;
             continue :blk 2;
         },
         2 => {
@@ -26913,7 +26913,7 @@ pub fn func_080649B0() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.r[14] = 0x08064A65;
-            rt.g_ret = 0; low_peel_9.func_0805FC94();
+            rt.g_ret = 0; ai.findAdjacentPassableTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x08064A65)) return;
             continue :blk 55;
@@ -26946,7 +26946,7 @@ pub fn func_080649B0() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             abi.write32(rt.r[13] +% 0x20, rt.r[3]);
             rt.r[14] = 0x08064B9D;
-            rt.g_ret = 0; low_peel_9.func_0805FC94();
+            rt.g_ret = 0; ai.findAdjacentPassableTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x08064B9D)) return;
             continue :blk 58;
