@@ -2845,7 +2845,7 @@ pub fn func_08051888() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(low_peel_4.func_08025508, 0x0805188F)) return;
+            if (!abi.call(unit.hasAnyHumanArmyWithFlag40, 0x0805188F)) return;
             continue :blk 1;
         },
         1 => {

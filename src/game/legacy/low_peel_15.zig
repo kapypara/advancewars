@@ -13337,7 +13337,7 @@ pub fn func_08039A68() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08024AE0, 0x08039A9D)) return;
+            if (!abi.call(turn.computeAllArmyScores, 0x08039A9D)) return;
             continue :blk 6;
         },
         6 => {
@@ -14016,7 +14016,7 @@ pub fn func_08039D44() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x9A, true);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(low_peel_8.func_080397B8, 0x08039E33)) return;
+            if (!abi.call(turn.scoreToRankGrade, 0x08039E33)) return;
             continue :blk 20;
         },
         18 => {
@@ -19855,7 +19855,7 @@ pub fn func_0803FEFC() callconv(.c) void {
         },
         22 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 31;
         },
         23 => {
@@ -20275,7 +20275,7 @@ pub fn func_0803FF00() callconv(.c) void {
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 30;
         },
         22 => {

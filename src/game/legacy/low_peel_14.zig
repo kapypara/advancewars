@@ -919,7 +919,7 @@ pub fn func_08000AC4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             abi.setRegNz(&rt.r[1], 0x4);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(low_peel_11.func_08025080, 0x08000B15)) return;
+            if (!abi.call(unit.resetAllArmyEntities, 0x08000B15)) return;
             continue :blk 5;
         },
         4 => {
@@ -956,7 +956,7 @@ pub fn func_08000AC4() callconv(.c) void {
             rt.r[1] = abi.read32(0x08000C40);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(low_peel_4.func_08024D58, 0x08000B2F)) return;
+            if (!abi.call(turn.advanceActiveArmyAndDay, 0x08000B2F)) return;
             continue :blk 9;
         },
         9 => {

@@ -54678,7 +54678,7 @@ pub fn func_0803FD88() callconv(.c) void {
         },
         52 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 61;
         },
         53 => {
@@ -55310,7 +55310,7 @@ pub fn func_0803FDF6() callconv(.c) void {
         },
         42 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 51;
         },
         43 => {
@@ -55937,7 +55937,7 @@ pub fn func_0803FDFA() callconv(.c) void {
         },
         41 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 50;
         },
         42 => {
@@ -56559,7 +56559,7 @@ pub fn func_0803FDFC() callconv(.c) void {
         },
         40 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 49;
         },
         41 => {

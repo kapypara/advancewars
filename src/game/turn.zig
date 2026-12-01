@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
+const bios = @import("bios.zig");
 const clusters_low = @import("legacy/clusters_low.zig");
 const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const dma = @import("dma.zig");
@@ -948,7 +949,7 @@ pub fn func_080353A8() callconv(.c) void {
     rt.r[4] = val;
     rt.r[0] = val;
     rt.updateNz(val);
-    if (!abi.call(low_peel_7.func_08035348, 0x080353B5)) return;
+    if (!abi.call(resetWeatherTurnState, 0x080353B5)) return;
 
     abi.fetches(9);
     abi.write8(abi.read32(0x080353CC), 0x32);
@@ -1674,10 +1675,1247 @@ pub fn focusAiUnitCursor() callconv(.c) void {
 }
 
 
+/// Increment global day counter up to `max_day_counter` (`999`) (`0x08016938`).
+pub fn incrementDayCounterNative() void {
+    const day = mem.readU16(types.addr.day_counter);
+    if (day <= 0x3E6) mem.writeU16(types.addr.day_counter, day +% 1);
+}
+
+/// Increment `addr.day_counter` if `<= 998` (`0x08016938`).
+pub fn incrementDayCounter() callconv(.c) void {
+    if (!abi.enter(0x08016938)) return;
+    if (comptime hal.config.is_native) {
+        incrementDayCounterNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(7);
+    const old_day = mem.readU16(types.addr.day_counter);
+    rt.r[2] = types.addr.day_counter;
+    rt.r[1] = old_day;
+    rt.r[0] = 0x3E6;
+    rt.cpuSub(null, old_day, 0x3E6, true);
+    if (old_day <= 0x3E6) {
+        abi.fetches(4);
+        rt.cpuAdd(&rt.r[0], old_day, 1, true);
+        abi.write16(types.addr.day_counter, @truncate(rt.r[0]));
+    }
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Return the next alive army slot after `start_army` (`1..4`, wrapping `4 -> 1`) (`0x08024CF8`).
+pub fn findNextAliveArmyNative(start_army: u16) u16 {
+    var cur = start_army;
+    var steps: u8 = 0;
+    while (steps < 4) : (steps += 1) {
+        cur +%= 1;
+        if (cur == 5) cur = 1;
+        if (unit.isArmyAliveNative(@truncate(cur)) != 0) return cur;
+    }
+    return cur;
+}
+
+/// Return the next alive army slot in `r0` after `u16(r0)` (`0x08024CF8`).
+pub fn findNextAliveArmy() callconv(.c) void {
+    if (!abi.enter(0x08024CF8)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = findNextAliveArmyNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(5);
+    abi.pushLr();
+    abi.pushReg(4);
+    var cur: u16 = @truncate(rt.r[0]);
+    while (true) {
+        abi.fetches(7);
+        cur +%= 1;
+        if (cur == 5) {
+            abi.fetches(3);
+            cur = 1;
+        }
+        abi.fetches(6);
+        rt.r[0] = @as(u8, @truncate(cur));
+        if (!abi.call(unit.isArmyAlive, 0x08024D13)) return;
+        abi.fetches(5);
+        if (@as(u8, @truncate(rt.r[0])) != 0) break;
+    }
+    abi.setRegNz(&rt.r[0], cur);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Return `1` if advancing from the active army wraps back past it to start a new day (`0x08024D20`).
+pub fn willNextTurnAdvanceDayNative() u8 {
+    const cur = mem.readU16(types.addr.active_cursor_state);
+    const next = findNextAliveArmyNative(cur);
+    return if (next < cur) 1 else 0;
+}
+
+/// Return `1` in `r0` if the next turn wraps to a lower army index (`0x08024D20`).
+pub fn willNextTurnAdvanceDay() callconv(.c) void {
+    if (!abi.enter(0x08024D20)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = willNextTurnAdvanceDayNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(5);
+    abi.pushLr();
+    abi.pushReg(4);
+    var cur: u16 = @truncate(rt.r[0]);
+    while (true) {
+        abi.fetches(7);
+        cur +%= 1;
+        if (cur == 5) {
+            abi.fetches(3);
+            cur = 1;
+        }
+        abi.fetches(6);
+        rt.r[0] = @as(u8, @truncate(cur));
+        if (!abi.call(unit.isArmyAlive, 0x08024D3B)) return;
+        abi.fetches(5);
+        if (@as(u8, @truncate(rt.r[0])) != 0) break;
+    }
+    abi.fetches(6);
+    const active_army = mem.readU16(types.addr.active_cursor_state);
+    rt.cpuSub(null, cur, active_army, true);
+    const wraps: u32 = if (cur < active_army) 1 else 0;
+    abi.fetches(if (wraps == 1) @as(u32, 3) else 4);
+    abi.setRegNz(&rt.r[0], wraps);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Advance active army slot to the next alive army, incrementing `day_counter` on wrap `5 -> 1` (`0x08024D58`).
+pub fn advanceActiveArmyAndDayNative() void {
+    var cur = mem.readU16(types.addr.active_cursor_state);
+    var steps: u8 = 0;
+    while (steps < 4) : (steps += 1) {
+        cur +%= 1;
+        mem.writeU16(types.addr.active_cursor_state, cur);
+        if (cur == 5) {
+            incrementDayCounterNative();
+            cur = 1;
+            mem.writeU16(types.addr.active_cursor_state, 1);
+        }
+        if (unit.isArmyAliveNative(@truncate(cur)) != 0) break;
+    }
+}
+
+/// Advance `addr.active_cursor_state` to next alive army and increment day on wrap (`0x08024D58`).
+pub fn advanceActiveArmyAndDay() callconv(.c) void {
+    if (!abi.enter(0x08024D58)) return;
+    if (comptime hal.config.is_native) {
+        advanceActiveArmyAndDayNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(4);
+    abi.pushLr();
+    abi.pushReg(4);
+    while (true) {
+        abi.fetches(9);
+        var cur = mem.readU16(types.addr.active_cursor_state) +% 1;
+        abi.write16(types.addr.active_cursor_state, cur);
+        if (cur == 5) {
+            abi.fetches(4);
+            if (!abi.call(incrementDayCounter, 0x08024D6F)) return;
+            abi.fetches(4);
+            cur = 1;
+            abi.write16(types.addr.active_cursor_state, 1);
+        }
+        abi.fetches(5);
+        rt.r[0] = @as(u8, @truncate(cur));
+        if (!abi.call(unit.isArmyAlive, 0x08024D79)) return;
+        abi.fetches(5);
+        if (@as(u8, @truncate(rt.r[0])) != 0) break;
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Return `1` in VS mode with Fog of War enabled when at least two distinct human teams are alive (`0x08034CE4`).
+pub fn hasMultipleHumanTeamsAliveNative() u8 {
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) return 0;
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off) == 0) return 0;
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off) != 3) return 0;
+    const base = mem.entityTableBase();
+    var first_team: u8 = 0;
+    var has_first = false;
+    for (1..5) |slot| {
+        if (unit.isArmyAliveNative(@intCast(slot)) == 0) continue;
+        const ea = mem.entitySlotAddr(base, slot);
+        if (mem.readU8(ea +% @offsetOf(types.UnitEntity, "controller_type")) != 1) continue;
+        const team = mem.readU8(ea +% @offsetOf(types.UnitEntity, "team_id"));
+        if (!has_first) {
+            first_team = team;
+            has_first = true;
+        } else if (first_team != team) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/// Return `1` in `r0` if VS Fog match has >= 2 distinct alive human teams (`0x08034CE4`).
+pub fn hasMultipleHumanTeamsAlive() callconv(.c) void {
+    if (!abi.enter(0x08034CE4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = hasMultipleHumanTeamsAliveNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    rt.r[13] -%= 4;
+    var res: u32 = 0;
+    const ui_base = types.addr.battle_ui_state;
+    const skip_f = mem.readU8(ui_base +% types.BattleUiState.skip_fuel_off);
+    if (skip_f == 0) {
+        abi.fetches(5);
+        const fog_on = mem.readU8(ui_base +% types.BattleUiState.fog_enabled_off);
+        if (fog_on != 0) {
+            abi.fetches(5);
+            const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
+            if (mode == 3) {
+                abi.fetches(6);
+                var has_first = false;
+                var first_team: u8 = 0;
+                var slot: u32 = 1;
+                while (slot <= 4) : (slot += 1) {
+                    abi.fetches(6);
+                    rt.r[0] = slot;
+                    abi.write32(rt.r[13], types.addr.entity_table_ptr);
+                    if (!abi.call(unit.isArmyAlive, 0x08034D11)) return;
+                    abi.fetches(6);
+                    const alive = @as(u8, @truncate(rt.r[0]));
+                    if (alive != 0) {
+                        abi.fetches(13);
+                        const ea = mem.entitySlotAddr(mem.entityTableBase(), slot);
+                        const ctrl = mem.readU8(ea +% @offsetOf(types.UnitEntity, "controller_type"));
+                        if (ctrl == 1) {
+                            abi.fetches(5);
+                            const team = mem.readU8(ea +% @offsetOf(types.UnitEntity, "team_id"));
+                            if (!has_first) {
+                                first_team = team;
+                                has_first = true;
+                            } else if (first_team != team) {
+                                abi.fetches(4);
+                                res = 1;
+                                break;
+                            }
+                        }
+                    }
+                    abi.fetches(7);
+                }
+                if (res == 0) abi.fetches(3);
+            } else {
+                abi.fetches(3);
+            }
+        } else {
+            abi.fetches(3);
+        }
+    } else {
+        abi.fetches(3);
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(6);
+    rt.r[13] +%= 4;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Compute weighted score `min(999, 5*speed + 2*power + 3*technique)` for `army_slot` (`0x080248AC`).
+pub fn calcWeightedRankScoreNative(army_slot: u8) u32 {
+    const ea = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    const speed: u32 = mem.readU8(ea +% types.UnitEntity.speed_score_off);
+    const power: u32 = mem.readU8(ea +% types.UnitEntity.power_score_off);
+    const tech: u32 = mem.readU8(ea +% types.UnitEntity.technique_score_off);
+    const total = speed *% 5 +% power *% 2 +% tech *% 3;
+    return if (total <= types.max_rank_score) total else types.max_rank_score;
+}
+
+/// Return weighted score `min(999, 5*speed + 2*power + 3*tech)` in `r0` for `u8(r0)` (`0x080248AC`).
+pub fn calcWeightedRankScore() callconv(.c) void {
+    if (!abi.enter(0x080248AC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = calcWeightedRankScoreNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(26);
+    const ea = mem.entitySlotAddr(mem.entityTableBase(), @as(u8, @truncate(rt.r[0])));
+    const speed: u32 = mem.readU8(ea +% types.UnitEntity.speed_score_off);
+    const power: u32 = mem.readU8(ea +% types.UnitEntity.power_score_off);
+    const tech: u32 = mem.readU8(ea +% types.UnitEntity.technique_score_off);
+    const total = speed *% 5 +% power *% 2 +% tech *% 3;
+    const clamped: u32 = if (total <= types.max_rank_score) total else types.max_rank_score;
+    abi.fetches(if (total <= types.max_rank_score) @as(u32, 3) else 6);
+    rt.r[1] = types.max_rank_score;
+    rt.r[2] = ea +% types.UnitEntity.technique_score_off;
+    rt.r[3] = tech;
+    abi.setRegNz(&rt.r[0], clamped);
+    abi.retLr();
+}
+
+inline fn resolveSpeedParDays(map_id: u32, mode: u8) struct { par: u32, adv_loaded: bool } {
+    const info_par = mem.readU16(types.addr.tile_info_table +% map_id *% types.tile_info_stride +% types.tile_info_par_days_off);
+    if (mode == 1) {
+        const adv = mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off);
+        if (adv != 0) {
+            return .{ .par = mem.readU8(types.addr.adv_campaign_par_days_table +% (map_id -% 0x82)), .adv_loaded = true };
+        }
+    }
+    return .{ .par = info_par, .adv_loaded = false };
+}
+
+/// Compute `0..100` Speed score for `army_slot` from map par days vs `day_counter` (`0x080248E8`).
+pub fn calcSpeedScoreNative(army_slot: u8) u8 {
+    const ui_base = types.addr.battle_ui_state;
+    const map_id: u32 = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
+    const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
+    const par = resolveSpeedParDays(map_id, mode).par;
+    if (unit.isArmyAliveNative(army_slot) == 0) return 0;
+    const day: i32 = @intCast(mem.readU16(types.addr.day_counter));
+    const par_i: i32 = @intCast(par);
+    if (day <= par_i) return 100;
+    if (day >= par_i *% 4) return 0;
+    const ratio = @divTrunc(100 *% (day -% par_i), par_i *% 3);
+    return @truncate(@as(u32, @bitCast(100 -% ratio)));
+}
+
+/// Return `0..100` Speed score in `r0` for `u8(r0)` (`0x080248E8`).
+pub fn calcSpeedScore() callconv(.c) void {
+    if (!abi.enter(0x080248E8)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = calcSpeedScoreNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const army: u8 = @truncate(rt.r[0]);
+    const ui_base = types.addr.battle_ui_state;
+    const map_id: u32 = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
+    const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
+    if (mode == 1) abi.fetches(7);
+    const par_res = resolveSpeedParDays(map_id, mode);
+    if (par_res.adv_loaded) abi.fetches(7);
+    const par_i: i32 = @intCast(par_res.par);
+    abi.fetches(5);
+    rt.r[0] = army;
+    if (!abi.call(unit.isArmyAlive, 0x0802491F)) return;
+    abi.fetches(5);
+    var res: u32 = 0;
+    if (@as(u8, @truncate(rt.r[0])) == 0) {
+        abi.fetches(3);
+    } else {
+        abi.fetches(6);
+        const day: i32 = @intCast(mem.readU16(types.addr.day_counter));
+        if (day <= par_i) {
+            abi.fetches(4);
+            res = 100;
+        } else {
+            abi.fetches(6);
+            if (day >= par_i *% 4) {
+                abi.fetches(3);
+                res = 0;
+            } else {
+                abi.fetches(9);
+                rt.r[0] = @bitCast(100 *% (day -% par_i));
+                rt.r[1] = @bitCast(par_i *% 3);
+                if (!math.divSigned32Call(0x0802495B)) return;
+                abi.fetches(8);
+                res = (100 -% rt.r[0]) & 0xFF;
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Compute `0..100` Power score for `army_slot` from `max_kill_count * 1000 / total_enemy_built` (`0x08024970`).
+pub fn calcPowerScoreNative(army_slot: u8) u8 {
+    if (unit.isArmyAliveNative(army_slot) == 0) return 0;
+    const ui_base = types.addr.battle_ui_state;
+    if (mem.readU8(ui_base +% types.BattleUiState.map_id_off) == 0x81) return 100;
+    if (mem.readU8(ui_base +% types.BattleUiState.game_mode_off) == 1 and
+        mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off) != 0)
+    {
+        return 100;
+    }
+    const base = mem.entityTableBase();
+    const my_ea = mem.entitySlotAddr(base, army_slot);
+    const my_team = mem.readU8(my_ea +% @offsetOf(types.UnitEntity, "team_id"));
+    var enemy_built: i32 = 0;
+    for (1..5) |e| {
+        const eb = mem.entitySlotAddr(base, e);
+        if (mem.readU8(eb +% @offsetOf(types.UnitEntity, "controller_type")) == 0) continue;
+        if (mem.readU8(eb +% @offsetOf(types.UnitEntity, "team_id")) == my_team) continue;
+        for (1..25) |u| {
+            enemy_built +%= mem.readU8(eb +% types.UnitEntity.units_built_base_off +% @as(u32, @intCast(u)));
+        }
+    }
+    if (enemy_built == 0) return 0;
+    const max_kills: i32 = @intCast(mem.readU16(my_ea +% @offsetOf(types.UnitEntity, "max_kill_count")));
+    const pct = @divTrunc(max_kills *% 1000, enemy_built);
+    return if (pct <= 100) @truncate(@as(u32, @bitCast(pct))) else 100;
+}
+
+/// Return `0..100` Power score in `r0` for `u8(r0)` (`0x08024970`).
+pub fn calcPowerScore() callconv(.c) void {
+    if (!abi.enter(0x08024970)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = calcPowerScoreNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(11);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r9 = rt.r[9];
+    const saved_r8 = rt.r[8];
+    const army: u8 = @truncate(rt.r[0]);
+    rt.r[0] = army;
+    if (!abi.call(unit.isArmyAlive, 0x08024983)) return;
+    abi.fetches(5);
+    var res: u32 = 0;
+    if (@as(u8, @truncate(rt.r[0])) == 0) {
+        abi.fetches(4);
+    } else {
+        abi.fetches(6);
+        const ui_base = types.addr.battle_ui_state;
+        const map_id = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
+        if (map_id == 0x81) {
+            abi.fetches(4);
+            res = 100;
+        } else {
+            abi.fetches(5);
+            const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
+            var adv_auto = false;
+            if (mode == 1) {
+                abi.fetches(7);
+                adv_auto = mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off) != 0;
+                if (adv_auto) {
+                    abi.fetches(4);
+                    res = 100;
+                }
+            }
+            if (!adv_auto) {
+                abi.fetches(14);
+                const base = mem.entityTableBase();
+                const my_team = mem.readU8(mem.entitySlotAddr(base, army) +% @offsetOf(types.UnitEntity, "team_id"));
+                var enemy_built: i32 = 0;
+                var e: u32 = 1;
+                while (e <= 4) : (e += 1) {
+                    abi.fetches(9);
+                    const eb = mem.entitySlotAddr(base, e);
+                    if (mem.readU8(eb +% @offsetOf(types.UnitEntity, "controller_type")) != 0) {
+                        abi.fetches(9);
+                        if (mem.readU8(eb +% @offsetOf(types.UnitEntity, "team_id")) != my_team) {
+                            abi.fetches(10);
+                            var u: u32 = 1;
+                            while (u <= 24) : (u += 1) {
+                                abi.fetches(13);
+                                enemy_built +%= mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), e) +% types.UnitEntity.units_built_base_off +% u);
+                            }
+                        }
+                    }
+                    abi.fetches(6);
+                }
+                abi.fetches(4);
+                if (enemy_built == 0) {
+                    abi.fetches(4);
+                    res = 0;
+                } else {
+                    abi.fetches(16);
+                    const my_ea = mem.entitySlotAddr(mem.entityTableBase(), army);
+                    const max_kills: i32 = @intCast(mem.readU16(my_ea +% @offsetOf(types.UnitEntity, "max_kill_count")));
+                    rt.r[0] = @bitCast(max_kills *% 1000);
+                    rt.r[1] = @bitCast(enemy_built);
+                    if (!bios.divSwiCall(0x08024A31)) return;
+                    abi.fetches(5);
+                    const q: i32 = @bitCast(rt.r[0]);
+                    if (q > 100) {
+                        abi.fetches(3);
+                        res = 100;
+                    } else {
+                        res = rt.r[0] & 0xFF;
+                    }
+                    abi.fetches(4);
+                }
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(8);
+    rt.r[8] = saved_r8;
+    rt.r[9] = saved_r9;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Compute `0..100` Technique score for `army_slot` from units built vs lost (`0x08024A48`).
+pub fn calcTechniqueScoreNative(army_slot: u8) u8 {
+    if (unit.isArmyAliveNative(army_slot) == 0) return 0;
+    const ui_base = types.addr.battle_ui_state;
+    const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
+    const grace: i32 = if (mode == 1) blk: {
+        if (mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off) != 0) return 100;
+        break :blk 20;
+    } else 10;
+    const ea = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    var built: i32 = 0;
+    var lost: i32 = 0;
+    for (1..25) |u| {
+        const off = @as(u32, @intCast(u));
+        built +%= mem.readU8(ea +% types.UnitEntity.units_built_base_off +% off);
+        lost +%= mem.readU8(ea +% types.UnitEntity.units_lost_base_off +% off);
+    }
+    if (built == 0 or built < lost) return 0;
+    const pct_lost = @divTrunc(100 *% lost, built);
+    const raw = grace -% (pct_lost -% 100);
+    if (raw > 99) return 100;
+    if (raw < 0) return 0;
+    return @truncate(@as(u32, @bitCast(raw)));
+}
+
+/// Return `0..100` Technique score in `r0` for `u8(r0)` (`0x08024A48`).
+pub fn calcTechniqueScore() callconv(.c) void {
+    if (!abi.enter(0x08024A48)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = calcTechniqueScoreNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const army: u8 = @truncate(rt.r[0]);
+    rt.r[0] = army;
+    if (!abi.call(unit.isArmyAlive, 0x08024A55)) return;
+    abi.fetches(5);
+    var res: u32 = 0;
+    if (@as(u8, @truncate(rt.r[0])) == 0) {
+        abi.fetches(3);
+    } else {
+        abi.fetches(6);
+        const mode = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off);
+        var grace: i32 = 10;
+        var adv_auto = false;
+        if (mode == 1) {
+            abi.fetches(7);
+            if (mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off) != 0) {
+                abi.fetches(4);
+                res = 100;
+                adv_auto = true;
+            } else {
+                abi.fetches(4);
+                grace = 20;
+            }
+        } else {
+            abi.fetches(3);
+        }
+        if (!adv_auto) {
+            abi.fetches(14);
+            const ea = mem.entitySlotAddr(mem.entityTableBase(), army);
+            var built: i32 = 0;
+            var lost: i32 = 0;
+            var u: u32 = 1;
+            while (u <= 24) : (u += 1) {
+                abi.fetches(13);
+                built +%= mem.readU8(ea +% types.UnitEntity.units_built_base_off +% u);
+                lost +%= mem.readU8(ea +% types.UnitEntity.units_lost_base_off +% u);
+            }
+            abi.fetches(4);
+            if (built == 0) {
+                abi.fetches(3);
+                res = 0;
+            } else {
+                abi.fetches(4);
+                if (built < lost) {
+                    abi.fetches(3);
+                    res = 0;
+                } else {
+                    abi.fetches(7);
+                    rt.r[0] = @bitCast(100 *% lost);
+                    rt.r[1] = @bitCast(built);
+                    if (!math.divSigned32Call(0x08024ABB)) return;
+                    abi.fetches(6);
+                    const pct_lost: i32 = @bitCast(rt.r[0]);
+                    const raw = grace -% (pct_lost -% 100);
+                    if (raw > 99) {
+                        abi.fetches(4);
+                        res = 100;
+                    } else {
+                        abi.fetches(4);
+                        if (raw < 0) {
+                            abi.fetches(3);
+                            res = 0;
+                        } else {
+                            abi.fetches(5);
+                            res = @as(u32, @bitCast(raw)) & 0xFF;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Map total match score `i16` to rank index `0..5` (`0..4` = C..S, `5` = S+ when campaign/mode != 0) (`0x080397B8`).
+pub fn scoreToRankGradeNative(score: i16) u8 {
+    if (score <= 0xF9) return 0;
+    if (score <= 0x1C1) return 1;
+    if (score <= 0x289) return 2;
+    if (score <= 0x351) return 3;
+    if (score <= 0x3B5) return 4;
+    return if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off) != 0) 5 else 4;
+}
+
+/// Convert `i16(r0)` total score into rank tier `0..5` in `r0` (`0x080397B8`).
+pub fn scoreToRankGrade() callconv(.c) void {
+    if (!abi.enter(0x080397B8)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = scoreToRankGradeNative(@bitCast(@as(u16, @truncate(rt.r[0]))));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    const score: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const score_i32: i32 = score;
+    const grade = scoreToRankGradeNative(score);
+    abi.fetches(if (score <= 0xF9) @as(u32, 7) else if (score <= 0x1C1) @as(u32, 12) else if (score <= 0x289) @as(u32, 17) else if (score <= 0x351) @as(u32, 22) else if (score <= 0x3B5) @as(u32, 27) else 32);
+    rt.r[1] = @bitCast(score_i32);
+    abi.setRegNz(&rt.r[0], grade);
+    abi.retLr();
+}
+
+/// Compute Speed, Power, Technique, Total, and Rank Grade across armies `1..4` (`0x08024AE0`).
+pub fn computeAllArmyScoresNative() void {
+    const base = mem.entityTableBase();
+    for (1..5) |slot| {
+        const army: u8 = @intCast(slot);
+        const ea = mem.entitySlotAddr(base, slot);
+        mem.writeU8(ea +% types.UnitEntity.speed_score_off, calcSpeedScoreNative(army));
+        mem.writeU8(ea +% types.UnitEntity.power_score_off, calcPowerScoreNative(army));
+        mem.writeU8(ea +% types.UnitEntity.technique_score_off, calcTechniqueScoreNative(army));
+        const weighted = calcWeightedRankScoreNative(army);
+        const new_total: u16 = @truncate(weighted +% mem.readU16(ea +% types.UnitEntity.total_score_off));
+        mem.writeU16(ea +% types.UnitEntity.total_score_off, new_total);
+        mem.writeU8(ea +% types.UnitEntity.rank_grade_off, scoreToRankGradeNative(@bitCast(new_total)));
+    }
+}
+
+/// Compute and persist Speed/Power/Technique/Total/Grade across all 4 armies (`0x08024AE0`).
+pub fn computeAllArmyScores() callconv(.c) void {
+    if (!abi.enter(0x08024AE0)) return;
+    if (comptime hal.config.is_native) {
+        computeAllArmyScoresNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(5);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    var slot: u32 = 1;
+    while (slot <= 4) : (slot += 1) {
+        abi.fetches(5);
+        rt.r[0] = slot;
+        if (!abi.call(calcSpeedScore, 0x08024AED)) return;
+        abi.fetches(12);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.speed_score_off, @truncate(rt.r[0]));
+        rt.r[0] = slot;
+        if (!abi.call(calcPowerScore, 0x08024B01)) return;
+        abi.fetches(9);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.power_score_off, @truncate(rt.r[0]));
+        rt.r[0] = slot;
+        if (!abi.call(calcTechniqueScore, 0x08024B0F)) return;
+        abi.fetches(9);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.technique_score_off, @truncate(rt.r[0]));
+        rt.r[0] = slot;
+        if (!abi.call(calcWeightedRankScore, 0x08024B1D)) return;
+        abi.fetches(11);
+        const ea = mem.entitySlotAddr(mem.entityTableBase(), slot);
+        const sum: u16 = @truncate(rt.r[0] +% mem.readU16(ea +% types.UnitEntity.total_score_off));
+        abi.write16(ea +% types.UnitEntity.total_score_off, sum);
+        rt.r[0] = @bitCast(@as(i32, @as(i16, @bitCast(sum))));
+        if (!abi.call(scoreToRankGrade, 0x08024B2F)) return;
+        abi.fetches(11);
+        const grade_addr = mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.rank_grade_off;
+        abi.write8(grade_addr, @truncate(rt.r[0]));
+        rt.r[4] = grade_addr;
+    }
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Add `delta` to `entity[army_slot].bonus_score` (`+0x34`), clamped to `999` (`0x08024B50`).
+pub fn addBonusScoreCappedNative(army_slot: u8, delta: u16) void {
+    const ea = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    const cur = mem.readU16(ea +% types.UnitEntity.bonus_score_off);
+    const head = @as(i32, 0x3E7) -% @as(i32, cur);
+    const clamped: u16 = if (head >= @as(i32, delta)) cur +% delta else 0x3E7;
+    mem.writeU16(ea +% types.UnitEntity.bonus_score_off, clamped);
+}
+
+/// Add `u16(r1)` bonus score to army `u8(r0)`, saturating at `999` (`0x08024B50`).
+pub fn addBonusScoreCapped() callconv(.c) void {
+    if (!abi.enter(0x08024B50)) return;
+    if (comptime hal.config.is_native) {
+        addBonusScoreCappedNative(@truncate(rt.r[0]), @truncate(rt.r[1]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(17);
+    abi.pushLr();
+    abi.pushReg(4);
+    const army: u8 = @truncate(rt.r[0]);
+    const delta: u16 = @truncate(rt.r[1]);
+    const ea = mem.entitySlotAddr(mem.entityTableBase(), army);
+    const cur = mem.readU16(ea +% types.UnitEntity.bonus_score_off);
+    const head = @as(i32, 0x3E7) -% @as(i32, cur);
+    const clamped: u16 = if (head >= @as(i32, delta)) cur +% delta else 0x3E7;
+    abi.fetches(9);
+    abi.write16(ea +% types.UnitEntity.bonus_score_off, clamped);
+    rt.r[1] = cur;
+    rt.r[2] = ea;
+    rt.r[3] = 0x3E7;
+    rt.r[4] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Increment active army's weather-turn counter and return `1` if all other alive armies match (`0x080352EC`).
+pub fn advanceWeatherTurnCounterNative() u8 {
+    const active = mem.readU16(types.addr.active_cursor_state);
+    const active_addr = types.addr.weather_turn_state +% 3 +% active;
+    const new_val: u8 = mem.readU8(active_addr) +% 1;
+    mem.writeU8(active_addr, new_val);
+    for (1..5) |slot| {
+        const s: u16 = @intCast(slot);
+        if (s == active) continue;
+        if (unit.isArmyAliveNative(@truncate(s)) == 0) continue;
+        if (mem.readU8(types.addr.weather_turn_state +% 3 +% s) != new_val) return 0;
+    }
+    return 1;
+}
+
+/// Increment per-army weather turn counter and return `1` in `r0` when round completes (`0x080352EC`).
+pub fn advanceWeatherTurnCounter() callconv(.c) void {
+    if (!abi.enter(0x080352EC)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = advanceWeatherTurnCounterNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const active = mem.readU16(types.addr.active_cursor_state);
+    const active_addr = types.addr.weather_turn_state +% 3 +% active;
+    const new_val: u8 = mem.readU8(active_addr) +% 1;
+    abi.write8(active_addr, new_val);
+    var res: u32 = 1;
+    var slot: u32 = 1;
+    while (slot <= 4) : (slot += 1) {
+        abi.fetches(4);
+        if (slot != active) {
+            abi.fetches(11);
+            rt.r[0] = slot;
+            if (!abi.call(unit.isArmyAlive, 0x08035329)) return;
+            abi.fetches(5);
+            if (@as(u8, @truncate(rt.r[0])) != 0) {
+                abi.fetches(6);
+                if (mem.readU8(types.addr.weather_turn_state +% 3 +% slot) != new_val) {
+                    abi.fetches(4);
+                    res = 0;
+                    break;
+                }
+            }
+        }
+        abi.fetches(5);
+    }
+    if (res == 1) abi.fetches(3);
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturnR1();
+}
+
+/// Clear per-army weather turn counters and set `weather_turn_state[0] = 30` (`0x08035348`).
+pub fn resetWeatherTurnStateNative() void {
+    for (1..5) |slot| {
+        mem.writeU8(types.addr.weather_turn_state +% 3 +% @as(u32, @intCast(slot)), 0);
+    }
+    mem.writeU8(types.addr.weather_turn_state, 0x1E);
+}
+
+/// Clear per-army weather counters and initialize `weather_turn_state[0] = 30` (`0x08035348`).
+pub fn resetWeatherTurnState() callconv(.c) void {
+    if (!abi.enter(0x08035348)) return;
+    if (comptime hal.config.is_native) {
+        resetWeatherTurnStateNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(6);
+    abi.pushLr();
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    var slot: u32 = 1;
+    while (slot <= 4) : (slot += 1) {
+        abi.fetches(5);
+        rt.r[0] = slot;
+        if (!abi.call(unit.isArmyAlive, 0x08035357)) return;
+        abi.fetches(5);
+        if (@as(u8, @truncate(rt.r[0])) != 0) {
+            abi.fetches(4);
+            _ = mem.readU16(types.addr.active_cursor_state);
+        }
+        abi.fetches(10);
+        abi.write8(types.addr.weather_turn_state +% 3 +% slot, 0);
+    }
+    abi.fetches(7);
+    abi.write8(types.addr.weather_turn_state, 0x1E);
+    rt.r[1] = types.addr.weather_turn_state;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Reset random weather turn counters when switching into a new non-clear weather (`0x08035388`).
+pub fn syncRandomWeatherStartNative(new_weather: u8) void {
+    if (new_weather == 0) return;
+    if (new_weather == mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_off)) return;
+    resetWeatherTurnStateNative();
+}
+
+/// Reset weather turn counters if `u8(r0) != 0` and differs from current weather (`0x08035388`).
+pub fn syncRandomWeatherStart() callconv(.c) void {
+    if (!abi.enter(0x08035388)) return;
+    if (comptime hal.config.is_native) {
+        syncRandomWeatherStartNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(7);
+    abi.pushLr();
+    const nw: u8 = @truncate(rt.r[0]);
+    rt.r[1] = nw;
+    if (nw != 0) {
+        abi.fetches(7);
+        const cur_w = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_off);
+        if (nw != cur_w) {
+            abi.fetches(4);
+            if (!abi.call(resetWeatherTurnState, 0x080353A1)) return;
+        }
+    }
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Advance random weather for the turn and return resulting weather code `0..2` (`0x080353D4`).
+pub fn stepRandomWeatherNative() u8 {
+    const ui_base = types.addr.battle_ui_state;
+    var cur: u8 = mem.readU8(ui_base +% types.BattleUiState.weather_off);
+    const mode = mem.readU8(ui_base +% types.BattleUiState.weather_mode_off);
+    if (cur > 2) cur = 0;
+    if (cur == 0) {
+        if (mode != 1) return cur;
+        if (math.rollPercentChanceNative(mem.readU8(types.addr.weather_turn_state +% 2)) != 0) return 1;
+        if (math.rollPercentChanceNative(mem.readU8(types.addr.weather_turn_state +% 1)) != 0) return 2;
+        return cur;
+    }
+    if (mode == 2) return cur;
+    if (cur == mem.readU8(ui_base +% types.BattleUiState.base_weather_off) and mode == 3) return cur;
+    if (advanceWeatherTurnCounterNative() == 0) return cur;
+    return mem.readU8(ui_base +% types.BattleUiState.base_weather_off);
+}
+
+/// Step weather state machine for the turn and return weather id in `r0` (`0x080353D4`).
+pub fn stepRandomWeather() callconv(.c) void {
+    if (!abi.enter(0x080353D4)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = stepRandomWeatherNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    abi.pushLr();
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const ui_base = types.addr.battle_ui_state;
+    rt.r[2] = ui_base;
+    var cur: u8 = mem.readU8(ui_base +% types.BattleUiState.weather_off);
+    const mode = mem.readU8(ui_base +% types.BattleUiState.weather_mode_off);
+    var res: u32 = cur;
+    if (cur != 0) {
+        abi.fetches(4);
+        if (cur > 2) {
+            abi.fetches(3);
+            cur = 0;
+            res = 0;
+        } else {
+            abi.fetches(11);
+            if (mode == 2) {
+                // keep cur
+            } else {
+                abi.fetches(7);
+                const base_w = mem.readU8(ui_base +% types.BattleUiState.base_weather_off);
+                var hold_fixed = false;
+                if (cur == base_w) {
+                    abi.fetches(4);
+                    if (mode == 3) hold_fixed = true;
+                }
+                if (!hold_fixed) {
+                    abi.fetches(4);
+                    if (!abi.call(advanceWeatherTurnCounter, 0x0803543D)) return;
+                    abi.fetches(5);
+                    if (@as(u8, @truncate(rt.r[0])) != 0) {
+                        abi.fetches(5);
+                        res = mem.readU8(ui_base +% types.BattleUiState.base_weather_off);
+                    }
+                }
+            }
+            abi.fetches(6);
+            rt.r[0] = res;
+            rt.r[4] = abi.popReg();
+            rt.r[5] = abi.popReg();
+            abi.popReturnR1();
+            return;
+        }
+    }
+    abi.fetches(6);
+    if (mode == 1) {
+        abi.fetches(6);
+        rt.r[0] = mem.readU8(types.addr.weather_turn_state +% 2);
+        if (!abi.call(math.rollPercentChance, 0x080353FF)) return;
+        abi.fetches(5);
+        if (@as(u8, @truncate(rt.r[0])) != 0) {
+            abi.fetches(4);
+            res = 1;
+        } else {
+            abi.fetches(5);
+            rt.r[0] = mem.readU8(types.addr.weather_turn_state +% 1);
+            if (!abi.call(math.rollPercentChance, 0x08035417)) return;
+            abi.fetches(5);
+            if (@as(u8, @truncate(rt.r[0])) != 0) {
+                abi.fetches(4);
+                res = 2;
+            }
+        }
+    }
+    abi.fetches(6);
+    rt.r[0] = res;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    abi.popReturnR1();
+}
+
+const MissionDayOp = enum { le, gt, eq };
+
+inline fn checkMissionDayCondNative(comptime op: MissionDayOp, threshold: u16) bool {
+    const day = mem.readU16(types.addr.day_counter);
+    return switch (op) {
+        .le => day <= threshold,
+        .gt => day > threshold,
+        .eq => day == threshold,
+    };
+}
+
+fn checkMissionDayReturnNative(comptime op: MissionDayOp, threshold: u16) u8 {
+    if (!checkMissionDayCondNative(op, threshold)) return 0;
+    mem.writeU32(types.addr.battle_cmd_flag, 1);
+    return 1;
+}
+
+fn checkMissionDayReturnAbi(comptime op: MissionDayOp, comptime threshold: u16) void {
+    abi.fetches(6);
+    const day = mem.readU16(types.addr.day_counter);
+    const matched = switch (op) {
+        .le => day <= threshold,
+        .gt => day > threshold,
+        .eq => day == threshold,
+    };
+    const res: u32 = if (matched) 1 else 0;
+    if (matched) {
+        abi.fetches(5);
+        abi.write32(types.addr.battle_cmd_flag, 1);
+        rt.r[1] = types.addr.battle_cmd_flag;
+    } else {
+        abi.fetches(4);
+        rt.r[1] = threshold;
+    }
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(3);
+    abi.retLr();
+}
+
+fn triggerMissionDayFlagNative(comptime op: MissionDayOp, threshold: u16) void {
+    if (checkMissionDayCondNative(op, threshold)) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    }
+}
+
+fn triggerMissionDayFlagAbi(comptime op: MissionDayOp, comptime threshold: u16) void {
+    abi.fetches(6);
+    const day = mem.readU16(types.addr.day_counter);
+    const matched = switch (op) {
+        .le => day <= threshold,
+        .gt => day > threshold,
+        .eq => day == threshold,
+    };
+    if (matched) {
+        abi.fetches(5);
+        abi.setRegNz(&rt.r[0], 1);
+        abi.write32(types.addr.battle_cmd_flag, 1);
+        rt.r[1] = types.addr.battle_cmd_flag;
+    } else {
+        abi.setRegNz(&rt.r[0], day);
+        rt.r[1] = threshold;
+    }
+    abi.fetches(3);
+    abi.retLr();
+}
+
+fn triggerCampaignDayLimitNative(normal_limit: u16, adv_limit: u16) void {
+    const is_adv = mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off) != 0;
+    const limit = if (is_adv) adv_limit else normal_limit;
+    if (mem.readU16(types.addr.day_counter) <= limit) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    }
+}
+
+fn triggerCampaignDayLimitAbi(comptime normal_limit: u16, comptime adv_limit: u16) void {
+    abi.fetches(7);
+    const is_adv = mem.readU8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off) != 0;
+    abi.fetches(6);
+    const day = mem.readU16(types.addr.day_counter);
+    const limit = if (is_adv) adv_limit else normal_limit;
+    if (day <= limit) {
+        abi.fetches(if (is_adv) @as(u32, 6) else 5);
+        abi.setRegNz(&rt.r[0], 1);
+        abi.write32(types.addr.battle_cmd_flag, 1);
+        rt.r[1] = types.addr.battle_cmd_flag;
+    } else {
+        abi.setRegNz(&rt.r[0], day);
+    }
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Set `battle_cmd_flag = 1` and return `1` if `day_counter <= 4`, else `0` (`0x08037254`).
+pub fn checkMissionDayLe4Native() u8 {
+    return checkMissionDayReturnNative(.le, 4);
+}
+pub fn checkMissionDayLe4() callconv(.c) void {
+    if (!abi.enter(0x08037254)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = checkMissionDayLe4Native();
+        abi.retLr();
+        return;
+    }
+    checkMissionDayReturnAbi(.le, 4);
+}
+
+/// Set `battle_cmd_flag = 1` and return `1` if `day_counter <= 10`, else `0` (`0x08037270`).
+pub fn checkMissionDayLe10Native() u8 {
+    return checkMissionDayReturnNative(.le, 10);
+}
+pub fn checkMissionDayLe10() callconv(.c) void {
+    if (!abi.enter(0x08037270)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = checkMissionDayLe10Native();
+        abi.retLr();
+        return;
+    }
+    checkMissionDayReturnAbi(.le, 10);
+}
+
+/// Set `battle_cmd_flag = 1` and return `1` if `day_counter > 9`, else `0` (`0x0803728C`).
+pub fn checkMissionDayGt9Native() u8 {
+    return checkMissionDayReturnNative(.gt, 9);
+}
+pub fn checkMissionDayGt9() callconv(.c) void {
+    if (!abi.enter(0x0803728C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = checkMissionDayGt9Native();
+        abi.retLr();
+        return;
+    }
+    checkMissionDayReturnAbi(.gt, 9);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter == 2` (`0x080372A8`).
+pub fn triggerMissionDayEq2Native() void {
+    triggerMissionDayFlagNative(.eq, 2);
+}
+pub fn triggerMissionDayEq2() callconv(.c) void {
+    if (!abi.enter(0x080372A8)) return;
+    if (comptime hal.config.is_native) {
+        triggerMissionDayEq2Native();
+        abi.retLr();
+        return;
+    }
+    triggerMissionDayFlagAbi(.eq, 2);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter == 3` (`0x080372C0`).
+pub fn triggerMissionDayEq3Native() void {
+    triggerMissionDayFlagNative(.eq, 3);
+}
+pub fn triggerMissionDayEq3() callconv(.c) void {
+    if (!abi.enter(0x080372C0)) return;
+    if (comptime hal.config.is_native) {
+        triggerMissionDayEq3Native();
+        abi.retLr();
+        return;
+    }
+    triggerMissionDayFlagAbi(.eq, 3);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter <= 10` (`0x080372D8`).
+pub fn triggerMissionDayLe10Native() void {
+    triggerMissionDayFlagNative(.le, 10);
+}
+pub fn triggerMissionDayLe10() callconv(.c) void {
+    if (!abi.enter(0x080372D8)) return;
+    if (comptime hal.config.is_native) {
+        triggerMissionDayLe10Native();
+        abi.retLr();
+        return;
+    }
+    triggerMissionDayFlagAbi(.le, 10);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter > 9` (`0x080372F0`).
+pub fn triggerMissionDayGt9Native() void {
+    triggerMissionDayFlagNative(.gt, 9);
+}
+pub fn triggerMissionDayGt9() callconv(.c) void {
+    if (!abi.enter(0x080372F0)) return;
+    if (comptime hal.config.is_native) {
+        triggerMissionDayGt9Native();
+        abi.retLr();
+        return;
+    }
+    triggerMissionDayFlagAbi(.gt, 9);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter <= 8` (`0x08037A2C`).
+pub fn triggerMissionDayLe8Native() void {
+    triggerMissionDayFlagNative(.le, 8);
+}
+pub fn triggerMissionDayLe8() callconv(.c) void {
+    if (!abi.enter(0x08037A2C)) return;
+    if (comptime hal.config.is_native) {
+        triggerMissionDayLe8Native();
+        abi.retLr();
+        return;
+    }
+    triggerMissionDayFlagAbi(.le, 8);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter <= 10` (or `<= 14` in Advance Campaign) (`0x08037A8C`).
+pub fn triggerCampaignDayLimit10or14Native() void {
+    triggerCampaignDayLimitNative(10, 14);
+}
+pub fn triggerCampaignDayLimit10or14() callconv(.c) void {
+    if (!abi.enter(0x08037A8C)) return;
+    if (comptime hal.config.is_native) {
+        triggerCampaignDayLimit10or14Native();
+        abi.retLr();
+        return;
+    }
+    triggerCampaignDayLimitAbi(10, 14);
+}
+
+/// Set `battle_cmd_flag = 1` if `day_counter <= 12` (or `<= 16` in Advance Campaign) (`0x08037B0C`).
+pub fn triggerCampaignDayLimit12or16Native() void {
+    triggerCampaignDayLimitNative(12, 16);
+}
+pub fn triggerCampaignDayLimit12or16() callconv(.c) void {
+    if (!abi.enter(0x08037B0C)) return;
+    if (comptime hal.config.is_native) {
+        triggerCampaignDayLimit12or16Native();
+        abi.retLr();
+        return;
+    }
+    triggerCampaignDayLimitAbi(12, 16);
+}
+
 test "centerTileSpanX centers 8px tiles across 240px viewport" {
     try std.testing.expectEqual(@as(u32, 120), centerTileSpanX(0));
     try std.testing.expectEqual(@as(u32, 80), centerTileSpanX(10));
     try std.testing.expectEqual(@as(u32, 0), centerTileSpanX(30));
     try std.testing.expectEqual(@as(u32, 0x0828_BFFC), types.addr.turn_mode_ptr);
     try std.testing.expectEqual(@as(u32, 0x0828_C05C), types.addr.map_overlay_ptr);
+    try std.testing.expect(@TypeOf(incrementDayCounterNative) == fn () void);
+    try std.testing.expect(@TypeOf(findNextAliveArmyNative) == fn (u16) u16);
+    try std.testing.expect(@TypeOf(willNextTurnAdvanceDayNative) == fn () u8);
+    try std.testing.expect(@TypeOf(advanceActiveArmyAndDayNative) == fn () void);
+    try std.testing.expect(@TypeOf(hasMultipleHumanTeamsAliveNative) == fn () u8);
+    try std.testing.expect(@TypeOf(calcWeightedRankScoreNative) == fn (u8) u32);
+    try std.testing.expect(@TypeOf(calcSpeedScoreNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(calcPowerScoreNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(calcTechniqueScoreNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(scoreToRankGradeNative) == fn (i16) u8);
+    try std.testing.expect(@TypeOf(computeAllArmyScoresNative) == fn () void);
+    try std.testing.expect(@TypeOf(addBonusScoreCappedNative) == fn (u8, u16) void);
+    try std.testing.expect(@TypeOf(advanceWeatherTurnCounterNative) == fn () u8);
+    try std.testing.expect(@TypeOf(resetWeatherTurnStateNative) == fn () void);
+    try std.testing.expect(@TypeOf(syncRandomWeatherStartNative) == fn (u8) void);
+    try std.testing.expect(@TypeOf(stepRandomWeatherNative) == fn () u8);
+    try std.testing.expect(@TypeOf(checkMissionDayLe4Native) == fn () u8);
+    try std.testing.expect(@TypeOf(checkMissionDayLe10Native) == fn () u8);
+    try std.testing.expect(@TypeOf(checkMissionDayGt9Native) == fn () u8);
+    try std.testing.expect(@TypeOf(triggerMissionDayEq2Native) == fn () void);
+    try std.testing.expect(@TypeOf(triggerMissionDayEq3Native) == fn () void);
+    try std.testing.expect(@TypeOf(triggerMissionDayLe10Native) == fn () void);
+    try std.testing.expect(@TypeOf(triggerMissionDayGt9Native) == fn () void);
+    try std.testing.expect(@TypeOf(triggerMissionDayLe8Native) == fn () void);
+    try std.testing.expect(@TypeOf(triggerCampaignDayLimit10or14Native) == fn () void);
+    try std.testing.expect(@TypeOf(triggerCampaignDayLimit12or16Native) == fn () void);
 }

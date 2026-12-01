@@ -12,6 +12,7 @@ const map = game.map;
 const pathfinding = game.pathfinding;
 const unit = game.unit;
 const battle = game.battle;
+const math = game.math;
 const turn = game.turn;
 
 var oracle_initialized: bool = false;
@@ -2309,5 +2310,325 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
         try std.testing.expectEqual(i_ox, n_ox);
         try std.testing.expectEqual(i_oy, n_oy);
         try std.testing.expectEqual(i_fc, n_fc);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 9G — Turn Cycle, S-Rank Scoring, Random Weather & Special Mission Rules
+// ---------------------------------------------------------------------------
+
+test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day rules" {
+    resetWram();
+
+    const entity_tbl = rt.bus_read32(types.addr.entity_table_ptr);
+    const entityPtr = struct {
+        fn e(tbl: u32, slot: u32) u32 {
+            return tbl +% slot *% @as(u32, types.entity_stride);
+        }
+    }.e;
+
+    // 1. rollPercentChance (0x08010A9C)
+    for ([_]u32{ 0x1234_5678, 0x0000_0001, 0xDEAD_BEEF, 0xFFFF_0000 }) |seed| {
+        for ([_]u16{ 0, 25, 50, 100 }) |pct| {
+            rt.bus_write32(types.addr.rng_seed, seed);
+            const nc = math.rollPercentChanceNative(pct);
+            const ns = rt.bus_read32(types.addr.rng_seed);
+
+            rt.bus_write32(types.addr.rng_seed, seed);
+            const ic: u8 = @truncate(runInterp(0x08010A9C, .{ pct, 0, 0, 0 }));
+            const is_val = rt.bus_read32(types.addr.rng_seed);
+            try std.testing.expectEqual(ic, nc);
+            try std.testing.expectEqual(is_val, ns);
+        }
+    }
+
+    // 2. resetAllArmyEntities (0x08025080), rebuildArmyEnemyMasks (0x08025000), hasAnyHumanArmyWithFlag40 (0x08025508)
+    for (0..5) |s| {
+        const ea = entityPtr(entity_tbl, @intCast(s));
+        rt.bus_write32(ea +% @offsetOf(types.UnitEntity, "gold"), 0x1234_5678);
+        rt.bus_write8(ea +% types.UnitEntity.units_built_base_off +% 5, 9);
+        rt.bus_write8(ea +% types.UnitEntity.units_lost_base_off +% 5, 4);
+    }
+    unit.resetAllArmyEntitiesNative();
+    var nat_rst: [5 * types.entity_stride]u8 = undefined;
+    readBytes(entity_tbl, &nat_rst);
+
+    for (0..5) |s| {
+        const ea = entityPtr(entity_tbl, @intCast(s));
+        rt.bus_write32(ea +% @offsetOf(types.UnitEntity, "gold"), 0x1234_5678);
+        rt.bus_write8(ea +% types.UnitEntity.units_built_base_off +% 5, 9);
+        rt.bus_write8(ea +% types.UnitEntity.units_lost_base_off +% 5, 4);
+    }
+    _ = runInterp(0x08025080, .{ 0, 0, 0, 0 });
+    var int_rst: [5 * types.entity_stride]u8 = undefined;
+    readBytes(entity_tbl, &int_rst);
+    try std.testing.expectEqualSlices(u8, &int_rst, &nat_rst);
+
+    // rebuildArmyEnemyMasks: Army 1 (ctrl=1, team=0), Army 2 (ctrl=2, team=0), Army 3 (ctrl=2, team=1), Army 4 (ctrl=0, team=2)
+    const setupMasks = struct {
+        fn s(tbl: u32) void {
+            const cfgs = [_][3]u8{ .{ 1, 0, 0 }, .{ 2, 0, 0 }, .{ 2, 1, 0 }, .{ 0, 2, 0 } };
+            for (cfgs, 0..) |c, idx| {
+                const ea = tbl +% @as(u32, @intCast(idx + 1)) *% @as(u32, types.entity_stride);
+                rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "controller_type"), c[0]);
+                rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "team_id"), c[1]);
+                rt.bus_write8(ea +% @offsetOf(types.UnitEntity, "team_bit"), c[2]);
+            }
+        }
+    }.s;
+    setupMasks(entity_tbl);
+    unit.rebuildArmyEnemyMasksNative();
+    var nat_tb: [4]u8 = undefined;
+    for (0..4) |i| nat_tb[i] = rt.bus_read8(entityPtr(entity_tbl, @intCast(i + 1)) +% @offsetOf(types.UnitEntity, "team_bit"));
+
+    setupMasks(entity_tbl);
+    _ = runInterp(0x08025000, .{ 0, 0, 0, 0 });
+    for (0..4) |i| {
+        try std.testing.expectEqual(
+            rt.bus_read8(entityPtr(entity_tbl, @intCast(i + 1)) +% @offsetOf(types.UnitEntity, "team_bit")),
+            nat_tb[i],
+        );
+    }
+
+    // hasAnyHumanArmyWithFlag40
+    for ([_][4]u8{ .{ 0x00, 0x00, 0x00, 0x00 }, .{ 0x00, 0x00, 0x40, 0x00 }, .{ 0x00, 0x40, 0x00, 0x40 } }) |f12| {
+        for (0..4) |i| {
+            rt.bus_write8(entityPtr(entity_tbl, @intCast(i + 1)) +% types.UnitEntity.flag12_off, f12[i]);
+        }
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08025508, .{ 0, 0, 0, 0 }))),
+            unit.hasAnyHumanArmyWithFlag40Native(),
+        );
+    }
+
+    // 3. Day counter & turn advancement (0x08016938, 0x08024CF8, 0x08024D20, 0x08024D58, 0x08034CE4)
+    for ([_]u16{ 1, 998, 999 }) |d| {
+        rt.bus_write16(types.addr.day_counter, d);
+        turn.incrementDayCounterNative();
+        const nd = rt.bus_read16(types.addr.day_counter);
+
+        rt.bus_write16(types.addr.day_counter, d);
+        _ = runInterp(0x08016938, .{ 0, 0, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read16(types.addr.day_counter), nd);
+    }
+
+    // Armies 1 & 3 alive (2 & 4 dead)
+    rt.bus_write8(types.addr.army_alive_table +% 1, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 2, 0);
+    rt.bus_write8(types.addr.army_alive_table +% 3, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 4, 0);
+    for ([_]u16{ 1, 2, 3, 4 }) |cur| {
+        try std.testing.expectEqual(
+            @as(u16, @truncate(runInterp(0x08024CF8, .{ cur, 0, 0, 0 }))),
+            turn.findNextAliveArmyNative(cur),
+        );
+        rt.bus_write16(types.addr.active_cursor_state, cur);
+        try std.testing.expectEqual(
+            @as(u8, @truncate(runInterp(0x08024D20, .{ cur, 0, 0, 0 }))),
+            turn.willNextTurnAdvanceDayNative(),
+        );
+
+        rt.bus_write16(types.addr.active_cursor_state, cur);
+        rt.bus_write16(types.addr.day_counter, 5);
+        turn.advanceActiveArmyAndDayNative();
+        const n_ac = rt.bus_read16(types.addr.active_cursor_state);
+        const n_dc = rt.bus_read16(types.addr.day_counter);
+
+        rt.bus_write16(types.addr.active_cursor_state, cur);
+        rt.bus_write16(types.addr.day_counter, 5);
+        _ = runInterp(0x08024D58, .{ 0, 0, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read16(types.addr.active_cursor_state), n_ac);
+        try std.testing.expectEqual(rt.bus_read16(types.addr.day_counter), n_dc);
+    }
+
+    // hasMultipleHumanTeamsAlive (0x08034CE4)
+    for ([_]u8{ 0, 1 }) |skip_f| {
+        for ([_]u8{ 0, 1 }) |fog_on| {
+            for ([_]u8{ 1, 3 }) |mode| {
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off, skip_f);
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_on);
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off, mode);
+                rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "controller_type"), 1);
+                rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "team_id"), 0);
+                rt.bus_write8(entityPtr(entity_tbl, 3) +% @offsetOf(types.UnitEntity, "controller_type"), 1);
+                for ([_]u8{ 0, 1 }) |t3| {
+                    rt.bus_write8(entityPtr(entity_tbl, 3) +% @offsetOf(types.UnitEntity, "team_id"), t3);
+                    try std.testing.expectEqual(
+                        @as(u8, @truncate(runInterp(0x08034CE4, .{ 0, 0, 0, 0 }))),
+                        turn.hasMultipleHumanTeamsAliveNative(),
+                    );
+                }
+            }
+        }
+    }
+
+    // 4. S-Rank Scoring & Grades (0x080248E8, 0x08024970, 0x08024A48, 0x080248AC, 0x080397B8, 0x08024AE0, 0x08024B50)
+    // Test Speed, Power, Technique across Campaign (normal + Adv), VS, map 0x81, dead army
+    rt.bus_write8(types.addr.army_alive_table +% 1, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 2, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 3, 0);
+    rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "controller_type"), 1);
+    rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "team_id"), 0);
+    rt.bus_write8(entityPtr(entity_tbl, 2) +% @offsetOf(types.UnitEntity, "controller_type"), 2);
+    rt.bus_write8(entityPtr(entity_tbl, 2) +% @offsetOf(types.UnitEntity, "team_id"), 1);
+    rt.bus_write16(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "max_kill_count"), 3);
+    for (1..25) |u| {
+        rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.units_built_base_off +% @as(u32, @intCast(u)), if (u == 1) 10 else 0);
+        rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.units_lost_base_off +% @as(u32, @intCast(u)), if (u == 1) 2 else 0);
+        rt.bus_write8(entityPtr(entity_tbl, 2) +% types.UnitEntity.units_built_base_off +% @as(u32, @intCast(u)), if (u == 1) 20 else 0);
+    }
+
+    for ([_]u8{ 0, 1 }) |adv| {
+        rt.bus_write8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off, adv);
+        for ([_]u8{ 1, 3 }) |mode| {
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off, mode);
+            for ([_]u8{ 0x00, 0x81, 0x82 }) |mid| {
+                rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.map_id_off, mid);
+                for ([_]u16{ 1, 5, 14, 30, 80 }) |day| {
+                    rt.bus_write16(types.addr.day_counter, day);
+                    for ([_]u8{ 1, 2, 3 }) |army| {
+                        try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080248E8, .{ army, 0, 0, 0 }))), turn.calcSpeedScoreNative(army));
+                        try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x08024970, .{ army, 0, 0, 0 }))), turn.calcPowerScoreNative(army));
+                        try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x08024A48, .{ army, 0, 0, 0 }))), turn.calcTechniqueScoreNative(army));
+                    }
+                }
+            }
+        }
+    }
+
+    // scoreToRankGrade (0x080397B8), calcWeightedRankScore (0x080248AC), computeAllArmyScores (0x08024AE0), addBonusScoreCapped (0x08024B50)
+    for ([_]u8{ 0, 1 }) |mode| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off, mode);
+        for ([_]i16{ -10, 0, 249, 250, 449, 450, 649, 650, 849, 850, 949, 950, 999 }) |sc| {
+            try std.testing.expectEqual(
+                @as(u8, @truncate(runInterp(0x080397B8, .{ @bitCast(@as(i32, sc)), 0, 0, 0 }))),
+                turn.scoreToRankGradeNative(sc),
+            );
+        }
+    }
+
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off, 1);
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.map_id_off, 0x00);
+    rt.bus_write8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off, 0);
+    rt.bus_write16(types.addr.day_counter, 6);
+    rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.total_score_off, 50);
+    rt.bus_write16(entityPtr(entity_tbl, 2) +% types.UnitEntity.total_score_off, 0);
+    turn.computeAllArmyScoresNative();
+    var n_sc: [4 * types.entity_stride]u8 = undefined;
+    readBytes(entityPtr(entity_tbl, 1), &n_sc);
+
+    rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.total_score_off, 50);
+    rt.bus_write16(entityPtr(entity_tbl, 2) +% types.UnitEntity.total_score_off, 0);
+    _ = runInterp(0x08024AE0, .{ 0, 0, 0, 0 });
+    var i_sc: [4 * types.entity_stride]u8 = undefined;
+    readBytes(entityPtr(entity_tbl, 1), &i_sc);
+    try std.testing.expectEqualSlices(u8, &i_sc, &n_sc);
+    try std.testing.expectEqual(
+        runInterp(0x080248AC, .{ 1, 0, 0, 0 }),
+        turn.calcWeightedRankScoreNative(1),
+    );
+
+    for ([_]struct { init: u16, add: u16 }{ .{ .init = 100, .add = 250 }, .{ .init = 900, .add = 200 } }) |bc| {
+        rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off, bc.init);
+        turn.addBonusScoreCappedNative(1, bc.add);
+        const nb = rt.bus_read16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off);
+
+        rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off, bc.init);
+        _ = runInterp(0x08024B50, .{ 1, bc.add, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off), nb);
+    }
+
+    // 5. Random weather state machine (0x080352EC, 0x08035348, 0x08035388, 0x080353D4)
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 1, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 2, 0);
+    rt.bus_write8(types.addr.army_alive_table +% 3, 1);
+    rt.bus_write8(types.addr.army_alive_table +% 4, 0);
+    for (0..8) |k| rt.bus_write8(types.addr.weather_turn_state +% @as(u32, @intCast(k)), @intCast(k + 1));
+    turn.resetWeatherTurnStateNative();
+    var nat_wt: [8]u8 = undefined;
+    readBytes(types.addr.weather_turn_state, &nat_wt);
+    for (0..8) |k| rt.bus_write8(types.addr.weather_turn_state +% @as(u32, @intCast(k)), @intCast(k + 1));
+    _ = runInterp(0x08035348, .{ 0, 0, 0, 0 });
+    var int_wt: [8]u8 = undefined;
+    readBytes(types.addr.weather_turn_state, &int_wt);
+    try std.testing.expectEqualSlices(u8, &int_wt, &nat_wt);
+
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.base_weather_off, 0);
+    rt.bus_write8(types.addr.weather_turn_state +% 1, 30); // snow pct
+    rt.bus_write8(types.addr.weather_turn_state +% 2, 40); // rain pct
+    for ([_]u8{ 0, 1, 2, 3 }) |cur_w| {
+        for ([_]u8{ 1, 2, 3 }) |wmode| {
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, cur_w);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_mode_off, wmode);
+            rt.bus_write8(types.addr.weather_turn_state +% 4, 0);
+            rt.bus_write8(types.addr.weather_turn_state +% 6, 1);
+            rt.bus_write32(types.addr.rng_seed, 0x0042_1337);
+            const nw = turn.stepRandomWeatherNative();
+            var ns_wt: [8]u8 = undefined;
+            readBytes(types.addr.weather_turn_state, &ns_wt);
+
+            rt.bus_write8(types.addr.weather_turn_state +% 4, 0);
+            rt.bus_write8(types.addr.weather_turn_state +% 6, 1);
+            rt.bus_write32(types.addr.rng_seed, 0x0042_1337);
+            const iw: u8 = @truncate(runInterp(0x080353D4, .{ 0, 0, 0, 0 }));
+            var is_wt: [8]u8 = undefined;
+            readBytes(types.addr.weather_turn_state, &is_wt);
+            try std.testing.expectEqual(iw, nw);
+            try std.testing.expectEqualSlices(u8, &is_wt, &ns_wt);
+        }
+    }
+
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, 1);
+    for ([_]u8{ 0, 1, 2 }) |nw_arg| {
+        rt.bus_write8(types.addr.weather_turn_state +% 4, 5);
+        turn.syncRandomWeatherStartNative(nw_arg);
+        const nt4 = rt.bus_read8(types.addr.weather_turn_state +% 4);
+        rt.bus_write8(types.addr.weather_turn_state +% 4, 5);
+        _ = runInterp(0x08035388, .{ nw_arg, 0, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read8(types.addr.weather_turn_state +% 4), nt4);
+    }
+
+    // 6. All 10 special mission day predicates (0x08037254..0x08037B0C)
+    for ([_]u8{ 0, 1 }) |adv| {
+        rt.bus_write8(types.addr.result_summary_buf +% types.result_summary_adv_campaign_off, adv);
+        for ([_]u16{ 1, 2, 3, 4, 8, 9, 10, 11, 12, 14, 15, 16, 17 }) |day| {
+            rt.bus_write16(types.addr.day_counter, day);
+
+            const checkRet = struct {
+                fn c(addr: u32, nat_fn: *const fn () u8) !void {
+                    rt.bus_write32(types.addr.battle_cmd_flag, 0);
+                    const nr = nat_fn();
+                    const nf = rt.bus_read32(types.addr.battle_cmd_flag);
+                    rt.bus_write32(types.addr.battle_cmd_flag, 0);
+                    const ir: u8 = @truncate(runInterp(addr, .{ 0, 0, 0, 0 }));
+                    const inf = rt.bus_read32(types.addr.battle_cmd_flag);
+                    try std.testing.expectEqual(ir, nr);
+                    try std.testing.expectEqual(inf, nf);
+                }
+            }.c;
+            const checkFlag = struct {
+                fn c(addr: u32, nat_fn: *const fn () void) !void {
+                    rt.bus_write32(types.addr.battle_cmd_flag, 0);
+                    nat_fn();
+                    const nf = rt.bus_read32(types.addr.battle_cmd_flag);
+                    rt.bus_write32(types.addr.battle_cmd_flag, 0);
+                    _ = runInterp(addr, .{ 0, 0, 0, 0 });
+                    const inf = rt.bus_read32(types.addr.battle_cmd_flag);
+                    try std.testing.expectEqual(inf, nf);
+                }
+            }.c;
+
+            try checkRet(0x08037254, &turn.checkMissionDayLe4Native);
+            try checkRet(0x08037270, &turn.checkMissionDayLe10Native);
+            try checkRet(0x0803728C, &turn.checkMissionDayGt9Native);
+            try checkFlag(0x080372A8, &turn.triggerMissionDayEq2Native);
+            try checkFlag(0x080372C0, &turn.triggerMissionDayEq3Native);
+            try checkFlag(0x080372D8, &turn.triggerMissionDayLe10Native);
+            try checkFlag(0x080372F0, &turn.triggerMissionDayGt9Native);
+            try checkFlag(0x08037A2C, &turn.triggerMissionDayLe8Native);
+            try checkFlag(0x08037A8C, &turn.triggerCampaignDayLimit10or14Native);
+            try checkFlag(0x08037B0C, &turn.triggerCampaignDayLimit12or16Native);
+        }
     }
 }

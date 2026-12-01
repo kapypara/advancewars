@@ -1315,34 +1315,6 @@ pub fn func_08016934() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08016938() callconv(.c) void {
-    if (!abi.enter(0x08016938)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(7);
-            rt.r[2] = abi.read32(0x08016948);
-            rt.r[1] = abi.read16(rt.r[2] +% 0x0);
-            rt.r[0] = abi.read32(0x0801694C);
-            rt.cpuSub(null, rt.r[1], rt.r[0], true);
-            if ((rt.CPU_C and !rt.CPU_Z)) {
-                continue :blk 2;
-            }
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(4);
-            rt.cpuAdd(&rt.r[0], rt.r[1], 0x1, true);
-            abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(3);
-            rt.recompReturn(rt.r[14]); return;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_08016990() callconv(.c) void {
     if (!abi.enter(0x08016990)) return;
     blk: switch (@as(u32, 0)) {

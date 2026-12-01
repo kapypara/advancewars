@@ -912,7 +912,7 @@ pub fn func_08037F58() callconv(.c) void {
     if (!abi.enter(0x08037F58)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_4.func_08024D58, 0x08037F5F)) return;
+    if (!abi.call(turn.advanceActiveArmyAndDay, 0x08037F5F)) return;
     abi.fetches(4);
     if (!abi.call(battle.func_08024EB8, 0x08037F63)) return;
     abi.fetches(4);
@@ -1270,7 +1270,7 @@ pub fn func_0803A128() callconv(.c) void {
     abi.fetches(6);
     const v0: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], v0);
-    if (!abi.call(low_peel_8.func_080397B8, 0x0803A137)) return;
+    if (!abi.call(turn.scoreToRankGrade, 0x0803A137)) return;
     abi.fetches(6);
     const v1: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], v1);

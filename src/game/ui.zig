@@ -7197,7 +7197,7 @@ pub fn func_08075808() callconv(.c) void {
     rt.r[13] -%= 4;
 
     rt.r[0] = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
-    if (!abi.call(low_peel_8.func_080397B8, 0x08075815)) return;
+    if (!abi.call(turn.scoreToRankGrade, 0x08075815)) return;
 
     abi.fetches(15);
     const rank_val: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));

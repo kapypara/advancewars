@@ -81,11 +81,14 @@ pub const addr = struct {
     pub const unload_dir_delta_table: u32 = 0x0828_9EA0;
     pub const battle_lock_b: u32 = 0x0300_4470;
     pub const battle_turn_counter: u32 = 0x0300_4474;
+    pub const weather_turn_state: u32 = 0x0300_4880;
     pub const saved_cursor_tile: u32 = 0x0300_4444;
     pub const irq_handler_table: u32 = 0x0300_6630;
     pub const army_tile_owner_mask_table: u32 = 0x0828_2F18;
     pub const army_unit_base_idx_table: u32 = 0x0828_2F22;
+    pub const army_enemy_bit_table: u32 = 0x0808_1839;
     pub const controller_fog_mask_table: u32 = 0x0808_0D42;
+    pub const adv_campaign_par_days_table: u32 = 0x082E_A3D0;
     pub const dispcnt_shadow: u32 = 0x0300_337C;
     pub const bldcnt_shadow: u32 = 0x0300_3354;
     pub const bldalpha_shadow: u32 = 0x0300_3384;
@@ -139,6 +142,11 @@ pub const terrain_defense_stars_off: u32 = 0x08;
 pub const terrain_move_cost_count: usize = 20;
 pub const co_data_stride: u32 = 292;
 pub const damage_table_stride: u32 = 24;
+pub const tile_info_stride: u32 = 60;
+pub const tile_info_par_days_off: u32 = 0x20;
+pub const result_summary_adv_campaign_off: u32 = 0x21;
+pub const max_day_counter: u16 = 999;
+pub const max_rank_score: u32 = 999;
 
 /// Deferred VBlank DMA queue entry at `addr.dma_queue_buf` (`0x0201_0274`, stride 12 bytes).
 pub const DmaQueueEntry = extern struct {
@@ -276,6 +284,8 @@ pub inline fn isFogHidingTerrain(terrain_id: u8) bool {
 
 /// Battle UI / global match settings struct offsets at `addr.battle_ui_state` (`0x0300_4310`).
 pub const BattleUiState = struct {
+    pub const game_mode_off: u32 = 0x01;
+    pub const map_id_off: u32 = 0x02;
     pub const fixed_luck_off: u32 = 0x06;
     pub const co_powers_enabled_off: u32 = 0x07;
     pub const co_enabled_off: u32 = 0x08;
@@ -283,6 +293,8 @@ pub const BattleUiState = struct {
     pub const fog_enabled_off: u32 = 0x0D;
     pub const funds_per_property_off: u32 = 0x28;
     pub const weather_off: u32 = 0x2C;
+    pub const weather_mode_off: u32 = 0x2D;
+    pub const base_weather_off: u32 = 0x2F;
     pub const skip_fuel_off: u32 = 0x32;
 };
 
@@ -410,8 +422,17 @@ pub const UnitEntity = extern struct {
     _pad2b: [0x3D]u8,
 
     pub const prod_flags_base_off: u32 = 0x4F;
+    pub const units_built_base_off: u32 = 0x36;
+    pub const units_lost_base_off: u32 = 0x4F;
     pub const co_power_used_off: u32 = 0x24;
     pub const defeated_flag_off: u32 = 0x14;
+    pub const flag12_off: u32 = 0x12;
+    pub const rank_grade_off: u32 = 0x2E;
+    pub const speed_score_off: u32 = 0x2F;
+    pub const power_score_off: u32 = 0x30;
+    pub const technique_score_off: u32 = 0x31;
+    pub const total_score_off: u32 = 0x32;
+    pub const bonus_score_off: u32 = 0x34;
 };
 
 /// Map unit entry addressed by `addr.unit_list_ptr` (`0x0828_2CB8`, stride 12 bytes) and `BattleSideCtx.unit_ptr`.

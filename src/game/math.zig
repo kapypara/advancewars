@@ -959,6 +959,39 @@ test "Q12 arithmetic shift preserves signed fixed-point scaling" {
     try std.testing.expectEqual(@as(i32, -2), @as(i32, @bitCast(q12Shift(neg))));
 }
 
+/// Return `1` with probability `pct`% (`0..100`) by sampling `nextRngNative() % 10000 < pct * 100` (`0x08010A9C`).
+pub fn rollPercentChanceNative(pct: u16) u8 {
+    return if (modUnsigned32(nextRngNative(), 10_000) < @as(u32, pct) *% 100) 1 else 0;
+}
+
+/// Return `1` in `r0` with probability `u16(r0)`% (`0x08010A9C`).
+pub fn rollPercentChance() callconv(.c) void {
+    if (!abi.enter(0x08010A9C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = rollPercentChanceNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(4);
+    const pct: u16 = @truncate(rt.r[0]);
+    if (!abi.call(func_08010A84, 0x08010AA9)) return;
+    abi.fetches(5);
+    rt.r[1] = 10_000;
+    if (!modUnsigned32Call(0x08010AAF)) return;
+    abi.fetches(6);
+    const threshold = 100 *% @as(u32, pct);
+    rt.r[1] = threshold;
+    rt.cpuSub(null, rt.r[0], threshold, true);
+    const hit: u32 = if (!rt.CPU_C) 1 else 0;
+    abi.fetches(if (hit == 1) @as(u32, 3) else 4);
+    abi.setRegNz(&rt.r[0], hit);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
 test "nextRngSeed matches Advance Wars (4*s+2)*(4*s+3)>>2 arithmetic across wraparound" {
     try std.testing.expectEqual(@as(u32, 1), nextRngSeed(0));
     try std.testing.expectEqual(@as(u32, 10), nextRngSeed(1));
@@ -1035,4 +1068,5 @@ test "math typed call bridges preserve fn pointers" {
         try std.testing.expect(info.param_types[0].? == u32);
         try std.testing.expect(info.return_type.? == bool);
     }
+    try std.testing.expect(@TypeOf(rollPercentChanceNative) == fn (u16) u8);
 }

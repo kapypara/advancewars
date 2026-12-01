@@ -25166,7 +25166,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.r[10] = rt.r[2];
             rt.r[0] = abi.read32(rt.r[7] +% 0x0);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 20);
-            if (!abi.call(low_peel_8.func_080397B8, 0x080746A1)) return;
+            if (!abi.call(turn.scoreToRankGrade, 0x080746A1)) return;
             continue :blk 3;
         },
         3 => {

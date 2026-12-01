@@ -474,7 +474,7 @@ pub fn func_0803FE00() callconv(.c) void {
         },
         39 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08025000, 0x08040147)) return;
+            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 48;
         },
         40 => {

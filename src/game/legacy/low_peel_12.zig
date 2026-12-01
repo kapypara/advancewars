@@ -1,6 +1,7 @@
 //! Low-ROM (< 0x08080000) block-peeled wave 12 (121..250 reachable lines, next 168).
 
 const std = @import("std");
+const turn = @import("../turn.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
@@ -1976,7 +1977,7 @@ pub fn func_08043478() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[7], true);
             abi.setRegNz(&rt.r[2], 0x4);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_080397B8, 0x080434E3)) return;
+            if (!abi.call(turn.scoreToRankGrade, 0x080434E3)) return;
             continue :blk 6;
         },
         5 => {
@@ -2790,7 +2791,7 @@ pub fn func_08043D2C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x4);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_080397B8, 0x08043DA3)) return;
+            if (!abi.call(turn.scoreToRankGrade, 0x08043DA3)) return;
             continue :blk 14;
         },
         14 => {
@@ -6458,7 +6459,7 @@ pub fn func_08049A94() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x4);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_080397B8, 0x08049AE7)) return;
+            if (!abi.call(turn.scoreToRankGrade, 0x08049AE7)) return;
             continue :blk 7;
         },
         6 => {

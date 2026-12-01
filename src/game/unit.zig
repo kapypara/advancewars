@@ -4958,6 +4958,237 @@ pub fn executeUnitJoin() callconv(.c) void {
     abi.popReturn();
 }
 
+/// OR `army_enemy_bit_table[other]` into `entity[army].team_bit` for every hostile active army (`0x08025000`).
+pub fn rebuildArmyEnemyMasksNative() void {
+    const base = mem.entityTableBase();
+    for (1..5) |a| {
+        const ea = mem.entitySlotAddr(base, a);
+        if (mem.readU8(ea +% @offsetOf(types.UnitEntity, "controller_type")) == 0) continue;
+        const team_a = mem.readU8(ea +% @offsetOf(types.UnitEntity, "team_id"));
+        for (1..5) |b| {
+            if (b == a) continue;
+            const eb = mem.entitySlotAddr(base, b);
+            if (mem.readU8(eb +% @offsetOf(types.UnitEntity, "team_id")) != team_a) {
+                const bit = mem.readU8(types.addr.army_enemy_bit_table +% @as(u32, @intCast(b)));
+                const cur = mem.readU8(ea +% @offsetOf(types.UnitEntity, "team_bit"));
+                mem.writeU8(ea +% @offsetOf(types.UnitEntity, "team_bit"), cur | bit);
+            }
+        }
+    }
+}
+
+/// Populate `team_bit` enemy masks for all active armies (`0x08025000`).
+pub fn rebuildArmyEnemyMasks() callconv(.c) void {
+    if (!abi.enter(0x08025000)) return;
+    if (comptime hal.config.is_native) {
+        rebuildArmyEnemyMasksNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    const saved_r8 = rt.r[8];
+    var a: u32 = 1;
+    while (a <= 4) : (a += 1) {
+        abi.fetches(11);
+        const base = mem.entityTableBase();
+        const ea = mem.entitySlotAddr(base, a);
+        const ctrl = mem.readU8(ea +% @offsetOf(types.UnitEntity, "controller_type"));
+        rt.r[7] = a +% 1;
+        if (ctrl == 0) {
+            abi.fetches(6);
+        } else {
+            abi.fetches(8);
+            var b: u32 = 1;
+            while (b <= 4) : (b += 1) {
+                abi.fetches(4);
+                if (b != a) {
+                    abi.fetches(17);
+                    const b2 = mem.entityTableBase();
+                    const ea2 = mem.entitySlotAddr(b2, a);
+                    const eb2 = mem.entitySlotAddr(b2, b);
+                    const ta = mem.readU8(ea2 +% @offsetOf(types.UnitEntity, "team_id"));
+                    const tb = mem.readU8(eb2 +% @offsetOf(types.UnitEntity, "team_id"));
+                    rt.r[1] = b2;
+                    rt.r[2] = ta;
+                    rt.r[3] = ea2;
+                    if (ta != tb) {
+                        abi.fetches(11);
+                        const bit = mem.readU8(types.addr.army_enemy_bit_table +% b);
+                        const cur = mem.readU8(ea2 +% @offsetOf(types.UnitEntity, "team_bit"));
+                        abi.write8(ea2 +% @offsetOf(types.UnitEntity, "team_bit"), cur | bit);
+                    }
+                }
+                abi.fetches(7);
+            }
+            abi.fetches(6);
+        }
+    }
+    abi.fetches(7);
+    rt.r[3] = saved_r8;
+    rt.r[8] = saved_r8;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Reset all 5 `UnitEntity` slots (`0..4`) to clean initial values and seed `ally_mask` bits (`0x08025080`).
+pub fn resetAllArmyEntitiesNative() void {
+    const base = mem.entityTableBase();
+    for (0..5) |slot| {
+        const ea = mem.entitySlotAddr(base, slot);
+        mem.writeU32(ea +% @offsetOf(types.UnitEntity, "gold"), 0);
+        mem.writeU8(ea +% @offsetOf(types.UnitEntity, "army_id"), 0);
+        mem.writeU32(ea +% @offsetOf(types.UnitEntity, "total_spent"), 0);
+        mem.writeU8(ea +% 0x11, 0);
+        mem.writeU8(ea +% types.UnitEntity.flag12_off, 0);
+        mem.writeU16(ea +% types.UnitEntity.defeated_flag_off, 0);
+        mem.writeU8(ea +% @offsetOf(types.UnitEntity, "controller_type"), 0);
+        mem.writeU16(ea +% @offsetOf(types.UnitEntity, "kill_count"), 0);
+        mem.writeU16(ea +% @offsetOf(types.UnitEntity, "max_kill_count"), 0);
+        mem.writeU32(ea +% @offsetOf(types.UnitEntity, "funds"), 0);
+        mem.writeU8(ea +% @offsetOf(types.UnitEntity, "counter25"), 0);
+        mem.writeU8(ea +% @offsetOf(types.UnitEntity, "active_flag"), 0);
+        mem.writeU8(ea +% types.UnitEntity.co_power_used_off, 0);
+        mem.writeU8(ea +% 0x2D, 0);
+        mem.writeU8(ea +% @offsetOf(types.UnitEntity, "team_id"), @intCast(slot));
+        mem.writeU16(ea +% types.UnitEntity.total_score_off, 0);
+        mem.writeU16(ea +% types.UnitEntity.bonus_score_off, 0);
+        mem.writeU8(ea +% 0x10, 0);
+        for (0..25) |i| {
+            mem.writeU8(ea +% types.UnitEntity.units_built_base_off +% @as(u32, @intCast(i)), 0);
+            mem.writeU8(ea +% types.UnitEntity.units_lost_base_off +% @as(u32, @intCast(i)), 0);
+        }
+    }
+    const ally_off = @offsetOf(types.UnitEntity, "ally_mask");
+    mem.writeU8(mem.entitySlotAddr(base, 1) +% ally_off, 1);
+    mem.writeU8(mem.entitySlotAddr(base, 2) +% ally_off, 2);
+    mem.writeU8(mem.entitySlotAddr(base, 3) +% ally_off, 4);
+    mem.writeU8(mem.entitySlotAddr(base, 4) +% ally_off, 8);
+}
+
+/// Clear all 5 army entity slots and assign default single-army ally masks (`0x08025080`).
+pub fn resetAllArmyEntities() callconv(.c) void {
+    if (!abi.enter(0x08025080)) return;
+    if (comptime hal.config.is_native) {
+        resetAllArmyEntitiesNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    abi.pushLr();
+    abi.pushReg(7);
+    abi.pushReg(6);
+    abi.pushReg(5);
+    abi.pushReg(4);
+    var slot: u32 = 0;
+    while (slot <= 4) : (slot += 1) {
+        abi.fetches(48);
+        const ea = mem.entitySlotAddr(mem.entityTableBase(), slot);
+        abi.write32(ea +% @offsetOf(types.UnitEntity, "gold"), 0);
+        abi.write8(ea +% @offsetOf(types.UnitEntity, "army_id"), 0);
+        abi.write32(mem.entitySlotAddr(mem.entityTableBase(), slot) +% @offsetOf(types.UnitEntity, "total_spent"), 0);
+        abi.write8(ea +% 0x11, 0);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.flag12_off, 0);
+        const ea4 = mem.entitySlotAddr(mem.entityTableBase(), slot);
+        abi.write16(ea4 +% types.UnitEntity.defeated_flag_off, 0);
+        abi.write8(ea4 +% @offsetOf(types.UnitEntity, "controller_type"), 0);
+        const ea5 = mem.entitySlotAddr(mem.entityTableBase(), slot);
+        abi.write16(ea5 +% @offsetOf(types.UnitEntity, "kill_count"), 0);
+        abi.write16(ea5 +% @offsetOf(types.UnitEntity, "max_kill_count"), 0);
+        abi.write32(ea5 +% @offsetOf(types.UnitEntity, "funds"), 0);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% @offsetOf(types.UnitEntity, "counter25"), 0);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% @offsetOf(types.UnitEntity, "active_flag"), 0);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.co_power_used_off, 0);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% 0x2D, 0);
+        abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% @offsetOf(types.UnitEntity, "team_id"), @truncate(slot));
+        const ea6 = mem.entitySlotAddr(mem.entityTableBase(), slot);
+        abi.write16(ea6 +% types.UnitEntity.total_score_off, 0);
+        abi.write16(ea6 +% types.UnitEntity.bonus_score_off, 0);
+        abi.write8(ea6 +% 0x10, 0);
+        var i: u32 = 0;
+        while (i <= 24) : (i += 1) {
+            abi.fetches(15);
+            abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.units_built_base_off +% i, 0);
+            abi.write8(mem.entitySlotAddr(mem.entityTableBase(), slot) +% types.UnitEntity.units_lost_base_off +% i, 0);
+        }
+        abi.fetches(4);
+    }
+    abi.fetches(23);
+    const ally_off = @offsetOf(types.UnitEntity, "ally_mask");
+    const tbl1 = mem.entityTableBase();
+    abi.write8(mem.entitySlotAddr(tbl1, 1) +% ally_off, 1);
+    abi.write8(mem.entitySlotAddr(mem.entityTableBase(), 2) +% ally_off, 2);
+    abi.write8(mem.entitySlotAddr(mem.entityTableBase(), 3) +% ally_off, 4);
+    const last_base = mem.entityTableBase();
+    const last_addr = mem.entitySlotAddr(last_base, 4) +% ally_off;
+    abi.write8(last_addr, 8);
+    rt.r[1] = last_addr;
+    rt.r[2] = 0x1C7;
+    rt.r[3] = 0;
+    rt.r[4] = abi.popReg();
+    rt.r[5] = abi.popReg();
+    rt.r[6] = abi.popReg();
+    rt.r[7] = abi.popReg();
+    abi.popReturn();
+}
+
+/// Return `1` if any active army (`1..4`) has bit `0x40` set in `entity[slot][+0x12]` (`0x08025508`).
+pub fn hasAnyHumanArmyWithFlag40Native() u8 {
+    const base = mem.entityTableBase();
+    for (1..5) |slot| {
+        const ea = mem.entitySlotAddr(base, slot);
+        if (mem.readU8(ea +% @offsetOf(types.UnitEntity, "controller_type")) == 0) continue;
+        if ((mem.readU8(ea +% types.UnitEntity.flag12_off) & 0x40) != 0) return 1;
+    }
+    return 0;
+}
+
+/// Return `1` in `r0` if any active army (`1..4`) has `flag12_off & 0x40` set (`0x08025508`).
+pub fn hasAnyHumanArmyWithFlag40() callconv(.c) void {
+    if (!abi.enter(0x08025508)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = hasAnyHumanArmyWithFlag40Native();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    abi.pushLr();
+    abi.pushReg(4);
+    var ptr = mem.entitySlotAddr(mem.entityTableBase(), 1) +% types.UnitEntity.flag12_off;
+    var res: u32 = 0;
+    var slot: u32 = 1;
+    while (slot <= 4) : (slot += 1) {
+        abi.fetches(5);
+        const ctrl = mem.readU8(ptr +% 0x9);
+        if (ctrl != 0) {
+            abi.fetches(7);
+            const f12 = mem.readU8(ptr);
+            if ((f12 & 0x40) != 0) {
+                abi.fetches(4);
+                res = 1;
+                break;
+            }
+        }
+        abi.fetches(6);
+        ptr +%= @as(u32, types.entity_stride);
+    }
+    if (res == 0) abi.fetches(3);
+    rt.r[1] = ptr;
+    rt.r[2] = slot;
+    rt.r[3] = 0x40;
+    abi.setRegNz(&rt.r[0], res);
+    abi.fetches(5);
+    rt.r[4] = abi.popReg();
+    abi.popReturnR1();
+}
+
 test "entity table stride matches unit palette offset math" {
     try std.testing.expectEqual(@as(u32, 0x68), entity_stride);
     try std.testing.expectEqual(@as(u32, 5000), clampArmyFunds(2000, 3000));
@@ -5017,4 +5248,7 @@ test "unit native-signature helpers have typed non-register Zig signatures" {
     try std.testing.expect(@TypeOf(clearArmyProductionFlagsNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(unloadCargoSlotNative) == fn (i16) void);
     try std.testing.expect(@TypeOf(executeUnitJoinNative) == fn () void);
+    try std.testing.expect(@TypeOf(rebuildArmyEnemyMasksNative) == fn () void);
+    try std.testing.expect(@TypeOf(resetAllArmyEntitiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(hasAnyHumanArmyWithFlag40Native) == fn () u8);
 }

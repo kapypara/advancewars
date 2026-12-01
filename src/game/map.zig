@@ -1085,11 +1085,11 @@ pub fn func_0801F0E4() callconv(.c) void {
     if (!abi.enter(0x0801F0E4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_11.func_08025080, 0x0801F0EB)) return;
+    if (!abi.call(unit.resetAllArmyEntities, 0x0801F0EB)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_11.func_08024EE8, 0x0801F0EF)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_4.func_08024D58, 0x0801F0F3)) return;
+    if (!abi.call(turn.advanceActiveArmyAndDay, 0x0801F0F3)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_11.func_080356EC, 0x0801F0F7)) return;
     abi.fetches(4);
