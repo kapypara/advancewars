@@ -7288,7 +7288,7 @@ pub fn func_0802F648() callconv(.c) void {
             abi.write16(rt.r[4] +% 0x0, @truncate(rt.r[0]));
             rt.r[2] = rt.r[9];
             rt.r[0] = abi.read32(rt.r[2] +% 0x0);
-            if (!abi.call(low_peel_10.func_0801D968, 0x0802F71D)) return;
+            if (!abi.call(pathfinding.computeUnitReachableTiles, 0x0802F71D)) return;
             continue :blk 18;
         },
         17 => {
@@ -7643,7 +7643,7 @@ pub fn func_0802F7E4() callconv(.c) void {
         24 => {
             abi.fetches(4);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(low_peel_10.func_0801D968, 0x0802F905)) return;
+            if (!abi.call(pathfinding.computeUnitReachableTiles, 0x0802F905)) return;
             continue :blk 25;
         },
         25 => {

@@ -100,10 +100,19 @@ pub fn runFunction(ctx: anytype, target: u32) void {
     ctx.setBusMode(.ram_code);
     defer ctx.setBusMode(saved_mode);
 
-    runFunctionInner(ctx, target);
+    runFunctionInner(ctx, target, false);
 }
 
-fn runFunctionInner(ctx: anytype, target: u32) void {
+/// Interpret a standalone ROM subroutine through nested ROM `BX` / `POP {pc}` calls until return.
+pub fn runRomFunction(ctx: anytype, target: u32) void {
+    const saved_mode = ctx.getBusMode();
+    ctx.setBusMode(.ram_code);
+    defer ctx.setBusMode(saved_mode);
+
+    runFunctionInner(ctx, target, true);
+}
+
+fn runFunctionInner(ctx: anytype, target: u32, comptime in_rom: bool) void {
     const r = ctx.regs();
 
     // Side-effect-free check for blank/invalid memory mistakenly jumped to as code.
@@ -150,7 +159,7 @@ fn runFunctionInner(ctx: anytype, target: u32) void {
                 const rm: usize = @intCast(insn & 0xF);
                 const addr = r[rm];
                 if ((addr & ~@as(u32, 1)) == return_sentinel) break;
-                if ((addr >> 24) == 0x08) {
+                if (!in_rom and (addr >> 24) == 0x08) {
                     if (isRamAddr(r[14])) {
                         ctx.cpuBx(addr);
                         if (ctx.softResetPending()) return;
@@ -162,7 +171,7 @@ fn runFunctionInner(ctx: anytype, target: u32) void {
                     break;
                 }
                 const region: u8 = @truncate(addr >> 24);
-                if (region != 0x02 and region != 0x03 and region != 0x00) {
+                if (region != 0x02 and region != 0x03 and region != 0x00 and !(in_rom and region == 0x08)) {
                     ctx.warnUnmappedArmBx(addr, @intCast(rm), pc -% 4);
                     break;
                 }
@@ -470,7 +479,7 @@ fn runFunctionInner(ctx: anytype, target: u32) void {
                 }
                 if (l_bit and (rlist & 0x8000) != 0) {
                     if ((r[15] & ~@as(u32, 1)) == return_sentinel) break;
-                    if ((r[15] >> 24) == 0x08) {
+                    if (!in_rom and (r[15] >> 24) == 0x08) {
                         ctx.setRet(r[15] | 1);
                         break;
                     }
@@ -740,7 +749,7 @@ fn runFunctionInner(ctx: anytype, target: u32) void {
                 },
                 3 => {
                     if ((val & ~@as(u32, 1)) == return_sentinel) break;
-                    if ((val >> 24) == 0x08) {
+                    if (!in_rom and (val >> 24) == 0x08) {
                         if (isRamAddr(r[14])) {
                             ctx.cpuBx(val);
                             if (ctx.softResetPending()) return;
@@ -878,7 +887,7 @@ fn runFunctionInner(ctx: anytype, target: u32) void {
                     r[13] +%= 4;
                     if (ctx.softResetPending()) return;
                     if ((val & ~@as(u32, 1)) == return_sentinel) break;
-                    if ((val >> 24) == 0x08) {
+                    if (!in_rom and (val >> 24) == 0x08) {
                         r[15] = val;
                         ctx.setRet(val | 1);
                         break;

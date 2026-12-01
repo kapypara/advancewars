@@ -23049,7 +23049,7 @@ pub fn func_08060078() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.r[14] = 0x080600EF;
-            rt.g_ret = 0; low_peel_10.func_0801D968();
+            rt.g_ret = 0; pathfinding.computeUnitReachableTiles();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080600EF)) return;
             continue :blk 9;
@@ -23628,7 +23628,7 @@ pub fn func_080602D8() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.r[14] = 0x0806032B;
-            rt.g_ret = 0; low_peel_10.func_0801D968();
+            rt.g_ret = 0; pathfinding.computeUnitReachableTiles();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806032B)) return;
             continue :blk 13;
@@ -25602,7 +25602,7 @@ pub fn func_080649B0() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.r[14] = 0x080649E9;
-            rt.g_ret = 0; low_peel_10.func_0801D968();
+            rt.g_ret = 0; pathfinding.computeUnitReachableTiles();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080649E9)) return;
             continue :blk 8;
@@ -26292,7 +26292,7 @@ pub fn func_0806636C() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x080663C7;
-            rt.g_ret = 0; low_peel_10.func_0801D968();
+            rt.g_ret = 0; pathfinding.computeUnitReachableTiles();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x080663C7)) return;
             continue :blk 5;

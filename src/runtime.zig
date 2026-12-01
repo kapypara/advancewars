@@ -313,6 +313,14 @@ pub fn run_iwram_function(target: u32) void {
     interp_mod.runFunction(&interp_ctx, target);
 }
 
+pub fn run_rom_function(target: u32) void {
+    if (state.soft_reset_pending) {
+        state.g_ret = 0xFFFF_FFFF;
+        return;
+    }
+    interp_mod.runRomFunction(&interp_ctx, target);
+}
+
 pub export fn awre_run_iwram_function(target: u32) void {
     run_iwram_function(target);
 }

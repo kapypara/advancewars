@@ -5,6 +5,7 @@ const rt = @import("runtime");
 const abi = @import("abi.zig");
 const co = @import("co.zig");
 const hal = @import("hal.zig");
+const map = @import("map.zig");
 const mem = @import("mem.zig");
 const types = @import("types.zig");
 
@@ -1964,6 +1965,161 @@ pub fn markUnitAttackRangeRing() callconv(.c) void {
     rt.recompReturn(rt.r[0]);
 }
 
+/// Flood-fill reachable tiles using double-buffered BFS into the currently bound
+/// `addr.reachability_rows` grid (`0x0801CD00`).
+pub fn computeReachableTilesNative(start_x: u8, start_y: u8, unit_type: u8, max_mp: i16, check_units: u16) void {
+    mem.writeU32(types.addr.bfs_queue_count, 0);
+    mem.writeU8(types.addr.bfs_queue_bank_flag, 0);
+    const pf = mem.readU32(types.addr.pathfinder_state_ptr);
+    mem.writeU32(types.addr.bfs_queue_tail_ptr, pf +% types.PathfinderState.bfs_bank_a_off);
+    mem.writeU32(types.addr.bfs_cur_node_ptr, pf +% types.PathfinderState.bfs_bank_b_off);
+    mem.writeU16(pf +% types.PathfinderState.max_move_off, @bitCast(max_mp));
+    mem.writeU16(pf +% types.PathfinderState.check_units_off, check_units);
+    mem.writeU8(pf +% types.PathfinderState.team_mask_table_off +% 0, 1);
+    mem.writeU8(pf +% types.PathfinderState.team_mask_table_off +% 1, 2);
+    mem.writeU8(pf +% types.PathfinderState.team_mask_table_off +% 2, 4);
+    mem.writeU8(pf +% types.PathfinderState.team_mask_table_off +% 3, 8);
+
+    const army_slot = mem.readU16(types.addr.active_army_slot_4870);
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    mem.writeU8(pf +% types.PathfinderState.active_team_mask_off, enemy_mask);
+
+    map.fillReachabilityGridNative(0xFF);
+    loadCoTerrainMoveCostsNative(army_slot, unit_type);
+
+    const tail0 = mem.readU32(types.addr.bfs_queue_tail_ptr);
+    mem.writeU8(tail0, start_x);
+    mem.writeU8(tail0 +% 1, start_y);
+    mem.writeU8(tail0 +% 2, 1);
+    mem.writeU8(tail0 +% 3, 0);
+    mem.writeU8(mem.readU32(types.addr.reachability_rows +% (@as(u32, start_y) << 2)) +% start_x, 0);
+    const tail1 = tail0 +% 4;
+    mem.writeU32(types.addr.bfs_queue_tail_ptr, tail1);
+    mem.writeU8(tail1 +% 2, 0);
+
+    while (true) {
+        if (mem.readU8(types.addr.bfs_queue_bank_flag) == 0) {
+            mem.writeU32(types.addr.bfs_queue_tail_ptr, pf +% types.PathfinderState.bfs_bank_b_off);
+            mem.writeU32(types.addr.bfs_cur_node_ptr, pf +% types.PathfinderState.bfs_bank_a_off);
+            mem.writeU8(types.addr.bfs_queue_bank_flag, 1);
+        } else {
+            mem.writeU32(types.addr.bfs_queue_tail_ptr, pf +% types.PathfinderState.bfs_bank_a_off);
+            mem.writeU32(types.addr.bfs_cur_node_ptr, pf +% types.PathfinderState.bfs_bank_b_off);
+            mem.writeU8(types.addr.bfs_queue_bank_flag, 0);
+        }
+        mem.writeU32(types.addr.bfs_queue_count, 0);
+
+        var cur = mem.readU32(types.addr.bfs_cur_node_ptr);
+        var dir = mem.readU8(cur +% 2);
+        if (dir == 0) break;
+
+        while (dir != 0) {
+            switch (dir) {
+                1 => {
+                    enqueueBfsNodeNative(2, 0, 0xFF);
+                    enqueueBfsNodeNative(3, 0, 1);
+                    enqueueBfsNodeNative(4, 0xFF, 0);
+                    enqueueBfsNodeNative(5, 1, 0);
+                },
+                2 => {
+                    enqueueBfsNodeNative(2, 0, 0xFF);
+                    enqueueBfsNodeNative(4, 0xFF, 0);
+                    enqueueBfsNodeNative(5, 1, 0);
+                },
+                3 => {
+                    enqueueBfsNodeNative(3, 0, 1);
+                    enqueueBfsNodeNative(4, 0xFF, 0);
+                    enqueueBfsNodeNative(5, 1, 0);
+                },
+                4 => {
+                    enqueueBfsNodeNative(2, 0, 0xFF);
+                    enqueueBfsNodeNative(3, 0, 1);
+                    enqueueBfsNodeNative(4, 0xFF, 0);
+                },
+                5 => {
+                    enqueueBfsNodeNative(2, 0, 0xFF);
+                    enqueueBfsNodeNative(3, 0, 1);
+                    enqueueBfsNodeNative(5, 1, 0);
+                },
+                else => {},
+            }
+            mem.writeU8(mem.readU32(types.addr.bfs_queue_tail_ptr) +% 2, 0);
+            cur +%= 4;
+            mem.writeU32(types.addr.bfs_cur_node_ptr, cur);
+            dir = mem.readU8(cur +% 2);
+        }
+    }
+}
+
+/// Flood-fill reachable tiles via GBA ABI `(r0=x, r1=y, r2=type, r3=max_mp, [sp]=check_units)` (`0x0801CD00`).
+pub fn computeReachableTiles() callconv(.c) void {
+    if (!abi.enter(0x0801CD00)) return;
+    const start_x: u8 = @truncate(rt.r[0]);
+    const start_y: u8 = @truncate(rt.r[1]);
+    const unit_type: u8 = @truncate(rt.r[2]);
+    const max_mp: i16 = @bitCast(@as(u16, @truncate(rt.r[3])));
+    const check_units = mem.readU16(rt.r[13]);
+    if (comptime hal.config.is_native) {
+        computeReachableTilesNative(start_x, start_y, unit_type, max_mp, check_units);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(57);
+    computeReachableTilesNative(start_x, start_y, unit_type, max_mp, check_units);
+    abi.retLr();
+}
+
+/// Compute reachable tiles for unit record `unit_ptr` capped by fuel and CO-adjusted movement range (`0x0801D968`).
+pub fn computeUnitReachableTilesNative(unit_ptr: u32) void {
+    const fuel: i32 = mem.readU8(unit_ptr +% 6) & 0x7F;
+    const u_type = mem.readU8(unit_ptr);
+    const base_move: i32 = mem.readU8(types.UnitStats.entryAddr(u_type) +% types.UnitStats.move_range_off);
+    const diff: i32 = @bitCast(unit_ptr -% mem.readU32(types.addr.unit_list_ptr));
+    const army_id: u32 = @bitCast((@divTrunc(diff, @as(i32, @intCast(types.unit_record_stride))) >> 6) +% 1);
+    const entity_ptr = mem.entitySlotAddr(mem.entityTableBase(), army_id);
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    const co_id = mem.readU8(entity_ptr +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+    const pwr: u32 = mem.readU8(entity_ptr +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")));
+    const co_off = types.CoPower.coOffset(co_id, co_enabled);
+    const mod_ptr = mem.readU32(types.addr.co_data_table +% co_off +% types.CoPower.unit_mod_table_off +% (pwr << 7) +% (@as(u32, u_type) << 2));
+    const move_bonus: i32 = mem.readI8(mod_ptr +% types.CoPower.mod_move_bonus_off);
+    const eff_move: i32 = base_move +% move_bonus;
+    const mp_i32: i32 = if (fuel < eff_move) fuel else eff_move;
+    const mp: i16 = @bitCast(@as(u16, @truncate(@as(u32, @bitCast(mp_i32)))));
+    computeReachableTilesNative(mem.readU8(unit_ptr +% 2), mem.readU8(unit_ptr +% 3), u_type, mp, 1);
+}
+
+/// Compute reachable tiles for unit record `r0` (`0x0801D968`).
+pub fn computeUnitReachableTiles() callconv(.c) void {
+    if (!abi.enter(0x0801D968)) return;
+    if (comptime hal.config.is_native) {
+        computeUnitReachableTilesNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(52);
+    computeUnitReachableTilesNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Compute unbounded (`max_mp = 0x78`, `check_units = 0`) reachable distance map for unit record `unit_ptr` (`0x0801DAB8`).
+pub fn computeUnitUnlimitedReachableTilesNative(unit_ptr: u32) void {
+    computeReachableTilesNative(mem.readU8(unit_ptr +% 2), mem.readU8(unit_ptr +% 3), mem.readU8(unit_ptr), 0x78, 0);
+}
+
+/// Compute unbounded reachable distance map for unit record `r0` (`0x0801DAB8`).
+pub fn computeUnitUnlimitedReachableTiles() callconv(.c) void {
+    if (!abi.enter(0x0801DAB8)) return;
+    if (comptime hal.config.is_native) {
+        computeUnitUnlimitedReachableTilesNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    computeUnitUnlimitedReachableTilesNative(rt.r[0]);
+    abi.retLr();
+}
+
 test "reverseStepsSlice reverses paths cleanly and PathDir matches GBA opcodes" {
     var empty = [_]u8{};
     reverseStepsSlice(&empty);
@@ -1987,5 +2143,8 @@ test "reverseStepsSlice reverses paths cleanly and PathDir matches GBA opcodes" 
     try std.testing.expectEqual(@as(usize, 4), @typeInfo(@TypeOf(fillReachabilityDiamondSignedNative)).@"fn".param_types.len);
     try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(markUnitAttackRangeSignedNative)).@"fn".param_types.len);
     try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(markUnitAttackRangeRingNative)).@"fn".param_types.len);
+    try std.testing.expect(@TypeOf(computeReachableTilesNative) == fn (u8, u8, u8, i16, u16) void);
+    try std.testing.expect(@TypeOf(computeUnitReachableTilesNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(computeUnitUnlimitedReachableTilesNative) == fn (u32) void);
     try std.testing.expect(@typeInfo(@TypeOf(findTileInfoIndexNative)).@"fn".return_type.? == u16);
 }

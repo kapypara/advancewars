@@ -662,38 +662,6 @@ pub fn func_0801B8A8() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Forward `(r0.+2, r0.+3, r0.+0, 0x78, 0)` through `main_callback_slot` (`0x0300_0D8C`) (`0x0801DAB8`).
-pub fn func_0801DAB8() callconv(.c) void {
-    if (!abi.enter(0x0801DAB8)) return;
-    abi.fetches(15);
-    abi.pushLr();
-    rt.r[13] -%= 4;
-    abi.write32(rt.r[13], rt.r[5]);
-    rt.r[13] -%= 4;
-    abi.write32(rt.r[13], rt.r[4]);
-    rt.r[13] -%= 4;
-
-    const obj = rt.r[0];
-    const arg0 = abi.read8(obj +% 2);
-    const arg1 = abi.read8(obj +% 3);
-    const arg2 = abi.read8(obj);
-    abi.write32(rt.r[13], 0);
-    rt.r[5] = arg0;
-    rt.r[4] = abi.read32(abi.read32(0x0801DADC));
-    rt.r[2] = arg2;
-    rt.r[1] = arg1;
-    rt.r[0] = arg0;
-    abi.setRegNz(&rt.r[3], 0x78);
-    if (!tail_low.callViaR4Call(0x0801DAD3)) return;
-    abi.fetches(6);
-    rt.r[13] +%= 4;
-    rt.r[4] = abi.read32(rt.r[13]);
-    rt.r[13] +%= 4;
-    rt.r[5] = abi.read32(rt.r[13]);
-    rt.r[13] +%= 4;
-    abi.popReturn();
-}
-
 /// Clear/initialize hardware buffers via `0x0800FE24` (`0x0800FE18`).
 pub fn func_0800FE18() callconv(.c) void {
     if (!abi.enter(0x0800FE18)) return;

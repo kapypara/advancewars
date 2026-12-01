@@ -31,6 +31,7 @@ pub const addr = struct {
     pub const map_overlay_ptr: u32 = 0x0828_C05C;
     pub const active_army_unit_base: u32 = 0x0300_41E8;
     pub const bfs_queue_tail_ptr: u32 = 0x0300_4224;
+    pub const bfs_queue_bank_flag: u32 = 0x0300_4300;
     pub const bfs_cur_node_ptr: u32 = 0x0300_443C;
     pub const ai_army_team_snapshot: u32 = 0x0300_4480;
     pub const bfs_queue_count: u32 = 0x0300_446C;
@@ -209,6 +210,8 @@ pub const MapWorkspace = extern struct {
     pub const ai_zone_layer_off: u32 = 0x193A;
     pub const fog_visibility_layer_off: u32 = 0x1E42;
     pub const fog_layer_stride: u32 = 0x0508;
+    pub const ai_reach_layer_off: u32 = 0x2852;
+    pub const ai_target_dist_layer_off: u32 = 0x2D5A;
     pub const ai_threat_layer_off: u32 = 0x3262;
     pub const ai_supply_layer_off: u32 = 0x376A;
     pub const ai_dropoff_layer_off: u32 = 0x3C72;
@@ -248,6 +251,7 @@ pub const CoPower = struct {
     pub const mod_defense_stars_off: u32 = 0x0B;
     pub const mod_attack_pct_off: u32 = 0x05;
     pub const mod_defense_pct_off: u32 = 0x06;
+    pub const mod_move_bonus_off: u32 = 0x07;
     pub const mod_repair_cost_delta_off: u32 = 0x02;
     pub const mod_vision_bonus_off: u32 = 0x08;
     pub const pierce_hiding_off: u32 = 0x25;
@@ -313,6 +317,8 @@ pub const PathfinderState = struct {
     pub const height_off: u32 = 0x21;
     pub const active_team_mask_off: u32 = 0x22;
     pub const max_bfs_queue_len: i32 = 0x15C;
+    pub const bfs_bank_a_off: u32 = 0x0024;
+    pub const bfs_bank_b_off: u32 = 0x059C;
 };
 
 pub const terrain_id_mountain: u8 = 0x03;
@@ -693,4 +699,10 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x0300_5010), addr.ai_action_substate_5010);
     try std.testing.expectEqual(@as(u32, 0x0300_51A0), addr.ai_co_power_counter);
     try std.testing.expectEqual(@as(u32, 0x0811_A900), addr.ai_funds_tier_dmg_scale_table);
+    try std.testing.expectEqual(@as(u32, 0x0300_4300), addr.bfs_queue_bank_flag);
+    try std.testing.expectEqual(@as(u32, 0x2852), MapWorkspace.ai_reach_layer_off);
+    try std.testing.expectEqual(@as(u32, 0x2D5A), MapWorkspace.ai_target_dist_layer_off);
+    try std.testing.expectEqual(@as(u32, 0x07), CoPower.mod_move_bonus_off);
+    try std.testing.expectEqual(@as(u32, 0x0024), PathfinderState.bfs_bank_a_off);
+    try std.testing.expectEqual(@as(u32, 0x059C), PathfinderState.bfs_bank_b_off);
 }

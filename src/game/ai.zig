@@ -3848,6 +3848,187 @@ pub fn finishAiUnitActionSubstate() callconv(.c) void {
     abi.retLr();
 }
 
+/// Find the closest reachable unoccupied tile to `(x_ptr, y_ptr)` for `active_unit`
+/// by flooding target-distance then unit-reachability layers (`0x0805EE9C`).
+pub fn findClosestReachableTileToTargetNative(x_ptr: u32, y_ptr: u32) void {
+    const ws = mem.cameraStateAddr();
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const tx: u8 = @truncate(@as(u16, @bitCast(mem.readI16(x_ptr))));
+    const ty: u8 = @truncate(@as(u16, @bitCast(mem.readI16(y_ptr))));
+
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_target_dist_layer_off);
+    pathfinding.computeReachableTilesNative(tx, ty, mem.readU8(active_unit), 0x78, 0);
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    pathfinding.computeUnitReachableTilesNative(active_unit);
+
+    const width_s: i16 = @bitCast(mem.readU16(ws));
+    const height_s: i16 = @bitCast(mem.readU16(ws +% 2));
+    var best_dist: i32 = 0x7FFF;
+    var best_x: u16 = 0;
+    var best_y: u16 = 0;
+
+    if (width_s > 0 and height_s > 0) {
+        const width: u32 = @intCast(width_s);
+        const height: u32 = @intCast(height_s);
+        for (0..height) |yy| {
+            const y: u32 = @intCast(yy);
+            const row_ptr = mem.readU32(types.addr.reachability_rows +% (y << 2));
+            const row_base: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+            for (0..width) |xx| {
+                const x: u32 = @intCast(xx);
+                const reach: i8 = mem.readI8(row_ptr +% x);
+                if (reach < 0) continue;
+                const cell = row_base +% x;
+                if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) != 0) continue;
+                const dist: i32 = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_target_dist_layer_off, cell));
+                if (dist <= best_dist) {
+                    best_dist = dist;
+                    best_x = @truncate(x);
+                    best_y = @truncate(y);
+                }
+            }
+        }
+    }
+    mem.writeU16(x_ptr, best_x);
+    mem.writeU16(y_ptr, best_y);
+}
+
+/// Find closest reachable unoccupied tile to `(*r0, *r1)`, writing result back (`0x0805EE9C`).
+pub fn findClosestReachableTileToTarget() callconv(.c) void {
+    if (!abi.enter(0x0805EE9C)) return;
+    if (comptime hal.config.is_native) {
+        findClosestReachableTileToTargetNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    findClosestReachableTileToTargetNative(rt.r[0], rt.r[1]);
+    abi.retLr();
+}
+
+/// Compute minimum Lander (`0x17`) approach distance to Shoal (`0x0D`) / Port (`0x0B`) tiles
+/// from `-1`-terminated `{ x, y, sentinel: i16 }` entries into `ai_dropoff_layer_off` (`0x08061880`).
+pub fn buildLanderDropoffDistanceLayerNative(node_list_ptr: u32) void {
+    const ws = mem.cameraStateAddr();
+    fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0x7F);
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+
+    const width_s: i16 = @bitCast(mem.readU16(ws));
+    const height_s: i16 = @bitCast(mem.readU16(ws +% 2));
+
+    var ptr = node_list_ptr;
+    while (mem.readI16(ptr +% 2) != -1) : (ptr +%= 4) {
+        pathfinding.computeReachableTilesNative(mem.readU8(ptr), mem.readU8(ptr +% 1), 0x17, 0x78, 0xFFFF);
+        if (width_s <= 0 or height_s <= 0) continue;
+        const width: u32 = @intCast(width_s);
+        const height: u32 = @intCast(height_s);
+        for (0..height) |yy| {
+            const y: u32 = @intCast(yy);
+            const row_ptr = mem.readU32(types.addr.reachability_rows +% (y << 2));
+            const row_base: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+            for (0..width) |xx| {
+                const x: u32 = @intCast(xx);
+                const reach: i8 = mem.readI8(row_ptr +% x);
+                if (reach < 0) continue;
+                const cell = row_base +% x;
+                const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
+                if (tid != 0x0D and tid != 0x0B) continue;
+                const dst_addr = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_dropoff_layer_off, cell);
+                if (@as(i32, reach) < @as(i32, mem.readU8(dst_addr))) {
+                    mem.writeU8(dst_addr, @bitCast(reach));
+                }
+            }
+        }
+    }
+}
+
+/// Build Lander dropoff distance layer from node list `r0` (`0x08061880`).
+pub fn buildLanderDropoffDistanceLayer() callconv(.c) void {
+    if (!abi.enter(0x08061880)) return;
+    if (comptime hal.config.is_native) {
+        buildLanderDropoffDistanceLayerNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    buildLanderDropoffDistanceLayerNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Flood Infantry range from `(x, y)` using AI profile cap and select `(x, y)` if
+/// reachable armed role-2 allies are fewer than reachable allied Infantry (`0x08062EF8`).
+pub fn pickTileIfFewerAlliedRole2ThanInfantryNative(x: u32, y: u32, out_tile_ptr: u32) void {
+    const max_mp: i16 = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0F);
+    pathfinding.computeReachableTilesNative(@truncate(x), @truncate(y), 1, max_mp, 0);
+    if (@as(i32, @bitCast(countReachableAlliedRole2ArmedNative())) < @as(i32, @bitCast(countReachableAlliedInfantryNative()))) {
+        mem.writeU16(out_tile_ptr, @truncate(x));
+        mem.writeU16(out_tile_ptr +% 2, @truncate(y));
+    }
+}
+
+/// Select `(r0, r1)` into `r2` when reachable role-2 allies < reachable allied Infantry (`0x08062EF8`).
+pub fn pickTileIfFewerAlliedRole2ThanInfantry() callconv(.c) void {
+    if (!abi.enter(0x08062EF8)) return;
+    if (comptime hal.config.is_native) {
+        pickTileIfFewerAlliedRole2ThanInfantryNative(rt.r[0], rt.r[1], rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(19);
+    pickTileIfFewerAlliedRole2ThanInfantryNative(rt.r[0], rt.r[1], rt.r[2]);
+    abi.retLr();
+}
+
+/// Flood `ai_prod_denom_5104` range from `(x, y)` using AI profile cap and select `(x, y)` if
+/// reachable armed role-2 allies are fewer than `scoreReachableCapturableProperties() + 5` (`0x08062F3C`).
+pub fn pickTileIfRole2BelowCaptureScorePlus5Native(x: u32, y: u32, out_tile_ptr: u32) void {
+    const u_type: u8 = @truncate(mem.readU32(types.addr.ai_prod_denom_5104));
+    const max_mp: i16 = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0F);
+    pathfinding.computeReachableTilesNative(@truncate(x), @truncate(y), u_type, max_mp, 0);
+    if (@as(i32, @bitCast(countReachableAlliedRole2ArmedNative())) < @as(i32, @bitCast(scoreReachableCapturablePropertiesNative() +% 5))) {
+        mem.writeU16(out_tile_ptr, @truncate(x));
+        mem.writeU16(out_tile_ptr +% 2, @truncate(y));
+    }
+}
+
+/// Select `(r0, r1)` into `r2` when reachable role-2 allies < capture score + 5 (`0x08062F3C`).
+pub fn pickTileIfRole2BelowCaptureScorePlus5() callconv(.c) void {
+    if (!abi.enter(0x08062F3C)) return;
+    if (comptime hal.config.is_native) {
+        pickTileIfRole2BelowCaptureScorePlus5Native(rt.r[0], rt.r[1], rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    pickTileIfRole2BelowCaptureScorePlus5Native(rt.r[0], rt.r[1], rt.r[2]);
+    abi.retLr();
+}
+
+/// Flood `ai_prod_denom_5104` range from `(x, y)` using AI profile cap and select `(x, y)` if
+/// reachable allied Infantry are fewer than `scoreReachableCapturableProperties() + 2` (`0x08062FD8`).
+pub fn pickTileIfInfantryBelowCaptureScorePlus2Native(x: u32, y: u32, out_tile_ptr: u32) void {
+    const u_type: u8 = @truncate(mem.readU32(types.addr.ai_prod_denom_5104));
+    const max_mp: i16 = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0F);
+    pathfinding.computeReachableTilesNative(@truncate(x), @truncate(y), u_type, max_mp, 0);
+    if (@as(i32, @bitCast(countReachableAlliedInfantryNative())) < @as(i32, @bitCast(scoreReachableCapturablePropertiesNative() +% 2))) {
+        mem.writeU16(out_tile_ptr, @truncate(x));
+        mem.writeU16(out_tile_ptr +% 2, @truncate(y));
+    }
+}
+
+/// Select `(r0, r1)` into `r2` when reachable allied Infantry < capture score + 2 (`0x08062FD8`).
+pub fn pickTileIfInfantryBelowCaptureScorePlus2() callconv(.c) void {
+    if (!abi.enter(0x08062FD8)) return;
+    if (comptime hal.config.is_native) {
+        pickTileIfInfantryBelowCaptureScorePlus2Native(rt.r[0], rt.r[1], rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    pickTileIfInfantryBelowCaptureScorePlus2Native(rt.r[0], rt.r[1], rt.r[2]);
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -3947,4 +4128,9 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(selectRandomMeteorTargetUnitNative) == fn (u16) u8);
     try std.testing.expect(@TypeOf(findReachableTransportToLoadActiveUnitNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(finishAiUnitActionSubstateNative) == fn () void);
+    try std.testing.expect(@TypeOf(findClosestReachableTileToTargetNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(buildLanderDropoffDistanceLayerNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(pickTileIfFewerAlliedRole2ThanInfantryNative) == fn (u32, u32, u32) void);
+    try std.testing.expect(@TypeOf(pickTileIfRole2BelowCaptureScorePlus5Native) == fn (u32, u32, u32) void);
+    try std.testing.expect(@TypeOf(pickTileIfInfantryBelowCaptureScorePlus2Native) == fn (u32, u32, u32) void);
 }
