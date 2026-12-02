@@ -963,7 +963,7 @@ fn runFunctionInner(ctx: anytype, target: u32, comptime in_rom: bool) void {
                 const off_lo: i32 = @intCast(@as(u32, insn2 & 0x07FF) << 1);
                 const bl_target: u32 = @bitCast(@as(i32, @bitCast(pc)) +% off_hi +% off_lo);
                 r[14] = pc | 1;
-                if ((bl_target >> 24) == 0x08) {
+                if (!in_rom and (bl_target >> 24) == 0x08) {
                     ctx.cpuBx(bl_target | 1);
                     if (ctx.softResetPending()) return;
                     ctx.setRet(0);

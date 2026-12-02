@@ -15168,7 +15168,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             rt.r[2] = abi.read32(0x0803B0B4);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_14.func_0801DC38, 0x0803B08F)) return;
+            if (!abi.call(pathfinding.reconstructShortestPath, 0x0803B08F)) return;
             continue :blk 37;
         },
         36 => {

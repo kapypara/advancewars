@@ -3407,7 +3407,7 @@ pub fn func_08060806() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806082B)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806082B)) return;
             continue :blk 6;
         },
         6 => {
@@ -3464,7 +3464,7 @@ pub fn func_08060808() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806082B)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806082B)) return;
             continue :blk 5;
         },
         5 => {
@@ -3516,7 +3516,7 @@ pub fn func_0806080A() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806082B)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806082B)) return;
             continue :blk 4;
         },
         4 => {
@@ -3558,7 +3558,7 @@ pub fn func_08060816() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806082B)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806082B)) return;
             continue :blk 3;
         },
         3 => {

@@ -6,6 +6,7 @@ const rt = @import("runtime");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const bios = @import("bios.zig");
+const dispatch = @import("dispatch.zig");
 const hal = @import("hal.zig");
 const map = @import("map.zig");
 const math = @import("math.zig");
@@ -5623,6 +5624,239 @@ pub fn buildActiveUnitAttackableGrid() callconv(.c) void {
     abi.retLr();
 }
 
+fn aiLongjmp(jmp_buf: u32, val: u32) void {
+    var addr = jmp_buf;
+    inline for (4..15, 0..) |reg, idx| {
+        rt.r[reg] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);
+        addr +%= 4;
+    }
+    rt.r[0] = if (val == 0) 1 else val;
+    rt.updateNz(rt.r[0]);
+    rt.updateNz(rt.r[14] & 1);
+    if (rt.CPU_Z) {
+        rt.r[15] = rt.r[14];
+    }
+    abi.retLr();
+}
+
+/// Commit an AI unit action at `(dest_x, dest_y)`, reconstructing path, updating `ai_scratch_50f0`, and diving/surfacing submarines on wait (`0x080644D8`).
+pub fn commitAiUnitActionNative(dest_x: u16, dest_y: u16, action_id: u8, param_a: u8, param_b: u8) void {
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    var action: u8 = action_id;
+    if (mem.readU8(active_unit) == 0x18 and action == 2) {
+        const ws = mem.cameraStateAddr();
+        map.fillReachabilityGridNative(0xFF);
+        pathfinding.fillReachabilityDiamondNative(dest_x, dest_y, 6, 0);
+        const map_w: usize = @intCast(mem.readU16(ws));
+        const map_h: usize = @intCast(mem.readU16(ws +% 2));
+        const sel_idx: i16 = @intCast(mem.readU8(types.addr.selected_unit_idx));
+        var enemy_near: u32 = 0;
+        for (0..map_h) |y| {
+            const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2));
+            const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+            for (0..map_w) |x| {
+                if (mem.readI8(reach_row +% @as(u32, @intCast(x))) < 0) continue;
+                const u_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, row_off +% @as(u32, @intCast(x))));
+                if (u_id != 0 and !unit.areUnitsSameTeamNative(sel_idx, @intCast(u_id))) {
+                    enemy_near +%= 1;
+                }
+            }
+        }
+        const sub_flag = (mem.readU8(active_unit +% 1) & 0x20) != 0;
+        if (sub_flag) {
+            action = 0x0B;
+        } else if (enemy_near != 0) {
+            action = 0x0A;
+        }
+    }
+
+    pathfinding.computeUnitReachableTilesNative(active_unit);
+    const dx_i32: i32 = @as(i16, @bitCast(dest_x));
+    const dy_i32: i32 = @as(i16, @bitCast(dest_y));
+    pathfinding.reconstructShortestPathNative(dx_i32, dy_i32, types.addr.path_step_buf);
+    pathfinding.packPathDirectionsToNibblesNative(types.addr.path_step_buf, types.addr.ai_scratch_50f0 +% 0x0C);
+
+    if (mem.readU8(active_unit +% 2) == @as(u8, @truncate(dest_x)) and mem.readU8(active_unit +% 3) == @as(u8, @truncate(dest_y)) and action == 2) {
+        return;
+    }
+
+    const scratch = types.addr.ai_scratch_50f0;
+    mem.writeU8(scratch +% 0, action);
+    mem.writeU8(scratch +% 1, mem.readU8(types.addr.selected_unit_idx));
+    mem.writeU8(scratch +% 2, @truncate(dest_x));
+    mem.writeU8(scratch +% 3, @truncate(dest_y));
+    mem.writeU8(scratch +% 4, @truncate(mem.readU16(types.addr.unit_move_origin)));
+    mem.writeU8(scratch +% 5, @truncate(mem.readU16(types.addr.unit_move_origin +% 2)));
+    mem.writeU8(scratch +% 6, param_a);
+    mem.writeU8(scratch +% 7, param_b);
+    mem.writeU32(scratch +% 8, mem.readU32(types.addr.rng_seed));
+    mem.writeU8(scratch +% 0x12, (mem.readU8(active_unit +% 6) & 0x7F) -% mem.readU8(types.addr.move_fuel_cost));
+    mem.writeU8(scratch +% 0x13, 1);
+
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
+        if (dispatch.recompLookupFn(0x0806447D)) |f| {
+            _ = abi.call(f, 0x08064687);
+        }
+    }
+}
+
+/// Commit AI unit action from GBA ABI registers `r0..r3` + stack `param_b` and `longjmp` (`0x080644D8`).
+pub fn commitAiUnitAction() callconv(.c) void {
+    if (!abi.enter(0x080644D8)) return;
+    const param_b: u8 = mem.readU8(rt.r[13]);
+    if (comptime hal.config.is_native) {
+        commitAiUnitActionNative(@truncate(rt.r[0]), @truncate(rt.r[1]), @truncate(rt.r[2]), @truncate(rt.r[3]), param_b);
+        aiLongjmp(types.addr.ai_jmp_buf, 1);
+        return;
+    }
+    abi.fetches(24);
+    commitAiUnitActionNative(@truncate(rt.r[0]), @truncate(rt.r[1]), @truncate(rt.r[2]), @truncate(rt.r[3]), param_b);
+    aiLongjmp(types.addr.ai_jmp_buf, 1);
+}
+
+/// Pick best-cover reachable stop tile if active unit cannot stop on its current tile, commit Wait, then unwind (`0x08066248`).
+pub fn pickBestCoverStopTileAndWaitNative() void {
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    if (canActiveUnitStopOnTileNative(@intCast(mem.readU8(active_unit +% 2)), @intCast(mem.readU8(active_unit +% 3))) != 0) return;
+
+    pathfinding.computeUnitReachableTilesNative(active_unit);
+    const ws = mem.cameraStateAddr();
+    const map_w: usize = @intCast(mem.readU16(ws));
+    const map_h: usize = @intCast(mem.readU16(ws +% 2));
+    const move_dom = mem.readU8(types.UnitStats.entryAddr(mem.readU8(active_unit)) +% types.UnitStats.move_domain_off);
+
+    var best_x: i32 = -1;
+    var best_y: i32 = 0;
+    var best_score: i32 = 0;
+    for (0..map_h) |y| {
+        const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2));
+        const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+        for (0..map_w) |x| {
+            const cost: i32 = mem.readI8(reach_row +% @as(u32, @intCast(x)));
+            if (cost < 0) continue;
+            const score: i32 = if (move_dom == 0x10)
+                (20 - cost)
+            else blk: {
+                const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, row_off +% @as(u32, @intCast(x)))) & 0x1F;
+                const def: i32 = mem.readI8(types.addr.ai_terrain_defense_bonus_table +% @as(u32, tid));
+                break :blk def - (cost - 20);
+            };
+            if (score <= best_score) continue;
+            if (canActiveUnitStopOnTileNative(@intCast(x), @intCast(y)) == 0) continue;
+            best_x = @intCast(x);
+            best_y = @intCast(y);
+            best_score = score;
+        }
+    }
+    if (best_x != -1) {
+        commitAiUnitActionNative(@intCast(best_x), @intCast(best_y), 2, 0, 0);
+    }
+}
+
+/// Pick best-cover stop tile and Wait, always exiting via `longjmp` (`0x08066248`).
+pub fn pickBestCoverStopTileAndWait() callconv(.c) void {
+    if (!abi.enter(0x08066248)) return;
+    if (comptime hal.config.is_native) {
+        pickBestCoverStopTileAndWaitNative();
+        aiLongjmp(types.addr.ai_jmp_buf, 1);
+        return;
+    }
+    abi.fetches(20);
+    pickBestCoverStopTileAndWaitNative();
+    aiLongjmp(types.addr.ai_jmp_buf, 1);
+}
+
+/// If active unit stands in enemy threat range, retreat to the closest safe stop tile (or highest-cover tile if allowed), returning `true` if committed (`0x0806636C`).
+pub fn retreatFromDangerOrPickCoverNative() bool {
+    rebuildAiEnemyDangerMapNative();
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const u_type = mem.readU8(active_unit);
+    const u_stats = types.UnitStats.entryAddr(u_type);
+    const threat_mask = mem.readU8(u_stats +% types.UnitStats.threat_mask_off);
+    const ws = mem.cameraStateAddr();
+    const ux = mem.readU8(active_unit +% 2);
+    const uy = mem.readU8(active_unit +% 3);
+    const cur_cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, uy))) +% ux;
+    if ((threat_mask & mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, cur_cell))) == 0) {
+        return false;
+    }
+
+    pathfinding.computeUnitReachableTilesNative(active_unit);
+    const map_w: usize = @intCast(mem.readU16(ws));
+    const map_h: usize = @intCast(mem.readU16(ws +% 2));
+
+    var best_cost: i32 = 0x7FFF;
+    var best_x: i32 = -1;
+    var best_y: i32 = 0;
+    for (0..map_h) |y| {
+        const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2));
+        const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+        for (0..map_w) |x| {
+            const cost: i32 = mem.readI8(reach_row +% @as(u32, @intCast(x)));
+            if (cost < 0) continue;
+            if ((threat_mask & mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, row_off +% @as(u32, @intCast(x))))) != 0) continue;
+            if (cost > best_cost) continue;
+            if (canActiveUnitStopOnTileNative(@intCast(x), @intCast(y)) == 0) continue;
+            best_cost = cost;
+            best_x = @intCast(x);
+            best_y = @intCast(y);
+        }
+    }
+    if (best_x != -1) {
+        commitAiUnitActionNative(@intCast(best_x), @intCast(best_y), 2, 0, 0);
+        return true;
+    }
+
+    if ((mem.readU8(types.addr.ai_flags_5008) & 2) != 0) return false;
+    const move_dom = mem.readU8(u_stats +% types.UnitStats.move_domain_off);
+    var best_cover: i32 = 0;
+    best_x = -1;
+    best_y = 0;
+    for (0..map_h) |y| {
+        const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(y)) << 2));
+        const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+        for (0..map_w) |x| {
+            const cost: i32 = mem.readI8(reach_row +% @as(u32, @intCast(x)));
+            if (cost < 0) continue;
+            const cover: i32 = if (move_dom == 0x10)
+                0
+            else blk: {
+                const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, row_off +% @as(u32, @intCast(x)))) & 0x1F;
+                break :blk mem.readI8(types.addr.ai_terrain_defense_bonus_table +% @as(u32, tid));
+            };
+            if (cover < best_cover) continue;
+            if (canActiveUnitStopOnTileNative(@intCast(x), @intCast(y)) == 0) continue;
+            best_cover = cover;
+            best_x = @intCast(x);
+            best_y = @intCast(y);
+        }
+    }
+    if (best_x != -1) {
+        commitAiUnitActionNative(@intCast(best_x), @intCast(best_y), 2, 0, 0);
+        return true;
+    }
+    return false;
+}
+
+/// Retreat from danger or pick cover tile, `longjmp`ing on committed action (`0x0806636C`).
+pub fn retreatFromDangerOrPickCover() callconv(.c) void {
+    if (!abi.enter(0x0806636C)) return;
+    if (comptime hal.config.is_native) {
+        if (retreatFromDangerOrPickCoverNative()) {
+            aiLongjmp(types.addr.ai_jmp_buf, 1);
+            return;
+        }
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    if (retreatFromDangerOrPickCoverNative()) {
+        aiLongjmp(types.addr.ai_jmp_buf, 1);
+        return;
+    }
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -5765,4 +5999,7 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(scoreAiBattleSectorPropertiesNative) == fn () void);
     try std.testing.expect(@TypeOf(rebuildAiBattleSectorGridNative) == fn (u8) void);
     try std.testing.expect(@TypeOf(buildActiveUnitAttackableGridNative) == fn () u8);
+    try std.testing.expect(@TypeOf(commitAiUnitActionNative) == fn (u16, u16, u8, u8, u8) void);
+    try std.testing.expect(@TypeOf(pickBestCoverStopTileAndWaitNative) == fn () void);
+    try std.testing.expect(@TypeOf(retreatFromDangerOrPickCoverNative) == fn () bool);
 }

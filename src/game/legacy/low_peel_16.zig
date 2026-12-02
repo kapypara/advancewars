@@ -19721,7 +19721,7 @@ pub fn func_0805FF6C() callconv(.c) void {
         5 => {
             abi.fetches(4);
             rt.r[14] = 0x08060069;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08060069)) return;
             continue :blk 9;
@@ -20114,7 +20114,7 @@ pub fn func_08060000() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x08060069;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x08060069)) return;
             continue :blk 15;
@@ -20433,7 +20433,7 @@ pub fn func_08060022() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x08060069;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x08060069)) return;
             continue :blk 15;
@@ -20657,7 +20657,7 @@ pub fn func_080600F8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 5;
         },
         5 => {
@@ -20713,7 +20713,7 @@ pub fn func_080600F8() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 12;
         },
         10 => {
@@ -20800,12 +20800,12 @@ pub fn func_080600F8() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 16;
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 9;
         },
         17 => {
@@ -21011,7 +21011,7 @@ pub fn func_080600FC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 8;
         },
         8 => {
@@ -21067,7 +21067,7 @@ pub fn func_080600FC() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 15;
         },
         13 => {
@@ -21154,12 +21154,12 @@ pub fn func_080600FC() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 19;
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 12;
         },
         20 => {
@@ -21360,7 +21360,7 @@ pub fn func_080600FE() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 7;
         },
         7 => {
@@ -21416,7 +21416,7 @@ pub fn func_080600FE() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 14;
         },
         12 => {
@@ -21503,12 +21503,12 @@ pub fn func_080600FE() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 18;
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 11;
         },
         19 => {
@@ -21704,7 +21704,7 @@ pub fn func_08060100() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 6;
         },
         6 => {
@@ -21760,7 +21760,7 @@ pub fn func_08060100() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 13;
         },
         11 => {
@@ -21847,12 +21847,12 @@ pub fn func_08060100() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 17;
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 10;
         },
         18 => {
@@ -22119,7 +22119,7 @@ pub fn func_080601FC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 11;
         },
         11 => {
@@ -22166,7 +22166,7 @@ pub fn func_080601FC() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 18;
         },
         16 => {
@@ -22221,12 +22221,12 @@ pub fn func_080601FC() callconv(.c) void {
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 21;
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 15;
         },
         22 => {
@@ -22403,7 +22403,7 @@ pub fn func_080601FE() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 10;
         },
         10 => {
@@ -22450,7 +22450,7 @@ pub fn func_080601FE() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 17;
         },
         15 => {
@@ -22505,12 +22505,12 @@ pub fn func_080601FE() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 20;
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 14;
         },
         21 => {
@@ -22689,7 +22689,7 @@ pub fn func_08060200() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806026B)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806026B)) return;
             continue :blk 9;
         },
         9 => {
@@ -22736,7 +22736,7 @@ pub fn func_08060200() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x0806029D)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x0806029D)) return;
             continue :blk 16;
         },
         14 => {
@@ -22791,12 +22791,12 @@ pub fn func_08060200() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_18.func_0806636C, 0x08060295)) return;
+            if (!abi.call(ai.retreatFromDangerOrPickCover, 0x08060295)) return;
             continue :blk 19;
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08060299)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08060299)) return;
             continue :blk 13;
         },
         20 => {
@@ -23112,7 +23112,7 @@ pub fn func_080602FA() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 25;
@@ -23169,7 +23169,7 @@ pub fn func_080602FA() callconv(.c) void {
         29 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 33;
@@ -23256,7 +23256,7 @@ pub fn func_080602FA() callconv(.c) void {
         35 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 36;
@@ -23264,7 +23264,7 @@ pub fn func_080602FA() callconv(.c) void {
         36 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 29;
@@ -23622,7 +23622,7 @@ pub fn func_080602FE() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 24;
@@ -23679,7 +23679,7 @@ pub fn func_080602FE() callconv(.c) void {
         28 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 32;
@@ -23766,7 +23766,7 @@ pub fn func_080602FE() callconv(.c) void {
         34 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 35;
@@ -23774,7 +23774,7 @@ pub fn func_080602FE() callconv(.c) void {
         35 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 28;
@@ -24127,7 +24127,7 @@ pub fn func_08060300() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 23;
@@ -24184,7 +24184,7 @@ pub fn func_08060300() callconv(.c) void {
         27 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 31;
@@ -24271,7 +24271,7 @@ pub fn func_08060300() callconv(.c) void {
         33 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 34;
@@ -24279,7 +24279,7 @@ pub fn func_08060300() callconv(.c) void {
         34 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 27;
@@ -24578,7 +24578,7 @@ pub fn func_08060304() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 18;
@@ -24668,7 +24668,7 @@ pub fn func_08060304() callconv(.c) void {
         24 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 29;
@@ -24761,7 +24761,7 @@ pub fn func_08060304() callconv(.c) void {
         31 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 32;
@@ -24769,7 +24769,7 @@ pub fn func_08060304() callconv(.c) void {
         32 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 24;
@@ -25064,7 +25064,7 @@ pub fn func_08060306() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 17;
@@ -25154,7 +25154,7 @@ pub fn func_08060306() callconv(.c) void {
         23 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 28;
@@ -25247,7 +25247,7 @@ pub fn func_08060306() callconv(.c) void {
         30 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 31;
@@ -25255,7 +25255,7 @@ pub fn func_08060306() callconv(.c) void {
         31 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 23;
@@ -25545,7 +25545,7 @@ pub fn func_08060308() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 16;
@@ -25635,7 +25635,7 @@ pub fn func_08060308() callconv(.c) void {
         22 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 27;
@@ -25728,7 +25728,7 @@ pub fn func_08060308() callconv(.c) void {
         29 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 30;
@@ -25736,7 +25736,7 @@ pub fn func_08060308() callconv(.c) void {
         30 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 22;
@@ -25989,7 +25989,7 @@ pub fn func_080603FE() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 13;
@@ -26038,7 +26038,7 @@ pub fn func_080603FE() callconv(.c) void {
         17 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 22;
@@ -26164,7 +26164,7 @@ pub fn func_080603FE() callconv(.c) void {
         28 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 29;
@@ -26172,7 +26172,7 @@ pub fn func_080603FE() callconv(.c) void {
         29 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 17;
@@ -26398,7 +26398,7 @@ pub fn func_08060400() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 12;
@@ -26447,7 +26447,7 @@ pub fn func_08060400() callconv(.c) void {
         16 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 21;
@@ -26573,7 +26573,7 @@ pub fn func_08060400() callconv(.c) void {
         27 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 28;
@@ -26581,7 +26581,7 @@ pub fn func_08060400() callconv(.c) void {
         28 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 16;
@@ -26807,7 +26807,7 @@ pub fn func_08060402() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 11;
@@ -26856,7 +26856,7 @@ pub fn func_08060402() callconv(.c) void {
         15 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 20;
@@ -26982,7 +26982,7 @@ pub fn func_08060402() callconv(.c) void {
         26 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 27;
@@ -26990,7 +26990,7 @@ pub fn func_08060402() callconv(.c) void {
         27 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 15;
@@ -27215,7 +27215,7 @@ pub fn func_08060406() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806045F;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0806045F)) return;
             continue :blk 10;
@@ -27264,7 +27264,7 @@ pub fn func_08060406() callconv(.c) void {
         14 => {
             abi.fetches(4);
             rt.r[14] = 0x08060491;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08060491)) return;
             continue :blk 19;
@@ -27390,7 +27390,7 @@ pub fn func_08060406() callconv(.c) void {
         25 => {
             abi.fetches(4);
             rt.r[14] = 0x08060489;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08060489)) return;
             continue :blk 26;
@@ -27398,7 +27398,7 @@ pub fn func_08060406() callconv(.c) void {
         26 => {
             abi.fetches(4);
             rt.r[14] = 0x0806048D;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0806048D)) return;
             continue :blk 14;
@@ -27582,7 +27582,7 @@ pub fn func_080605AC() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x08060661;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08060661)) return;
             continue :blk 15;
@@ -27611,7 +27611,7 @@ pub fn func_080605AC() callconv(.c) void {
         13 => {
             abi.fetches(4);
             rt.r[14] = 0x08060635;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08060635)) return;
             continue :blk 14;

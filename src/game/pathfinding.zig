@@ -6,6 +6,7 @@ const abi = @import("abi.zig");
 const co = @import("co.zig");
 const hal = @import("hal.zig");
 const map = @import("map.zig");
+const math = @import("math.zig");
 const mem = @import("mem.zig");
 const types = @import("types.zig");
 
@@ -2120,6 +2121,103 @@ pub fn computeUnitUnlimitedReachableTiles() callconv(.c) void {
     abi.retLr();
 }
 
+/// Pack 12 directional step bytes at `src_path` into 6 nibble-pair bytes at `dst_packed` (`0x08034850`).
+pub fn packPathDirectionsToNibblesNative(src_path: u32, dst_packed: u32) void {
+    for (0..6) |i| {
+        const off: u32 = @intCast(i);
+        const hi = mem.readU8(src_path +% (off << 1)) & 0x0F;
+        const lo = mem.readU8(src_path +% (off << 1) +% 1) & 0x0F;
+        mem.writeU8(dst_packed +% off, (hi << 4) | lo);
+    }
+}
+
+/// Pack 12 direction bytes at `r0` into 6 nibble-pair bytes at `r1` (`0x08034850`).
+pub fn packPathDirectionsToNibbles() callconv(.c) void {
+    if (!abi.enter(0x08034850)) return;
+    if (comptime hal.config.is_native) {
+        packPathDirectionsToNibblesNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    packPathDirectionsToNibblesNative(rt.r[0], rt.r[1]);
+    abi.retLr();
+}
+
+/// Backtrack a shortest-cost path from `(dest_x, dest_y)` on the bound reachability grid into `out_path_ptr` (`0x0801DC38`).
+pub fn reconstructShortestPathNative(dest_x: i32, dest_y: i32, out_path_ptr: u32) void {
+    var x: i32 = dest_x;
+    var y: i32 = dest_y;
+    var out_ptr: u32 = out_path_ptr;
+
+    const ws = mem.cameraStateAddr();
+    const map_w: i32 = @intCast(mem.readU16(ws));
+    const map_h: i32 = @intCast(mem.readU16(ws +% 2));
+
+    const start_cost = mem.readU8(mem.readU32(types.addr.reachability_rows +% (@as(u32, @bitCast(y)) << 2)) +% @as(u32, @bitCast(x)));
+    mem.writeU8(types.addr.move_fuel_cost, start_cost);
+
+    var cur_cost: i8 = @bitCast(start_cost);
+    while (cur_cost != 0) {
+        const row_y = mem.readU32(types.addr.reachability_rows +% (@as(u32, @bitCast(y)) << 2));
+        const neighbors = [4]u16{
+            if (x + 1 == map_w) 0xFF else mem.readU8(row_y +% @as(u32, @bitCast(x + 1))),
+            if (x == 0) 0xFF else mem.readU8(row_y +% @as(u32, @bitCast(x - 1))),
+            if (y == 0) 0xFF else mem.readU8(mem.readU32(types.addr.reachability_rows +% (@as(u32, @bitCast(y - 1)) << 2)) +% @as(u32, @bitCast(x))),
+            if (y + 1 == map_h) 0xFF else mem.readU8(mem.readU32(types.addr.reachability_rows +% (@as(u32, @bitCast(y + 1)) << 2)) +% @as(u32, @bitCast(x))),
+        };
+
+        var best_cost: i16 = 0x100;
+        for (neighbors) |n| {
+            const ns: i16 = @bitCast(n);
+            if (ns < best_cost) best_cost = ns;
+        }
+
+        var ties: [4]u16 = .{ 0, 0, 0, 0 };
+        var tie_cnt: u16 = 0;
+        for (neighbors, 0..) |n, d| {
+            if (@as(i16, @bitCast(n)) == best_cost) {
+                ties[tie_cnt] = @intCast(d);
+                tie_cnt +%= 1;
+            }
+        }
+
+        const dir: u16 = switch (tie_cnt) {
+            1 => ties[0],
+            2 => ties[(math.nextRngNative() >> 14) & 1],
+            3 => ties[math.modUnsigned32(math.nextRngNative(), 3)],
+            4 => ties[math.nextRngNative() & 3],
+            else => 0,
+        };
+
+        mem.writeU8(out_ptr, @truncate(dir));
+        out_ptr +%= 1;
+        switch (dir) {
+            0 => x += 1,
+            1 => x -= 1,
+            2 => y -= 1,
+            3 => y += 1,
+            else => {},
+        }
+        cur_cost = mem.readI8(mem.readU32(types.addr.reachability_rows +% (@as(u32, @bitCast(y)) << 2)) +% @as(u32, @bitCast(x)));
+    }
+
+    reversePathStepsNative(out_path_ptr, out_ptr);
+}
+
+/// Backtrack shortest path to `(i32(r0), i32(r1))` into `r2` (`0x0801DC38`).
+pub fn reconstructShortestPath() callconv(.c) void {
+    if (!abi.enter(0x0801DC38)) return;
+    if (comptime hal.config.is_native) {
+        reconstructShortestPathNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    reconstructShortestPathNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+    abi.retLr();
+}
+
 test "reverseStepsSlice reverses paths cleanly and PathDir matches GBA opcodes" {
     var empty = [_]u8{};
     reverseStepsSlice(&empty);
@@ -2146,5 +2244,7 @@ test "reverseStepsSlice reverses paths cleanly and PathDir matches GBA opcodes" 
     try std.testing.expect(@TypeOf(computeReachableTilesNative) == fn (u8, u8, u8, i16, u16) void);
     try std.testing.expect(@TypeOf(computeUnitReachableTilesNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(computeUnitUnlimitedReachableTilesNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(packPathDirectionsToNibblesNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(reconstructShortestPathNative) == fn (i32, i32, u32) void);
     try std.testing.expect(@typeInfo(@TypeOf(findTileInfoIndexNative)).@"fn".return_type.? == u16);
 }

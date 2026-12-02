@@ -391,7 +391,7 @@ pub fn func_08064820() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0x5);
             rt.r[14] = 0x08064891;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08064891)) return;
             continue :blk 4;
@@ -1351,7 +1351,7 @@ pub fn func_08065034() callconv(.c) void {
         6 => {
             abi.fetches(4);
             rt.r[14] = 0x0806506F;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806506F)) return;
             continue :blk 5;
@@ -1668,7 +1668,7 @@ pub fn func_080650B8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x9);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x0806516F)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x0806516F)) return;
             continue :blk 9;
         },
         else => unreachable,
@@ -1766,7 +1766,7 @@ pub fn func_08065300() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0x4);
             rt.r[14] = 0x08065333;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08065333)) return;
             continue :blk 4;
@@ -1981,7 +1981,7 @@ pub fn func_08065338() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[6]);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x080653DD)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x080653DD)) return;
             continue :blk 9;
         },
         9 => {
@@ -2254,7 +2254,7 @@ pub fn func_08065438() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0x6);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_17.func_080644D8, 0x08065557)) return;
+            if (!abi.call(ai.commitAiUnitAction, 0x08065557)) return;
             continue :blk 10;
         },
         else => unreachable,
@@ -2722,7 +2722,7 @@ pub fn func_08065870() callconv(.c) void {
         23 => {
             abi.fetches(4);
             rt.r[14] = 0x080658F9;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080658F9)) return;
             continue :blk 25;
@@ -2977,7 +2977,7 @@ pub fn func_08065A90() callconv(.c) void {
         21 => {
             abi.fetches(4);
             rt.r[14] = 0x08065B1B;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08065B1B)) return;
             continue :blk 22;
@@ -3120,7 +3120,7 @@ pub fn func_08065B30() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x08065BE3)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x08065BE3)) return;
             continue :blk 14;
         },
         14 => {
@@ -3389,7 +3389,7 @@ pub fn func_080665B8() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x6);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x08066643;
-            rt.g_ret = 0; low_peel_17.func_080644D8();
+            rt.g_ret = 0; ai.commitAiUnitAction();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08066643)) return;
             continue :blk 3;

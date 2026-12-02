@@ -25,6 +25,7 @@ const low_peel_7 = @import("low_peel_7.zig");
 const low_peel_8 = @import("low_peel_8.zig");
 const map = @import("../map.zig");
 const math = @import("../math.zig");
+const pathfinding = @import("../pathfinding.zig");
 const proc = @import("../proc.zig");
 const sound = @import("../sound.zig");
 const state = @import("../state.zig");
@@ -2991,48 +2992,6 @@ pub fn func_0803482C() callconv(.c) void {
     }
 }
 
-pub fn func_08034850() callconv(.c) void {
-    if (!abi.enter(0x08034850)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(7);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
-            rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
-            abi.setRegNz(&rt.r[4], 0x0);
-            abi.setRegNz(&rt.r[5], 0xF);
-            rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(16);
-            rt.cpuAdd(&rt.r[2], rt.r[6], rt.r[4], true);
-            rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            rt.r[0] = abi.read8(rt.r[3] +% 0x0);
-            abi.setRegNz(&rt.r[1], rt.r[1] & rt.r[0]);
-            abi.setRegNz(&rt.r[1], rt.r[1] << 4);
-            rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            rt.r[7] = abi.read8(rt.r[3] +% 0x1);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[7]);
-            abi.setRegNz(&rt.r[1], rt.r[1] | rt.r[0]);
-            abi.write8(rt.r[2] +% 0x0, @truncate(rt.r[1]));
-            rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
-            rt.cpuAdd(&rt.r[4], rt.r[4], 0x1, true);
-            rt.cpuSub(null, rt.r[4], 0x5, true);
-            if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                continue :blk 1;
-            }
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_080348BC() callconv(.c) void {
     if (!abi.enter(0x080348BC)) return;
     blk: switch (@as(u32, 0)) {
@@ -3068,7 +3027,7 @@ pub fn func_080348BC() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x5, @truncate(rt.r[0]));
             rt.r[0] = abi.read32(0x08034900);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0xC, true);
-            if (!abi.call(func_08034850, 0x080348E5)) return;
+            if (!abi.call(pathfinding.packPathDirectionsToNibbles, 0x080348E5)) return;
             continue :blk 3;
         },
         3 => {

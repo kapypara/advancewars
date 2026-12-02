@@ -28,6 +28,7 @@ const low_peel_9 = @import("legacy/low_peel_9.zig");
 const map = @import("map.zig");
 const math = @import("math.zig");
 const mem = @import("mem.zig");
+const pathfinding = @import("pathfinding.zig");
 const proc = @import("proc.zig");
 const sound = @import("sound.zig");
 const sprite_anim = @import("sprite_anim.zig");
@@ -1376,7 +1377,7 @@ pub fn func_08034988() callconv(.c) void {
 
     rt.r[0] = abi.read32(0x080349E8);
     rt.r[1] = dst +% 0xC;
-    if (!abi.call(low_peel_4.func_08034850, 0x080349CB)) return;
+    if (!abi.call(pathfinding.packPathDirectionsToNibbles, 0x080349CB)) return;
 
     abi.fetches(5);
     rt.r[0] = dst;

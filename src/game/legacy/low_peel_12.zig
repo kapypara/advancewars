@@ -20798,7 +20798,7 @@ pub fn func_080605F0() callconv(.c) void {
         6 => {
             abi.fetches(4);
             rt.r[14] = 0x08060661;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060661)) return;
             continue :blk 11;
@@ -20827,7 +20827,7 @@ pub fn func_080605F0() callconv(.c) void {
         9 => {
             abi.fetches(4);
             rt.r[14] = 0x08060635;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060635)) return;
             continue :blk 10;
@@ -21089,7 +21089,7 @@ pub fn func_08060670() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x080606F9;
-            rt.g_ret = 0; low_peel_18.func_0806636C();
+            rt.g_ret = 0; ai.retreatFromDangerOrPickCover();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x080606F9)) return;
             continue :blk 11;
@@ -21343,7 +21343,7 @@ pub fn func_08060708() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x080607B9)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x080607B9)) return;
             continue :blk 15;
         },
         14 => {
@@ -21474,7 +21474,7 @@ pub fn func_0806070E() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_08066248, 0x080607B9)) return;
+            if (!abi.call(ai.pickBestCoverStopTileAndWait, 0x080607B9)) return;
             continue :blk 14;
         },
         13 => {
@@ -22892,7 +22892,7 @@ pub fn func_080628A0() callconv(.c) void {
         5 => {
             abi.fetches(4);
             rt.r[14] = 0x080628E5;
-            rt.g_ret = 0; low_peel_17.func_08066248();
+            rt.g_ret = 0; ai.pickBestCoverStopTileAndWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x080628E5)) return;
             continue :blk 6;

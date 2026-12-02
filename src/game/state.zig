@@ -22,6 +22,7 @@ const low_peel_6 = @import("legacy/low_peel_6.zig");
 const low_peel_8 = @import("legacy/low_peel_8.zig");
 const map = @import("map.zig");
 const mem = @import("mem.zig");
+const pathfinding = @import("pathfinding.zig");
 const proc = @import("proc.zig");
 const sprite_anim = @import("sprite_anim.zig");
 const turn = @import("turn.zig");
@@ -1429,7 +1430,7 @@ pub fn func_0803ABB8() callconv(.c) void {
     rt.r[0] = abi.read16(pair_ptr);
     rt.r[1] = abi.read16(pair_ptr +% 2);
     rt.r[2] = abi.read32(0x0803ABDC);
-    if (!abi.call(low_peel_14.func_0801DC38, 0x0803ABD1)) return;
+    if (!abi.call(pathfinding.reconstructShortestPath, 0x0803ABD1)) return;
 
     abi.fetches(4);
     if (!abi.call(low_peel_11.func_0803A9B8, 0x0803ABD5)) return;

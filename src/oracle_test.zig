@@ -6053,3 +6053,306 @@ test "oracle 9H.12: AI battle sector grid & active unit attackable grid match in
         }
     }
 }
+
+test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover/retreat match interpreter" {
+    resetWram();
+    const ws = seedMapDimensions(10, 10);
+    rt.bus_write32(types.addr.main_callback_slot, 0x0801_CD01);
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off, 0);
+
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+
+    const seedAiJmpBuf = struct {
+        fn s() void {
+            rt.bus_write32(types.addr.ai_jmp_buf +% 9 * 4, 0x0300_7F00);
+            rt.bus_write32(types.addr.ai_jmp_buf +% 10 * 4, 0xDEAD_0001);
+        }
+    }.s;
+
+    const setTileFull = struct {
+        fn t(map_ws: u32, x: u16, y: u16, ov: u8, uid: u8, threat: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), ov);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_visibility_layer_off, cell), 1);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), uid);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.ai_threat_layer_off, cell), threat);
+        }
+    }.t;
+
+    const writeUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, status: u8, x: u8, y: u8, fuel: u8) u32 {
+            const p = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, status);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            rt.bus_write16(p +% 4, 100);
+            rt.bus_write8(p +% 6, fuel);
+            return p;
+        }
+    }.w;
+
+    const e1 = seedEntity(1, 0, 0, 0);
+    rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), 1);
+    rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), 0b0010);
+
+    const e2 = seedEntity(2, 1, 0, 0);
+    rt.bus_write8(e2 +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), 2);
+    rt.bus_write8(e2 +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), 0b0001);
+
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, 0);
+
+    for (0..10) |yi| {
+        for (0..10) |xi| {
+            setTileFull(ws, @intCast(xi), @intCast(yi), 0x01, 0, 0);
+        }
+    }
+
+    // 1. packPathDirectionsToNibbles (0x08034850)
+    const src_steps = [_]u8{ 0, 1, 2, 3, 4, 0xF3, 0x12, 0x00, 0xA1, 0xB2, 0x04, 0x01 };
+    const dst_pack_addr = ws +% 0x5500;
+    const src_pack_addr = ws +% 0x54E0;
+    writeBytes(src_pack_addr, &src_steps);
+    const init_pack: [8]u8 = @splat(0x77);
+    writeBytes(dst_pack_addr, &init_pack);
+    pathfinding.packPathDirectionsToNibblesNative(src_pack_addr, dst_pack_addr);
+    var nat_pack: [8]u8 = undefined;
+    readBytes(dst_pack_addr, &nat_pack);
+
+    writeBytes(dst_pack_addr, &init_pack);
+    _ = runInterp(0x08034850, .{ src_pack_addr, dst_pack_addr, 0, 0 });
+    var int_pack: [8]u8 = undefined;
+    readBytes(dst_pack_addr, &int_pack);
+    try std.testing.expectEqualSlices(u8, &int_pack, &nat_pack);
+
+    // 2. reconstructShortestPath (0x0801DC38)
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    const u_tank = writeUnit(unit_list, 1, 6, 0, 2, 2, 70);
+    rt.bus_write32(types.addr.active_unit_ptr, u_tank);
+    rt.bus_write8(types.addr.selected_unit_idx, 1);
+    rt.bus_write16(types.addr.unit_move_origin, 2);
+    rt.bus_write16(types.addr.unit_move_origin +% 2, 2);
+    pathfinding.computeUnitReachableTilesNative(u_tank);
+
+    for ([_]u32{ 0x1234_5678, 0x8765_4321 }) |seed_val| {
+        for ([_][2]i32{ .{ 2, 2 }, .{ 5, 2 }, .{ 4, 4 }, .{ 3, 5 } }) |dest| {
+            const buf_zero: [16]u8 = @splat(0xEE);
+            writeBytes(types.addr.path_step_buf, &buf_zero);
+            rt.bus_write32(types.addr.rng_seed, seed_val);
+            pathfinding.reconstructShortestPathNative(dest[0], dest[1], types.addr.path_step_buf);
+            var nat_steps: [16]u8 = undefined;
+            readBytes(types.addr.path_step_buf, &nat_steps);
+            const nat_fuel = rt.bus_read8(types.addr.move_fuel_cost);
+            const nat_rng = rt.bus_read32(types.addr.rng_seed);
+
+            writeBytes(types.addr.path_step_buf, &buf_zero);
+            rt.bus_write32(types.addr.rng_seed, seed_val);
+            _ = runInterp(0x0801DC38, .{ @bitCast(dest[0]), @bitCast(dest[1]), types.addr.path_step_buf, 0 });
+            var int_steps: [16]u8 = undefined;
+            readBytes(types.addr.path_step_buf, &int_steps);
+            try std.testing.expectEqualSlices(u8, &int_steps, &nat_steps);
+            try std.testing.expectEqual(rt.bus_read8(types.addr.move_fuel_cost), nat_fuel);
+            try std.testing.expectEqual(rt.bus_read32(types.addr.rng_seed), nat_rng);
+        }
+    }
+
+    // 3. commitAiUnitAction (0x080644D8)
+    const scratch_sentinel: [20]u8 = @splat(0xCC);
+    const commit_cases = [_]struct { dx: u16, dy: u16, act: u8, pa: u8, pb: u8 }{
+        .{ .dx = 4, .dy = 2, .act = 2, .pa = 0, .pb = 0 }, // move + wait
+        .{ .dx = 2, .dy = 2, .act = 2, .pa = 0, .pb = 0 }, // same-tile wait (no-op on scratch)
+        .{ .dx = 2, .dy = 2, .act = 3, .pa = 65, .pb = 7 }, // same-tile attack (writes scratch)
+    };
+    for (commit_cases) |cc| {
+        writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+        rt.bus_write32(types.addr.rng_seed, 0xCAFE_BABE);
+        ai.commitAiUnitActionNative(cc.dx, cc.dy, cc.act, cc.pa, cc.pb);
+        var nat_scr: [20]u8 = undefined;
+        readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+        const nat_rng = rt.bus_read32(types.addr.rng_seed);
+
+        seedAiJmpBuf();
+        writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+        rt.bus_write32(types.addr.rng_seed, 0xCAFE_BABE);
+        const jr = runInterpStack(0x080644D8, .{ cc.dx, cc.dy, cc.act, cc.pa }, &.{cc.pb});
+        try std.testing.expectEqual(@as(u32, 1), jr);
+        var int_scr: [20]u8 = undefined;
+        readBytes(types.addr.ai_scratch_50f0, &int_scr);
+        try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+        try std.testing.expectEqual(rt.bus_read32(types.addr.rng_seed), nat_rng);
+    }
+
+    // Submarine dive/surface cases on Sea map (0x0F)
+    for (0..10) |yi| {
+        for (0..10) |xi| {
+            setTileFull(ws, @intCast(xi), @intCast(yi), 0x0F, 0, 0);
+        }
+    }
+    for ([_]u8{ 0x00, 0x20 }) |sub_status| {
+        for ([_]bool{ false, true }) |has_enemy| {
+            const u_sub = writeUnit(unit_list, 3, 0x18, sub_status, 2, 2, 60);
+            rt.bus_write32(types.addr.active_unit_ptr, u_sub);
+            rt.bus_write8(types.addr.selected_unit_idx, 3);
+            setTileFull(ws, 2, 2, 0x0F, 3, 0);
+            if (has_enemy) {
+                _ = writeUnit(unit_list, 65, 14, 0, 5, 2, 99);
+                setTileFull(ws, 5, 2, 0x0F, 65, 0);
+            } else {
+                _ = writeUnit(unit_list, 65, 0, 0, 5, 2, 0);
+                setTileFull(ws, 5, 2, 0x0F, 0, 0);
+            }
+
+            writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+            rt.bus_write32(types.addr.rng_seed, 0x1122_3344);
+            ai.commitAiUnitActionNative(3, 2, 2, 0, 0);
+            var nat_scr: [20]u8 = undefined;
+            readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+
+            seedAiJmpBuf();
+            writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+            rt.bus_write32(types.addr.rng_seed, 0x1122_3344);
+            const jr = runInterpStack(0x080644D8, .{ 3, 2, 2, 0 }, &.{0});
+            try std.testing.expectEqual(@as(u32, 1), jr);
+            var int_scr: [20]u8 = undefined;
+            readBytes(types.addr.ai_scratch_50f0, &int_scr);
+            try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+        }
+    }
+
+    // Reset back to Plains (0x01)
+    for (0..10) |yi| {
+        for (0..10) |xi| {
+            setTileFull(ws, @intCast(xi), @intCast(yi), 0x01, 0, 0);
+        }
+    }
+
+    // 4. pickBestCoverStopTileAndWait (0x08066248)
+    // Case A: current tile is stoppable -> early exit
+    _ = writeUnit(unit_list, 1, 6, 0, 2, 2, 70);
+    rt.bus_write32(types.addr.active_unit_ptr, unit_list +% 12);
+    rt.bus_write8(types.addr.selected_unit_idx, 1);
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    ai.pickBestCoverStopTileAndWaitNative();
+    var nat_scr: [20]u8 = undefined;
+    readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+    try std.testing.expectEqualSlices(u8, &scratch_sentinel, &nat_scr);
+
+    seedAiJmpBuf();
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    _ = runInterp(0x08066248, .{ 0, 0, 0, 0 });
+    var int_scr: [20]u8 = undefined;
+    readBytes(types.addr.ai_scratch_50f0, &int_scr);
+    try std.testing.expectEqualSlices(u8, &scratch_sentinel, &int_scr);
+
+    // Case B: current tile occupied by allied unit -> picks highest defense reachable tile (Forest 0x04 / City 0x08)
+    _ = writeUnit(unit_list, 2, 0, 0, 2, 2, 99);
+    setTileFull(ws, 2, 2, 0x01, 2, 0);
+    setTileFull(ws, 3, 2, 0x04, 0, 0); // Forest
+    setTileFull(ws, 4, 2, 0x08, 0, 0); // City
+    for ([_]u8{ 6, 16 }) |utype| { // Ground Tank vs Air Fighter
+        const ua = writeUnit(unit_list, 1, utype, 0, 2, 2, 70);
+        rt.bus_write32(types.addr.active_unit_ptr, ua);
+        writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+        rt.bus_write32(types.addr.rng_seed, 0x5566_7788);
+        ai.pickBestCoverStopTileAndWaitNative();
+        readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+
+        seedAiJmpBuf();
+        writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+        rt.bus_write32(types.addr.rng_seed, 0x5566_7788);
+        const jr = runInterp(0x08066248, .{ 0, 0, 0, 0 });
+        try std.testing.expectEqual(@as(u32, 1), jr);
+        readBytes(types.addr.ai_scratch_50f0, &int_scr);
+        try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+    }
+
+    // 5. retreatFromDangerOrPickCover (0x0806636C)
+    setTileFull(ws, 2, 2, 0x01, 0, 0);
+    const u_ret = writeUnit(unit_list, 1, 6, 0, 2, 2, 70);
+    rt.bus_write32(types.addr.active_unit_ptr, u_ret);
+    rt.bus_write8(types.addr.selected_unit_idx, 1);
+
+    // Case A: not threatened -> false, scratch untouched
+    rt.bus_write8(types.addr.ai_flags_5008, 1);
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    try std.testing.expect(!ai.retreatFromDangerOrPickCoverNative());
+    _ = runInterp(0x0806636C, .{ 0, 0, 0, 0 });
+    readBytes(types.addr.ai_scratch_50f0, &int_scr);
+    try std.testing.expectEqualSlices(u8, &scratch_sentinel, &int_scr);
+
+    // Case B: threatened at (2,2), safe tiles exist -> retreats to closest safe tile (Pass 1)
+    for (0..10) |yi| {
+        for (0..10) |xi| {
+            const threat: u8 = if (xi <= 3 and yi <= 3) 0xFF else 0;
+            setTileFull(ws, @intCast(xi), @intCast(yi), 0x01, 0, threat);
+        }
+    }
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    rt.bus_write32(types.addr.rng_seed, 0x1357_2468);
+    try std.testing.expect(ai.retreatFromDangerOrPickCoverNative());
+    readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+
+    seedAiJmpBuf();
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    rt.bus_write32(types.addr.rng_seed, 0x1357_2468);
+    const jr_b = runInterp(0x0806636C, .{ 0, 0, 0, 0 });
+    try std.testing.expectEqual(@as(u32, 1), jr_b);
+    readBytes(types.addr.ai_scratch_50f0, &int_scr);
+    try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+
+    // Case C: all threatened -> falls back to Pass 2 best cover when ai_flags_5008 & 2 == 0
+    for (0..10) |yi| {
+        for (0..10) |xi| {
+            const ov: u8 = if (xi == 3 and yi == 2) 0x04 else 0x01; // Forest cover at (3, 2)
+            setTileFull(ws, @intCast(xi), @intCast(yi), ov, 0, 0xFF);
+        }
+    }
+    rt.bus_write8(types.addr.ai_flags_5008, 1);
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    rt.bus_write32(types.addr.rng_seed, 0x2468_1357);
+    try std.testing.expect(ai.retreatFromDangerOrPickCoverNative());
+    readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+
+    seedAiJmpBuf();
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    rt.bus_write32(types.addr.rng_seed, 0x2468_1357);
+    const jr_c = runInterp(0x0806636C, .{ 0, 0, 0, 0 });
+    try std.testing.expectEqual(@as(u32, 1), jr_c);
+    readBytes(types.addr.ai_scratch_50f0, &int_scr);
+    try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+
+    // Case D: all threatened & ai_flags_5008 & 2 != 0 -> returns false without committing
+    rt.bus_write8(types.addr.ai_flags_5008, 3);
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    try std.testing.expect(!ai.retreatFromDangerOrPickCoverNative());
+    _ = runInterp(0x0806636C, .{ 0, 0, 0, 0 });
+    readBytes(types.addr.ai_scratch_50f0, &int_scr);
+    try std.testing.expectEqualSlices(u8, &scratch_sentinel, &int_scr);
+
+    // Case E: full danger-map rebuild (ai_flags_5008 == 0) with live enemy unit at (4, 2)
+    for (0..10) |yi| {
+        for (0..10) |xi| {
+            setTileFull(ws, @intCast(xi), @intCast(yi), 0x01, 0, 0);
+        }
+    }
+    _ = writeUnit(unit_list, 65, 6, 0, 4, 2, 70);
+    setTileFull(ws, 4, 2, 0x01, 65, 0);
+
+    rt.bus_write8(types.addr.ai_flags_5008, 0);
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    rt.bus_write32(types.addr.rng_seed, 0x9988_7766);
+    const nat_e = ai.retreatFromDangerOrPickCoverNative();
+    readBytes(types.addr.ai_scratch_50f0, &nat_scr);
+
+    seedAiJmpBuf();
+    rt.bus_write8(types.addr.ai_flags_5008, 0);
+    writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
+    rt.bus_write32(types.addr.rng_seed, 0x9988_7766);
+    const jr_e = runInterp(0x0806636C, .{ 0, 0, 0, 0 });
+    if (nat_e) try std.testing.expectEqual(@as(u32, 1), jr_e);
+    readBytes(types.addr.ai_scratch_50f0, &int_scr);
+    try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+}
