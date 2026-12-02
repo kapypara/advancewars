@@ -298,7 +298,7 @@ pub fn func_0805F70E() callconv(.c) void {
     rt.cpuAdd(&rt.r[6], rt.r[6], 0, true);
     rt.r[0] = abi.read8(rt.r[6] +% 0x17);
     abi.setRegNz(&rt.r[3], 0);
-    low_peel_12.func_0805F71C();
+    ai.buildActiveUnitAttackableGrid();
 }
 
 pub fn func_08033374() callconv(.c) void {

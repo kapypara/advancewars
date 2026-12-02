@@ -5904,3 +5904,152 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     try std.testing.expectEqual(rt.bus_read16(types.addr.active_cursor_state), nat_reb_cur);
     try std.testing.expectEqual(rt.bus_read16(types.addr.active_army_slot_4870), nat_reb_4870);
 }
+
+test "oracle 9H.12: AI battle sector grid & active unit attackable grid match interpreter" {
+    resetWram();
+    const ws = seedMapDimensions(20, 16);
+    rt.bus_write32(types.addr.main_callback_slot, 0x0801_CD01);
+
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+
+    const setTileOv = struct {
+        fn t(map_ws: u32, x: u16, y: u16, ov: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            const cell = @as(u32, row) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), ov);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_visibility_layer_off, cell), 1);
+        }
+    }.t;
+
+    const writeUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, x: u8, y: u8, hp: u8) u32 {
+            const p = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, 0);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            rt.bus_write16(p +% 4, hp);
+            return p;
+        }
+    }.w;
+
+    const e1 = seedEntity(1, 0, 0, 0);
+    rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), 1);
+    rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), 0b0010);
+
+    const e2 = seedEntity(2, 1, 0, 0);
+    rt.bus_write8(e2 +% @as(u32, @offsetOf(types.UnitEntity, "team_id")), 2);
+    rt.bus_write8(e2 +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), 0b0001);
+
+    rt.bus_write16(types.addr.active_cursor_state, 1);
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+
+    // Clear 20x16 map to Plains (0x01).
+    for (0..16) |yi| {
+        for (0..20) |xi| {
+            setTileOv(ws, @intCast(xi), @intCast(yi), 0x01);
+        }
+    }
+
+    // Seed capturable properties across multiple 4x4 sectors:
+    // Sector (0,0): (1,1) allied, (2,1) allied, (1,2) neutral -> allied majority (2/3)
+    setTileOv(ws, 1, 1, 0x08 | (1 << 5));
+    setTileOv(ws, 2, 1, 0x09 | (1 << 5));
+    setTileOv(ws, 1, 2, 0x08);
+    // Sector (1,0): (5,1) enemy, (6,1) enemy, (5,2) allied -> enemy majority (2/3)
+    setTileOv(ws, 5, 1, 0x08 | (2 << 5));
+    setTileOv(ws, 6, 1, 0x10 | (2 << 5));
+    setTileOv(ws, 5, 2, 0x08 | (1 << 5));
+    // Sector (2,1): (9,5) allied, (10,5) enemy -> tie (allied == enemy == 1)
+    setTileOv(ws, 9, 5, 0x08 | (1 << 5));
+    setTileOv(ws, 10, 5, 0x08 | (2 << 5));
+    // Sector (3,2): (13,9) neutral, (14,9) neutral -> neutral-only (allied == enemy == 0)
+    setTileOv(ws, 13, 9, 0x08);
+    setTileOv(ws, 14, 9, 0x0B);
+    // Sector (4,3): (17,13) 1 allied out of 1 (100% -> high pct)
+    setTileOv(ws, 17, 13, 0x10 | (1 << 5));
+
+    // 1. scoreAiBattleSectorProperties (0x0806959C)
+    ai.clearAiBattleSectorGridNative();
+    ai.scoreAiBattleSectorPropertiesNative();
+    var nat_grid: [0x14A0]u8 = undefined;
+    readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
+
+    ai.clearAiBattleSectorGridNative();
+    _ = runInterp(0x0806959C, .{ 0, 0, 0, 0 });
+    var int_grid: [0x14A0]u8 = undefined;
+    readBytes(types.addr.ai_battle_sector_grid, &int_grid);
+    try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
+
+    // 2. accumulateAiSectorUnitThreat (0x080691FC)
+    // Army 1 units covering multiple move domains & borders
+    _ = writeUnit(unit_list, 1, 1, 2, 2, 100); // Infantry (move_dom 1) at sector (0,0)
+    _ = writeUnit(unit_list, 2, 6, 12, 8, 85); // Tank (move_dom 4, direct) at sector (3,2)
+    _ = writeUnit(unit_list, 3, 16, 44, 36, 90); // Fighter (move_dom 16, direct) at corner sector (11,9)
+    _ = writeUnit(unit_list, 4, 10, 0, 36, 75); // Artillery (move_dom 2, indirect) at corner sector (0,9)
+    // Army 2 (enemy) units
+    _ = writeUnit(unit_list, 65, 11, 8, 4, 100); // Rockets (move_dom 2, indirect) at sector (2,1)
+    _ = writeUnit(unit_list, 66, 14, 44, 0, 80); // Battleship (move_dom 32, indirect) at corner sector (11,0)
+    _ = writeUnit(unit_list, 67, 7, 16, 12, 95); // MdTank (move_dom 4, direct) at sector (4,3)
+
+    for ([_]u8{ 0, 1 }) |co_on| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, co_on);
+        for ([_]u8{ 0, 1, 2 }) |co_id| {
+            rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "co_id")), co_id);
+            for ([_]u8{ 0, 1 }) |pwr| {
+                rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")), pwr);
+                for ([_]u8{ 0, 1, 2 }) |mode| {
+                    ai.clearAiBattleSectorGridNative();
+                    ai.accumulateAiSectorUnitThreatNative(mode);
+                    readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
+
+                    ai.clearAiBattleSectorGridNative();
+                    _ = runInterp(0x080691FC, .{ mode, 0, 0, 0 });
+                    readBytes(types.addr.ai_battle_sector_grid, &int_grid);
+                    try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
+                }
+            }
+        }
+    }
+
+    // 3. rebuildAiBattleSectorGrid (0x08069730)
+    for ([_]u8{ 0, 1 }) |mode| {
+        ai.clearAiBattleSectorGridNative();
+        ai.rebuildAiBattleSectorGridNative(mode);
+        readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
+
+        ai.clearAiBattleSectorGridNative();
+        _ = runInterp(0x08069730, .{ mode, 0, 0, 0 });
+        readBytes(types.addr.ai_battle_sector_grid, &int_grid);
+        try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
+    }
+
+    // 4. buildActiveUnitAttackableGrid (0x0805F71C)
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    const atk_units = [_]u8{ 5, 6, 10 }; // APC (unarmed -> 0 early), Tank (direct -> 0), Artillery (indirect -> 1)
+    for (atk_units) |utype| {
+        const up = writeUnit(unit_list, 10, utype, 7, 7, 100);
+        rt.bus_write32(types.addr.active_unit_ptr, up);
+
+        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xEE);
+        const nat_ret = ai.buildActiveUnitAttackableGridNative();
+        var nat_reach: [20 * 16]u8 = undefined;
+        for (0..16) |yi| {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
+            for (0..20) |xi| {
+                nat_reach[yi * 20 + xi] = rt.bus_read8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_reach_layer_off, @as(u32, row) +% @as(u32, @intCast(xi))));
+            }
+        }
+
+        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xEE);
+        const int_ret: u8 = @truncate(runInterp(0x0805F71C, .{ 0, 0, 0, 0 }));
+        try std.testing.expectEqual(int_ret, nat_ret);
+        for (0..16) |yi| {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
+            for (0..20) |xi| {
+                const iv = rt.bus_read8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_reach_layer_off, @as(u32, row) +% @as(u32, @intCast(xi))));
+                try std.testing.expectEqual(iv, nat_reach[yi * 20 + xi]);
+            }
+        }
+    }
+}

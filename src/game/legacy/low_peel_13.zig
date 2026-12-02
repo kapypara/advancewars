@@ -1687,7 +1687,7 @@ pub fn func_08065300() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_12.func_0805F71C, 0x0806530D)) return;
+            if (!abi.call(ai.buildActiveUnitAttackableGrid, 0x0806530D)) return;
             continue :blk 2;
         },
         2 => {

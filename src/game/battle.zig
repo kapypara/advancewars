@@ -3811,29 +3811,6 @@ pub fn func_08066CD0() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Prepare battle unit slot `u8(r0)` via `0x0806959C` and `0x080691FC` (`0x08069730`).
-pub fn func_08069730() callconv(.c) void {
-    if (!abi.enter(0x08069730)) return;
-    abi.fetches(8);
-    abi.pushLr();
-    rt.r[13] -%= 4;
-    abi.write32(rt.r[13], rt.r[4]);
-    const slot_id = rt.r[0] & 0xFF;
-    rt.r[4] = slot_id;
-    rt.updateNz(slot_id);
-    rt.r[0] = slot_id;
-    if (!abi.call(low_peel_17.func_0806959C, 0x0806973D)) return;
-
-    abi.fetches(5);
-    abi.copyRegFlags(&rt.r[0], slot_id);
-    if (!abi.call(low_peel_18.func_080691FC, 0x08069743)) return;
-
-    abi.fetches(5);
-    rt.r[4] = abi.read32(rt.r[13]);
-    rt.r[13] +%= 4;
-    abi.popReturn();
-}
-
 /// DMA battle UI tiles `[0x0806A2F4]`, upload palette `[0x0806A2FC]`, and init `0x0806CB34(0xA)` (`0x0806A2D0`).
 pub fn func_0806A2D0() callconv(.c) void {
     if (!abi.enter(0x0806A2D0)) return;

@@ -5437,6 +5437,192 @@ pub fn initAiTurnState() callconv(.c) void {
     abi.retLr();
 }
 
+inline fn addAiSectorThreatCell(gx: u32, gy: u32, field_off: u32, delta: u32) void {
+    const cell_addr = types.addr.ai_battle_sector_grid +% gy *% 0x210 +% gx *% 0x2C +% field_off;
+    mem.writeU32(cell_addr, mem.readU32(cell_addr) +% delta);
+}
+
+/// Accumulate weighted unit threat values into the `10x12` AI battle sector grid (`mode`: 0=enemies only, 1=allies only, 2=both) (`0x080691FC`).
+pub fn accumulateAiSectorUnitThreatNative(mode: u8) void {
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const active_ent = mem.entitySlotAddr(mem.entityTableBase(), active_army);
+    const enemy_mask = mem.readU8(active_ent +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const pwr: u32 = mem.readU8(active_ent +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")));
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    const co_id = mem.readU8(active_ent +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+    const co_off = types.CoPower.coOffset(co_id, co_enabled);
+    const global_atk: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off +% (pwr << 7) +% types.CoPower.global_attack_off));
+
+    for (0..4) |slot| {
+        const is_enemy: u32 = (@as(u32, enemy_mask) >> @intCast(slot)) & 1;
+        if ((mode == 1 and is_enemy == 1) or (mode == 0 and is_enemy == 0)) continue;
+
+        const base_idx: usize = slot << 6;
+        for (base_idx..base_idx + 64) |uidx| {
+            const u_ptr = unit_list +% @as(u32, @intCast(uidx)) *% @as(u32, types.unit_record_stride);
+            const u_type = mem.readU8(u_ptr);
+            if (u_type == 0) continue;
+
+            const u_stats = types.UnitStats.entryAddr(u_type);
+            const move_dom = mem.readU8(u_stats +% types.UnitStats.move_domain_off);
+            const bucket: u32 = switch (move_dom) {
+                1 => 0,
+                2 => 1,
+                4 => 2,
+                16 => 3,
+                32 => 4,
+                else => continue,
+            };
+            const min_range = mem.readU8(u_stats +% types.UnitStats.min_range_off);
+            const hp: i32 = @intCast(mem.readU8(u_ptr +% 4) & 0x7F);
+            const sx: u32 = mem.readU8(u_ptr +% 2) >> 2;
+            const sy: u32 = mem.readU8(u_ptr +% 3) >> 2;
+            const field_off: u32 = (is_enemy *% 5 +% bucket) << 2;
+
+            for (1..25) |target_idx| {
+                const target_type: u32 = @intCast(target_idx);
+                const base_dmg = mem.readU8(types.addr.primary_damage_table +% ((target_type -% 1) *% 24 +% @as(u32, u_type) -% 1));
+                if (base_dmg == 0) continue;
+
+                const unit_mod_ptr = mem.readU32(types.addr.co_data_table +% 0x40 +% co_off +% (pwr << 7) +% (target_type << 2));
+                const unit_atk: i32 = @intCast(mem.readU8(unit_mod_ptr +% types.CoPower.mod_attack_pct_off));
+                const d1 = math.divSigned32(unit_atk *% @as(i32, base_dmg), 100);
+                const d2 = math.divSigned32(global_atk *% d1, 100);
+                const val: u32 = @bitCast(hp *% d2);
+
+                const center_delta = if (min_range == 1) val else (val >> 2);
+                const adj_delta = if (min_range == 1) (val >> 1) else val;
+                addAiSectorThreatCell(sx, sy, field_off, center_delta);
+                if (sy > 0) addAiSectorThreatCell(sx, sy - 1, field_off, adj_delta);
+                if (sy <= 8) addAiSectorThreatCell(sx, sy + 1, field_off, adj_delta);
+                if (sx > 0) addAiSectorThreatCell(sx - 1, sy, field_off, adj_delta);
+                if (sx <= 10) addAiSectorThreatCell(sx + 1, sy, field_off, adj_delta);
+            }
+        }
+    }
+}
+
+/// Accumulate AI battle sector unit threat for mode `u8(r0)` (`0x080691FC`).
+pub fn accumulateAiSectorUnitThreat() callconv(.c) void {
+    if (!abi.enter(0x080691FC)) return;
+    if (comptime hal.config.is_native) {
+        accumulateAiSectorUnitThreatNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    accumulateAiSectorUnitThreatNative(@truncate(rt.r[0]));
+    abi.retLr();
+}
+
+/// Count capturable properties per `4x4` tile sector across the `10x12` AI sector grid and score ownership dominance (`0x0806959C`).
+pub fn scoreAiBattleSectorPropertiesNative() void {
+    const ws = mem.cameraStateAddr();
+    const active_unit_base = mem.readU16(types.addr.active_army_unit_base);
+
+    for (0..10) |sy_idx| {
+        const sy: u32 = @intCast(sy_idx);
+        for (0..12) |sx_idx| {
+            const sx: u32 = @intCast(sx_idx);
+            const sector_addr = types.addr.ai_battle_sector_grid +% sy *% 0x210 +% sx *% 0x2C;
+            var allied_cnt: i32 = 0;
+            var enemy_cnt: i32 = 0;
+
+            const ty_start = sy << 2;
+            const tx_start = sx << 2;
+            for (ty_start..ty_start + 4) |ty| {
+                const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(ty)));
+                for (tx_start..tx_start + 4) |tx| {
+                    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, row_off +% @as(u32, @intCast(tx))));
+                    if (mem.readU8(types.addr.ai_capture_terrain_table +% @as(u32, tile_byte & 0x1F)) == 0) continue;
+
+                    mem.writeU16(sector_addr +% 0x2A, mem.readU16(sector_addr +% 0x2A) +% 1);
+                    if (unit.isUnitAlliedWithTileOwnerNative(active_unit_base, tile_byte)) {
+                        allied_cnt +%= 1;
+                    } else if ((tile_byte & 0xE0) != 0) {
+                        enemy_cnt +%= 1;
+                    }
+                }
+            }
+
+            const total: i32 = mem.readI16(sector_addr +% 0x2A);
+            if (total != 0 and (allied_cnt +% enemy_cnt) != 0) {
+                if (allied_cnt > enemy_cnt) {
+                    const pct = math.divSigned32(allied_cnt *% 100, total);
+                    mem.writeU16(sector_addr +% 0x28, @truncate(@as(u32, @bitCast(math.divSigned32(pct, 6) -% 1))));
+                } else {
+                    const pct = math.divSigned32(enemy_cnt *% 100, total);
+                    mem.writeU16(sector_addr +% 0x28, @as(u16, @truncate(@as(u32, @bitCast(math.divSigned32(pct, 6) -% 1)))) | 0x8000);
+                }
+            }
+        }
+    }
+}
+
+/// Score AI battle sector properties (`0x0806959C`).
+pub fn scoreAiBattleSectorProperties() callconv(.c) void {
+    if (!abi.enter(0x0806959C)) return;
+    if (comptime hal.config.is_native) {
+        scoreAiBattleSectorPropertiesNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(24);
+    scoreAiBattleSectorPropertiesNative();
+    abi.retLr();
+}
+
+/// Rebuild the AI battle sector grid by scoring properties then accumulating unit threat for `mode` (`0x08069730`).
+pub fn rebuildAiBattleSectorGridNative(mode: u8) void {
+    scoreAiBattleSectorPropertiesNative();
+    accumulateAiSectorUnitThreatNative(mode);
+}
+
+/// Rebuild AI battle sector grid for mode `u8(r0)` (`0x08069730`).
+pub fn rebuildAiBattleSectorGrid() callconv(.c) void {
+    if (!abi.enter(0x08069730)) return;
+    if (comptime hal.config.is_native) {
+        rebuildAiBattleSectorGridNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    rebuildAiBattleSectorGridNative(@truncate(rt.r[0]));
+    abi.retLr();
+}
+
+/// Populate the active unit's attackable tile grid; returns `1` for indirect attack rings and `0` for direct units (`0x0805F71C`).
+pub fn buildActiveUnitAttackableGridNative() u8 {
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const u_type = mem.readU8(active_unit);
+    const stats = types.UnitStats.entryAddr(u_type);
+    if (mem.readU8(stats +% types.UnitStats.max_range_off) == 1) {
+        if ((mem.readU8(stats +% types.UnitStats.min_range_off) | mem.readU8(stats +% types.UnitStats.has_secondary_weapon_off)) == 0) {
+            return 0;
+        }
+        pathfinding.computeUnitReachableTilesNative(active_unit);
+        pathfinding.expandReachableFrontierNative(0x79);
+        return 0;
+    }
+    map.fillReachabilityGridNative(0xFF);
+    pathfinding.markUnitAttackRangeRingNative(mem.readU8(active_unit +% 2), mem.readU8(active_unit +% 3), active_unit);
+    return 1;
+}
+
+/// Build active unit attackable grid (`0x0805F71C`).
+pub fn buildActiveUnitAttackableGrid() callconv(.c) void {
+    if (!abi.enter(0x0805F71C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = buildActiveUnitAttackableGridNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    abi.setRegNz(&rt.r[0], buildActiveUnitAttackableGridNative());
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -5575,4 +5761,8 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(buildAiStrategicRoutesForActiveArmyNative) == fn () void);
     try std.testing.expect(@TypeOf(rebuildAllArmiesAiStrategicRoutesNative) == fn () void);
     try std.testing.expect(@TypeOf(initAiTurnStateNative) == fn () void);
+    try std.testing.expect(@TypeOf(accumulateAiSectorUnitThreatNative) == fn (u8) void);
+    try std.testing.expect(@TypeOf(scoreAiBattleSectorPropertiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(rebuildAiBattleSectorGridNative) == fn (u8) void);
+    try std.testing.expect(@TypeOf(buildActiveUnitAttackableGridNative) == fn () u8);
 }
