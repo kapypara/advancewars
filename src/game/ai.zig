@@ -5036,6 +5036,407 @@ pub fn buildAiStrategicRoutesForDomain() callconv(.c) void {
     abi.retLr();
 }
 
+/// Copy `0x130` (304) AI profile bytes sequentially from `src` to `dst` (`0x080684C4`).
+pub fn copyAiProfileBytesNative(dst: u32, src: u32) void {
+    for (0..0x130) |i| {
+        const off: u32 = @intCast(i);
+        mem.writeU8(dst +% off, mem.readU8(src +% off));
+    }
+}
+
+/// Copy `0x130` AI profile bytes from `r1` to `r0` (`0x080684C4`).
+pub fn copyAiProfileBytes() callconv(.c) void {
+    if (!abi.enter(0x080684C4)) return;
+    if (comptime hal.config.is_native) {
+        copyAiProfileBytesNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    copyAiProfileBytesNative(rt.r[0], rt.r[1]);
+    abi.retLr();
+}
+
+/// Blend base AI profile with CO-specific overlay bytes (`+0x10..+0x130` wrapping add) (`0x080683B0`).
+pub fn blendAiProfileWithCoOverlayNative(dst: u32, base_profile_id: u8, overlay_row: u8, army_id: u16) void {
+    const base_ptr = types.addr.ai_profile_table +% @as(u32, base_profile_id) *% 0x130;
+    const co_id = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_id) +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+    const overlay_idx = mem.readU8(types.addr.ai_co_profile_map +% @as(u32, overlay_row) *% 12 +% @as(u32, co_id));
+    const overlay_ptr = types.addr.ai_profile_table +% @as(u32, overlay_idx) *% 0x130;
+
+    for (0..16) |i| {
+        const off: u32 = @intCast(i);
+        mem.writeU8(dst +% off, mem.readU8(base_ptr +% off));
+    }
+    for (16..0x130) |i| {
+        const off: u32 = @intCast(i);
+        mem.writeU8(dst +% off, mem.readU8(base_ptr +% off) +% mem.readU8(overlay_ptr +% off));
+    }
+}
+
+/// Blend AI profile with CO overlay into `r0` (`0x080683B0`).
+pub fn blendAiProfileWithCoOverlay() callconv(.c) void {
+    if (!abi.enter(0x080683B0)) return;
+    if (comptime hal.config.is_native) {
+        blendAiProfileWithCoOverlayNative(rt.r[0], @truncate(rt.r[1]), @truncate(rt.r[2]), @truncate(rt.r[3]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    blendAiProfileWithCoOverlayNative(rt.r[0], @truncate(rt.r[1]), @truncate(rt.r[2]), @truncate(rt.r[3]));
+    abi.retLr();
+}
+
+/// Load and blend active AI profile buffers for `army_id` from map metadata and CO (`0x0806826C`).
+pub fn loadActiveArmyAiProfileNative(army_id: u16) void {
+    const map_id = mem.readU8(types.addr.battle_ui_state +% 2);
+    if (map_id <= 0xA3) {
+        const entry = types.addr.tile_info_table +% @as(u32, map_id) *% 60;
+        const base_profile = mem.readU8(entry +% 0x22);
+        const overlay_row = mem.readU8(entry +% 0x23);
+        if (base_profile == 0xFF) {
+            const co_id = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_id) +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+            const prof_idx = mem.readU8(types.addr.ai_co_profile_map +% @as(u32, overlay_row) *% 12 +% @as(u32, co_id));
+            copyAiProfileBytesNative(types.addr.ai_profile_base_buf, types.addr.ai_profile_table +% @as(u32, prof_idx) *% 0x130);
+        } else {
+            blendAiProfileWithCoOverlayNative(types.addr.ai_profile_base_buf, base_profile, overlay_row, army_id);
+        }
+    } else {
+        const flags = mem.readU8(types.addr.ai_flags_50e4);
+        const overlay_row: u8 = if (flags <= 3) mem.readU8(types.addr.ai_custom_map_profile_row_table +% @as(u32, flags)) else 4;
+        const co_id = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_id) +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
+        const prof_idx = mem.readU8(types.addr.ai_co_profile_map +% @as(u32, overlay_row) *% 12 +% @as(u32, co_id));
+        copyAiProfileBytesNative(types.addr.ai_profile_base_buf, types.addr.ai_profile_table +% @as(u32, prof_idx) *% 0x130);
+    }
+    copyAiProfileBytesNative(types.addr.ai_profile_active_buf, types.addr.ai_profile_base_buf);
+}
+
+/// Load AI profile for army `r0` (`0x0806826C`).
+pub fn loadActiveArmyAiProfile() callconv(.c) void {
+    if (!abi.enter(0x0806826C)) return;
+    if (comptime hal.config.is_native) {
+        loadActiveArmyAiProfileNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    loadActiveArmyAiProfileNative(@truncate(rt.r[0]));
+    abi.retLr();
+}
+
+/// Zero dynamic bytes `+3..+5` across 92 entries in `*ai_zone_table_ptr` (`0x08068760`).
+pub fn clearAiZoneTableDynamicFieldsNative() void {
+    var ptr = mem.readU32(types.addr.ai_zone_table_ptr);
+    for (0..92) |_| {
+        mem.writeU8(ptr +% 3, 0);
+        mem.writeU8(ptr +% 4, 0);
+        mem.writeU8(ptr +% 5, 0);
+        ptr +%= 8;
+    }
+}
+
+/// Clear AI zone table dynamic fields (`0x08068760`).
+pub fn clearAiZoneTableDynamicFields() callconv(.c) void {
+    if (!abi.enter(0x08068760)) return;
+    if (comptime hal.config.is_native) {
+        clearAiZoneTableDynamicFieldsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    clearAiZoneTableDynamicFieldsNative();
+    abi.retLr();
+}
+
+/// Sum property counts across enemy armies bitmask and store in `ai_zone_quota_cap` (`0x0806877C`).
+pub fn countEnemyArmiesTotalPropertiesNative() void {
+    mem.writeU32(types.addr.ai_zone_quota_cap, 0);
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), active_army) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    var total: u32 = 0;
+    for (0..4) |slot| {
+        if (((enemy_mask >> @intCast(slot)) & 1) != 0) {
+            total +%= countArmyTotalPropertiesNative(@intCast(slot + 1));
+        }
+    }
+    mem.writeU32(types.addr.ai_zone_quota_cap, total);
+}
+
+/// Count enemy properties into `ai_zone_quota_cap` (`0x0806877C`).
+pub fn countEnemyArmiesTotalProperties() callconv(.c) void {
+    if (!abi.enter(0x0806877C)) return;
+    if (comptime hal.config.is_native) {
+        countEnemyArmiesTotalPropertiesNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    countEnemyArmiesTotalPropertiesNative();
+    abi.retLr();
+}
+
+/// Evaluate whether unit `unit_ptr` needs repair (role 2) or resupply (role 1) (`0x08068848`).
+pub fn evaluateAiUnitSupplyOrRepairRoleNative(unit_ptr: u32) void {
+    const prof_ptr = mem.readU32(types.addr.ai_max_counter_loss_ptr);
+    const hp: u8 = mem.readU8(unit_ptr +% 4) & 0x7F;
+    if (hp < mem.readU8(prof_ptr +% 3)) {
+        mem.writeU8(unit_ptr +% 9, (mem.readU8(unit_ptr +% 9) & 0xF8) | 2);
+        return;
+    }
+    const u_type = mem.readU8(unit_ptr);
+    const stats = types.UnitStats.entryAddr(u_type);
+    if (mem.readU8(stats +% types.UnitStats.max_ammo_off) != 0 and (mem.readU16(unit_ptr +% 4) & 0x0780) == 0) {
+        mem.writeU8(unit_ptr +% 9, (mem.readU8(unit_ptr +% 9) & 0xF8) | 1);
+        return;
+    }
+    const fuel: i32 = @intCast(mem.readU8(unit_ptr +% 6) & 0x7F);
+    const max_fuel: i32 = @intCast(mem.readU8(stats +% types.UnitStats.max_fuel_off));
+    const fuel_pct: u8 = @truncate(@as(u32, @bitCast(math.divSigned32(fuel *% 100, max_fuel))));
+    if (fuel_pct < mem.readU8(prof_ptr +% 2)) {
+        mem.writeU8(unit_ptr +% 9, (mem.readU8(unit_ptr +% 9) & 0xF8) | 1);
+    }
+}
+
+/// Evaluate AI supply/repair role for unit `r0` (`0x08068848`).
+pub fn evaluateAiUnitSupplyOrRepairRole() callconv(.c) void {
+    if (!abi.enter(0x08068848)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiUnitSupplyOrRepairRoleNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    evaluateAiUnitSupplyOrRepairRoleNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Clear AI resupply role if unit fuel exceeds `max_fuel - 5` (`0x080688CC`).
+pub fn clearAiUnitResupplyRoleIfFueledNative(unit_ptr: u32) void {
+    const u_type = mem.readU8(unit_ptr);
+    const max_fuel: i32 = @intCast(mem.readU8(types.UnitStats.entryAddr(u_type) +% types.UnitStats.max_fuel_off));
+    const fuel: i32 = @intCast(mem.readU8(unit_ptr +% 6) & 0x7F);
+    if (fuel > max_fuel - 5) {
+        mem.writeU8(unit_ptr +% 9, mem.readU8(unit_ptr +% 9) & 0xF8);
+    }
+}
+
+/// Clear AI resupply role if unit `r0` is fueled (`0x080688CC`).
+pub fn clearAiUnitResupplyRoleIfFueled() callconv(.c) void {
+    if (!abi.enter(0x080688CC)) return;
+    if (comptime hal.config.is_native) {
+        clearAiUnitResupplyRoleIfFueledNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    clearAiUnitResupplyRoleIfFueledNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Clear AI repair role if unit HP exceeds `0x5B` (`91`) (`0x080688F8`).
+pub fn clearAiUnitRepairRoleIfHealthyNative(unit_ptr: u32) void {
+    if ((mem.readU8(unit_ptr +% 4) & 0x7F) > 0x5B) {
+        mem.writeU8(unit_ptr +% 9, mem.readU8(unit_ptr +% 9) & 0xF8);
+    }
+}
+
+/// Clear AI repair role if unit `r0` is healthy (`0x080688F8`).
+pub fn clearAiUnitRepairRoleIfHealthy() callconv(.c) void {
+    if (!abi.enter(0x080688F8)) return;
+    if (comptime hal.config.is_native) {
+        clearAiUnitRepairRoleIfHealthyNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    clearAiUnitRepairRoleIfHealthyNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Maintain AI unit supply/repair roles across all 64 slots of the active army (`0x08068910`).
+pub fn updateActiveArmyAiUnitRolesNative() void {
+    const base: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const ai_prof = mem.readU32(types.addr.ai_profile_ptr);
+    for (base..base + 64) |u_idx| {
+        const u_ptr = unit_list +% @as(u32, @intCast(u_idx)) *% @as(u32, types.unit_record_stride);
+        const u_type = mem.readU8(u_ptr);
+        if (u_type == 0) continue;
+
+        mem.writeU32(types.addr.ai_max_counter_loss_ptr, ai_prof +% (@as(u32, u_type) *% 12 +% 4));
+        var role = mem.readU8(u_ptr +% 9) & 7;
+        if (role > 2) {
+            mem.writeU8(u_ptr +% 9, mem.readU8(u_ptr +% 9) & 0xF8);
+            role = 0;
+        }
+        switch (role) {
+            0 => evaluateAiUnitSupplyOrRepairRoleNative(u_ptr),
+            1 => clearAiUnitResupplyRoleIfFueledNative(u_ptr),
+            2 => clearAiUnitRepairRoleIfHealthyNative(u_ptr),
+            else => unreachable,
+        }
+    }
+}
+
+/// Update active army AI unit roles (`0x08068910`).
+pub fn updateActiveArmyAiUnitRoles() callconv(.c) void {
+    if (!abi.enter(0x08068910)) return;
+    if (comptime hal.config.is_native) {
+        updateActiveArmyAiUnitRolesNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    updateActiveArmyAiUnitRolesNative();
+    abi.retLr();
+}
+
+/// Scan the map and set terrain domain bits (`0x01`/`0x02`/`0x04`) in `ai_flags_50e4` (`0x080689A8`).
+pub fn computeAiMapTerrainDomainFlagsNative() void {
+    const domain_bits = [5]u8{ 0, 0, 1, 2, 4 };
+    mem.writeU8(types.addr.ai_flags_50e4, 0);
+    const ws = mem.cameraStateAddr();
+    const map_w: usize = @intCast(mem.readU16(ws));
+    const map_h: usize = @intCast(mem.readU16(ws +% 2));
+    for (0..map_h) |y| {
+        const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)));
+        for (0..map_w) |x| {
+            const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, row_off +% @as(u32, @intCast(x)))) & 0x1F;
+            const idx = mem.readU8(types.addr.ai_facility_queue_type_table +% @as(u32, tid)) >> 1;
+            mem.writeU8(types.addr.ai_flags_50e4, mem.readU8(types.addr.ai_flags_50e4) | domain_bits[idx]);
+        }
+    }
+}
+
+/// Compute map terrain domain flags in `ai_flags_50e4` (`0x080689A8`).
+pub fn computeAiMapTerrainDomainFlags() callconv(.c) void {
+    if (!abi.enter(0x080689A8)) return;
+    if (comptime hal.config.is_native) {
+        computeAiMapTerrainDomainFlagsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    computeAiMapTerrainDomainFlagsNative();
+    abi.retLr();
+}
+
+/// Rebuild AI unallied property influence layer and clear per-unit assigned flags (`0x08068A54`).
+pub fn prepareAiTurnPropertyInfluenceAndFlagsNative() void {
+    buildAiUnalliedPropertyInfluenceLayerNative();
+    clearAiUnitAssignedFlagsNative();
+}
+
+/// Prepare AI property influence and assigned flags (`0x08068A54`).
+pub fn prepareAiTurnPropertyInfluenceAndFlags() callconv(.c) void {
+    if (!abi.enter(0x08068A54)) return;
+    if (comptime hal.config.is_native) {
+        prepareAiTurnPropertyInfluenceAndFlagsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    prepareAiTurnPropertyInfluenceAndFlagsNative();
+    abi.retLr();
+}
+
+/// Zero the `10 * 12 * 0x2C` (`0x14A0` bytes) AI battle sector grid at `0x0202_743C` (`0x080691A4`).
+pub fn clearAiBattleSectorGridNative() void {
+    for (0..0x14A0) |i| {
+        mem.writeU8(types.addr.ai_battle_sector_grid +% @as(u32, @intCast(i)), 0);
+    }
+}
+
+/// Clear the AI battle sector grid (`0x080691A4`).
+pub fn clearAiBattleSectorGrid() callconv(.c) void {
+    if (!abi.enter(0x080691A4)) return;
+    if (comptime hal.config.is_native) {
+        clearAiBattleSectorGridNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    clearAiBattleSectorGridNative();
+    abi.retLr();
+}
+
+/// Build strategic route components across domains `(0,1)`, `(1,6)`, and `(2,5)` for active army (`0x08068ABC`).
+pub fn buildAiStrategicRoutesForActiveArmyNative() void {
+    clearAiStrategicRouteHeadersNative();
+    buildAiStrategicRoutesForDomainNative(0, 1);
+    buildAiStrategicRoutesForDomainNative(1, 6);
+    buildAiStrategicRoutesForDomainNative(2, 5);
+}
+
+/// Build strategic routes for active army (`0x08068ABC`).
+pub fn buildAiStrategicRoutesForActiveArmy() callconv(.c) void {
+    if (!abi.enter(0x08068ABC)) return;
+    if (comptime hal.config.is_native) {
+        buildAiStrategicRoutesForActiveArmyNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    buildAiStrategicRoutesForActiveArmyNative();
+    abi.retLr();
+}
+
+/// Rebuild strategic routes for every living army with an HQ when `ai_flags_50e4 & 2` is set (`0x08068A64`).
+pub fn rebuildAllArmiesAiStrategicRoutesNative() void {
+    const saved_army = mem.readU16(types.addr.active_cursor_state);
+    if ((mem.readU8(types.addr.ai_flags_50e4) & 2) == 0) return;
+
+    for (1..5) |army| {
+        mem.writeU16(types.addr.active_cursor_state, @intCast(army));
+        mem.writeU16(types.addr.active_army_slot_4870, @intCast(army));
+        if (unit.isArmyAliveNative(@intCast(army)) != 0 and unit.armyHasHqNative(@intCast(army))) {
+            buildAiStrategicRoutesForActiveArmyNative();
+        }
+    }
+    mem.writeU16(types.addr.active_cursor_state, saved_army);
+    mem.writeU16(types.addr.active_army_slot_4870, saved_army);
+}
+
+/// Rebuild strategic routes for all armies (`0x08068A64`).
+pub fn rebuildAllArmiesAiStrategicRoutes() callconv(.c) void {
+    if (!abi.enter(0x08068A64)) return;
+    if (comptime hal.config.is_native) {
+        rebuildAllArmiesAiStrategicRoutesNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    rebuildAllArmiesAiStrategicRoutesNative();
+    abi.retLr();
+}
+
+/// Initialize per-turn AI state: zone table, enemy property count, domain flags, CO profile, influence, sector grid, and unit roles (`0x08068368`).
+pub fn initAiTurnStateNative() void {
+    clearAiZoneTableDynamicFieldsNative();
+    countEnemyArmiesTotalPropertiesNative();
+    computeAiMapTerrainDomainFlagsNative();
+    loadActiveArmyAiProfileNative(mem.readU16(types.addr.active_cursor_state));
+    prepareAiTurnPropertyInfluenceAndFlagsNative();
+    clearAiBattleSectorGridNative();
+    updateActiveArmyAiUnitRolesNative();
+    mem.writeU16(types.addr.ai_state_51b0, 1);
+    mem.writeU32(types.addr.ai_co_power_counter, 0);
+    mem.writeU8(types.addr.ai_turn_flag_48c4, 0);
+}
+
+/// Initialize AI turn state (`0x08068368`).
+pub fn initAiTurnState() callconv(.c) void {
+    if (!abi.enter(0x08068368)) return;
+    if (comptime hal.config.is_native) {
+        initAiTurnStateNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    initAiTurnStateNative();
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -5159,4 +5560,19 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(collectAiZoneNodesByHqDistanceNative) == fn () void);
     try std.testing.expect(@TypeOf(popClosestUnvisitedAiZoneNodeNative) == fn (u32, u32) u8);
     try std.testing.expect(@TypeOf(buildAiStrategicRoutesForDomainNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(copyAiProfileBytesNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(blendAiProfileWithCoOverlayNative) == fn (u32, u8, u8, u16) void);
+    try std.testing.expect(@TypeOf(loadActiveArmyAiProfileNative) == fn (u16) void);
+    try std.testing.expect(@TypeOf(clearAiZoneTableDynamicFieldsNative) == fn () void);
+    try std.testing.expect(@TypeOf(countEnemyArmiesTotalPropertiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(evaluateAiUnitSupplyOrRepairRoleNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(clearAiUnitResupplyRoleIfFueledNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(clearAiUnitRepairRoleIfHealthyNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(updateActiveArmyAiUnitRolesNative) == fn () void);
+    try std.testing.expect(@TypeOf(computeAiMapTerrainDomainFlagsNative) == fn () void);
+    try std.testing.expect(@TypeOf(prepareAiTurnPropertyInfluenceAndFlagsNative) == fn () void);
+    try std.testing.expect(@TypeOf(clearAiBattleSectorGridNative) == fn () void);
+    try std.testing.expect(@TypeOf(buildAiStrategicRoutesForActiveArmyNative) == fn () void);
+    try std.testing.expect(@TypeOf(rebuildAllArmiesAiStrategicRoutesNative) == fn () void);
+    try std.testing.expect(@TypeOf(initAiTurnStateNative) == fn () void);
 }

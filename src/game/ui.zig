@@ -8505,40 +8505,6 @@ pub fn func_0805E2DC() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Tear down title/mode screen controllers and reset active screen flags (`0x08068368`).
-pub fn func_08068368() callconv(.c) void {
-    if (!abi.enter(0x08068368)) return;
-    abi.fetches(5);
-    abi.pushLr();
-    const pre = [_]struct { f: fn () callconv(.c) void, r: u32 }{
-        .{ .f = low_peel_2.func_08068760, .r = 0x0806836F },
-        .{ .f = low_peel_13.func_0806877C, .r = 0x08068373 },
-        .{ .f = low_peel_13.func_080689A8, .r = 0x08068377 },
-    };
-    inline for (pre, 0..) |c, i| {
-        if (i > 0) abi.fetches(4);
-        if (!abi.call(c.f, c.r)) return;
-    }
-    abi.fetches(6);
-    rt.r[0] = abi.read16(abi.read32(0x080683A0));
-    if (!abi.call(low_peel_17.func_0806826C, 0x0806837F)) return;
-
-    const post = [_]struct { f: fn () callconv(.c) void, r: u32 }{
-        .{ .f = battle.func_08068A54, .r = 0x08068383 },
-        .{ .f = low_peel_9.func_080691A4, .r = 0x08068387 },
-        .{ .f = low_peel_13.func_08068910, .r = 0x0806838B },
-    };
-    inline for (post) |c| {
-        abi.fetches(4);
-        if (!abi.call(c.f, c.r)) return;
-    }
-    abi.fetches(12);
-    abi.write16(abi.read32(0x080683A4), 1);
-    abi.write32(abi.read32(0x080683AC), 0);
-    abi.write8(abi.read32(0x080683A8), 0);
-    abi.popReturn();
-}
-
 /// Initialize ending/map gallery menu state, palette fades, and 5 option buttons (`0x0806A484`).
 pub fn func_0806A484() callconv(.c) void {
     if (!abi.enter(0x0806A484)) return;

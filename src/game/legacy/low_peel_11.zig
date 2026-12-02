@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -14666,7 +14667,7 @@ pub fn func_08034EE8() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_9.func_08068A64, 0x08034FA9)) return;
+            if (!abi.call(ai.rebuildAllArmiesAiStrategicRoutes, 0x08034FA9)) return;
             continue :blk 12;
         },
         11 => {

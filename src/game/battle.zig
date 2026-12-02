@@ -3,7 +3,6 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
-const ai = @import("ai.zig");
 const bios = @import("bios.zig");
 const campaign = @import("campaign.zig");
 const co = @import("co.zig");
@@ -3812,18 +3811,6 @@ pub fn func_08066CD0() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Run battle scene step `0x080685D0` then post-step `0x08061DA0` (`0x08068A54`).
-pub fn func_08068A54() callconv(.c) void {
-    if (!abi.enter(0x08068A54)) return;
-    abi.fetches(5);
-    abi.pushLr();
-    if (!abi.call(ai.buildAiUnalliedPropertyInfluenceLayer, 0x08068A5B)) return;
-    abi.fetches(4);
-    if (!abi.call(ai.clearAiUnitAssignedFlags, 0x08068A5F)) return;
-    abi.fetches(4);
-    abi.popReturn();
-}
-
 /// Prepare battle unit slot `u8(r0)` via `0x0806959C` and `0x080691FC` (`0x08069730`).
 pub fn func_08069730() callconv(.c) void {
     if (!abi.enter(0x08069730)) return;
@@ -4488,27 +4475,6 @@ pub fn func_08066964() callconv(.c) void {
     abi.write16(abi.read32(0x0806699C), 2);
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
-    abi.popReturn();
-}
-
-/// Set up initial 3-layer tactical viewports (`(0,1)`, `(1,6)`, `(2,5)`) (`0x08068ABC`).
-pub fn func_08068ABC() callconv(.c) void {
-    if (!abi.enter(0x08068ABC)) return;
-    abi.fetches(5);
-    abi.pushLr();
-    if (!abi.call(ai.clearAiStrategicRouteHeaders, 0x08068AC3)) return;
-    const layers = [_][3]u32{
-        .{ 0, 1, 0x08068ACB },
-        .{ 1, 6, 0x08068AD3 },
-        .{ 2, 5, 0x08068ADB },
-    };
-    inline for (layers) |l| {
-        abi.fetches(6);
-        rt.r[0] = l[0];
-        rt.r[1] = l[1];
-        if (!abi.call(ai.buildAiStrategicRoutesForDomain, l[2])) return;
-    }
-    abi.fetches(4);
     abi.popReturn();
 }
 

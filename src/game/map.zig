@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
+const ai = @import("ai.zig");
 const battle = @import("battle.zig");
 const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const co = @import("co.zig");
@@ -1120,9 +1121,9 @@ pub fn func_0801F0FC() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(recountAllArmyProperties, 0x0801F107)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_13.func_080689A8, 0x0801F10B)) return;
+    if (!abi.call(ai.computeAiMapTerrainDomainFlags, 0x0801F10B)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_9.func_08068A64, 0x0801F10F)) return;
+    if (!abi.call(ai.rebuildAllArmiesAiStrategicRoutes, 0x0801F10F)) return;
     abi.fetches(4);
     abi.popReturn();
 }

@@ -85,8 +85,12 @@ pub const addr = struct {
     pub const battle_lock_b: u32 = 0x0300_4470;
     pub const battle_turn_counter: u32 = 0x0300_4474;
     pub const ai_turn_active_flag: u32 = 0x0300_4468;
+    pub const ai_turn_flag_48c4: u32 = 0x0300_48C4;
     pub const weather_turn_state: u32 = 0x0300_4880;
+    pub const ai_profile_base_buf: u32 = 0x0202_35DC;
+    pub const ai_profile_active_buf: u32 = 0x0202_370C;
     pub const ai_strategic_route_table: u32 = 0x0202_383C;
+    pub const ai_battle_sector_grid: u32 = 0x0202_743C;
     pub const ai_build_cursor_5004: u32 = 0x0300_5004;
     pub const ai_flags_5008: u32 = 0x0300_5008;
     pub const ai_action_substate_5010: u32 = 0x0300_5010;
@@ -119,6 +123,8 @@ pub const addr = struct {
     pub const ai_funds_tier_dmg_scale_table: u32 = 0x0811_A900;
     pub const ai_funds_tier_thresholds: u32 = 0x0811_A906;
     pub const ai_pickup_role_matrix: u32 = 0x0811_A910;
+    pub const ai_profile_table: u32 = 0x0811_A97C;
+    pub const ai_co_profile_map: u32 = 0x0828_72C8;
     pub const adv_campaign_par_days_table: u32 = 0x082E_A3D0;
     pub const ai_profile_ptr: u32 = 0x083B_7CE4;
     pub const ai_build_queue_ptr: u32 = 0x083B_7CE8;
@@ -130,6 +136,7 @@ pub const addr = struct {
     pub const ai_resupply_priority_table: u32 = 0x083B_7E09;
     pub const ai_repair_unit_domain_table: u32 = 0x083B_7E22;
     pub const ai_repair_terrain_domain_table: u32 = 0x083B_7E3B;
+    pub const ai_custom_map_profile_row_table: u32 = 0x083B_7EE8;
     pub const dispcnt_shadow: u32 = 0x0300_337C;
     pub const bldcnt_shadow: u32 = 0x0300_3354;
     pub const bldalpha_shadow: u32 = 0x0300_3384;
@@ -711,4 +718,11 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x0811_A910), addr.ai_pickup_role_matrix);
     try std.testing.expectEqual(@as(u32, 0x083B_7D9C), addr.ai_ground_transportable_table);
     try std.testing.expectEqual(@as(u32, 0x16), UnitStats.attack_target_mask_off);
+    try std.testing.expectEqual(@as(u32, 0x0202_35DC), addr.ai_profile_base_buf);
+    try std.testing.expectEqual(@as(u32, 0x0202_370C), addr.ai_profile_active_buf);
+    try std.testing.expectEqual(@as(u32, 0x0202_743C), addr.ai_battle_sector_grid);
+    try std.testing.expectEqual(@as(u32, 0x0300_48C4), addr.ai_turn_flag_48c4);
+    try std.testing.expectEqual(@as(u32, 0x0811_A97C), addr.ai_profile_table);
+    try std.testing.expectEqual(@as(u32, 0x0828_72C8), addr.ai_co_profile_map);
+    try std.testing.expectEqual(@as(u32, 0x083B_7EE8), addr.ai_custom_map_profile_row_table);
 }
