@@ -4903,3 +4903,303 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
         try std.testing.expectEqual(rt.bus_read32(out_pt), nat_t);
     }
 }
+
+test "oracle 9H.9: AI production facility selection, infantry need, threat totals & counter unit match interpreter" {
+    resetWram();
+
+    const ws = seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const prof = rt.bus_read32(types.addr.ai_profile_ptr);
+    const bq = rt.bus_read32(types.addr.ai_build_queue_ptr);
+    const out_pt: u32 = 0x0203_9000;
+    const node_buf: u32 = 0x0203_9500;
+    rt.bus_write32(types.addr.main_callback_slot, 0x0801_CD01);
+    rt.bus_write32(types.addr.ai_node_list_ptr, node_buf);
+    rt.bus_write16(types.addr.active_army_slot_4870, 0);
+    rt.bus_write16(types.addr.active_cursor_state, 0);
+    rt.bus_write8(types.addr.selected_unit_idx, 0);
+    rt.bus_write16(types.addr.active_army_unit_base, 0);
+    rt.bus_write16(types.addr.active_army_owner_mask, 0x20);
+    rt.bus_write8(prof +% 0x0F, 6);
+
+    const clearMap = struct {
+        fn c(map_ws: u32, ulist: u32, tid: u8) void {
+            for (0..256) |idx| rt.bus_write8(ulist +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+            for (0..8) |yy| {
+                const y: u32 = @intCast(yy);
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+                for (0..8) |xx| {
+                    const cell = @as(u32, row) +% @as(u32, @intCast(xx));
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), tid);
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), 0);
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), 0);
+                }
+            }
+        }
+    }.c;
+
+    const setTerrain = struct {
+        fn s(map_ws: u32, x: u32, y: u32, tid: u8) void {
+            const cell = @as(u32, rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y))) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, cell), tid);
+        }
+    }.s;
+
+    const placeU = struct {
+        fn p(map_ws: u32, ulist: u32, idx: u32, utype: u8, st1: u8, hp_byte: u8, x: u8, y: u8) void {
+            const u = ulist +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(u +% 0, utype);
+            rt.bus_write8(u +% 1, st1);
+            rt.bus_write8(u +% 2, x);
+            rt.bus_write8(u +% 3, y);
+            rt.bus_write8(u +% 4, hp_byte);
+            const cell = @as(u32, rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y))) +% x;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_layer_off, cell), @truncate(idx));
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.unit_occupancy_layer_off, cell), @truncate(idx));
+        }
+    }.p;
+
+    // 1. countArmyTotalProperties (0x08068824)
+    for (0..4) |army_i| {
+        const aid: u8 = @intCast(army_i);
+        const e = seedEntity(aid, 0, 0, 0);
+        rt.bus_write8(e +% 0x0C, @intCast(army_i * 3 + 1));
+        rt.bus_write8(e +% 0x0D, @intCast(army_i * 2));
+        rt.bus_write8(e +% 0x0E, @intCast(army_i + 1));
+        rt.bus_write8(e +% 0x0F, @intCast(army_i));
+        try std.testing.expectEqual(runInterp(0x08068824, .{ aid, 0, 0, 0 }), ai.countArmyTotalPropertiesNative(aid));
+    }
+
+    // 2. selectBestScoredAiProductionFacility (0x080680D0)
+    // Empty queue -> returns 0, writes 0x270F
+    rt.bus_write8(bq +% 0, 0xFF);
+    rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 1); // Infantry -> req_fac = 1
+    rt.bus_write32(out_pt, 0xDEAD_BEEF);
+    const nat_empty_sel = ai.selectBestScoredAiProductionFacilityNative(out_pt);
+    const nat_empty_xy = rt.bus_read32(out_pt);
+    rt.bus_write32(out_pt, 0xDEAD_BEEF);
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080680D0, .{ out_pt, 0, 0, 0 }))), nat_empty_sel);
+    try std.testing.expectEqual(rt.bus_read32(out_pt), nat_empty_xy);
+
+    // Mismatched facility & score >= 0xFE -> returns 0
+    rt.bus_write8(bq +% 0, 2);
+    rt.bus_write8(bq +% 1, 3);
+    rt.bus_write8(bq +% 2, 4); // Airport != 1
+    rt.bus_write8(bq +% 3, 1);
+    rt.bus_write8(bq +% 4, 4);
+    rt.bus_write8(bq +% 5, 5);
+    rt.bus_write8(bq +% 6, 1); // Base
+    rt.bus_write8(bq +% 7, 0xFE); // Already used (>= 0xFE)
+    rt.bus_write8(bq +% 8, 0xFF);
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080680D0, .{ out_pt, 0, 0, 0 }))), ai.selectBestScoredAiProductionFacilityNative(out_pt));
+
+    // Multiple matching facilities -> picks lowest score and marks score 0xFE
+    rt.bus_write8(bq +% 0, 2);
+    rt.bus_write8(bq +% 1, 1);
+    rt.bus_write8(bq +% 2, 1);
+    rt.bus_write8(bq +% 3, 12);
+    rt.bus_write8(bq +% 4, 5);
+    rt.bus_write8(bq +% 5, 4);
+    rt.bus_write8(bq +% 6, 1);
+    rt.bus_write8(bq +% 7, 4);
+    rt.bus_write8(bq +% 8, 6);
+    rt.bus_write8(bq +% 9, 7);
+    rt.bus_write8(bq +% 10, 1);
+    rt.bus_write8(bq +% 11, 7);
+    rt.bus_write8(bq +% 12, 0xFF);
+    const nat_sel = ai.selectBestScoredAiProductionFacilityNative(out_pt);
+    const nat_sel_xy = rt.bus_read32(out_pt);
+    const nat_sel_scores = [3]u8{ rt.bus_read8(bq +% 3), rt.bus_read8(bq +% 7), rt.bus_read8(bq +% 11) };
+    rt.bus_write8(bq +% 3, 12);
+    rt.bus_write8(bq +% 7, 4);
+    rt.bus_write8(bq +% 11, 7);
+    rt.bus_write32(out_pt, 0xDEAD_BEEF);
+    try std.testing.expectEqual(@as(u8, @truncate(runInterp(0x080680D0, .{ out_pt, 0, 0, 0 }))), nat_sel);
+    try std.testing.expectEqual(rt.bus_read32(out_pt), nat_sel_xy);
+    try std.testing.expectEqualSlices(u8, &[_]u8{ rt.bus_read8(bq +% 3), rt.bus_read8(bq +% 7), rt.bus_read8(bq +% 11) }, &nat_sel_scores);
+
+    // 3. pickAiProductionFacilityForSelectedUnit (0x08067C38)
+    for ([_]struct { role: u8, utype: u8, has_obj: bool }{
+        .{ .role = 5, .utype = 1, .has_obj = true },     // role == 5 bypasses scoring -> first <= 0xFD
+        .{ .role = 2, .utype = 0x14, .has_obj = true },  // T-Copter mode 3 hit
+        .{ .role = 2, .utype = 0x14, .has_obj = false }, // T-Copter fallback
+        .{ .role = 2, .utype = 0x17, .has_obj = true },  // Lander mode 4 hit
+        .{ .role = 2, .utype = 1, .has_obj = true },     // Infantry mode 0/1 hit
+        .{ .role = 2, .utype = 6, .has_obj = false },    // Tank empty objectives -> fallback first-match
+    }) |tc| {
+        clearMap(ws, unit_list, 0x01);
+        rt.bus_write32(types.addr.ai_build_cursor_5004, 0);
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, tc.utype);
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 7, tc.role);
+        const req_fac = rt.bus_read8(types.addr.ai_unit_role_table +% tc.utype);
+        if (tc.has_obj) {
+            if (tc.utype == 0x14) {
+                placeU(ws, unit_list, 3, 1, 0, 100, 3, 3); // army 0 Infantry for mode 3
+            } else if (tc.utype == 0x17) {
+                placeU(ws, unit_list, 4, 6, 0, 100, 4, 3); // army 0 Tank for mode 4
+            } else {
+                setTerrain(ws, 4, 2, 0x08); // neutral city for mode 0
+            }
+        }
+        // Entry 0: wrong fac; Entry 1: score=0xFE (skipped by <=0xFD fallback); Entry 2: match score=20; Entry 3: match score=10
+        const init_q = [_]u8{
+            1, 1, 9,    5,
+            2, 2, req_fac, 0xFE,
+            3, 3, req_fac, 20,
+            4, 4, req_fac, 10,
+            0xFF,
+        };
+        for (init_q, 0..) |b, bi| rt.bus_write8(bq +% @as(u32, @intCast(bi)), b);
+        rt.bus_write32(out_pt, 0xDEAD_BEEF);
+        const nat_pk_ret = ai.pickAiProductionFacilityForSelectedUnitNative(out_pt);
+        const nat_pk_xy = rt.bus_read32(out_pt);
+        var nat_q_after: [init_q.len]u8 = undefined;
+        readBytes(bq, &nat_q_after);
+
+        for (init_q, 0..) |b, bi| rt.bus_write8(bq +% @as(u32, @intCast(bi)), b);
+        rt.bus_write32(out_pt, 0xDEAD_BEEF);
+        const int_pk_ret: u8 = @truncate(runInterp(0x08067C38, .{ out_pt, 0, 0, 0 }));
+        var int_q_after: [init_q.len]u8 = undefined;
+        readBytes(bq, &int_q_after);
+        try std.testing.expectEqual(int_pk_ret, nat_pk_ret);
+        try std.testing.expectEqual(rt.bus_read32(out_pt), nat_pk_xy);
+        try std.testing.expectEqualSlices(u8, &int_q_after, &nat_q_after);
+    }
+
+    // 4. computeAiEnemyThreatTotals (0x08069748)
+    for ([_]struct { co_en: u8, co_id: u8, pwr: u8 }{
+        .{ .co_en = 0, .co_id = 0, .pwr = 0 },
+        .{ .co_en = 1, .co_id = 2, .pwr = 0 }, // Max direct boost
+        .{ .co_en = 1, .co_id = 2, .pwr = 1 }, // Max power active
+        .{ .co_en = 1, .co_id = 10, .pwr = 1 }, // Kanbei
+    }) |tc| {
+        clearMap(ws, unit_list, 0x01);
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, tc.co_en);
+        const e0 = seedEntity(0, tc.co_id, tc.pwr, 0);
+        rt.bus_write8(e0 +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010); // army 1 enemy, army 0/2 allied
+        rt.bus_write8(e0 +% @offsetOf(types.UnitEntity, "ally_mask"), 0b0101);
+        _ = seedEntity(1, 3, 0, 0);
+        _ = seedEntity(2, 0, 0, 0);
+        // Allied units (army 0 = slots 0..63, army 2 = slots 128..191)
+        placeU(ws, unit_list, 1, 6, 0, 100, 1, 1);  // Allied Tank HP 100
+        placeU(ws, unit_list, 129, 7, 0, 90, 2, 1); // Allied Md.Tank HP 90 (triggers i16 negative/wrap on Infantry/Mech)
+        // Enemy units (army 1 = slots 64..127)
+        placeU(ws, unit_list, 64, 1, 0, 80, 4, 4);  // Enemy Infantry HP 80 (subtracted far below zero -> negative i16)
+        placeU(ws, unit_list, 65, 6, 0, 100, 5, 4); // Enemy Tank HP 100
+        placeU(ws, unit_list, 66, 20, 0, 60, 6, 4); // Enemy T-Copter HP 60
+
+        ai.computeAiEnemyThreatTotalsNative();
+        var nat_ratios: [50]u8 = undefined;
+        readBytes(types.addr.ai_ratio_table, &nat_ratios);
+
+        _ = runInterp(0x08069748, .{ 0, 0, 0, 0 });
+        var int_ratios: [50]u8 = undefined;
+        readBytes(types.addr.ai_ratio_table, &int_ratios);
+        try std.testing.expectEqualSlices(u8, &int_ratios, &nat_ratios);
+    }
+
+    // 5. evaluateAiInfantryNeed (0x08066FCC)
+    rt.bus_write8(prof +% 0, 2);   // min inf count
+    rt.bus_write8(prof +% 1, 60);  // max inf / prop %
+    rt.bus_write8(prof +% 2, 25);  // min inf / total %
+    const e0_inf = seedEntity(0, 0, 0, 0);
+    rt.bus_write8(e0_inf +% 0x0C, 3);
+    rt.bus_write8(e0_inf +% 0x0D, 1);
+    rt.bus_write8(e0_inf +% 0x0E, 0);
+    rt.bus_write8(e0_inf +% 0x0F, 0);
+
+    // Case A: no factory -> early return
+    rt.bus_write8(bq +% 0, 0xFF);
+    rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0x77);
+    ai.evaluateAiInfantryNeedNative(50);
+    try std.testing.expectEqual(@as(u8, 0x77), rt.bus_read8(types.addr.ai_scratch_50f0 +% 6));
+    try std.testing.expectEqual(@as(u32, 0), runInterp(0x08066FCC, .{ 50, 0, 0, 0 }) & 0);
+
+    // With factory present (Base = type 2)
+    rt.bus_write8(bq +% 0, 1);
+    rt.bus_write8(bq +% 1, 1);
+    rt.bus_write8(bq +% 2, 2);
+    rt.bus_write8(bq +% 3, 1);
+    rt.bus_write8(bq +% 4, 0xFF);
+
+    for ([_]struct { tot: u32, inf: u32, chance: i16, seed: u32 }{
+        .{ .tot = 0, .inf = 1, .chance = 50, .seed = 0x1234_5678 },   // total == 0, inf < 2 -> build
+        .{ .tot = 10, .inf = 2, .chance = 100, .seed = 0xABCD_0001 }, // ratio 20 <= 25 -> build
+        .{ .tot = 10, .inf = 3, .chance = 0, .seed = 0x5555_1111 },   // prop_total=5, prop_ratio=60 <= 60 -> build
+        .{ .tot = 10, .inf = 4, .chance = 50, .seed = 0x9999_2222 },  // prop_ratio=80 > 60 -> skip
+        .{ .tot = 10, .inf = 1, .chance = -1, .seed = 0x0000_0007 },  // negative chance sign-extended unsigned compare
+    }) |tc| {
+        rt.bus_write32(types.addr.ai_total_units, tc.tot);
+        rt.bus_write32(types.addr.ai_prod_denom_5104, tc.inf);
+
+        rt.bus_write32(types.addr.rng_seed, tc.seed);
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+        ai.evaluateAiInfantryNeedNative(tc.chance);
+        const nat_u = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
+        const nat_seed = rt.bus_read32(types.addr.rng_seed);
+
+        rt.bus_write32(types.addr.rng_seed, tc.seed);
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+        _ = runInterp(0x08066FCC, .{ @bitCast(@as(i32, tc.chance)), 0, 0, 0 });
+        try std.testing.expectEqual(rt.bus_read8(types.addr.ai_scratch_50f0 +% 6), nat_u);
+        try std.testing.expectEqual(rt.bus_read32(types.addr.rng_seed), nat_seed);
+    }
+
+    // 6. evaluateAiCounterUnitProduction (0x080671E0)
+    // Case A: scratch[+6] != 0 -> early return
+    rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 5);
+    ai.evaluateAiCounterUnitProductionNative();
+    try std.testing.expectEqual(@as(u8, 5), rt.bus_read8(types.addr.ai_scratch_50f0 +% 6));
+
+    // Seed Base(2), Airport(4), Port(6) in build queue
+    const full_bq = [_]u8{
+        1, 1, 2, 1,
+        2, 1, 4, 1,
+        3, 1, 6, 1,
+        0xFF,
+    };
+    for (full_bq, 0..) |b, bi| rt.bus_write8(bq +% @as(u32, @intCast(bi)), b);
+    for (0..24) |ci| rt.bus_write8(prof +% @as(u32, @intCast(ci)) *% 12 +% 0x1B, 1);
+    rt.bus_write8(prof +% 0x21, 30); // max air %
+    rt.bus_write8(prof +% 0x23, 80); // max single-unit gold %
+
+    for ([_]struct { gold: u32, co_id: u8, pwr: u8, air_pct_over: bool, spend_pct_cap: u8, enemy_t: u8, enemy_hp: u8 }{
+        .{ .gold = 20000, .co_id = 0, .pwr = 0, .air_pct_over = false, .spend_pct_cap = 80, .enemy_t = 6, .enemy_hp = 120 },  // best_threat > 100
+        .{ .gold = 9000, .co_id = 2, .pwr = 1, .air_pct_over = false, .spend_pct_cap = 80, .enemy_t = 14, .enemy_hp = 80 },   // best_threat <= 100, Bomber threat
+        .{ .gold = 15000, .co_id = 0, .pwr = 0, .air_pct_over = true, .spend_pct_cap = 100, .enemy_t = 14, .enemy_hp = 100 }, // triggers air_pct > profile[+0x21]
+        .{ .gold = 8000, .co_id = 10, .pwr = 0, .air_pct_over = false, .spend_pct_cap = 20, .enemy_t = 7, .enemy_hp = 100 }, // Kanbei cost + triggers spend cap
+        .{ .gold = 5000, .co_id = 0, .pwr = 0, .air_pct_over = false, .spend_pct_cap = 100, .enemy_t = 0, .enemy_hp = 0 },   // zero threats
+    }) |tc| {
+        clearMap(ws, unit_list, 0x01);
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+        const e0 = seedEntity(0, tc.co_id, tc.pwr, 0);
+        rt.bus_write8(e0 +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010);
+        rt.bus_write8(e0 +% @offsetOf(types.UnitEntity, "ally_mask"), 0b0001);
+        rt.bus_write32(e0 +% @offsetOf(types.UnitEntity, "gold"), tc.gold);
+        _ = seedEntity(1, 0, 0, 0);
+        if (tc.air_pct_over) {
+            placeU(ws, unit_list, 1, 14, 0, 100, 1, 1); // Allied Fighter (air class)
+            rt.bus_write32(types.addr.ai_total_units, 1);
+        } else {
+            placeU(ws, unit_list, 1, 1, 0, 100, 1, 1);
+            rt.bus_write32(types.addr.ai_total_units, 10);
+        }
+        if (tc.enemy_t != 0) {
+            placeU(ws, unit_list, 64, tc.enemy_t, 0, tc.enemy_hp, 5, 5);
+        }
+        rt.bus_write8(prof +% 0x23, tc.spend_pct_cap);
+
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+        ai.evaluateAiCounterUnitProductionNative();
+        const nat_cu = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
+        var nat_cu_ratios: [50]u8 = undefined;
+        readBytes(types.addr.ai_ratio_table, &nat_cu_ratios);
+
+        rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
+        _ = runInterp(0x080671E0, .{ 0, 0, 0, 0 });
+        var int_cu_ratios: [50]u8 = undefined;
+        readBytes(types.addr.ai_ratio_table, &int_cu_ratios);
+        try std.testing.expectEqual(rt.bus_read8(types.addr.ai_scratch_50f0 +% 6), nat_cu);
+        try std.testing.expectEqualSlices(u8, &int_cu_ratios, &nat_cu_ratios);
+    }
+}

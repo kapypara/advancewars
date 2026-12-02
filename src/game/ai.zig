@@ -2430,15 +2430,23 @@ pub fn buildAiProductionFacilityQueue() callconv(.c) void {
     abi.retLr();
 }
 
-/// Mark `ai_ratio_table[1..24]` as `0xFF` whenever the required facility is absent from build queue or adjusted unit cost exceeds army gold (`0x08067850`).
-pub fn filterAiProductionRatiosByAffordabilityNative() void {
-    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+fn calcCoAdjustedUnitCost(unit_type: u8, active_army: u32) u32 {
     const army_ptr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
     const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
     const co_id = mem.readU8(army_ptr +% @as(u32, @offsetOf(types.UnitEntity, "co_id")));
     const power_active: u32 = mem.readU8(army_ptr +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")));
     const co_off = types.CoPower.coOffset(co_id, co_enabled);
+    const base_cost: i32 = @intCast(mem.readU16(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.repair_cost_1hp_off));
+    const mod_ptr = mem.readU32(types.addr.co_data_table +% co_off +% types.CoPower.unit_mod_table_off +% (power_active << 7) +% (@as(u32, unit_type) << 2));
+    const cost_delta: i32 = mem.readI16(mod_ptr);
     const scale_pct: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off +% (power_active << 7) +% types.CoPower.deploy_cost_scale_pct_off));
+    return @bitCast(math.divSigned32((base_cost +% cost_delta) *% scale_pct, 100) *% 10);
+}
+
+/// Mark `ai_ratio_table[1..24]` as `0xFF` whenever the required facility is absent from build queue or adjusted unit cost exceeds army gold (`0x08067850`).
+pub fn filterAiProductionRatiosByAffordabilityNative() void {
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const army_ptr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
     const army_gold = mem.readU32(army_ptr +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
 
     for (1..25) |uidx| {
@@ -2448,10 +2456,7 @@ pub fn filterAiProductionRatiosByAffordabilityNative() void {
             mem.writeU16(types.addr.ai_ratio_table +% (u << 1), 0xFF);
             continue;
         }
-        const base_cost: i32 = @intCast(mem.readU16(types.UnitStats.entryAddr(@truncate(u)) +% types.UnitStats.repair_cost_1hp_off));
-        const mod_ptr = mem.readU32(types.addr.co_data_table +% co_off +% types.CoPower.unit_mod_table_off +% (power_active << 7) +% (u << 2));
-        const cost_delta: i32 = mem.readI16(mod_ptr);
-        const adj_cost: u32 = @bitCast(math.divSigned32((base_cost +% cost_delta) *% scale_pct, 100) *% 10);
+        const adj_cost = calcCoAdjustedUnitCost(@truncate(u), active_army);
         if (adj_cost > army_gold) {
             mem.writeU16(types.addr.ai_ratio_table +% (u << 1), 0xFF);
         }
@@ -4360,6 +4365,324 @@ pub fn scoreAiProductionFacilitiesByObjective() callconv(.c) void {
     abi.retLr();
 }
 
+/// Count total owned properties (`cities + bases + airports + ports + 1`) for `army_id` (`0x08068824`).
+pub fn countArmyTotalPropertiesNative(army_id: u8) u32 {
+    const entity_ptr = mem.entitySlotAddr(mem.entityTableBase(), army_id);
+    return @as(u32, mem.readU8(entity_ptr +% 0x0C)) +%
+        mem.readU8(entity_ptr +% 0x0D) +%
+        mem.readU8(entity_ptr +% 0x0E) +%
+        mem.readU8(entity_ptr +% 0x0F) +%
+        1;
+}
+
+/// Count total owned properties for `army_id` (`0x08068824`).
+pub fn countArmyTotalProperties() callconv(.c) void {
+    if (!abi.enter(0x08068824)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = countArmyTotalPropertiesNative(@truncate(rt.r[0]));
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    abi.setRegNz(&rt.r[0], countArmyTotalPropertiesNative(@truncate(rt.r[0])));
+    abi.retLr();
+}
+
+/// Select the lowest-score (`< 0xFE`) matching facility from the AI build queue into `out_xy_ptr`, marking it `0xFE` (`0x080680D0`).
+pub fn selectBestScoredAiProductionFacilityNative(out_xy_ptr: u32) u8 {
+    mem.writeU16(out_xy_ptr, 0x270F);
+    const queue_base = mem.readU32(types.addr.ai_build_queue_ptr);
+    const prod_unit = mem.readU8(types.addr.ai_scratch_50f0 +% 6);
+    const req_fac = mem.readU8(types.addr.ai_unit_role_table +% prod_unit);
+
+    var best_score: u8 = 0xFE;
+    var best_idx: u32 = 0;
+    var idx: u32 = 0;
+    while (mem.readU8(queue_base +% (idx << 2)) != 0xFF) : (idx +%= 1) {
+        const entry = queue_base +% (idx << 2);
+        const score = mem.readU8(entry +% 3);
+        if (score >= best_score) continue;
+        if (req_fac != mem.readU8(entry +% 2)) continue;
+        mem.writeU16(out_xy_ptr, mem.readU8(entry));
+        mem.writeU16(out_xy_ptr +% 2, mem.readU8(entry +% 1));
+        best_score = score;
+        best_idx = idx;
+    }
+    if (mem.readU16(out_xy_ptr) == 0x270F) return 0;
+    mem.writeU8(queue_base +% (best_idx << 2) +% 3, 0xFE);
+    return 1;
+}
+
+/// Select the lowest-score matching AI production facility (`0x080680D0`).
+pub fn selectBestScoredAiProductionFacility() callconv(.c) void {
+    if (!abi.enter(0x080680D0)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = selectBestScoredAiProductionFacilityNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    abi.setRegNz(&rt.r[0], selectBestScoredAiProductionFacilityNative(rt.r[0]));
+    abi.retLr();
+}
+
+/// Select a production facility matching `ai_scratch_50f0[+6]`, preferring objective-scored facilities unless `role == 5` (`0x08067C38`).
+pub fn pickAiProductionFacilityForSelectedUnitNative(out_xy_ptr: u32) u8 {
+    mem.writeU16(out_xy_ptr, 0x270F);
+    const role = mem.readU8(types.addr.ai_scratch_50f0 +% 7);
+    if (role != 5) {
+        const unit_type = mem.readU8(types.addr.ai_scratch_50f0 +% 6);
+        const move_domain = mem.readU8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.move_domain_off);
+        if (unit_type == 0x14 and scoreAiProductionFacilitiesByObjectiveNative(move_domain, 3, out_xy_ptr) == 1) {
+            return selectBestScoredAiProductionFacilityNative(out_xy_ptr);
+        }
+        if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) == 0x17 and scoreAiProductionFacilitiesByObjectiveNative(move_domain, 4, out_xy_ptr) == 1) {
+            return selectBestScoredAiProductionFacilityNative(out_xy_ptr);
+        }
+        if (scoreAiProductionFacilitiesByObjectiveNative(move_domain, 0, out_xy_ptr) == 1) {
+            return selectBestScoredAiProductionFacilityNative(out_xy_ptr);
+        }
+        if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) <= 2 and scoreAiProductionFacilitiesByObjectiveNative(0x10, 1, out_xy_ptr) == 1) {
+            return selectBestScoredAiProductionFacilityNative(out_xy_ptr);
+        }
+        const req_fac_check = mem.readU8(types.addr.ai_unit_role_table +% mem.readU8(types.addr.ai_scratch_50f0 +% 6));
+        if (req_fac_check != 2 and scoreAiProductionFacilitiesByObjectiveNative(move_domain, 2, out_xy_ptr) == 1) {
+            return selectBestScoredAiProductionFacilityNative(out_xy_ptr);
+        }
+    }
+
+    const queue_base = mem.readU32(types.addr.ai_build_queue_ptr);
+    const req_fac = mem.readU8(types.addr.ai_unit_role_table +% mem.readU8(types.addr.ai_scratch_50f0 +% 6));
+    var idx: u32 = 0;
+    var picked_idx: u32 = 0;
+    while (mem.readU8(queue_base +% (idx << 2)) != 0xFF) : (idx +%= 1) {
+        const entry = queue_base +% (idx << 2);
+        if (mem.readU8(entry +% 3) > 0xFD) continue;
+        if (req_fac == mem.readU8(entry +% 2)) {
+            mem.writeU16(out_xy_ptr, mem.readU8(entry));
+            mem.writeU16(out_xy_ptr +% 2, mem.readU8(entry +% 1));
+            picked_idx = idx;
+            break;
+        }
+    }
+    if (mem.readU16(out_xy_ptr) == 0x270F) return 0;
+    mem.writeU8(queue_base +% (picked_idx << 2) +% 3, 0xFE);
+    return 1;
+}
+
+/// Select a production facility for the chosen unit (`0x08067C38`).
+pub fn pickAiProductionFacilityForSelectedUnit() callconv(.c) void {
+    if (!abi.enter(0x08067C38)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = pickAiProductionFacilityForSelectedUnitNative(rt.r[0]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    abi.setRegNz(&rt.r[0], pickAiProductionFacilityForSelectedUnitNative(rt.r[0]));
+    abi.retLr();
+}
+
+/// Compute net enemy HP threat per unit type in `ai_ratio_table[1..=24]`, subtracting CO-scaled allied counter-damage (`0x08069748`).
+pub fn computeAiEnemyThreatTotalsNative() void {
+    for (0..25) |i| {
+        mem.writeU16(types.addr.ai_ratio_table +% (@as(u32, @intCast(i)) << 1), 0);
+    }
+    var allied_hp: [25]u16 = @splat(0);
+
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), active_army) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+
+    for (0..4) |slot| {
+        const is_enemy = ((enemy_mask >> @intCast(slot)) & 1) != 0;
+        const start_idx: u32 = @as(u32, @intCast(slot)) << 6;
+        for (start_idx..start_idx + 64) |uidx| {
+            const u_ptr = unit_list +% @as(u32, @intCast(uidx)) *% @as(u32, types.unit_record_stride);
+            const u_type = mem.readU8(u_ptr);
+            if (u_type == 0) continue;
+            const hp: u16 = mem.readU8(u_ptr +% 4) & 0x7F;
+            if (is_enemy) {
+                const cell = types.addr.ai_ratio_table +% (@as(u32, u_type) << 1);
+                mem.writeU16(cell, mem.readU16(cell) +% hp);
+            } else if (u_type < 25) {
+                allied_hp[u_type] +%= hp;
+            }
+        }
+    }
+
+    for (1..25) |def_i| {
+        const def_type: u8 = @intCast(def_i);
+        const cell = types.addr.ai_ratio_table +% (@as(u32, def_type) << 1);
+        if (mem.readU16(cell) == 0) continue;
+        for (1..25) |atk_i| {
+            const atk_type: u8 = @intCast(atk_i);
+            var threat: i32 = mem.readI16(cell);
+            const base_dmg = mem.readU8(types.addr.primary_damage_table +% (@as(u32, atk_type) -% 1) *% 24 +% (@as(u32, def_type) -% 1));
+            if (base_dmg != 0) {
+                const scaled_dmg = calcCoScaledWeaponDamage(types.addr.primary_damage_table, atk_type, def_type, active_army);
+                const ally_hp: i32 = @intCast(allied_hp[atk_type]);
+                threat -%= scaled_dmg *% ally_hp;
+            }
+            mem.writeU16(cell, @truncate(@as(u32, @bitCast(threat))));
+        }
+    }
+}
+
+/// Compute net enemy HP threat per unit type in `ai_ratio_table` (`0x08069748`).
+pub fn computeAiEnemyThreatTotals() callconv(.c) void {
+    if (!abi.enter(0x08069748)) return;
+    if (comptime hal.config.is_native) {
+        computeAiEnemyThreatTotalsNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    computeAiEnemyThreatTotalsNative();
+    abi.retLr();
+}
+
+/// Decide whether AI needs Infantry/Mech (`1`/`2`) based on counts/ratios/property density and roll RNG vs `mech_chance` (`0x08066FCC`).
+pub fn evaluateAiInfantryNeedNative(mech_chance: i16) void {
+    if (countAiBuildQueueByTypeNative(2) == 0) return;
+
+    const total_units: i32 = @bitCast(mem.readU32(types.addr.ai_total_units));
+    const inf_count: i32 = @bitCast(mem.readU32(types.addr.ai_prod_denom_5104));
+    const ratio: i32 = if (total_units != 0) math.divSigned32(inf_count *% 100, total_units) else 0;
+    const profile_ptr = mem.readU32(types.addr.ai_profile_ptr);
+    const need_low_count = inf_count < @as(i32, mem.readU8(profile_ptr));
+    const need_low_ratio = ratio <= @as(i32, mem.readU8(profile_ptr +% 2));
+
+    if (!need_low_count and !need_low_ratio) {
+        const prop_total: i32 = @bitCast(countArmyTotalPropertiesNative(0));
+        if (prop_total == 0) return;
+        const prop_ratio = math.divSigned32(inf_count *% 100, prop_total);
+        if (prop_ratio > @as(i32, mem.readU8(profile_ptr +% 1))) return;
+    }
+
+    const roll: u32 = math.nextRngNative() % 100;
+    const chance_u32: u32 = @bitCast(@as(i32, mech_chance));
+    const unit_type: u8 = if (roll >= chance_u32) 1 else 2;
+    mem.writeU8(types.addr.ai_scratch_50f0 +% 6, unit_type);
+}
+
+/// Evaluate Infantry/Mech production need into `ai_scratch_50f0[+6]` (`0x08066FCC`).
+pub fn evaluateAiInfantryNeed() callconv(.c) void {
+    if (!abi.enter(0x08066FCC)) return;
+    const mech_chance: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    if (comptime hal.config.is_native) {
+        evaluateAiInfantryNeedNative(mech_chance);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(9);
+    evaluateAiInfantryNeedNative(mech_chance);
+    abi.retLr();
+}
+
+/// Pick the strongest affordable counter-unit against the highest net enemy threat when no unit is selected (`0x080671E0`).
+pub fn evaluateAiCounterUnitProductionNative() void {
+    if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) != 0) return;
+
+    const total_units: i32 = @bitCast(mem.readU32(types.addr.ai_total_units));
+    const air_pct: i32 = if (total_units == 0)
+        100
+    else
+        math.divSigned32(@as(i32, @bitCast(countActiveArmyUnitsByClassNative(4))) *% 100, total_units);
+
+    computeAiEnemyThreatTotalsNative();
+
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const army_gold = mem.readU32(mem.entitySlotAddr(mem.entityTableBase(), active_army) +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
+    const profile_ptr = mem.readU32(types.addr.ai_profile_ptr);
+
+    while (true) {
+        var best_threat: i16 = 0;
+        var target_type: u8 = 0;
+        for (1..25) |ti| {
+            const th = mem.readI16(types.addr.ai_ratio_table +% (@as(u32, @intCast(ti)) << 1));
+            if (best_threat < th) {
+                best_threat = th;
+                target_type = @intCast(ti);
+            }
+        }
+        if (target_type == 0) return;
+
+        const min_dmg: i32 = if (@as(i32, best_threat) > 100)
+            40
+        else
+            @as(u8, @truncate(@as(u32, @bitCast(math.divSigned32(@as(i32, best_threat), 3)))));
+
+        var scores: [24]u8 = @splat(0);
+        for (0..24) |i| {
+            if (mem.readU8(profile_ptr +% @as(u32, @intCast(i)) *% 12 +% 0x1B) == 0) {
+                scores[i] = 0;
+                continue;
+            }
+            const cand: u8 = @intCast(i + 1);
+            const base = mem.readU8(types.addr.primary_damage_table +% (@as(u32, cand) -% 1) *% 24 +% (@as(u32, target_type) -% 1));
+            if (base == 0) {
+                scores[i] = 0;
+                continue;
+            }
+            const scaled = calcCoScaledWeaponDamage(types.addr.primary_damage_table, cand, target_type, active_army);
+            scores[i] = if (scaled >= min_dmg) @truncate(@as(u32, @bitCast(scaled))) else 0;
+        }
+
+        while (true) {
+            var best_score: i16 = 0;
+            var best_cand: u8 = 0;
+            for (1..25) |ci| {
+                const sc: i32 = @intCast(scores[ci - 1]);
+                if (@as(i32, best_score) < sc) {
+                    best_score = @intCast(sc);
+                    best_cand = @intCast(ci);
+                }
+            }
+            if (best_cand == 0) {
+                mem.writeU16(types.addr.ai_ratio_table +% (@as(u32, target_type) << 1), 0);
+                break;
+            }
+            scores[best_cand - 1] = 0;
+
+            const stats_addr = types.UnitStats.entryAddr(best_cand);
+            const move_domain = mem.readU8(stats_addr +% types.UnitStats.move_domain_off);
+            const req_fac: u8 = if (move_domain == 0x10) 4 else if (move_domain == 0x20) 6 else 2;
+            const adj_cost: u32 = calcCoAdjustedUnitCost(best_cand, active_army) & 0xFFFF;
+            if (countAiBuildQueueByTypeNative(req_fac) == 0) continue;
+            if (adj_cost > army_gold) continue;
+
+            const unit_class = mem.readU8(stats_addr +% types.UnitStats.unit_class_off);
+            if (unit_class == 4 and air_pct > @as(i32, mem.readU8(profile_ptr +% 0x21))) {
+                mem.writeU16(types.addr.ai_ratio_table +% (@as(u32, target_type) << 1), 0);
+                break;
+            }
+
+            const spend_pct: u32 = if (army_gold != 0) (adj_cost *% 100) / army_gold else 0;
+            if (spend_pct > mem.readU8(profile_ptr +% 0x23)) {
+                mem.writeU16(types.addr.ai_ratio_table +% (@as(u32, target_type) << 1), 0);
+                break;
+            }
+
+            mem.writeU8(types.addr.ai_scratch_50f0 +% 6, best_cand);
+            return;
+        }
+    }
+}
+
+/// Evaluate counter-unit production against net enemy threats (`0x080671E0`).
+pub fn evaluateAiCounterUnitProduction() callconv(.c) void {
+    if (!abi.enter(0x080671E0)) return;
+    if (comptime hal.config.is_native) {
+        evaluateAiCounterUnitProductionNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    evaluateAiCounterUnitProductionNative();
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -4469,4 +4792,10 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(tryEvaluateSecondCargoUnloadAtTileNative) == fn (i32, i32, u32) u8);
     try std.testing.expect(@TypeOf(findNearestInfantryPickupTileForTransportNative) == fn (u32, u32) void);
     try std.testing.expect(@TypeOf(scoreAiProductionFacilitiesByObjectiveNative) == fn (u8, u8, u32) u8);
+    try std.testing.expect(@TypeOf(countArmyTotalPropertiesNative) == fn (u8) u32);
+    try std.testing.expect(@TypeOf(selectBestScoredAiProductionFacilityNative) == fn (u32) u8);
+    try std.testing.expect(@TypeOf(pickAiProductionFacilityForSelectedUnitNative) == fn (u32) u8);
+    try std.testing.expect(@TypeOf(computeAiEnemyThreatTotalsNative) == fn () void);
+    try std.testing.expect(@TypeOf(evaluateAiInfantryNeedNative) == fn (i16) void);
+    try std.testing.expect(@TypeOf(evaluateAiCounterUnitProductionNative) == fn () void);
 }

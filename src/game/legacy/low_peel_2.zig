@@ -3554,27 +3554,6 @@ pub fn func_08068760() callconv(.c) void {
     }
 }
 
-pub fn func_08068824() callconv(.c) void {
-    if (!abi.enter(0x08068824)) return;
-    abi.fetches(18);
-    abi.setRegNz(&rt.r[0], rt.r[0] << 24);
-    abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-    rt.r[2] = abi.read32(0x08068844);
-    abi.setRegNz(&rt.r[1], 0x68);
-    abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
-    rt.r[1] = abi.read32(rt.r[2] +% 0x0);
-    rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-    rt.r[2] = abi.read8(rt.r[1] +% 0xD);
-    rt.r[3] = abi.read8(rt.r[1] +% 0xC);
-    rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[3], true);
-    rt.r[2] = abi.read8(rt.r[1] +% 0xE);
-    rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
-    rt.r[1] = abi.read8(rt.r[1] +% 0xF);
-    rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
-    rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-    rt.recompReturn(rt.r[14]); return;
-}
-
 pub fn func_080688F8() callconv(.c) void {
     if (!abi.enter(0x080688F8)) return;
     blk: switch (@as(u32, 0)) {
