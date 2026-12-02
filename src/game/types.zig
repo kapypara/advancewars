@@ -297,6 +297,7 @@ pub const UnitStats = struct {
     pub const has_secondary_weapon_off: u32 = 0x13;
     pub const move_domain_off: u32 = 0x14;
     pub const unit_class_off: u32 = 0x15;
+    pub const attack_target_mask_off: u32 = 0x16;
     pub const threat_mask_off: u32 = 0x17;
     pub const repair_cost_1hp_off: u32 = 0x18;
     pub const ammo_cost_off: u32 = 0x1A;
@@ -709,4 +710,5 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x059C), PathfinderState.bfs_bank_b_off);
     try std.testing.expectEqual(@as(u32, 0x0811_A910), addr.ai_pickup_role_matrix);
     try std.testing.expectEqual(@as(u32, 0x083B_7D9C), addr.ai_ground_transportable_table);
+    try std.testing.expectEqual(@as(u32, 0x16), UnitStats.attack_target_mask_off);
 }

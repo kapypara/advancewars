@@ -23040,7 +23040,7 @@ pub fn func_08060078() callconv(.c) void {
         5 => {
             abi.fetches(4);
             rt.r[14] = 0x080600CD;
-            rt.g_ret = 0; low_peel_17.func_08068E78();
+            rt.g_ret = 0; ai.rebuildAiEnemyDangerMap();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080600CD)) return;
             continue :blk 8;
@@ -23595,7 +23595,7 @@ pub fn func_080602D8() callconv(.c) void {
         5 => {
             abi.fetches(3);
             rt.r[14] = 0x08060307;
-            rt.g_ret = 0; low_peel_17.func_08068E78();
+            rt.g_ret = 0; ai.rebuildAiEnemyDangerMap();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x08060307)) return;
             continue :blk 7;
@@ -26253,7 +26253,7 @@ pub fn func_0806636C() callconv(.c) void {
             rt.r[10] = rt.r[1];
             abi.setRegNz(&rt.r[2], 0x0);
             abi.write32(rt.r[13] +% 0x8, rt.r[2]);
-            if (!abi.call(low_peel_17.func_08068E78, 0x0806638B)) return;
+            if (!abi.call(ai.rebuildAiEnemyDangerMap, 0x0806638B)) return;
             continue :blk 1;
         },
         1 => {

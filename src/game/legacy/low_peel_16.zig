@@ -22855,7 +22855,7 @@ pub fn func_080602FA() callconv(.c) void {
         3 => {
             abi.fetches(3);
             rt.r[14] = 0x08060307;
-            rt.g_ret = 0; low_peel_17.func_08068E78();
+            rt.g_ret = 0; ai.rebuildAiEnemyDangerMap();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x08060307)) return;
             continue :blk 5;
@@ -23365,7 +23365,7 @@ pub fn func_080602FE() callconv(.c) void {
         2 => {
             abi.fetches(3);
             rt.r[14] = 0x08060307;
-            rt.g_ret = 0; low_peel_17.func_08068E78();
+            rt.g_ret = 0; ai.rebuildAiEnemyDangerMap();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x08060307)) return;
             continue :blk 4;
@@ -23870,7 +23870,7 @@ pub fn func_08060300() callconv(.c) void {
         1 => {
             abi.fetches(3);
             rt.r[14] = 0x08060307;
-            rt.g_ret = 0; low_peel_17.func_08068E78();
+            rt.g_ret = 0; ai.rebuildAiEnemyDangerMap();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08060307)) return;
             continue :blk 3;

@@ -4683,6 +4683,359 @@ pub fn evaluateAiCounterUnitProduction() callconv(.c) void {
     abi.retLr();
 }
 
+/// Check whether `unit_a` and `unit_b` are within maximum mutual threat range (`0x08069134`).
+pub fn isUnitWithinEnemyThreatDistanceNative(unit_a_ptr: u32, unit_b_ptr: u32) u8 {
+    const dx: i32 = @as(i32, mem.readU8(unit_a_ptr +% 2)) - @as(i32, mem.readU8(unit_b_ptr +% 2));
+    const dy: i32 = @as(i32, mem.readU8(unit_a_ptr +% 3)) - @as(i32, mem.readU8(unit_b_ptr +% 3));
+    const dist: i32 = (if (dx < 0) -dx else dx) + (if (dy < 0) -dy else dy);
+    const b_type = mem.readU8(unit_b_ptr);
+    const b_max_range = mem.readU8(types.UnitStats.entryAddr(b_type) +% types.UnitStats.max_range_off);
+    const limit: i32 = if (b_max_range == 1)
+        @as(i32, getUnitEffectiveMoveRangeNative(unit_a_ptr)) +% @as(i32, getUnitEffectiveMoveRangeNative(unit_b_ptr)) +% 1
+    else
+        @as(i32, getUnitEffectiveMoveRangeNative(unit_a_ptr)) +% @as(i32, b_max_range);
+    return if (dist > limit) 0 else 1;
+}
+
+/// Return whether `r0` and `r1` are within enemy threat distance (`0x08069134`).
+pub fn isUnitWithinEnemyThreatDistance() callconv(.c) void {
+    if (!abi.enter(0x08069134)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = isUnitWithinEnemyThreatDistanceNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(10);
+    abi.setRegNz(&rt.r[0], isUnitWithinEnemyThreatDistanceNative(rt.r[0], rt.r[1]));
+    abi.retLr();
+}
+
+/// Stamp threat masks for visible units in `enemy_army_id` matching `target_threat_mask` onto `ws.ai_threat_layer_off` (`0x08068F68`).
+pub fn stampArmyEnemyThreatOnDangerLayerNative(enemy_army_id: u16, target_threat_mask: u8) void {
+    mem.writeU16(types.addr.active_army_slot_4870, enemy_army_id);
+    const start_idx: u32 = (@as(u32, enemy_army_id) -% 1) << 6;
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const ws = mem.cameraStateAddr();
+    const map_w: usize = @intCast(mem.readU16(ws));
+    const map_h: usize = @intCast(mem.readU16(ws +% 2));
+
+    for (start_idx..start_idx + 64) |uidx| {
+        const u_idx: u32 = @intCast(uidx);
+        const u_ptr = unit_list +% u_idx *% @as(u32, types.unit_record_stride);
+        const u_type = mem.readU8(u_ptr);
+        if (u_type == 0) continue;
+
+        const stats = types.UnitStats.entryAddr(u_type);
+        const atk_mask = mem.readU8(stats +% types.UnitStats.attack_target_mask_off);
+        if ((atk_mask & target_threat_mask) == 0) continue;
+        if ((mem.readU8(u_ptr +% 1) & 0x08) != 0) continue;
+        if (isUnitWithinEnemyThreatDistanceNative(active_unit, u_ptr) == 0) continue;
+        if (u_type == 0x18 and map.isSubmergedUnitVisibleNative(@truncate(u_idx)) == 0) continue;
+
+        const ux = mem.readU8(u_ptr +% 2);
+        const uy = mem.readU8(u_ptr +% 3);
+        if (map.isTileVisibleInFogNative(mem.readU8(types.addr.active_army_slot_4870), ux, uy) == 0) continue;
+
+        const max_range = mem.readU8(stats +% types.UnitStats.max_range_off);
+        if (max_range == 1) {
+            const move_range: i16 = mem.readU8(stats +% types.UnitStats.move_range_off);
+            pathfinding.computeReachableTilesNative(ux, uy, u_type, move_range, 0xFFFF);
+            pathfinding.expandReachableFrontierNative(0x79);
+        } else {
+            pathfinding.computeReachableTilesNative(ux, uy, 0x10, max_range, 0);
+        }
+
+        for (0..map_h) |yi| {
+            const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(yi)) << 2));
+            const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
+            for (0..map_w) |xi| {
+                if (mem.readI8(reach_row +% @as(u32, @intCast(xi))) >= 0) {
+                    const cell = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, row_off +% @as(u32, @intCast(xi)));
+                    mem.writeU8(cell, mem.readU8(cell) | atk_mask);
+                }
+            }
+        }
+    }
+}
+
+/// Stamp enemy army threats onto AI danger layer (`0x08068F68`).
+pub fn stampArmyEnemyThreatOnDangerLayer() callconv(.c) void {
+    if (!abi.enter(0x08068F68)) return;
+    const enemy_army_id: u16 = @truncate(rt.r[0]);
+    const target_mask: u8 = @truncate(rt.r[1]);
+    if (comptime hal.config.is_native) {
+        stampArmyEnemyThreatOnDangerLayerNative(enemy_army_id, target_mask);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(23);
+    stampArmyEnemyThreatOnDangerLayerNative(enemy_army_id, target_mask);
+    abi.retLr();
+}
+
+/// Rebuild AI enemy danger map in `ws.ai_threat_layer_off` for `active_unit` if not cached (`0x08068E78`).
+pub fn rebuildAiEnemyDangerMapNative() void {
+    const saved_army: u16 = mem.readU16(types.addr.active_army_slot_4870);
+    const flags = mem.readU8(types.addr.ai_flags_5008);
+    if ((flags & 1) != 0) return;
+
+    mem.writeU8(types.addr.ai_flags_5008, flags | 1);
+    const ws = mem.cameraStateAddr();
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_threat_layer_off, 0);
+
+    const act_type = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
+    const threat_mask = mem.readU8(types.UnitStats.entryAddr(act_type) +% types.UnitStats.threat_mask_off);
+    const enemy_mask = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), saved_army) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
+    for (0..4) |slot| {
+        if (((enemy_mask >> @intCast(slot)) & 1) != 0) {
+            stampArmyEnemyThreatOnDangerLayerNative(@intCast(slot + 1), threat_mask);
+        }
+    }
+    mem.writeU16(types.addr.active_army_slot_4870, saved_army);
+}
+
+/// Rebuild AI enemy danger map if needed (`0x08068E78`).
+pub fn rebuildAiEnemyDangerMap() callconv(.c) void {
+    if (!abi.enter(0x08068E78)) return;
+    if (comptime hal.config.is_native) {
+        rebuildAiEnemyDangerMapNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    rebuildAiEnemyDangerMapNative();
+    abi.retLr();
+}
+
+/// Flood range-3 infantry influence from unallied zone properties onto `ws.ai_supply_layer_off` (`0x080685D0`).
+pub fn buildAiUnalliedPropertyInfluenceLayerNative() void {
+    const ws = mem.cameraStateAddr();
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_supply_layer_off, 0);
+
+    const zone_tbl = mem.readU32(types.addr.ai_zone_table_ptr);
+    const active_unit_base_u16: u16 = mem.readU16(types.addr.active_army_unit_base);
+    const active_unit_base: i16 = @bitCast(active_unit_base_u16);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const map_w: usize = @intCast(mem.readU16(ws));
+    const map_h: usize = @intCast(mem.readU16(ws +% 2));
+
+    var idx: u32 = 0;
+    while (mem.readU8(zone_tbl +% (idx << 3)) != 0xFF) : (idx +%= 1) {
+        const entry = zone_tbl +% (idx << 3);
+        const px: u8 = mem.readU8(entry +% 1);
+        const py: u8 = mem.readU8(entry +% 2);
+        const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, py))) +% px;
+        const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+        if ((tile_byte & 0x1F) == 0x13) continue;
+        if (unit.isUnitAlliedWithTileOwnerNative(active_unit_base_u16, tile_byte)) continue;
+
+        const u_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
+        if (u_id != 0 and unit.areUnitsSameTeamNative(active_unit_base, @intCast(u_id))) {
+            const u_type = mem.readU8(unit_list +% @as(u32, u_id) *% @as(u32, types.unit_record_stride));
+            if (u_type <= 2) continue;
+        }
+
+        pathfinding.computeReachableTilesNative(px, py, 1, 3, 0);
+        for (0..map_h) |yi| {
+            const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(yi)) << 2));
+            const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
+            for (0..map_w) |xi| {
+                if (mem.readI8(reach_row +% @as(u32, @intCast(xi))) >= 0) {
+                    const out_cell = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_supply_layer_off, row_off +% @as(u32, @intCast(xi)));
+                    mem.writeU8(out_cell, mem.readU8(out_cell) +% 1);
+                }
+            }
+        }
+    }
+}
+
+/// Build AI unallied property influence layer (`0x080685D0`).
+pub fn buildAiUnalliedPropertyInfluenceLayer() callconv(.c) void {
+    if (!abi.enter(0x080685D0)) return;
+    if (comptime hal.config.is_native) {
+        buildAiUnalliedPropertyInfluenceLayerNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    buildAiUnalliedPropertyInfluenceLayerNative();
+    abi.retLr();
+}
+
+/// Zero all 3x32 strategic route header bytes for `active_cursor_state` (`0x08068AE0`).
+pub fn clearAiStrategicRouteHeadersNative() void {
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const army_base = types.addr.ai_strategic_route_table +% ((active_army *% 3) << 10);
+    for (0..3) |domain| {
+        for (0..32) |i| {
+            mem.writeU8(army_base +% (@as(u32, @intCast(domain)) << 5) +% @as(u32, @intCast(i)), 0);
+        }
+    }
+}
+
+/// Clear AI strategic route headers for active army (`0x08068AE0`).
+pub fn clearAiStrategicRouteHeaders() callconv(.c) void {
+    if (!abi.enter(0x08068AE0)) return;
+    if (comptime hal.config.is_native) {
+        clearAiStrategicRouteHeadersNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(8);
+    clearAiStrategicRouteHeadersNative();
+    abi.retLr();
+}
+
+/// Collect zone table entries (excluding terrain `0x13`) scored by Manhattan distance to active HQ into `ai_node_list_ptr` (`0x08068D44`).
+pub fn collectAiZoneNodesByHqDistanceNative() void {
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const entity_ptr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
+    const hq_x: i32 = @intCast(mem.readU8(entity_ptr +% 0x29));
+    const hq_y: i32 = @intCast(mem.readU8(entity_ptr +% 0x2A));
+
+    var out_ptr = mem.readU32(types.addr.ai_node_list_ptr);
+    const zone_tbl = mem.readU32(types.addr.ai_zone_table_ptr);
+    var idx: u32 = 0;
+    while (mem.readU8(zone_tbl +% (idx << 3)) != 0xFF) : (idx +%= 1) {
+        const entry = zone_tbl +% (idx << 3);
+        if (mem.readU8(entry) == 0x13) continue;
+        const px: u8 = mem.readU8(entry +% 1);
+        const py: u8 = mem.readU8(entry +% 2);
+        const dx: i32 = @as(i32, px) - hq_x;
+        const dy: i32 = @as(i32, py) - hq_y;
+        const dist: i32 = (if (dx < 0) -dx else dx) + (if (dy < 0) -dy else dy);
+        mem.writeU8(out_ptr, px);
+        mem.writeU8(out_ptr +% 1, py);
+        mem.writeU16(out_ptr +% 2, @truncate(@as(u32, @bitCast(dist))));
+        out_ptr +%= 4;
+    }
+    mem.writeU16(out_ptr +% 2, 0xFFFF);
+}
+
+/// Collect AI zone nodes scored by HQ Manhattan distance (`0x08068D44`).
+pub fn collectAiZoneNodesByHqDistance() callconv(.c) void {
+    if (!abi.enter(0x08068D44)) return;
+    if (comptime hal.config.is_native) {
+        collectAiZoneNodesByHqDistanceNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(23);
+    collectAiZoneNodesByHqDistanceNative();
+    abi.retLr();
+}
+
+fn popClosestUnvisitedAiZoneNodeCoords() ?struct { x: u8, y: u8 } {
+    const ws = mem.cameraStateAddr();
+    var ptr = mem.readU32(types.addr.ai_node_list_ptr);
+    var best_score: i16 = 0x7FFF;
+    var best_ptr: u32 = 0;
+    while (mem.readI16(ptr +% 2) != -1) : (ptr +%= 4) {
+        const px: u8 = mem.readU8(ptr);
+        const py: u8 = mem.readU8(ptr +% 1);
+        const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, py))) +% px;
+        if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, cell)) != 0) {
+            mem.writeU16(ptr +% 2, 0x7FFF);
+        } else {
+            const sc: i16 = mem.readI16(ptr +% 2);
+            if (sc < best_score) {
+                best_score = sc;
+                best_ptr = ptr;
+            }
+        }
+    }
+    if (best_score == 0x7FFF) return null;
+    mem.writeU16(best_ptr +% 2, 0x7FFF);
+    return .{ .x = mem.readU8(best_ptr), .y = mem.readU8(best_ptr +% 1) };
+}
+
+/// Pop the lowest-score unvisited zone node in `ai_node_list_ptr` into `out_x_ptr`/`out_y_ptr`, returning `1` on hit (`0x08068DD0`).
+pub fn popClosestUnvisitedAiZoneNodeNative(out_x_ptr: u32, out_y_ptr: u32) u8 {
+    const pt = popClosestUnvisitedAiZoneNodeCoords() orelse return 0;
+    mem.writeU32(out_x_ptr, pt.x);
+    mem.writeU32(out_y_ptr, pt.y);
+    return 1;
+}
+
+/// Pop closest unvisited AI zone node (`0x08068DD0`).
+pub fn popClosestUnvisitedAiZoneNode() callconv(.c) void {
+    if (!abi.enter(0x08068DD0)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = popClosestUnvisitedAiZoneNodeNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    abi.setRegNz(&rt.r[0], popClosestUnvisitedAiZoneNodeNative(rt.r[0], rt.r[1]));
+    abi.retLr();
+}
+
+/// Partition capturable map properties into connected strategic-route components for `domain_idx` using `probe_unit_type` (`0x08068B1C`).
+pub fn buildAiStrategicRoutesForDomainNative(domain_idx: u32, probe_unit_type: u32) void {
+    const ws = mem.cameraStateAddr();
+    fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_threat_layer_off, 0);
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    collectAiZoneNodesByHqDistanceNative();
+
+    const active_army: u32 = mem.readU16(types.addr.active_cursor_state);
+    const army_route_base = types.addr.ai_strategic_route_table +% ((active_army *% 3) << 10);
+    const hdr_base = army_route_base +% (domain_idx << 5);
+    const wp_base = army_route_base +% 0x60 +% (domain_idx *% 0x3E0);
+    const map_w: usize = @intCast(mem.readU16(ws));
+    const map_h: usize = @intCast(mem.readU16(ws +% 2));
+
+    var group_idx: u32 = 0;
+    var wp_idx: u32 = 0;
+    while (popClosestUnvisitedAiZoneNodeCoords()) |seed| {
+        pathfinding.computeReachableTilesNative(seed.x, seed.y, @truncate(probe_unit_type), 0x78, 0);
+        wp_idx = mem.readU8(hdr_base +% group_idx);
+        group_idx +%= 1;
+
+        scan: for (0..map_h) |yi| {
+            const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(yi)) << 2));
+            const row_off: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
+            for (0..map_w) |xi| {
+                if (mem.readI8(reach_row +% @as(u32, @intCast(xi))) < 0) continue;
+                const cell = row_off +% @as(u32, @intCast(xi));
+                const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
+                if (mem.readU8(types.addr.ai_capture_terrain_table +% tid) == 0) continue;
+                const vis_cell = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, cell);
+                if (mem.readU8(vis_cell) != 0) continue;
+
+                const wp_addr = wp_base +% (wp_idx << 3);
+                mem.writeU8(wp_addr, @intCast(xi));
+                mem.writeU8(wp_addr +% 1, @intCast(yi));
+                mem.writeU32(wp_addr +% 4, types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_zone_layer_off, cell));
+                mem.writeU8(vis_cell, 0xFF);
+                wp_idx +%= 1;
+                if (wp_idx > 0x7A) break :scan;
+            }
+        }
+        mem.writeU8(wp_base +% (wp_idx << 3), 0xFE);
+        if (group_idx > 0x1E) break;
+        mem.writeU8(hdr_base +% group_idx, @truncate(wp_idx +% 1));
+    }
+
+    mem.writeU8(wp_base +% (wp_idx << 3), 0xFF);
+    mem.writeU8(hdr_base +% group_idx, 0xFF);
+}
+
+/// Build AI strategic routes for domain `r0` using probe unit `r1` (`0x08068B1C`).
+pub fn buildAiStrategicRoutesForDomain() callconv(.c) void {
+    if (!abi.enter(0x08068B1C)) return;
+    if (comptime hal.config.is_native) {
+        buildAiStrategicRoutesForDomainNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(18);
+    buildAiStrategicRoutesForDomainNative(rt.r[0], rt.r[1]);
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -4798,4 +5151,12 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(computeAiEnemyThreatTotalsNative) == fn () void);
     try std.testing.expect(@TypeOf(evaluateAiInfantryNeedNative) == fn (i16) void);
     try std.testing.expect(@TypeOf(evaluateAiCounterUnitProductionNative) == fn () void);
+    try std.testing.expect(@TypeOf(isUnitWithinEnemyThreatDistanceNative) == fn (u32, u32) u8);
+    try std.testing.expect(@TypeOf(stampArmyEnemyThreatOnDangerLayerNative) == fn (u16, u8) void);
+    try std.testing.expect(@TypeOf(rebuildAiEnemyDangerMapNative) == fn () void);
+    try std.testing.expect(@TypeOf(buildAiUnalliedPropertyInfluenceLayerNative) == fn () void);
+    try std.testing.expect(@TypeOf(clearAiStrategicRouteHeadersNative) == fn () void);
+    try std.testing.expect(@TypeOf(collectAiZoneNodesByHqDistanceNative) == fn () void);
+    try std.testing.expect(@TypeOf(popClosestUnvisitedAiZoneNodeNative) == fn (u32, u32) u8);
+    try std.testing.expect(@TypeOf(buildAiStrategicRoutesForDomainNative) == fn (u32, u32) void);
 }

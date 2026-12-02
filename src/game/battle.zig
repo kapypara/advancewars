@@ -3817,7 +3817,7 @@ pub fn func_08068A54() callconv(.c) void {
     if (!abi.enter(0x08068A54)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_17.func_080685D0, 0x08068A5B)) return;
+    if (!abi.call(ai.buildAiUnalliedPropertyInfluenceLayer, 0x08068A5B)) return;
     abi.fetches(4);
     if (!abi.call(ai.clearAiUnitAssignedFlags, 0x08068A5F)) return;
     abi.fetches(4);
@@ -4496,7 +4496,7 @@ pub fn func_08068ABC() callconv(.c) void {
     if (!abi.enter(0x08068ABC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_9.func_08068AE0, 0x08068AC3)) return;
+    if (!abi.call(ai.clearAiStrategicRouteHeaders, 0x08068AC3)) return;
     const layers = [_][3]u32{
         .{ 0, 1, 0x08068ACB },
         .{ 1, 6, 0x08068AD3 },
@@ -4506,7 +4506,7 @@ pub fn func_08068ABC() callconv(.c) void {
         abi.fetches(6);
         rt.r[0] = l[0];
         rt.r[1] = l[1];
-        if (!abi.call(low_peel_17.func_08068B1C, l[2])) return;
+        if (!abi.call(ai.buildAiStrategicRoutesForDomain, l[2])) return;
     }
     abi.fetches(4);
     abi.popReturn();
