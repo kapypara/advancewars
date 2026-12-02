@@ -21098,7 +21098,7 @@ pub fn func_08060670() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080606FD;
-            rt.g_ret = 0; low_peel_17.func_080656FC();
+            rt.g_ret = 0; ai_actions.approachNearestEnemyTransportOrProperty();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x080606FD)) return;
             continue :blk 14;
@@ -21238,7 +21238,7 @@ pub fn func_08060708() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[5] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_18.func_080649B0, 0x08060715)) return;
+            if (!abi.call(ai_actions.unloadCargoUnit, 0x08060715)) return;
             continue :blk 2;
         },
         2 => {
@@ -21369,7 +21369,7 @@ pub fn func_0806070E() callconv(.c) void {
         0 => {
             abi.fetches(5);
             rt.r[5] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_18.func_080649B0, 0x08060715)) return;
+            if (!abi.call(ai_actions.unloadCargoUnit, 0x08060715)) return;
             continue :blk 1;
         },
         1 => {

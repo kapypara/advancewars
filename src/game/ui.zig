@@ -2603,7 +2603,7 @@ pub fn func_08064900() callconv(.c) void {
 /// Trigger UI action `0x08066040` (`0x08064C88`).
 pub fn func_08064C88() callconv(.c) void {
     if (!abi.enter(0x08064C88)) return;
-    callVoidForward(low_peel_13.func_08066040, 0x08064C8F);
+    callVoidForward(ai_actions.advanceAiUnitByState, 0x08064C8F);
 }
 
 /// Clear `[0x0806A3BC]` UI counters, set `[0x0806A3C0]+1 = 4`, and spawn `0x0806A3C4` proc (`0x0806A3A0`).
@@ -5239,11 +5239,11 @@ pub fn func_080648EC() callconv(.c) void {
     if (!abi.enter(0x080648EC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_17.func_080651AC, 0x080648F3)) return;
+    if (!abi.call(ai_actions.guardEmptyFriendlyProperty, 0x080648F3)) return;
     abi.fetches(4);
     if (!abi.call(ai_actions.selectAndCommitBestAiAttack, 0x080648F7)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_13.func_08066040, 0x080648FB)) return;
+    if (!abi.call(ai_actions.advanceAiUnitByState, 0x080648FB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
