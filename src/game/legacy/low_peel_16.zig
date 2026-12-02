@@ -27521,7 +27521,7 @@ pub fn func_080605AC() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[1] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_17.func_08061AB0, 0x080605F1)) return;
+            if (!abi.call(ai.findNearestInfantryPickupTileForTransport, 0x080605F1)) return;
             continue :blk 4;
         },
         4 => {

@@ -118,9 +118,11 @@ pub const addr = struct {
     pub const ai_trade_cost_weights_table: u32 = 0x0811_A8E8;
     pub const ai_funds_tier_dmg_scale_table: u32 = 0x0811_A900;
     pub const ai_funds_tier_thresholds: u32 = 0x0811_A906;
+    pub const ai_pickup_role_matrix: u32 = 0x0811_A910;
     pub const adv_campaign_par_days_table: u32 = 0x082E_A3D0;
     pub const ai_profile_ptr: u32 = 0x083B_7CE4;
     pub const ai_build_queue_ptr: u32 = 0x083B_7CE8;
+    pub const ai_ground_transportable_table: u32 = 0x083B_7D9C;
     pub const ai_production_terrain_table: u32 = 0x083B_7DB4;
     pub const ai_capture_terrain_table: u32 = 0x083B_7DC8;
     pub const ai_facility_queue_type_table: u32 = 0x083B_7DDC;
@@ -705,4 +707,6 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x07), CoPower.mod_move_bonus_off);
     try std.testing.expectEqual(@as(u32, 0x0024), PathfinderState.bfs_bank_a_off);
     try std.testing.expectEqual(@as(u32, 0x059C), PathfinderState.bfs_bank_b_off);
+    try std.testing.expectEqual(@as(u32, 0x0811_A910), addr.ai_pickup_role_matrix);
+    try std.testing.expectEqual(@as(u32, 0x083B_7D9C), addr.ai_ground_transportable_table);
 }

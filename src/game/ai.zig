@@ -3041,17 +3041,21 @@ pub fn isTilePassableForInfantry() callconv(.c) void {
     abi.retLr();
 }
 
+fn canPickSecondCargoUnloadTile(x: i32, y: i32, unit_type: u8, dir_id: u32) bool {
+    if (x < 0 or y < 0) return false;
+    const ws = mem.cameraStateAddr();
+    if (x >= @as(i32, mem.readU16(ws)) or y >= @as(i32, mem.readU16(ws +% 2))) return false;
+    if (dir_id == mem.readU32(types.addr.ai_build_cursor_5004)) return false;
+    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
+    if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) != 0) return false;
+    const terrain_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
+    return mem.readI8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.terrain_move_cost_off +% terrain_id) != -1;
+}
+
 /// If `(x, y)` is in bounds, `dir_id != *addr.ai_build_cursor_5004`, unoccupied, and passable for `unit_type`,
 /// write `(x, y)` to `out_tile_ptr` and return `1` (`0x08062E30`).
 pub fn tryPickSecondCargoUnloadTileNative(x: i32, y: i32, unit_type: u8, dir_id: u32, out_tile_ptr: u32) u8 {
-    if (x < 0 or y < 0) return 0;
-    const ws = mem.cameraStateAddr();
-    if (x >= @as(i32, mem.readU16(ws)) or y >= @as(i32, mem.readU16(ws +% 2))) return 0;
-    if (dir_id == mem.readU32(types.addr.ai_build_cursor_5004)) return 0;
-    const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(y)))) +% @as(u32, @intCast(x));
-    if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) != 0) return 0;
-    const terrain_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
-    if (mem.readI8(types.UnitStats.entryAddr(unit_type) +% types.UnitStats.terrain_move_cost_off +% terrain_id) == -1) return 0;
+    if (!canPickSecondCargoUnloadTile(x, y, unit_type, dir_id)) return 0;
     mem.writeU16(out_tile_ptr, @truncate(@as(u32, @bitCast(x))));
     mem.writeU16(out_tile_ptr +% 2, @truncate(@as(u32, @bitCast(y))));
     return 1;
@@ -4029,6 +4033,333 @@ pub fn pickTileIfInfantryBelowCaptureScorePlus2() callconv(.c) void {
     abi.retLr();
 }
 
+/// Flood `ai_prod_denom_5104` range from `(x, y)` using AI profile cap and select `(x, y)` if
+/// reachable enemy role-2 units are non-zero and allied low-type role-2 units are `< enemy + 5` (`0x08062F88`).
+pub fn pickTileIfAlliedRole2LowBelowEnemyPlus5Native(x: u32, y: u32, out_tile_ptr: u32) void {
+    const u_type: u8 = @truncate(mem.readU32(types.addr.ai_prod_denom_5104));
+    const max_mp: i16 = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0F);
+    pathfinding.computeReachableTilesNative(@truncate(x), @truncate(y), u_type, max_mp, 0);
+    const enemy_r2 = countReachableEnemyRole2Native();
+    if (enemy_r2 == 0) return;
+    if (@as(i32, @bitCast(countReachableAlliedRole2LowTypeNative())) < @as(i32, @bitCast(enemy_r2 +% 5))) {
+        mem.writeU16(out_tile_ptr, @truncate(x));
+        mem.writeU16(out_tile_ptr +% 2, @truncate(y));
+    }
+}
+
+/// Select `(r0, r1)` into `r2` when reachable allied low-type role-2 units < enemy role-2 + 5 (`0x08062F88`).
+pub fn pickTileIfAlliedRole2LowBelowEnemyPlus5() callconv(.c) void {
+    if (!abi.enter(0x08062F88)) return;
+    if (comptime hal.config.is_native) {
+        pickTileIfAlliedRole2LowBelowEnemyPlus5Native(rt.r[0], rt.r[1], rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(20);
+    pickTileIfAlliedRole2LowBelowEnemyPlus5Native(rt.r[0], rt.r[1], rt.r[2]);
+    abi.retLr();
+}
+
+/// Dispatch cargo unload strategy evaluation for `active_unit`'s second cargo slot at `(x, y)` (`0x08063024`).
+pub fn evaluateCargoUnloadTileStrategyNative(x: u32, y: u32, out_tile_ptr: u32) void {
+    const default_strat = [_]u8{
+        0, 8, 8, 0, 0, 0, 0, 8,
+        0, 9, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0,
+    };
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const cargo2_idx: u32 = mem.readU8(active_unit +% 8);
+    const cargo2_ptr = mem.readU32(types.addr.unit_list_ptr) +% cargo2_idx *% @as(u32, types.unit_record_stride);
+    const cargo2_type = mem.readU8(cargo2_ptr);
+    mem.writeU32(types.addr.ai_prod_denom_5104, cargo2_type);
+    if (mem.readU8(active_unit +% 0xB) > 7) mem.writeU8(active_unit +% 0xB, 1);
+
+    const raw_strat = mem.readU8(cargo2_ptr +% 0xB);
+    const strat_idx: u8 = if (raw_strat != 0)
+        raw_strat
+    else if (cargo2_type < default_strat.len)
+        default_strat[cargo2_type]
+    else
+        0;
+
+    switch (strat_idx) {
+        0, 9 => {},
+        1, 7 => pickTileIfUnalliedTerrain8InRouteNative(x, y, out_tile_ptr),
+        2 => pickTileIfFewerAlliedRole2ThanInfantryNative(x, y, out_tile_ptr),
+        3, 5 => pickTileIfRole2BelowCaptureScorePlus5Native(x, y, out_tile_ptr),
+        4, 6 => pickTileIfAlliedRole2LowBelowEnemyPlus5Native(x, y, out_tile_ptr),
+        8 => pickTileIfInfantryBelowCaptureScorePlus2Native(x, y, out_tile_ptr),
+        else => {},
+    }
+}
+
+/// Evaluate second-cargo unload strategy for `(r0, r1)` into `r2` (`0x08063024`).
+pub fn evaluateCargoUnloadTileStrategy() callconv(.c) void {
+    if (!abi.enter(0x08063024)) return;
+    if (comptime hal.config.is_native) {
+        evaluateCargoUnloadTileStrategyNative(rt.r[0], rt.r[1], rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(13);
+    evaluateCargoUnloadTileStrategyNative(rt.r[0], rt.r[1], rt.r[2]);
+    abi.retLr();
+}
+
+/// Probe orthogonal neighbors around `(x, y)` for `active_unit`'s second cargo (`+8`),
+/// and evaluate unload strategy for the picked neighbor into `out_tile_ptr`, returning `1` on match (`0x08062D6C`).
+pub fn tryEvaluateSecondCargoUnloadAtTileNative(x: i32, y: i32, out_tile_ptr: u32) u8 {
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const cargo2_idx: u32 = mem.readU8(active_unit +% 8);
+    if (cargo2_idx == 0) return 0;
+
+    const cargo2_ptr = mem.readU32(types.addr.unit_list_ptr) +% cargo2_idx *% @as(u32, types.unit_record_stride);
+    const cargo2_type = mem.readU8(cargo2_ptr);
+    const probes = [_]struct { px: i32, py: i32, dir: u32 }{
+        .{ .px = x -% 1, .py = y, .dir = 4 },
+        .{ .px = x +% 1, .py = y, .dir = 2 },
+        .{ .px = x, .py = y -% 1, .dir = 1 },
+        .{ .px = x, .py = y +% 1, .dir = 3 },
+    };
+
+    var any = false;
+    var picked_x: u32 = 0;
+    var picked_y: u32 = 0;
+    for (probes) |pr| {
+        if (canPickSecondCargoUnloadTile(pr.px, pr.py, cargo2_type, pr.dir)) {
+            any = true;
+            picked_x = @as(u16, @truncate(@as(u32, @bitCast(pr.px))));
+            picked_y = @as(u16, @truncate(@as(u32, @bitCast(pr.py))));
+        }
+    }
+    if (!any) return 0;
+
+    mem.writeU16(out_tile_ptr, 0x270F);
+    evaluateCargoUnloadTileStrategyNative(picked_x, picked_y, out_tile_ptr);
+    return if (mem.readU16(out_tile_ptr) == 0x270F) 0 else 1;
+}
+
+/// Evaluate second cargo unload around `(r0, r1)` into `r2`, returning bool in `r0` (`0x08062D6C`).
+pub fn tryEvaluateSecondCargoUnloadAtTile() callconv(.c) void {
+    if (!abi.enter(0x08062D6C)) return;
+    if (comptime hal.config.is_native) {
+        rt.r[0] = tryEvaluateSecondCargoUnloadAtTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(16);
+    abi.setRegNz(&rt.r[0], tryEvaluateSecondCargoUnloadAtTileNative(@bitCast(rt.r[0]), @bitCast(rt.r[1]), rt.r[2]));
+    abi.retLr();
+}
+
+/// Find the nearest unassigned Infantry (`u_type <= 2`) meeting `ai_pickup_role_matrix[mode_idx]`
+/// and pick the closest empty transport-accessible tile to it into `out_tile_ptr` (`0x08061AB0`).
+pub fn findNearestInfantryPickupTileForTransportNative(mode_idx: u32, out_tile_ptr: u32) void {
+    const ws = mem.cameraStateAddr();
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+    _ = getUnitEffectiveMoveRangeNative(mem.readU32(types.addr.active_unit_ptr));
+
+    var best_unit_dist: i16 = 0x7FFF;
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @as(u32, types.unit_record_stride);
+    const width_s: i16 = @bitCast(mem.readU16(ws));
+    const height_s: i16 = @bitCast(mem.readU16(ws +% 2));
+
+    for (base_idx..base_idx + 64) |uidx| {
+        const u_idx: u32 = @intCast(uidx);
+        const u_ptr = unit_list +% u_idx *% stride;
+        const u_type = mem.readU8(u_ptr);
+        if (u_type > 2) continue;
+        if (mem.readU8(types.addr.ai_unit_assigned_flags +% (u_idx & 0x3F)) != 0) continue;
+
+        const role: u32 = (mem.readU8(u_ptr +% 9) >> 3) & 7;
+        if (mem.readU8(types.addr.ai_pickup_role_matrix +% (mode_idx << 2) +% role) == 0) continue;
+
+        const ux = mem.readU8(u_ptr +% 2);
+        const uy = mem.readU8(u_ptr +% 3);
+        const u_cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, uy))) +% ux;
+        const u_dist: i8 = mem.readI8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_target_dist_layer_off, u_cell));
+        if (@as(i32, u_dist) > @as(i32, best_unit_dist)) continue;
+
+        const u_move: i16 = mem.readU8(types.UnitStats.entryAddr(u_type) +% types.UnitStats.move_range_off);
+        pathfinding.computeReachableTilesNative(ux, uy, 1, u_move, 0xFFFF);
+
+        var best_tile_dist: i16 = 0x7FFF;
+        var best_tile_x: u16 = 0x270F;
+        var best_tile_y: u16 = 0;
+
+        if (width_s > 0 and height_s > 0) {
+            const width: u32 = @intCast(width_s);
+            const height: u32 = @intCast(height_s);
+            const active_type = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
+            const transport_tbl = mem.readU32(types.UnitStats.entryAddr(active_type) +% types.UnitStats.transport_table_ptr_off);
+            const sel_idx: u16 = mem.readU8(types.addr.selected_unit_idx);
+
+            for (0..height) |yy| {
+                const y: u32 = @intCast(yy);
+                const row_ptr = mem.readU32(types.addr.reachability_rows +% (y << 2));
+                const row_base: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+                for (0..width) |xx| {
+                    const x: u32 = @intCast(xx);
+                    const reach: i8 = mem.readI8(row_ptr +% x);
+                    if (reach < 0) continue;
+
+                    const cell = row_base +% x;
+                    const td: i8 = mem.readI8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_target_dist_layer_off, cell));
+                    if (@as(i32, td) > @as(i32, best_tile_dist)) continue;
+                    if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) != 0) continue;
+
+                    const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+                    const tid = tile_byte & 0x1F;
+                    if (mem.readU8(transport_tbl +% 0x1A +% tid) == 0) continue;
+                    if (unit.isUnitAlliedWithTileOwnerNative(sel_idx, tile_byte) and mem.readU8(types.addr.ai_production_terrain_table +% tid) != 0) continue;
+
+                    best_tile_x = @truncate(x);
+                    best_tile_y = @truncate(y);
+                    best_tile_dist = td;
+                }
+            }
+        }
+
+        if (best_tile_x != 0x270F) {
+            mem.writeU16(out_tile_ptr, best_tile_x);
+            mem.writeU16(out_tile_ptr +% 2, best_tile_y);
+            const b_cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, best_tile_y))) +% best_tile_x;
+            best_unit_dist = mem.readI8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_target_dist_layer_off, b_cell));
+        }
+    }
+
+    const out_x = mem.readU16(out_tile_ptr);
+    if (out_x != 0x270F) {
+        const out_y = mem.readU16(out_tile_ptr +% 2);
+        const o_cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, out_y))) +% out_x;
+        const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, o_cell)) & 0x3F;
+        const flag_addr = types.addr.ai_unit_assigned_flags +% occ;
+        mem.writeU8(flag_addr, mem.readU8(flag_addr) +% 1);
+    }
+}
+
+/// Find nearest infantry pickup tile for transport (`r0 = mode_idx`, `r1 = out_tile_ptr`) (`0x08061AB0`).
+pub fn findNearestInfantryPickupTileForTransport() callconv(.c) void {
+    if (!abi.enter(0x08061AB0)) return;
+    if (comptime hal.config.is_native) {
+        findNearestInfantryPickupTileForTransportNative(rt.r[0], rt.r[1]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(17);
+    findNearestInfantryPickupTileForTransportNative(rt.r[0], rt.r[1]);
+    abi.retLr();
+}
+
+/// Score each unoccupied matching production facility in `ai_build_queue_ptr` by minimum distance
+/// to objective `mode` (`0..4`), writing best target into `out_tile_ptr` and facility score `+3` (`0x08067D70`).
+pub fn scoreAiProductionFacilitiesByObjectiveNative(skip_val: u8, mode: u8, out_tile_ptr: u32) u8 {
+    if (mem.readU32(types.addr.ai_build_cursor_5004) == skip_val) return 1;
+
+    const node_buf_base = mem.readU32(types.addr.ai_node_list_ptr);
+    const queue_base = mem.readU32(types.addr.ai_build_queue_ptr);
+    const ws = mem.cameraStateAddr();
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const stride: u32 = @as(u32, types.unit_record_stride);
+    const active_u_type = mem.readU8(types.addr.ai_scratch_50f0 +% 6);
+    const req_fac = mem.readU8(types.addr.ai_unit_role_table +% active_u_type);
+    const owner_mask: u32 = mem.readU16(types.addr.active_army_owner_mask);
+    const army_base: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const width_s: i16 = @bitCast(mem.readU16(ws));
+    const height_s: i16 = @bitCast(mem.readU16(ws +% 2));
+
+    var fi: u32 = 0;
+    while (true) : (fi += 1) {
+        const fac_ptr = queue_base +% (fi << 2);
+        const fx = mem.readU8(fac_ptr);
+        if (fx == 0xFF) break;
+        if (mem.readU8(fac_ptr +% 2) != req_fac) continue;
+
+        const fy = mem.readU8(fac_ptr +% 1);
+        const f_cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, fy))) +% fx;
+        if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, f_cell)) != 0) continue;
+
+        pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+        pathfinding.computeReachableTilesNative(fx, fy, if (mode == 4) 0x14 else active_u_type, 0x78, 0);
+
+        var node_ptr = node_buf_base;
+        if (width_s > 0 and height_s > 0) {
+            const width: u32 = @intCast(width_s);
+            const height: u32 = @intCast(height_s);
+            for (0..height) |yy| {
+                const y: u32 = @intCast(yy);
+                const row_ptr = mem.readU32(types.addr.reachability_rows +% (y << 2));
+                const row_base: u32 = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, y));
+                for (0..width) |xx| {
+                    const x: u32 = @intCast(xx);
+                    const reach: i8 = mem.readI8(row_ptr +% x);
+                    if (reach < 0) continue;
+
+                    const cell = row_base +% x;
+                    const matched = switch (mode) {
+                        0 => blk: {
+                            const tile = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
+                            break :blk mem.readU8(types.addr.ai_capture_terrain_table +% (tile & 0x1F)) == 1 and (tile & 0xE0) != owner_mask;
+                        },
+                        1 => blk: {
+                            const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
+                            if (occ == 0 or (occ & 0xC0) != army_base) break :blk false;
+                            const u = unit_list +% @as(u32, occ) *% stride;
+                            break :blk mem.readU8(u) == 0x14 and mem.readU8(u +% 7) == 0;
+                        },
+                        2 => blk: {
+                            const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
+                            break :blk tid == 0x0D or tid == 0x0B;
+                        },
+                        3 => blk: {
+                            const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
+                            if (occ == 0 or (occ & 0xC0) != army_base) break :blk false;
+                            const u = unit_list +% @as(u32, occ) *% stride;
+                            break :blk mem.readU8(u) <= 2 and (mem.readU8(u +% 1) & 8) == 0;
+                        },
+                        4 => blk: {
+                            const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
+                            if (occ == 0 or (occ & 0xC0) != army_base) break :blk false;
+                            const u = unit_list +% @as(u32, occ) *% stride;
+                            break :blk mem.readU8(types.addr.ai_ground_transportable_table +% mem.readU8(u)) != 0 and (mem.readU8(u +% 1) & 8) == 0;
+                        },
+                        else => false,
+                    };
+                    if (matched) {
+                        mem.writeU8(node_ptr, @truncate(x));
+                        mem.writeU8(node_ptr +% 1, @truncate(y));
+                        mem.writeU16(node_ptr +% 2, @bitCast(@as(i16, reach)));
+                        node_ptr +%= 4;
+                    }
+                }
+            }
+        }
+        mem.writeU16(node_ptr +% 2, 0xFFFF);
+        const best_score = popLowestScoreTileIntoOutNative(node_buf_base, out_tile_ptr);
+        if (best_score == 0x7FFF) return 0;
+        mem.writeU8(fac_ptr +% 3, @truncate(@as(u16, @bitCast(best_score))));
+    }
+    return 1;
+}
+
+/// Score AI production facilities by objective `(r0 = skip_val, r1 = mode, r2 = out_tile_ptr)` (`0x08067D70`).
+pub fn scoreAiProductionFacilitiesByObjective() callconv(.c) void {
+    if (!abi.enter(0x08067D70)) return;
+    const skip_val: u8 = @truncate(rt.r[0]);
+    const mode: u8 = @truncate(rt.r[1]);
+    if (comptime hal.config.is_native) {
+        rt.r[0] = scoreAiProductionFacilitiesByObjectiveNative(skip_val, mode, rt.r[2]);
+        abi.retLr();
+        return;
+    }
+    abi.fetches(22);
+    abi.setRegNz(&rt.r[0], scoreAiProductionFacilitiesByObjectiveNative(skip_val, mode, rt.r[2]));
+    abi.retLr();
+}
+
 test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(popLowestScoreAiNodeNative) == fn () u32);
     try std.testing.expect(@TypeOf(countActiveArmyUnitsByClassNative) == fn (u32) u32);
@@ -4133,4 +4464,9 @@ test "ai native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(pickTileIfFewerAlliedRole2ThanInfantryNative) == fn (u32, u32, u32) void);
     try std.testing.expect(@TypeOf(pickTileIfRole2BelowCaptureScorePlus5Native) == fn (u32, u32, u32) void);
     try std.testing.expect(@TypeOf(pickTileIfInfantryBelowCaptureScorePlus2Native) == fn (u32, u32, u32) void);
+    try std.testing.expect(@TypeOf(pickTileIfAlliedRole2LowBelowEnemyPlus5Native) == fn (u32, u32, u32) void);
+    try std.testing.expect(@TypeOf(evaluateCargoUnloadTileStrategyNative) == fn (u32, u32, u32) void);
+    try std.testing.expect(@TypeOf(tryEvaluateSecondCargoUnloadAtTileNative) == fn (i32, i32, u32) u8);
+    try std.testing.expect(@TypeOf(findNearestInfantryPickupTileForTransportNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(scoreAiProductionFacilitiesByObjectiveNative) == fn (u8, u8, u32) u8);
 }
