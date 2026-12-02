@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const ai_actions = @import("ai_actions.zig");
 const abi = @import("abi.zig");
 const ai = @import("ai.zig");
 const battle = @import("battle.zig");
@@ -5240,7 +5241,7 @@ pub fn func_080648EC() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(low_peel_17.func_080651AC, 0x080648F3)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_13.func_08065300, 0x080648F7)) return;
+    if (!abi.call(ai_actions.selectAndCommitBestAiAttack, 0x080648F7)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_13.func_08066040, 0x080648FB)) return;
     abi.fetches(4);

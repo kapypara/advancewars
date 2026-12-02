@@ -47,7 +47,7 @@ fn ensureInit() void {
     oracle_initialized = true;
 }
 
-fn resetWram() void {
+pub fn resetWram() void {
     ensureInit();
     if (rt.ewram) |ptr| @memset(ptr[0..0x40000], 0);
     if (rt.iwram) |ptr| @memset(ptr[0..0x7800], 0);
@@ -59,7 +59,7 @@ fn resetWram() void {
     rt.CPU_V = false;
 }
 
-fn runInterp(thumb_addr: u32, args: [4]u32) u32 {
+pub fn runInterp(thumb_addr: u32, args: [4]u32) u32 {
     rt.r[0] = args[0];
     rt.r[1] = args[1];
     rt.r[2] = args[2];
@@ -69,7 +69,7 @@ fn runInterp(thumb_addr: u32, args: [4]u32) u32 {
     return rt.r[0];
 }
 
-fn runInterpStack(thumb_addr: u32, args: [4]u32, stack_args: []const u32) u32 {
+pub fn runInterpStack(thumb_addr: u32, args: [4]u32, stack_args: []const u32) u32 {
     rt.r[0] = args[0];
     rt.r[1] = args[1];
     rt.r[2] = args[2];
@@ -83,19 +83,19 @@ fn runInterpStack(thumb_addr: u32, args: [4]u32, stack_args: []const u32) u32 {
     return rt.r[0];
 }
 
-fn readBytes(addr: u32, out: []u8) void {
+pub fn readBytes(addr: u32, out: []u8) void {
     for (out, 0..) |*b, i| {
         b.* = rt.bus_read8(addr +% @as(u32, @intCast(i)));
     }
 }
 
-fn writeBytes(addr: u32, data: []const u8) void {
+pub fn writeBytes(addr: u32, data: []const u8) void {
     for (data, 0..) |b, i| {
         rt.bus_write8(addr +% @as(u32, @intCast(i)), b);
     }
 }
 
-fn seedEntity(army_slot: u16, co_id: u8, active_flag: u8, flags_1c: u8) u32 {
+pub fn seedEntity(army_slot: u16, co_id: u8, active_flag: u8, flags_1c: u8) u32 {
     const base = rt.bus_read32(types.addr.entity_table_ptr);
     const addr = base +% @as(u32, army_slot) *% @as(u32, types.entity_stride);
     rt.bus_write8(addr +% @offsetOf(types.UnitEntity, "co_id"), co_id);
@@ -104,7 +104,7 @@ fn seedEntity(army_slot: u16, co_id: u8, active_flag: u8, flags_1c: u8) u32 {
     return addr;
 }
 
-fn seedMapDimensions(width: u16, height: u16) u32 {
+pub fn seedMapDimensions(width: u16, height: u16) u32 {
     const ws = rt.bus_read32(types.addr.camera_state_ptr);
     rt.bus_write16(ws, width);
     rt.bus_write16(ws +% 2, height);
@@ -6355,4 +6355,8 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     if (nat_e) try std.testing.expectEqual(@as(u32, 1), jr_e);
     readBytes(types.addr.ai_scratch_50f0, &int_scr);
     try std.testing.expectEqualSlices(u8, &int_scr, &nat_scr);
+}
+
+test {
+    _ = @import("oracle_ai_test.zig");
 }

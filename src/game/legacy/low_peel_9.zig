@@ -3,6 +3,7 @@
 const std = @import("std");
 const ai = @import("../ai.zig");
 const rt = @import("runtime");
+const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -558,7 +559,7 @@ pub fn func_08060732() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_18.func_08060078, 0x08060771)) return;
+            if (!abi.call(ai_actions.moveToLowestThreatReachableTile, 0x08060771)) return;
             continue :blk 7;
         },
         6 => {
@@ -585,7 +586,7 @@ pub fn func_08060732() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x18);
             abi.setRegNz(&rt.r[1], rt.r[1] | rt.r[2]);
             abi.write8(rt.r[0] +% 0x9, @truncate(rt.r[1]));
-            if (!abi.call(low_peel_13.func_080665B8, 0x080607B1)) return;
+            if (!abi.call(ai_actions.findAndCommitTransportLoad, 0x080607B1)) return;
             continue :blk 10;
         },
         9 => {
@@ -595,7 +596,7 @@ pub fn func_08060732() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_0806606C, 0x080607B5)) return;
+            if (!abi.call(ai_actions.moveInfantryTowardAvailableLander, 0x080607B5)) return;
             continue :blk 9;
         },
         11 => {
@@ -713,7 +714,7 @@ pub fn func_080607C4() callconv(.c) void {
         13 => {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_18.func_08060078, 0x08060831)) return;
+            if (!abi.call(ai_actions.moveToLowestThreatReachableTile, 0x08060831)) return;
             continue :blk 14;
         },
         14 => {
@@ -802,7 +803,7 @@ pub fn func_080607EA() callconv(.c) void {
         10 => {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_18.func_08060078, 0x08060831)) return;
+            if (!abi.call(ai_actions.moveToLowestThreatReachableTile, 0x08060831)) return;
             continue :blk 11;
         },
         11 => {
@@ -885,7 +886,7 @@ pub fn func_08065BFC() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_18.func_08060078, 0x08065C55)) return;
+            if (!abi.call(ai_actions.moveToLowestThreatReachableTile, 0x08065C55)) return;
             continue :blk 8;
         },
         7 => {
@@ -1019,7 +1020,7 @@ pub fn func_0806820C() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_5.func_08068584, 0x0806824F)) return;
+            if (!abi.call(ai_actions.dispatchAiPhaseQueueBuilder, 0x0806824F)) return;
             continue :blk 10;
         },
         5 => {
@@ -8291,7 +8292,7 @@ pub fn func_08072F6C() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_5.func_08068164, 0x08072FAF)) return;
+            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08072FAF)) return;
             continue :blk 11;
         },
         11 => {

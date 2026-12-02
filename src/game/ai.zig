@@ -5624,7 +5624,7 @@ pub fn buildActiveUnitAttackableGrid() callconv(.c) void {
     abi.retLr();
 }
 
-fn aiLongjmp(jmp_buf: u32, val: u32) void {
+pub fn aiLongjmp(jmp_buf: u32, val: u32) void {
     var addr = jmp_buf;
     inline for (4..15, 0..) |reg, idx| {
         rt.r[reg] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);

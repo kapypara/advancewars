@@ -20,6 +20,7 @@ pub const menu = @import("menu.zig");
 pub const campaign = @import("campaign.zig");
 pub const ui = @import("ui.zig");
 pub const ai = @import("ai.zig");
+pub const ai_actions = @import("ai_actions.zig");
 pub const tail_low = @import("legacy/tail_low.zig");
 pub const clusters_low = @import("legacy/clusters_low.zig");
 pub const clusters_low_2 = @import("legacy/clusters_low_2.zig");
@@ -63,6 +64,7 @@ comptime {
     _ = campaign;
     _ = ui;
     _ = ai;
+    _ = ai_actions;
     _ = tail_low;
     _ = clusters_low;
     _ = clusters_low_2;

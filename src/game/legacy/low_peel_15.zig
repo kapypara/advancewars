@@ -3,6 +3,7 @@
 const std = @import("std");
 const ai = @import("../ai.zig");
 const rt = @import("runtime");
+const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -29305,7 +29306,7 @@ pub fn func_0804A778() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_5.func_08068164, 0x0804A7AF)) return;
+            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x0804A7AF)) return;
             continue :blk 7;
         },
         7 => {

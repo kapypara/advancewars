@@ -12,6 +12,7 @@ pub const addr = struct {
     pub const oam_queue: u32 = 0x0201_1D24;
     pub const bg2_reach_tilemap_buf: u32 = 0x0201_2B40;
     pub const bg_tilemap_buffer: u32 = 0x0201_3340;
+    pub const ai_map_overlay_buf: u32 = 0x0201_4340;
     pub const map_workspace: u32 = 0x0201_57F8;
     pub const save_flags: u32 = 0x0201_F9A8;
     pub const save_records: u32 = 0x0201_F9F0;
@@ -729,4 +730,5 @@ test "Advance Wars core extern struct sizes match GBA memory layout" {
     try std.testing.expectEqual(@as(u32, 0x083B_7EE8), addr.ai_custom_map_profile_row_table);
     try std.testing.expectEqual(@as(u32, 0x0300_33C0), addr.path_step_buf);
     try std.testing.expectEqual(@as(u32, 0x0300_50B0), addr.ai_jmp_buf);
+    try std.testing.expectEqual(@as(u32, 0x0201_4340), addr.ai_map_overlay_buf);
 }

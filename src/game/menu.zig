@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const ai_actions = @import("ai_actions.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const bios = @import("bios.zig");
@@ -2234,7 +2235,7 @@ fn initModeMenuSubscreen(comptime cfg: ModeMenuCfg) void {
 
     inline for ([_]fn () callconv(.c) void{
         low_peel_3.func_08011910, low_peel_3.func_0801193C, low_peel_3.func_08011968,
-        low_peel_5.func_08068164, low_peel_1.func_08011804, low_peel_1.func_08011814,
+        ai_actions.clearAiMapOverlayBuffer, low_peel_1.func_08011804, low_peel_1.func_08011814,
         low_peel_1.func_08011824, low_peel_1.func_08011834,
     }, 0..) |fn_ptr, i| {
         const ret = switch (i) {
@@ -2472,7 +2473,7 @@ pub fn func_08071B54() callconv(.c) void {
     if (!hw.fillTileRectCall(0x08071BA7)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_5.func_08068164, 0x08071BAB)) return;
+    if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08071BAB)) return;
 
     abi.fetches(20);
     const disp_ptr = abi.read32(0x08071CC0);
@@ -2667,7 +2668,7 @@ pub fn func_0807217C() callconv(.c) void {
     if (!hw.fillTileRectCall(0x08072245)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_5.func_08068164, 0x08072249)) return;
+    if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08072249)) return;
 
     abi.fetches(24);
     const disp_ptr = abi.read32(0x080723C0);

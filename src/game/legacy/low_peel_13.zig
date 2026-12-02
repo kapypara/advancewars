@@ -3,6 +3,7 @@
 const std = @import("std");
 const ai = @import("../ai.zig");
 const rt = @import("runtime");
+const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -177,7 +178,7 @@ pub fn func_0806447C() callconv(.c) void {
         7 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 8;
@@ -399,7 +400,7 @@ pub fn func_08064820() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -524,7 +525,7 @@ pub fn func_080648A8() callconv(.c) void {
         3 => {
             abi.fetches(4);
             rt.r[14] = 0x080648DB;
-            rt.g_ret = 0; func_08065300();
+            rt.g_ret = 0; ai_actions.selectAndCommitBestAiAttack();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x080648DB)) return;
             continue :blk 6;
@@ -586,7 +587,7 @@ pub fn func_080648A8() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 11;
@@ -788,7 +789,7 @@ pub fn func_0806490C() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 11;
@@ -995,7 +996,7 @@ pub fn func_08064980() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -1181,7 +1182,7 @@ pub fn func_08064C58() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -1343,7 +1344,7 @@ pub fn func_08065034() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x8, rt.r[0]);
             rt.r[0] = rt.r[13] +% 0x8;
             rt.r[14] = 0x0806509B;
-            rt.g_ret = 0; low_peel_18.func_08060078();
+            rt.g_ret = 0; ai_actions.moveToLowestThreatReachableTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806509B)) return;
             continue :blk 8;
@@ -1395,7 +1396,7 @@ pub fn func_08065034() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -1675,803 +1676,6 @@ pub fn func_080650B8() callconv(.c) void {
     }
 }
 
-pub fn func_08065300() callconv(.c) void {
-    if (!abi.enter(0x08065300)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(6);
-            abi.pushLr();
-            rt.r[13] -%= 0x4;
-            if (!abi.call(ai.rebuildAiEnemyDangerMap, 0x08065309)) return;
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(4);
-            if (!abi.call(ai.buildActiveUnitAttackableGrid, 0x0806530D)) return;
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(4);
-            if (!abi.call(ai.collectAiAttackCandidates, 0x08065311)) return;
-            continue :blk 3;
-        },
-        3 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (rt.CPU_Z) {
-                continue :blk 4;
-            }
-            continue :blk 5;
-        },
-        4 => {
-            abi.fetches(5);
-            rt.r[13] +%= 0x4;
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        5 => {
-            abi.fetches(4);
-            rt.r[14] = 0x08065319;
-            rt.g_ret = 0; ai.selectBestAiAttackCandidate();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x08065319)) return;
-            continue :blk 7;
-        },
-        6 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 9;
-            }
-            continue :blk 8;
-        },
-        7 => {
-            abi.fetches(5);
-            rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
-            rt.cpuSub(null, rt.r[2], 0x0, true);
-            if (rt.CPU_Z) {
-                continue :blk 4;
-            }
-            continue :blk 10;
-        },
-        8 => {
-            abi.fetches(7);
-            rt.r[0] = abi.read32(0x08064444);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x40, true);
-            if (rt.CPU_Z) {
-                continue :blk 12;
-            }
-            continue :blk 11;
-        },
-        9 => {
-            abi.fetches(6);
-            rt.r[0] = abi.read32(0x0806443C);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x13);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 14;
-            }
-            continue :blk 13;
-        },
-        10 => {
-            abi.fetches(12);
-            abi.setRegNz(&rt.r[1], 0x4);
-            rt.r[0] = rt.sext16(abi.read16(rt.r[2] +% rt.r[1]));
-            abi.setRegNz(&rt.r[3], 0x6);
-            rt.r[1] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
-            rt.r[3] = abi.read8(rt.r[2] +% 0x0);
-            abi.setRegNz(&rt.r[2], 0x0);
-            abi.write32(rt.r[13] +% 0x0, rt.r[2]);
-            abi.setRegNz(&rt.r[2], 0x4);
-            rt.r[14] = 0x08065333;
-            rt.g_ret = 0; ai.commitAiUnitAction();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x08065333)) return;
-            continue :blk 4;
-        },
-        11 => {
-            abi.fetches(4);
-            rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x080643E1)) return;
-            continue :blk 12;
-        },
-        12 => {
-            abi.fetches(12);
-            rt.r[1] = abi.read32(0x08064448);
-            abi.setRegNz(&rt.r[0], 0x3);
-            rt.cpuSub(&rt.r[0], 0, rt.r[0], true);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            rt.r[0] = abi.read32(0x0806444C);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; tail_low.func_0807B44C();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x080643F5)) return;
-            continue :blk 9;
-        },
-        13 => {
-            abi.fetches(7);
-            rt.r[4] = abi.read32(0x08064444);
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x40, true);
-            if (rt.CPU_Z) {
-                continue :blk 16;
-            }
-            continue :blk 15;
-        },
-        14 => {
-            abi.fetches(8);
-            rt.r[1] = abi.read32(0x08064474);
-            rt.r[0] = abi.read32(rt.r[1] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            rt.r[1] = abi.read32(0x08064478);
-            abi.setRegNz(&rt.r[0], 0x3);
-            continue :blk 17;
-        },
-        15 => {
-            abi.fetches(19);
-            rt.r[0] = abi.read32(0x08064450);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read32(0x08064454);
-            rt.r[3] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[5] = abi.read8(rt.r[3] +% 0x3);
-            abi.setRegNz(&rt.r[2], rt.r[5] << 1);
-            rt.r[6] = abi.read32(0x08064458);
-            rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[6], true);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            rt.r[3] = abi.read8(rt.r[3] +% 0x2);
-            rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[3], rt.r[0], true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0x12, true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-            rt.r[0] = abi.read32(0x0806445C);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 16;
-        },
-        16 => {
-            abi.fetches(12);
-            rt.r[0] = abi.read32(0x08064454);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0xFB);
-            rt.r[7] = abi.read8(rt.r[1] +% 0x1);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[7]);
-            abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.write32(rt.r[4] +% 0x0, rt.r[0]);
-            continue :blk 18;
-        },
-        17 => {
-            abi.fetches(3);
-            abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 18;
-        },
-        18 => {
-            abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        else => unreachable,
-    }
-}
-
-pub fn func_08065338() callconv(.c) void {
-    if (!abi.enter(0x08065338)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(21);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
-            rt.r[7] = rt.r[10];
-            rt.r[6] = rt.r[9];
-            rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
-            rt.r[13] -%= 0x8;
-            rt.r[0] = abi.read32(0x080653E0);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[1] +% 0x1);
-            rt.r[8] = rt.r[0];
-            rt.r[0] = abi.read32(0x080653E4);
-            rt.r[7] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0x64);
-            abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            abi.setRegNz(&rt.r[1], 0x0);
-            rt.r[9] = rt.r[1];
-            rt.r[2] = abi.read32(0x080653E8);
-            rt.r[10] = rt.r[2];
-            rt.r[5] = rt.r[13] +% 0x4;
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(8);
-            rt.r[0] = abi.read32(0x080653EC);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[3] = abi.read32(0x080653F0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
-            if (!abi.call(pathfinding.bindReachabilityGrid, 0x0806536B)) return;
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(14);
-            rt.r[0] = abi.read32(0x080653F4);
-            rt.r[2] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[2] +% 0x2);
-            rt.r[1] = abi.read8(rt.r[2] +% 0x3);
-            rt.r[2] = abi.read8(rt.r[2] +% 0x0);
-            abi.setRegNz(&rt.r[3], 0x1);
-            abi.write32(rt.r[13] +% 0x0, rt.r[3]);
-            rt.r[3] = abi.read32(0x080653F8);
-            rt.r[4] = abi.read32(rt.r[3] +% 0x0);
-            abi.setRegNz(&rt.r[3], 0x78);
-            if (!tail_low.callViaR4Call(0x08065383)) return;
-            continue :blk 3;
-        },
-        3 => {
-            abi.fetches(5);
-            rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(ai.collectReachableFriendlyRepairFacilities, 0x08065389)) return;
-            continue :blk 4;
-        },
-        4 => {
-            abi.fetches(12);
-            rt.r[1] = abi.read32(0x080653FC);
-            rt.r[0] = abi.read32(rt.r[13] +% 0x4);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[1]);
-            rt.r[1] = rt.r[10];
-            abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
-            abi.write32(rt.r[13] +% 0x4, rt.r[0]);
-            rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            rt.r[1] = rt.r[13] +% 0x4;
-            if (!abi.call(ai.popLowestScoreTileIntoOut, 0x0806539D)) return;
-            continue :blk 5;
-        },
-        5 => {
-            abi.fetches(5);
-            rt.r[2] = abi.read16(rt.r[5] +% 0x0);
-            rt.cpuSub(null, rt.r[2], rt.r[10], true);
-            if (rt.CPU_Z) {
-                continue :blk 12;
-            }
-            continue :blk 6;
-        },
-        6 => {
-            abi.fetches(20);
-            rt.r[0] = abi.read32(0x080653E0);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[6], 0x0);
-            rt.r[3] = rt.r[8];
-            abi.write8(rt.r[0] +% 0x1, @truncate(rt.r[3]));
-            rt.r[1] = abi.read32(0x08065400);
-            rt.r[0] = abi.read16(rt.r[5] +% 0x2);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 2);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[1] = abi.read16(rt.r[5] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
-            abi.setRegNz(&rt.r[4], 0x0);
-            rt.r[4] = rt.sext8(abi.read8(rt.r[0] +% rt.r[4]));
-            rt.r[2] = abi.read32(0x080653F4);
-            rt.r[0] = abi.read32(rt.r[2] +% 0x0);
-            if (!abi.call(ai.getUnitEffectiveMoveRange, 0x080653C7)) return;
-            continue :blk 7;
-        },
-        7 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[4], rt.r[0], true);
-            if ((!rt.CPU_Z and rt.CPU_N == rt.CPU_V)) {
-                continue :blk 10;
-            }
-            continue :blk 8;
-        },
-        8 => {
-            abi.fetches(11);
-            abi.setRegNz(&rt.r[3], 0x0);
-            rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[3]));
-            abi.setRegNz(&rt.r[2], 0x2);
-            rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            abi.write32(rt.r[13] +% 0x0, rt.r[6]);
-            abi.setRegNz(&rt.r[2], 0x2);
-            abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ai.commitAiUnitAction, 0x080653DD)) return;
-            continue :blk 9;
-        },
-        9 => {
-            abi.fetches(3);
-            continue :blk 11;
-        },
-        10 => {
-            abi.fetches(5);
-            rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_18.func_08060078, 0x0806540B)) return;
-            continue :blk 11;
-        },
-        11 => {
-            abi.fetches(11);
-            rt.r[0] = abi.read32(0x08065434);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0x0);
-            abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            abi.setRegNz(&rt.r[3], 0x1);
-            rt.r[9] +%= rt.r[3];
-            rt.r[0] = rt.r[9];
-            rt.cpuSub(null, rt.r[0], 0x1, true);
-            if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                continue :blk 1;
-            }
-            continue :blk 12;
-        },
-        12 => {
-            abi.fetches(14);
-            rt.r[0] = abi.read32(0x08065434);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[1] = rt.r[8];
-            abi.write8(rt.r[0] +% 0x1, @truncate(rt.r[1]));
-            rt.r[13] +%= 0x8;
-            popRegsSeq(&.{ 3, 4, 5 });
-            rt.r[8] = rt.r[3];
-            rt.r[9] = rt.r[4];
-            rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        else => unreachable,
-    }
-}
-
-pub fn func_08065438() callconv(.c) void {
-    if (!abi.enter(0x08065438)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(15);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
-            rt.r[7] = rt.r[10];
-            rt.r[6] = rt.r[9];
-            rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
-            rt.r[13] -%= 0x8;
-            rt.r[0] = abi.read32(0x080654A8);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[8] = rt.r[0];
-            rt.r[0] = abi.read32(0x080654AC);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(pathfinding.computeUnitReachableTiles, 0x08065453)) return;
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(5);
-            abi.setRegNz(&rt.r[0], 0x79);
-            if (!abi.call(pathfinding.expandReachableFrontier, 0x08065459)) return;
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(5);
-            rt.r[0] = rt.r[8];
-            if (!abi.call(ai.collectReachableSupplyUnits, 0x0806545F)) return;
-            continue :blk 3;
-        },
-        3 => {
-            abi.fetches(7);
-            rt.r[0] = abi.read32(0x080654B0);
-            rt.r[10] = rt.r[0];
-            rt.r[7] = rt.r[13] +% 0x4;
-            abi.setRegNz(&rt.r[1], 0x1);
-            rt.r[9] = rt.r[1];
-            continue :blk 4;
-        },
-        4 => {
-            abi.fetches(12);
-            rt.r[1] = abi.read32(0x080654B4);
-            rt.r[0] = abi.read32(rt.r[13] +% 0x4);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[1]);
-            rt.r[2] = rt.r[10];
-            abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[2]);
-            abi.write32(rt.r[13] +% 0x4, rt.r[0]);
-            rt.r[0] = rt.r[8];
-            rt.r[1] = rt.r[13] +% 0x4;
-            if (!abi.call(ai.popLowestScoreTileIntoOut, 0x0806547D)) return;
-            continue :blk 5;
-        },
-        5 => {
-            abi.fetches(5);
-            rt.r[3] = abi.read16(rt.r[7] +% 0x0);
-            rt.cpuSub(null, rt.r[3], rt.r[10], true);
-            if (!rt.CPU_Z) {
-                continue :blk 7;
-            }
-            continue :blk 6;
-        },
-        6 => {
-            abi.fetches(14);
-            rt.r[4] = abi.read32(0x080654B8);
-            rt.r[0] = abi.read32(0x080654AC);
-            rt.r[2] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[2] +% 0x2);
-            rt.r[1] = abi.read8(rt.r[2] +% 0x3);
-            rt.r[2] = abi.read8(rt.r[2] +% 0x0);
-            abi.setRegNz(&rt.r[3], 0x1);
-            abi.write32(rt.r[13] +% 0x0, rt.r[3]);
-            rt.r[4] = abi.read32(rt.r[4] +% 0x0);
-            abi.setRegNz(&rt.r[3], 0x78);
-            if (!tail_low.callViaR4Call(0x0806549B)) return;
-            continue :blk 8;
-        },
-        7 => {
-            abi.fetches(17);
-            rt.r[0] = abi.read32(0x0806557C);
-            rt.r[2] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[4] = abi.read16(rt.r[7] +% 0x2);
-            abi.setRegNz(&rt.r[1], rt.r[4] << 1);
-            rt.r[5] = abi.read32(0x08065580);
-            rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[5], true);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            rt.r[3] = abi.read16(rt.r[7] +% 0x0);
-            rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
-            rt.cpuAdd(&rt.r[2], rt.r[2], 0x12, true);
-            rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[0], true);
-            rt.r[0] = abi.read8(rt.r[2] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (rt.CPU_Z) {
-                continue :blk 10;
-            }
-            continue :blk 9;
-        },
-        8 => {
-            abi.fetches(7);
-            rt.r[0] = abi.read32(0x080654A8);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[8] = rt.r[0];
-            if (!abi.call(ai.collectReachableFriendlyRepairOrCarrierTiles, 0x080654A5)) return;
-            continue :blk 11;
-        },
-        9 => {
-            abi.fetches(20);
-            rt.r[1] = abi.read32(0x08065584);
-            rt.r[5] = abi.read8(rt.r[2] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[5] << 1);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 2);
-            rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-            rt.cpuAdd(&rt.r[5], rt.r[1], rt.r[0], true);
-            rt.r[1] = abi.read32(0x08065588);
-            abi.setRegNz(&rt.r[0], rt.r[4] << 2);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
-            abi.setRegNz(&rt.r[4], 0x0);
-            rt.r[4] = rt.sext8(abi.read8(rt.r[0] +% rt.r[4]));
-            rt.r[6] = abi.read32(0x0806558C);
-            rt.r[0] = abi.read32(rt.r[6] +% 0x0);
-            if (!abi.call(ai.getUnitEffectiveMoveRange, 0x080654FF)) return;
-            continue :blk 12;
-        },
-        10 => {
-            abi.fetches(5);
-            rt.r[0] = rt.r[13] +% 0x4;
-            if (!abi.call(low_peel_18.func_08060078, 0x0806555D)) return;
-            continue :blk 13;
-        },
-        11 => {
-            abi.fetches(3);
-            continue :blk 13;
-        },
-        12 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[4], rt.r[0], true);
-            if ((!rt.CPU_Z and rt.CPU_N == rt.CPU_V)) {
-                continue :blk 10;
-            }
-            continue :blk 14;
-        },
-        13 => {
-            abi.fetches(8);
-            abi.setRegNz(&rt.r[0], 0x1);
-            rt.cpuSub(&rt.r[0], 0, rt.r[0], true);
-            rt.r[9] +%= rt.r[0];
-            rt.r[1] = rt.r[9];
-            rt.cpuSub(null, rt.r[1], 0x0, true);
-            if ((rt.CPU_N != rt.CPU_V)) {
-                continue :blk 15;
-            }
-            continue :blk 16;
-        },
-        14 => {
-            abi.fetches(5);
-            rt.r[0] = abi.read8(rt.r[5] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x16, true);
-            if (!rt.CPU_Z) {
-                continue :blk 10;
-            }
-            continue :blk 17;
-        },
-        15 => {
-            abi.fetches(10);
-            rt.r[13] +%= 0x8;
-            popRegsSeq(&.{ 3, 4, 5 });
-            rt.r[8] = rt.r[3];
-            rt.r[9] = rt.r[4];
-            rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        16 => {
-            abi.fetches(3);
-            continue :blk 4;
-        },
-        17 => {
-            abi.fetches(9);
-            rt.r[0] = abi.read32(rt.r[6] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(&rt.r[0], rt.r[0], 0x13, true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 24);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            rt.cpuSub(null, rt.r[0], 0x1, true);
-            if ((rt.CPU_C and !rt.CPU_Z)) {
-                continue :blk 10;
-            }
-            continue :blk 18;
-        },
-        18 => {
-            abi.fetches(34);
-            rt.r[2] = abi.read8(rt.r[5] +% 0x9);
-            abi.setRegNz(&rt.r[1], rt.r[2] >> 6);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
-            abi.setRegNz(&rt.r[1], rt.r[1] << 6);
-            abi.setRegNz(&rt.r[0], 0x3F);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
-            abi.write8(rt.r[5] +% 0x9, @truncate(rt.r[0]));
-            rt.r[1] = abi.read32(rt.r[6] +% 0x0);
-            abi.setRegNz(&rt.r[2], 0x39);
-            rt.cpuSub(&rt.r[2], 0, rt.r[2], true);
-            rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            rt.r[3] = abi.read8(rt.r[1] +% 0x9);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[3]);
-            abi.write8(rt.r[1] +% 0x9, @truncate(rt.r[0]));
-            rt.r[1] = abi.read32(rt.r[6] +% 0x0);
-            abi.setRegNz(&rt.r[5], 0x8);
-            rt.cpuSub(&rt.r[5], 0, rt.r[5], true);
-            rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x9);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            abi.write8(rt.r[1] +% 0x9, @truncate(rt.r[0]));
-            abi.setRegNz(&rt.r[3], 0x0);
-            rt.r[0] = rt.sext16(abi.read16(rt.r[7] +% rt.r[3]));
-            abi.setRegNz(&rt.r[5], 0x2);
-            rt.r[1] = rt.sext16(abi.read16(rt.r[7] +% rt.r[5]));
-            abi.setRegNz(&rt.r[2], 0x0);
-            abi.write32(rt.r[13] +% 0x0, rt.r[2]);
-            abi.setRegNz(&rt.r[2], 0x6);
-            abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ai.commitAiUnitAction, 0x08065557)) return;
-            continue :blk 10;
-        },
-        else => unreachable,
-    }
-}
-
-pub fn func_08065590() callconv(.c) void {
-    if (!abi.enter(0x08065590)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(15);
-            pushRegs(&.{ 4, 14 });
-            rt.r[13] -%= 0x8;
-            rt.r[0] = abi.read32(0x080655F4);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x4);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            abi.write32(rt.r[13] +% 0x0, rt.r[0]);
-            abi.write32(rt.r[13] +% 0x4, rt.r[1]);
-            rt.r[0] = abi.read32(0x080655F8);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[1] = abi.read32(0x080655FC);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            if (!abi.call(pathfinding.bindReachabilityGrid, 0x080655AB)) return;
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(9);
-            rt.r[4] = abi.read32(0x08065600);
-            rt.r[1] = abi.read32(rt.r[4] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0xF8);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x5);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 2;
-            }
-            continue :blk 3;
-        },
-        2 => {
-            abi.fetches(6);
-            rt.r[13] +%= 0x8;
-            popRegsSeq(&.{ 4 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        3 => {
-            abi.fetches(7);
-            rt.r[1] = abi.read8(rt.r[1] +% 0x9);
-            abi.setRegNz(&rt.r[0], 0x7);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[1]);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (rt.CPU_Z) {
-                continue :blk 2;
-            }
-            continue :blk 4;
-        },
-        4 => {
-            abi.fetches(6);
-            abi.setRegNz(&rt.r[0], rt.r[1] << 29);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 29);
-            rt.cpuSub(null, rt.r[0], 0x2, true);
-            if ((rt.CPU_C and !rt.CPU_Z)) {
-                continue :blk 2;
-            }
-            continue :blk 5;
-        },
-        5 => {
-            abi.fetches(9);
-            rt.r[1] = abi.read32(0x08065604);
-            abi.setRegNz(&rt.r[0], 0x2);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[2]);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            rt.r[14] = 0x080655D9;
-            rt.g_ret = 0; low_peel_17.func_08065608();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x080655D9)) return;
-            continue :blk 7;
-        },
-        6 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 9;
-            }
-            continue :blk 8;
-        },
-        7 => {
-            abi.fetches(11);
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x9);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 29);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 27);
-            rt.cpuSub(&rt.r[0], rt.r[0], 0x4, true);
-            rt.r[0] +%= rt.r[13];
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[14] = 0x080655EB;
-            rt.g_ret = 0; tail_low.func_0807B44C();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x080655EB)) return;
-            continue :blk 2;
-        },
-        8 => {
-            abi.fetches(7);
-            rt.r[0] = abi.read32(0x08064444);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x40, true);
-            if (rt.CPU_Z) {
-                continue :blk 11;
-            }
-            continue :blk 10;
-        },
-        9 => {
-            abi.fetches(6);
-            rt.r[0] = abi.read32(0x0806443C);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x13);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 13;
-            }
-            continue :blk 12;
-        },
-        10 => {
-            abi.fetches(4);
-            rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x080643E1)) return;
-            continue :blk 11;
-        },
-        11 => {
-            abi.fetches(12);
-            rt.r[1] = abi.read32(0x08064448);
-            abi.setRegNz(&rt.r[0], 0x3);
-            rt.cpuSub(&rt.r[0], 0, rt.r[0], true);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            rt.r[0] = abi.read32(0x0806444C);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; tail_low.func_0807B44C();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
-            if (!rt.recompCalled(0x080643F5)) return;
-            continue :blk 9;
-        },
-        12 => {
-            abi.fetches(7);
-            rt.r[4] = abi.read32(0x08064444);
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x40, true);
-            if (rt.CPU_Z) {
-                continue :blk 15;
-            }
-            continue :blk 14;
-        },
-        13 => {
-            abi.fetches(8);
-            rt.r[1] = abi.read32(0x08064474);
-            rt.r[0] = abi.read32(rt.r[1] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            rt.r[1] = abi.read32(0x08064478);
-            abi.setRegNz(&rt.r[0], 0x3);
-            continue :blk 16;
-        },
-        14 => {
-            abi.fetches(19);
-            rt.r[0] = abi.read32(0x08064450);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read32(0x08064454);
-            rt.r[3] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[5] = abi.read8(rt.r[3] +% 0x3);
-            abi.setRegNz(&rt.r[2], rt.r[5] << 1);
-            rt.r[6] = abi.read32(0x08064458);
-            rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[6], true);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            rt.r[3] = abi.read8(rt.r[3] +% 0x2);
-            rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[3], rt.r[0], true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0x12, true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-            rt.r[0] = abi.read32(0x0806445C);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 15;
-        },
-        15 => {
-            abi.fetches(12);
-            rt.r[0] = abi.read32(0x08064454);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0xFB);
-            rt.r[7] = abi.read8(rt.r[1] +% 0x1);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[7]);
-            abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.write32(rt.r[4] +% 0x0, rt.r[0]);
-            continue :blk 17;
-        },
-        16 => {
-            abi.fetches(3);
-            abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 17;
-        },
-        17 => {
-            abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_08065870() callconv(.c) void {
     if (!abi.enter(0x08065870)) return;
     blk: switch (@as(u32, 0)) {
@@ -2567,7 +1771,7 @@ pub fn func_08065870() callconv(.c) void {
         8 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 9;
@@ -2677,7 +1881,7 @@ pub fn func_08065870() callconv(.c) void {
         18 => {
             abi.fetches(4);
             rt.r[14] = 0x080658C5;
-            rt.g_ret = 0; low_peel_17.func_0806606C();
+            rt.g_ret = 0; ai_actions.moveInfantryTowardAvailableLander();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080658C5)) return;
             continue :blk 20;
@@ -2714,7 +1918,7 @@ pub fn func_08065870() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x080658F5;
-            rt.g_ret = 0; low_peel_18.func_08060078();
+            rt.g_ret = 0; ai_actions.moveToLowestThreatReachableTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080658F5)) return;
             continue :blk 23;
@@ -2860,7 +2064,7 @@ pub fn func_08065A90() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 11;
@@ -2954,7 +2158,7 @@ pub fn func_08065A90() callconv(.c) void {
         18 => {
             abi.fetches(4);
             rt.r[14] = 0x08065B11;
-            rt.g_ret = 0; low_peel_17.func_0806606C();
+            rt.g_ret = 0; ai_actions.moveInfantryTowardAvailableLander();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08065B11)) return;
             continue :blk 19;
@@ -2963,7 +2167,7 @@ pub fn func_08065A90() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
             rt.r[14] = 0x08065B17;
-            rt.g_ret = 0; low_peel_18.func_08060078();
+            rt.g_ret = 0; ai_actions.moveToLowestThreatReachableTile();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x08065B17)) return;
             continue :blk 21;
@@ -3076,13 +2280,13 @@ pub fn func_08065B30() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_17.func_0806606C, 0x08065B83)) return;
+            if (!abi.call(ai_actions.moveInfantryTowardAvailableLander, 0x08065B83)) return;
             continue :blk 10;
         },
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_18.func_08060078, 0x08065BB7)) return;
+            if (!abi.call(ai_actions.moveToLowestThreatReachableTile, 0x08065BB7)) return;
             continue :blk 9;
         },
         9 => {
@@ -3206,7 +2410,7 @@ pub fn func_08066040() callconv(.c) void {
         7 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 3; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 8;
@@ -3288,226 +2492,6 @@ pub fn func_08066040() callconv(.c) void {
             continue :blk 14;
         },
         14 => {
-            abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        else => unreachable,
-    }
-}
-
-pub fn func_080665B8() callconv(.c) void {
-    if (!abi.enter(0x080665B8)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(14);
-            pushRegs(&.{ 4, 5, 6, 14 });
-            rt.r[13] -%= 0x8;
-            rt.r[1] = abi.read32(0x0806664C);
-            rt.r[0] = abi.read32(rt.r[13] +% 0x4);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[1]);
-            rt.r[4] = abi.read32(0x08066650);
-            abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[4]);
-            abi.write32(rt.r[13] +% 0x4, rt.r[0]);
-            rt.r[5] = abi.read32(0x08066654);
-            rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(pathfinding.computeUnitReachableTiles, 0x080665D1)) return;
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(10);
-            rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x9);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 26);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 29);
-            rt.r[6] = rt.r[13] +% 0x4;
-            rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(ai.findReachableTransportToLoadActiveUnit, 0x080665E1)) return;
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(6);
-            rt.r[0] = rt.r[13] +% 0x4;
-            rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], rt.r[4], true);
-            if (rt.CPU_Z) {
-                continue :blk 3;
-            }
-            continue :blk 4;
-        },
-        3 => {
-            abi.fetches(6);
-            rt.r[13] +%= 0x8;
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{ 0 });
-            rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-        },
-        4 => {
-            abi.fetches(47);
-            rt.r[1] = abi.read32(rt.r[5] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0x39);
-            rt.cpuSub(&rt.r[0], 0, rt.r[0], true);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x9);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            abi.write8(rt.r[1] +% 0x9, @truncate(rt.r[0]));
-            rt.r[3] = abi.read32(0x08066658);
-            rt.r[0] = abi.read32(0x0806665C);
-            rt.r[2] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read16(rt.r[6] +% 0x2);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 1);
-            rt.r[4] = abi.read32(0x08066660);
-            rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[4], true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-            rt.r[0] = rt.r[13] +% 0x4;
-            rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            rt.r[1] = abi.read16(rt.r[1] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            rt.cpuAdd(&rt.r[2], rt.r[2], 0x12, true);
-            rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[0], true);
-            rt.r[1] = abi.read8(rt.r[2] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[1] << 1);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 2);
-            rt.r[2] = abi.read32(rt.r[3] +% 0x0);
-            rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[0], true);
-            rt.r[3] = abi.read8(rt.r[2] +% 0x9);
-            abi.setRegNz(&rt.r[1], rt.r[3] >> 6);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
-            abi.setRegNz(&rt.r[1], rt.r[1] << 6);
-            abi.setRegNz(&rt.r[0], 0x3F);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[3]);
-            abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
-            abi.write8(rt.r[2] +% 0x9, @truncate(rt.r[0]));
-            rt.r[0] = rt.r[13] +% 0x4;
-            abi.setRegNz(&rt.r[2], 0x0);
-            rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
-            abi.setRegNz(&rt.r[4], 0x2);
-            rt.r[1] = rt.sext16(abi.read16(rt.r[6] +% rt.r[4]));
-            abi.setRegNz(&rt.r[2], 0x0);
-            abi.write32(rt.r[13] +% 0x0, rt.r[2]);
-            abi.setRegNz(&rt.r[2], 0x6);
-            abi.setRegNz(&rt.r[3], 0x0);
-            rt.r[14] = 0x08066643;
-            rt.g_ret = 0; ai.commitAiUnitAction();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
-            if (!rt.recompCalled(0x08066643)) return;
-            continue :blk 3;
-        },
-        5 => {
-            abi.fetches(4);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 7;
-            }
-            continue :blk 6;
-        },
-        6 => {
-            abi.fetches(7);
-            rt.r[0] = abi.read32(0x08064444);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x40, true);
-            if (rt.CPU_Z) {
-                continue :blk 9;
-            }
-            continue :blk 8;
-        },
-        7 => {
-            abi.fetches(6);
-            rt.r[0] = abi.read32(0x0806443C);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x13);
-            rt.cpuSub(null, rt.r[0], 0x0, true);
-            if (!rt.CPU_Z) {
-                continue :blk 11;
-            }
-            continue :blk 10;
-        },
-        8 => {
-            abi.fetches(4);
-            rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
-            if (!rt.recompCalled(0x080643E1)) return;
-            continue :blk 9;
-        },
-        9 => {
-            abi.fetches(12);
-            rt.r[1] = abi.read32(0x08064448);
-            abi.setRegNz(&rt.r[0], 0x3);
-            rt.cpuSub(&rt.r[0], 0, rt.r[0], true);
-            rt.r[2] = abi.read8(rt.r[1] +% 0x0);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            rt.r[0] = abi.read32(0x0806444C);
-            rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; tail_low.func_0807B44C();
-            if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
-            if (!rt.recompCalled(0x080643F5)) return;
-            continue :blk 7;
-        },
-        10 => {
-            abi.fetches(7);
-            rt.r[4] = abi.read32(0x08064444);
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            rt.cpuSub(null, rt.r[0], 0x40, true);
-            if (rt.CPU_Z) {
-                continue :blk 13;
-            }
-            continue :blk 12;
-        },
-        11 => {
-            abi.fetches(8);
-            rt.r[1] = abi.read32(0x08064474);
-            rt.r[0] = abi.read32(rt.r[1] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            rt.r[1] = abi.read32(0x08064478);
-            abi.setRegNz(&rt.r[0], 0x3);
-            continue :blk 14;
-        },
-        12 => {
-            abi.fetches(19);
-            rt.r[0] = abi.read32(0x08064450);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[0] = abi.read32(0x08064454);
-            rt.r[3] = abi.read32(rt.r[0] +% 0x0);
-            rt.r[5] = abi.read8(rt.r[3] +% 0x3);
-            abi.setRegNz(&rt.r[2], rt.r[5] << 1);
-            rt.r[6] = abi.read32(0x08064458);
-            rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[6], true);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            rt.r[3] = abi.read8(rt.r[3] +% 0x2);
-            rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[3], rt.r[0], true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0x12, true);
-            rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-            rt.r[0] = abi.read32(0x0806445C);
-            rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 13;
-        },
-        13 => {
-            abi.fetches(12);
-            rt.r[0] = abi.read32(0x08064454);
-            rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-            abi.setRegNz(&rt.r[0], 0xFB);
-            rt.r[7] = abi.read8(rt.r[1] +% 0x1);
-            abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[7]);
-            abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.write32(rt.r[4] +% 0x0, rt.r[0]);
-            continue :blk 15;
-        },
-        14 => {
-            abi.fetches(3);
-            abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            continue :blk 15;
-        },
-        15 => {
             abi.fetches(5);
             popRegsSeq(&.{ 4, 5, 6, 7 });
             popRegsSeq(&.{ 0 });
@@ -3671,7 +2655,7 @@ pub fn func_080667A4() callconv(.c) void {
         19 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 20;
@@ -3860,7 +2844,7 @@ pub fn func_08066BB4() callconv(.c) void {
         8 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 4; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 9;
@@ -4058,7 +3042,7 @@ pub fn func_08066D00() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 5; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -4250,7 +3234,7 @@ pub fn func_08066EC8() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -4462,7 +3446,7 @@ pub fn func_0806818C() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -4860,7 +3844,7 @@ pub fn func_0806A7EC() callconv(.c) void {
         13 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 14;
@@ -5197,7 +4181,7 @@ pub fn func_0806AC44() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -5444,7 +4428,7 @@ pub fn func_0806B0AC() callconv(.c) void {
         14 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 15;
@@ -6204,7 +5188,7 @@ pub fn func_0806BE2C() callconv(.c) void {
         14 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 15;
@@ -6406,7 +5390,7 @@ pub fn func_0806C21C() callconv(.c) void {
         12 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 13;
@@ -6637,7 +5621,7 @@ pub fn func_0806C430() callconv(.c) void {
         16 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 17;
@@ -6897,7 +5881,7 @@ pub fn func_0806C6D8() callconv(.c) void {
         15 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; func_08065590();
+            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 16;
@@ -13271,7 +12255,7 @@ pub fn func_08071FEC() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_5.func_08068164, 0x08072075)) return;
+            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08072075)) return;
             continue :blk 7;
         },
         7 => {
@@ -13935,7 +12919,7 @@ pub fn func_08073544() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_5.func_08068164, 0x080735ED)) return;
+            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x080735ED)) return;
             continue :blk 19;
         },
         19 => {
