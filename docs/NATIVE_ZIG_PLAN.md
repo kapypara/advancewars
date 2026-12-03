@@ -9,8 +9,8 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
-- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.10a`):** In progress (`1,851 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`1,111` legacy entries** in `src/game/legacy/` (`9I.10b`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
+- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.10b`):** In progress (`2,005 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
+- **Remaining in Phase 9:** **`957` legacy entries** in `src/game/legacy/` (`9I.11`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
 
 ---
 
@@ -33,7 +33,7 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 - **Engine Core & Rendering (`674` entries):**
   - [x] **9I.9 — Display, DMA, BG/OAM, Proc & SpriteAnim (`0x0800E000..0x08015FFF`, `267` entries):** Lift into `src/game/hw.zig`, `src/game/dma.zig`, `src/game/proc.zig`, and `src/game/sprite_anim.zig`.
   - [x] **9I.10a — Cutscene Script Engine & CO/Core Init (`0x08016000..0x0801BFFF`, `156` entries):** Lift into `src/game/proc.zig`, `src/game/state.zig`, and `src/game/co.zig`.
-  - [ ] **9I.10b — System Menus & Core UI Setup (`0x08000200..0x08007FFF`, `154` entries):** Lift into `src/game/menu.zig`, `src/game/hw.zig`, and `src/game/map/`.
+  - [x] **9I.10b — System Menus & Core UI Setup (`0x08000200..0x08007FFF`, `154` entries):** Lift into `src/game/menu.zig`, `src/game/hw.zig`, and `src/game/map/`.
   - [ ] **9I.11 — Map Auto-Tiling, Terrain & Minimap Rendering (`0x08008000..0x0800DFFF`, `97` entries):** Lift into `src/game/map/render.zig`.
 
 - **UI, Battle Scenes, Link & Text (`860` entries):**

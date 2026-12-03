@@ -144,14 +144,6 @@ pub fn func_0806F2F4() callconv(.c) void {
     low_peel_17.func_0806F2F8();
 }
 
-pub fn func_080055A8() callconv(.c) void {
-    if (!abi.enter(0x080055A8)) return;
-    abi.fetches(4);
-    rt.updateNz(rt.r[1] << 14);
-    abi.setRegNz(&rt.r[0], 0);
-    low_peel_10.func_080055AC();
-}
-
 pub fn func_08077B00() callconv(.c) void { writeUnpackFieldByte(0x08077B00, 0x08077B07, 0x1D); }
 pub fn func_08077BB4() callconv(.c) void { writeUnpackFieldByte(0x08077BB4, 0x08077BBB, 0x1B); }
 
@@ -302,69 +294,6 @@ pub fn func_08059DD4() callconv(.c) void {
             abi.fetches(if (s[1] == 0x08059E0F) @as(u32, 3) else 4);
         }
     }
-}
-
-pub fn func_0800020C() callconv(.c) void {
-    if (!abi.enter(0x0800020C)) return;
-    abi.fetches(8);
-    abi.pushLr();
-    const mode = abi.read16(abi.read32(abi.read32(0x08000224)) +% 4);
-    rt.r[0] = mode;
-    rt.cpuSub(null, mode, 9, true);
-    if (!(rt.CPU_C and !rt.CPU_Z)) {
-        abi.fetches(7);
-        abi.setRegNz(&rt.r[0], mode << 2);
-        rt.r[1] = abi.read32(0x08000228);
-        rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-        const target = abi.read32(rt.r[0]);
-        rt.r[0] = target;
-        switch (target & ~@as(u32, 1)) {
-            0x08000254 => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_6.func_0800028C, 0x08000259)) return;
-                abi.fetches(3);
-            },
-            0x0800025A => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_19.func_080004BC, 0x0800025F)) return;
-                abi.fetches(3);
-            },
-            0x08000260 => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_19.func_08005D44, 0x08000265)) return;
-                abi.fetches(3);
-            },
-            0x08000266 => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_10.func_080049EC, 0x0800026B)) return;
-                abi.fetches(3);
-            },
-            0x0800026C => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_14.func_08000340, 0x08000271)) return;
-                abi.fetches(3);
-            },
-            0x08000272 => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_1.func_080002E0, 0x08000277)) return;
-                abi.fetches(3);
-            },
-            0x08000278 => {
-                abi.fetches(4);
-                if (!abi.call(low_peel_6.func_080002F4, 0x0800027D)) return;
-            },
-            0x0800027C => {},
-            else => {
-                dispatch.awre_cpu_bx(target | 1);
-                return;
-            },
-        }
-    }
-    abi.fetches(4);
-    const lr = abi.popReg();
-    rt.r[0] = lr;
-    rt.r[15] = lr;
-    rt.recompReturn(lr);
 }
 
 test "tail_low trampoline exports are callable" {

@@ -280,25 +280,6 @@ pub fn func_08044374() callconv(.c) void {
 
 // --- Cluster 14: enter_08014AF0 ---
 // --- Cluster 16: enter_080034F0 (blocks 2..5) ---
-pub fn func_08003502() callconv(.c) void {
-    if (!abi.enter(0x08003502)) return;
-    abi.fetches(4);
-    if (!dma.enqueueOrCopyAbiCall(0x08003507)) return;
-    abi.fetches(7);
-    rt.r[0] = abi.read32(0x08003530);
-    rt.r[1] = abi.read32(0x08003534);
-    abi.setRegNz(&rt.r[2], 0x80);
-    if (!dma.enqueueOrCopyAbiCall(0x08003511)) return;
-    abi.fetches(8);
-    rt.r[0] = abi.read32(0x08003538);
-    abi.setRegNz(&rt.r[1], 0xE8);
-    abi.setRegNz(&rt.r[1], rt.r[1] << 2);
-    abi.setRegNz(&rt.r[2], 0x20);
-    if (!dma.copyPaletteCall(0x0800351D)) return;
-    abi.fetches(4);
-    popReturnTo(0);
-}
-
 // --- Cluster 17: enter_0800FB9C ---
 pub fn run0800FB9C(start_block: u32) void {
     if (start_block == 0) {
@@ -327,34 +308,6 @@ pub fn run0800FB9C(start_block: u32) void {
 }
 
 // --- Cluster 19: enter_0800353C (blocks 1..4) ---
-pub fn func_08003542() callconv(.c) void {
-    if (!abi.enter(0x08003542)) return;
-    abi.fetches(9);
-    rt.r[2] = abi.read32(0x08003574);
-    abi.setRegNz(&rt.r[4], 0xD0);
-    abi.setRegNz(&rt.r[4], rt.r[4] << 8);
-    abi.setRegNz(&rt.r[0], 0x18);
-    abi.copyRegFlags(&rt.r[3], rt.r[4]);
-    if (!hw.drawDispatchCall(0x08003551)) return;
-    abi.fetches(9);
-    abi.setRegNz(&rt.r[1], 0x86);
-    abi.setRegNz(&rt.r[1], rt.r[1] << 3);
-    rt.r[2] = abi.read32(0x08003578);
-    abi.setRegNz(&rt.r[0], 0x18);
-    abi.copyRegFlags(&rt.r[3], rt.r[4]);
-    if (!hw.drawDispatchCall(0x0800355F)) return;
-    abi.fetches(9);
-    abi.setRegNz(&rt.r[1], 0x88);
-    abi.setRegNz(&rt.r[1], rt.r[1] << 3);
-    rt.r[2] = abi.read32(0x0800357C);
-    abi.setRegNz(&rt.r[0], 0x18);
-    abi.copyRegFlags(&rt.r[3], rt.r[4]);
-    if (!hw.drawDispatchCall(0x0800356D)) return;
-    abi.fetches(5);
-    rt.r[4] = abi.popReg();
-    popReturnTo(0);
-}
-
 // --- Cluster 20: enter_08020CDC (blocks 2..3) ---
 // --- Cluster 21: enter_08041F50 ---
 fn run08041F50(start_block: u32) void {
