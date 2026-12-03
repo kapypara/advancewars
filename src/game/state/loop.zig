@@ -317,7 +317,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     rt.r[0] = 3;
     _ = abi.call(sound.func_0803D760, 0x0803864B);
     _ = abi.call(turn.legacy_wrap.func_08030708, 0x0803864F);
-    _ = abi.call(clusters_low_2.func_08042E24, 0x08038653);
+    _ = abi.call(ui.legacy_wrap_1.func_08042E24, 0x08038653);
 }
 /// Full engine/graphics/sound reset and enter title (`0x080385CC`).
 pub fn resetEngineAndEnterTitle() callconv(.c) void {

@@ -996,7 +996,7 @@ pub fn func_0804C984() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x53);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(low_peel_4.func_08042284, 0x0804CB1F)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08042284, 0x0804CB1F)) return;
             continue :blk 29;
         },
         29 => {

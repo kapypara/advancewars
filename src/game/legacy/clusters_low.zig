@@ -100,8 +100,6 @@ fn popReturnFetches4(addr: u32) void {
 // --- Cluster 1 & 6 & 18 & 23 (tail) & 24 (tail): simple pop-return stubs ---
 pub fn func_0805220E() callconv(.c) void { popReturnFetches4(0x0805220E); }
 pub fn func_08050204() callconv(.c) void { popReturnFetches4(0x08050204); }
-pub fn func_08040304() callconv(.c) void { popReturnFetches4(0x08040304); }
-
 // --- Cluster 2: enter_0800F8FC ---
 pub fn run0800F8FC(start_block: u32) void {
     if (start_block == 0) {
@@ -200,7 +198,7 @@ pub fn func_080700FA() callconv(.c) void {
 }
 
 // --- Cluster 8: enter_08041F0C ---
-fn run08041F0C(start_block: u32) void {
+pub fn run08041F0C(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(4);
         pushRegs(&.{ 6, 14 });
@@ -212,16 +210,6 @@ fn run08041F0C(start_block: u32) void {
     if (!proc.killProcByCallbackCall(0x08041F19)) return;
     abi.fetches(4);
     popReturnTo(0);
-}
-
-pub fn func_08041F0C() callconv(.c) void {
-    if (!abi.enter(0x08041F0C)) return;
-    run08041F0C(0);
-}
-
-pub fn func_08041F10() callconv(.c) void {
-    if (!abi.enter(0x08041F10)) return;
-    run08041F0C(1);
 }
 
 // --- Cluster 9: enter_08060602 ---
@@ -257,27 +245,6 @@ fn run08060602(start_block: u32) void {
 // --- Cluster 10: enter_0803EFE8 (block 2) ---
 // --- Cluster 11: enter_0802F9E0 (blocks 3..4) ---
 // --- Cluster 12: enter_08044354 (block 2) ---
-pub fn func_08044374() callconv(.c) void {
-    if (!abi.enter(0x08044374)) return;
-    abi.fetches(19);
-    abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
-    abi.setRegNz(&rt.r[1], 0x10);
-    abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
-    abi.write8(rt.r[2] +% 0x1, @truncate(rt.r[0]));
-    rt.r[0] = abi.read32(0x0804439C);
-    abi.setRegNz(&rt.r[2], 0xF);
-    abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[2]));
-    rt.r[1] = abi.read32(0x080443A0);
-    abi.setRegNz(&rt.r[0], 0x6);
-    abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-    rt.r[0] = abi.read32(0x080443A4);
-    rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-    rt.r[1] = abi.read32(0x080443A8);
-    rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-    abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[2]));
-    popReturnTo(0);
-}
-
 // --- Cluster 14: enter_08014AF0 ---
 // --- Cluster 16: enter_080034F0 (blocks 2..5) ---
 // --- Cluster 17: enter_0800FB9C ---
@@ -310,7 +277,7 @@ pub fn run0800FB9C(start_block: u32) void {
 // --- Cluster 19: enter_0800353C (blocks 1..4) ---
 // --- Cluster 20: enter_08020CDC (blocks 2..3) ---
 // --- Cluster 21: enter_08041F50 ---
-fn run08041F50(start_block: u32) void {
+pub fn run08041F50(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(4);
         pushRegs(&.{ 4, 6, 14 });
@@ -338,16 +305,6 @@ fn run08041F50(start_block: u32) void {
     abi.fetches(5);
     rt.r[4] = abi.popReg();
     popReturnTo(0);
-}
-
-pub fn func_08041F50() callconv(.c) void {
-    if (!abi.enter(0x08041F50)) return;
-    run08041F50(0);
-}
-
-pub fn func_08041F54() callconv(.c) void {
-    if (!abi.enter(0x08041F54)) return;
-    run08041F50(1);
 }
 
 // --- Cluster 22: enter_08074430 (blocks 1..2) ---
@@ -417,15 +374,6 @@ pub fn func_08050200() callconv(.c) void {
 }
 
 // --- Cluster 24: enter_080402D4 (blocks 2..4; block 4 via func_08040304 above) ---
-pub fn func_08040300() callconv(.c) void {
-    if (!abi.enter(0x08040300)) return;
-    abi.fetches(3);
-    abi.fetches(3);
-    popRegsSeq(&.{ 4, 5 });
-    abi.fetches(4);
-    popReturnTo(0);
-}
-
 // --- Cluster 25: enter_08070AF0 (block 2) ---
 pub fn func_08070B0C() callconv(.c) void {
     if (!abi.enter(0x08070B0C)) return;

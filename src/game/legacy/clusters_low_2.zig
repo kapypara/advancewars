@@ -1209,15 +1209,6 @@ fn enter_08036464(start_block: u32) void {
 }
 
 // === COMP [2] funcs=10 enters=6 lines=1235 ===
-pub fn func_08042E24() callconv(.c) void {
-    if (!abi.enter(0x08042E24)) return;
-    enter_08042E24(0);
-}
-
-
-
-
-
 fn enter_08030634(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
@@ -1463,7 +1454,7 @@ fn enter_08030634(start_block: u32) void {
     }
 }
 
-fn enter_08042E24(start_block: u32) void {
+pub fn enter_08042E24(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(12);

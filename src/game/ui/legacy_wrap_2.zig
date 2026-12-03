@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const save_flash = @import("../save_flash.zig");
 const proc = @import("../proc.zig");
+const legacy_wrap_1 = @import("legacy_wrap_1.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1055,7 +1056,7 @@ pub fn func_0802C8D8() callconv(.c) void {
 /// Clear War Room window region `(1, 11, 28, 8)` to `0x174` and commit `0x08041328` + `0x08011804` (`0x080416B8`).
 pub fn func_080416B8() callconv(.c) void {
     if (!abi.enter(0x080416B8)) return;
-    shared.fillBoxWith174ThenSync(low_peel_12.func_08041328, 0x080416E0, 8, 1, 0xB, 0x1C, true, 0x080416D3, 0x080416D7, 0x080416DB);
+    shared.fillBoxWith174ThenSync(legacy_wrap_1.func_08041328, 0x080416E0, 8, 1, 0xB, 0x1C, true, 0x080416D3, 0x080416D7, 0x080416DB);
 }
 
 
@@ -3021,7 +3022,7 @@ pub fn func_08046564() callconv(.c) void {
 
     const obj = rt.r[0];
     rt.r[1] = abi.read8(obj +% 0x1E);
-    if (!abi.call(low_peel_18.func_08045AC8, 0x08046571)) return;
+    if (!abi.call(legacy_wrap_1.func_08045AC8, 0x08046571)) return;
 
     abi.fetches(14);
     const bg_buf = abi.read32(0x080465C4);
@@ -3053,7 +3054,7 @@ pub fn func_08046564() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = obj;
-    if (!abi.call(low_peel_18.func_0804625C, 0x080465B9)) return;
+    if (!abi.call(legacy_wrap_1.func_0804625C, 0x080465B9)) return;
 
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x080465BD)) return;
@@ -4288,7 +4289,7 @@ pub fn func_08041A80() callconv(.c) void {
     const idx_ptr = abi.read32(0x08041B78);
     rt.r[0] = abi.read16(idx_ptr);
     rt.r[1] = 0x160;
-    if (!abi.call(low_peel_8.func_080465C8, 0x08041ABD)) return;
+    if (!abi.call(legacy_wrap_1.func_080465C8, 0x08041ABD)) return;
 
     abi.fetches(7);
     rt.r[0] = tile_base +% 0x1F;
@@ -4359,7 +4360,7 @@ pub fn func_08041A80() callconv(.c) void {
     if (!sprite_anim.spawnSpriteAnimCall(0x08041B59)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_15.func_08041428, 0x08041B5D)) return;
+    if (!abi.call(legacy_wrap_1.func_08041428, 0x08041B5D)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -4417,7 +4418,7 @@ pub fn func_08041BB0() callconv(.c) void {
     if (!dma.copyVramCheckedCall(0x08041C1B)) return;
 
     const tail_calls = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
-        .{ .func = low_peel_18.func_08040BDC, .ret = 0x08041C1F },
+        .{ .func = legacy_wrap_1.func_08040BDC, .ret = 0x08041C1F },
         .{ .func = facade.legacy_wrap_1.func_08040B00, .ret = 0x08041C23 },
         .{ .func = proc.func_08011804, .ret = 0x08041C27 },
         .{ .func = proc.func_08011824, .ret = 0x08041C2B },
@@ -5301,7 +5302,7 @@ pub fn func_0806A484() callconv(.c) void {
     rt.r[0] = abi.read16(st +% 0x26);
     rt.r[1] = abi.read16(st +% 0x20);
     abi.setRegNz(&rt.r[2], 3);
-    if (!abi.call(low_peel_18.func_08043008, 0x0806A4D9)) return;
+    if (!abi.call(legacy_wrap_1.func_08043008, 0x0806A4D9)) return;
 
     abi.fetches(9);
     const pal_base = abi.read32(0x0806A5C0);

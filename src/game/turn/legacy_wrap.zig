@@ -1313,7 +1313,7 @@ pub fn func_0802FCBC() callconv(.c) void {
     abi.fetches(7);
     if (!abi.call(proc.func_08010974, 0x0802FCFF)) return;
     abi.fetches(4);
-    if (!abi.call(clusters_low_2.func_08042E24, 0x0802FD03)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_08042E24, 0x0802FD03)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD24);
     if (!abi.call(proc.func_08010D00, 0x0802FD09)) return;

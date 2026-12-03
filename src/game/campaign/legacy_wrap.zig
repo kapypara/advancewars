@@ -888,7 +888,7 @@ pub fn func_0803DB9C() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(func_0803E3BC, 0x0803DBA7)) return;
     abi.fetches(4);
-    if (!abi.call(clusters_low_2.func_08042E24, 0x0803DBAB)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_08042E24, 0x0803DBAB)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x0803DBB8);
     rt.r[1] = abi.read32(0x0803DBBC);
@@ -9682,7 +9682,7 @@ pub fn func_0803C95C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[7], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(low_peel_8.func_08045A28, 0x0803CBA5)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08045A28, 0x0803CBA5)) return;
             continue :blk 22;
         },
         else => unreachable,

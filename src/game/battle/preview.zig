@@ -5920,7 +5920,7 @@ pub fn stepBattleIdleStateNative() void {
                 const row_off2 = mem.readU16(ws2 +% types.MapWorkspace.row_table_off +% (@as(u32, cy2) << 1));
                 const cell2 = @as(u32, row_off2) +% cx2;
                 rt.r[0] = mem.readU8(types.MapWorkspace.tileAddrU8(ws2, types.MapWorkspace.fog_overlay_layer_off, cell2));
-                _ = shared.callAbiPreservingLr(low_peel_8.func_08045A28, 0x0802F0E5);
+                _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08045A28, 0x0802F0E5);
                 return;
             }
         }
@@ -6292,7 +6292,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(low_peel_8.func_08045A28, 0x0802F0E5)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08045A28, 0x0802F0E5)) return;
             continue :blk 44;
         },
         40 => {

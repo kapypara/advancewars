@@ -1164,7 +1164,7 @@ pub fn func_0802DEE4() callconv(.c) void {
 /// Set `[0x0802DF28] = u8(r1)`, reset UI, and enter `0x08041F20` (`0x0802DF08`).
 pub fn func_0802DF08() callconv(.c) void {
     if (!abi.enter(0x0802DF08)) return;
-    shared.enterBattleSubmenu(0x0802DF28, 0, low_peel_4.func_08041F20, 0x0802DF17, 0x0802DF1B, 0x0802DF1F, 0x0802DF23);
+    shared.enterBattleSubmenu(0x0802DF28, 0, ui.legacy_wrap_1.func_08041F20, 0x0802DF17, 0x0802DF1B, 0x0802DF1F, 0x0802DF23);
 }
 
 
@@ -1587,7 +1587,7 @@ pub fn func_0806A5DC() callconv(.c) void {
     rt.r[13] -%= 4;
     abi.write32(rt.r[13], rt.r[4]);
 
-    if (!abi.call(low_peel_2.func_08044644, 0x0806A5E3)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_08044644, 0x0806A5E3)) return;
 
     abi.fetches(8);
     abi.write16(abi.read32(0x0806A610) +% 2, @truncate(rt.r[0]));
