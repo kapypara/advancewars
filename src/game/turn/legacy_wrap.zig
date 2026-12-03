@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const link = @import("../link.zig");
 const turn = @import("../turn.zig");
 const save_flash = @import("../save_flash.zig");
 const abi = @import("../abi.zig");
@@ -1319,7 +1320,7 @@ pub fn func_0802FCBC() callconv(.c) void {
     if (!abi.call(proc.func_08010D00, 0x0802FD09)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD28);
-    if (!abi.call(low_peel_5.func_0806CBE8, 0x0802FD0F)) return;
+    if (!abi.call(link.func_0806CBE8, 0x0802FD0F)) return;
     const post_calls = .{
         .{ hw.func_0800FD54, @as(u32, 0x0802FD13) },
         .{ hw.func_0800FBC4, @as(u32, 0x0802FD17) },

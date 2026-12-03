@@ -3,6 +3,7 @@
 const std = @import("std");
 const state = @import("../state.zig");
 const rt = @import("runtime");
+const link = @import("../link.zig");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -1711,7 +1712,7 @@ pub fn loadBattleMenuActionIcons() callconv(.c) void {
 /// Return battle popup window row (`0x10` if active menu proc's `+0x48` halfword > `0xF`, else `1`) (`0x0802E4E8`).
 pub fn getBattlePopupWindowRowNative() u16 {
     rt.r[0] = types.addr.battle_popup_window_proc_def;
-    _ = shared.callAbiPreservingLr(low_peel_5.func_0806CB80, 0x0802E4F1);
+    _ = shared.callAbiPreservingLr(link.func_0806CB80, 0x0802E4F1);
     const row_val = mem.readU16(rt.r[0] +% 0x48);
     return if (row_val > 0xF) 0x10 else 1;
 }
@@ -1730,7 +1731,7 @@ pub fn getBattlePopupWindowRow() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[0] = abi.read32(0x0802E4FC);
-            if (!abi.call(low_peel_5.func_0806CB80, 0x0802E4F1)) return;
+            if (!abi.call(link.func_0806CB80, 0x0802E4F1)) return;
             continue :blk 1;
         },
         1 => {

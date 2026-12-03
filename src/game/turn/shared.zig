@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const link = @import("../link.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");

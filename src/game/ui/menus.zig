@@ -3,6 +3,7 @@
 const std = @import("std");
 const state = @import("../state.zig");
 const rt = @import("runtime");
+const link = @import("../link.zig");
 const save_flash = @import("../save_flash.zig");
 const proc = @import("../proc.zig");
 const abi = @import("../abi.zig");

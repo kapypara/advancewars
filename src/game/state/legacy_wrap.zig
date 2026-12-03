@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const link_mod = @import("../link.zig");
 const math = @import("../math.zig");
 const low_peel_5 = @import("../legacy/low_peel_5.zig");
 const menu = @import("../menu.zig");
@@ -2646,7 +2647,7 @@ pub fn func_080192F0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[8] = rt.r[1];
             rt.r[0] = abi.read32(0x08019310);
-            if (!abi.call(low_peel_5.func_0806CB80, 0x08019309)) return;
+            if (!abi.call(link_mod.func_0806CB80, 0x08019309)) return;
             continue :blk 1;
         },
         1 => {
@@ -8178,7 +8179,7 @@ pub fn func_08019A1C() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[0] = abi.read32(0x08019A64);
-            if (!abi.call(low_peel_5.func_0806CB80, 0x08019A25)) return;
+            if (!abi.call(link_mod.func_0806CB80, 0x08019A25)) return;
             continue :blk 1;
         },
         1 => {

@@ -14,6 +14,7 @@ pub const dma = @import("dma.zig");
 pub const sound = @import("sound.zig");
 pub const save_flash = @import("save_flash.zig");
 pub const hw = @import("hw.zig");
+pub const link = @import("link.zig");
 pub const proc = @import("proc.zig");
 pub const sprite_anim = @import("sprite_anim.zig");
 pub const campaign = @import("campaign.zig");

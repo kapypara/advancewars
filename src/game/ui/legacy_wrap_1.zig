@@ -3,6 +3,7 @@
 const std = @import("std");
 const state = @import("../state.zig");
 const rt = @import("runtime");
+const link = @import("../link.zig");
 const proc = @import("../proc.zig");
 const legacy_wrap_2 = @import("legacy_wrap_2.zig");
 const hud = @import("hud.zig");
@@ -11879,7 +11880,7 @@ pub fn func_080443D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_13.func_0806AC44, 0x08044607)) return;
+            if (!abi.call(link.func_0806AC44, 0x08044607)) return;
             continue :blk 49;
         },
         49 => {

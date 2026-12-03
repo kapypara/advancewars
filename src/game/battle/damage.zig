@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const link = @import("../link.zig");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -5268,7 +5269,7 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
 
     rt.r[0] = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% types.UnitEntity.co_id_off);
     rt.r[1] = 0x2A;
-    _ = shared.callAbiPreservingLr(low_peel_9.func_0806C9C0, 0x08026DE5);
+    _ = shared.callAbiPreservingLr(link.func_0806C9C0, 0x08026DE5);
 
     rt.r[0] = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% types.UnitEntity.co_id_off);
     _ = shared.callAbiPreservingLr(co.func_0801BE30, 0x08026DEF);
@@ -5488,7 +5489,7 @@ pub fn showArmyHudOverlayCard() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
             abi.setRegNz(&rt.r[1], 0x2A);
-            if (!abi.call(low_peel_9.func_0806C9C0, 0x08026DE5)) return;
+            if (!abi.call(link.func_0806C9C0, 0x08026DE5)) return;
             continue :blk 14;
         },
         14 => {

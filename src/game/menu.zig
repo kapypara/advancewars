@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const link = @import("link.zig");
 const ai = @import("ai.zig");
 const save_flash = @import("save_flash.zig");
 const math = @import("math.zig");
@@ -2020,7 +2021,7 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
     }
     const ui_state = abi.read32(pools.state);
     rt.r[0] = ui_state;
-    if (!abi.call(low_peel_2.func_0806CCA4, pools.ret_st0)) return;
+    if (!abi.call(link.func_0806CCA4, pools.ret_st0)) return;
 
     abi.fetches(9);
     const dec_size = rt.r[0];
@@ -2294,7 +2295,7 @@ fn initModeMenuSubscreen(comptime cfg: ModeMenuCfg) void {
     rt.r[1] = abi.read32(cfg.pool_bg_scr);
     abi.setRegNz(&rt.r[2], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(low_peel_9.func_0806CCAC, cfg.ret_ccac)) return;
+    if (!abi.call(link.func_0806CCAC, cfg.ret_ccac)) return;
 
     inline for ([_]u32{ cfg.pool_sfx0, cfg.pool_sfx1, cfg.pool_sfx2 }, 0..) |sfx_pool, i| {
         abi.fetches(6);
@@ -2462,7 +2463,7 @@ pub fn func_08071B54() callconv(.c) void {
 
     abi.fetches(7);
     rt.r[0] = 0x3C0;
-    if (!abi.call(low_peel_2.func_0806CD50, 0x08071B8B)) return;
+    if (!abi.call(link.func_0806CD50, 0x08071B8B)) return;
     abi.fetches(4);
     if (!abi.call(proc.func_080104D4, 0x08071B8F)) return;
     abi.fetches(4);
@@ -2552,7 +2553,7 @@ pub fn func_08071B54() callconv(.c) void {
         rt.r[1] = lut;
         abi.setRegNz(&rt.r[2], 0);
         abi.setRegNz(&rt.r[3], b.r3);
-        if (!abi.call(low_peel_9.func_0806CCAC, b.ret)) return;
+        if (!abi.call(link.func_0806CCAC, b.ret)) return;
     }
 
     abi.fetches(4);
@@ -2561,10 +2562,10 @@ pub fn func_08071B54() callconv(.c) void {
     if (!abi.call(proc.func_08011834, 0x08071C95)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0xA0);
-    if (!abi.call(low_peel_2.func_0806CE28, 0x08071C9B)) return;
+    if (!abi.call(link.func_0806CE28, 0x08071C9B)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08071CDC);
-    if (!abi.call(low_peel_5.func_0806CD78, 0x08071CA1)) return;
+    if (!abi.call(link.func_0806CD78, 0x08071CA1)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(low_peel_13.func_08071878, 0x08071CA7)) return;
@@ -2657,7 +2658,7 @@ pub fn func_0807217C() callconv(.c) void {
 
     abi.fetches(7);
     rt.r[0] = 0x3C0;
-    if (!abi.call(low_peel_2.func_0806CD50, 0x08072229)) return;
+    if (!abi.call(link.func_0806CD50, 0x08072229)) return;
     abi.fetches(4);
     if (!abi.call(proc.func_080104D4, 0x0807222D)) return;
     abi.fetches(4);
@@ -2745,7 +2746,7 @@ pub fn func_0807217C() callconv(.c) void {
         rt.r[1] = lut;
         abi.setRegNz(&rt.r[2], 0);
         abi.setRegNz(&rt.r[3], b.r3);
-        if (!abi.call(low_peel_9.func_0806CCAC, b.ret)) return;
+        if (!abi.call(link.func_0806CCAC, b.ret)) return;
     }
 
     abi.fetches(4);
@@ -2754,10 +2755,10 @@ pub fn func_0807217C() callconv(.c) void {
     if (!abi.call(proc.func_08011834, 0x0807233D)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0xA0);
-    if (!abi.call(low_peel_2.func_0806CE28, 0x08072343)) return;
+    if (!abi.call(link.func_0806CE28, 0x08072343)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x080723DC);
-    if (!abi.call(low_peel_5.func_0806CD78, 0x08072349)) return;
+    if (!abi.call(link.func_0806CD78, 0x08072349)) return;
 
     abi.fetches(41);
     abi.write8(disp_ptr +% 1, abi.read8(disp_ptr +% 1) | 0x20);
@@ -2795,20 +2796,20 @@ pub fn func_08073364() callconv(.c) void {
     const b1_ptr = abi.read32(0x080734F4);
     abi.write8(b1_ptr +% 1, abi.read8(b1_ptr +% 1) | 0x1F);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(low_peel_5.func_0806CDD0, 0x0807339F)) return;
+    if (!abi.call(link.func_0806CDD0, 0x0807339F)) return;
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(low_peel_5.func_0806CD78, 0x080733A5)) return;
+    if (!abi.call(link.func_0806CD78, 0x080733A5)) return;
     abi.fetches(4);
     if (!abi.call(proc.func_080104D4, 0x080733A9)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0x40);
-    if (!abi.call(low_peel_2.func_0806CD50, 0x080733AF)) return;
+    if (!abi.call(link.func_0806CD50, 0x080733AF)) return;
     abi.fetches(6);
     rt.r[0] = 0x88 << 3;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(low_peel_2.func_0806CD50, 0x080733B7)) return;
+    if (!abi.call(link.func_0806CD50, 0x080733B7)) return;
 
     inline for ([_]struct { pool: u32, ret: u32 }{
         .{ .pool = 0x080734F8, .ret = 0x080733CB },
