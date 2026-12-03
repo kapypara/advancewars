@@ -457,6 +457,10 @@ pub fn display_dump_path(frame: c_long) ?[*:0]const u8 {
     return s_runner.dumpPath(@intCast(frame));
 }
 
+pub fn display_load_state_path() ?[*:0]const u8 {
+    return s_runner.load_state_path;
+}
+
 pub fn display_init() c_int {
     const win_w: u32 = @as(u32, @intCast(gba.width)) * default_scale;
     const win_h: u32 = @as(u32, @intCast(gba.height)) * default_scale;

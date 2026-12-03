@@ -100,19 +100,27 @@ pub fn runFunction(ctx: anytype, target: u32) void {
     ctx.setBusMode(.ram_code);
     defer ctx.setBusMode(saved_mode);
 
-    runFunctionInner(ctx, target, false);
+    runFunctionInner(ctx, target, false, false);
 }
 
 /// Interpret a standalone ROM subroutine through nested ROM `BX` / `POP {pc}` calls until return.
 pub fn runRomFunction(ctx: anytype, target: u32) void {
+    runRomFunctionImpl(ctx, target, false);
+}
+
+pub fn runRomFunctionUnlimited(ctx: anytype, target: u32) void {
+    runRomFunctionImpl(ctx, target, true);
+}
+
+fn runRomFunctionImpl(ctx: anytype, target: u32, comptime unlimited: bool) void {
     const saved_mode = ctx.getBusMode();
     ctx.setBusMode(.ram_code);
     defer ctx.setBusMode(saved_mode);
 
-    runFunctionInner(ctx, target, true);
+    runFunctionInner(ctx, target, true, unlimited);
 }
 
-fn runFunctionInner(ctx: anytype, target: u32, comptime in_rom: bool) void {
+fn runFunctionInner(ctx: anytype, target: u32, comptime in_rom: bool, comptime unlimited: bool) void {
     const r = ctx.regs();
 
     // Side-effect-free check for blank/invalid memory mistakenly jumped to as code.
@@ -137,7 +145,7 @@ fn runFunctionInner(ctx: anytype, target: u32, comptime in_rom: bool) void {
     var steps: usize = 0;
     var next_pc = pc;
 
-    while (steps < max_steps) {
+    while (unlimited or steps < max_steps) {
         steps += 1;
         if (pc != next_pc) {
             ctx.charge(@intCast(2 * ctx.accessCycles(pc, !thumb)));
@@ -981,7 +989,7 @@ fn runFunctionInner(ctx: anytype, target: u32, comptime in_rom: bool) void {
     for (0..15) |i| {
         if ((r[i] & ~@as(u32, 1)) == return_sentinel) r[i] = saved_lr;
     }
-    if (steps >= max_steps) {
+    if (!unlimited and steps >= max_steps) {
         ctx.warnStepLimit(target, steps, pc);
     }
 }

@@ -163,6 +163,23 @@ pub fn writeDumpAtSnapshot(dump_path: ?[*:0]const u8) void {
     _ = c_host.fwrite(&state.oam_buf, 1, state.oam_buf.len, df);
 }
 
+pub fn loadStateSnapshot(load_path: ?[*:0]const u8) bool {
+    if (!has_posix) return false;
+    const lp = load_path orelse return false;
+    const lf = c_host.fopen(lp, "rb") orelse return false;
+    defer _ = c_host.fclose(lf);
+    if (c_host.fread(&state.ewram_buf, 1, state.ewram_buf.len, lf) != state.ewram_buf.len) return false;
+    var tmp_iwram: [0x8000]u8 = undefined;
+    if (c_host.fread(&tmp_iwram, 1, tmp_iwram.len, lf) != tmp_iwram.len) return false;
+    @memcpy(state.iwram_buf[0..0x7800], tmp_iwram[0..0x7800]);
+    if (c_host.fread(&state.io_regs_buf, 1, state.io_regs_buf.len, lf) != state.io_regs_buf.len) return false;
+    if (c_host.fread(&state.palette_buf, 1, state.palette_buf.len, lf) != state.palette_buf.len) return false;
+    if (c_host.fread(&state.vram_buf, 1, state.vram_buf.len, lf) != state.vram_buf.len) return false;
+    if (c_host.fread(&state.oam_buf, 1, state.oam_buf.len, lf) != state.oam_buf.len) return false;
+    core.gba.logPrint("[runtime] Loaded state snapshot from {s}\n", .{std.mem.span(lp)});
+    return true;
+}
+
 pub fn nativeSaveRead(offset: u32) u8 {
     if (!state.sram_active) return 0;
     return state.sram_buf[offset & 0xFFFF];

@@ -45,26 +45,30 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ---
 
-## Phase 10 — ROM Asset Extraction, Campaign Scripts & Pure Zig Simulation
-- [ ] **10A — ROM Asset & Data Extractor (`tools/extract_assets.zig`):** Extract maps, unit/terrain/CO tables, tilesets, sprites, portraits, palettes, UI/dialogue text, and `m4a` audio banks from `game/aw.gba`.
-- [ ] **10B — Campaign Scripts & Meta-Progression Extractor:** Extract briefings, scripted mission events/tutorials, unlock graph, Hachi's Shop, Records, and Sound Room metadata.
-- [ ] **10C — Standalone Pure Zig Headless `GameEngine`:** Decouple `GameState`, tactical rules, and AI from GBA WRAM addresses and `rt.r[]`, verified against `v2` replays.
+## Phase 10 — Snapshot Suite Verification (Tutorials, AI Turns & VS Mode)
+- [ ] **10A — Capture Feature Save/State Snapshots:** Record `.sav` + `--dump-at` snapshots covering each Field Training tutorial, a live VS game (menus, movement, combat, captures, CO powers), and full AI turns.
+- [ ] **10B — Unified `GBA_INTERP=1` Replay Verification:** Run `tools/state_hash_diff.py` (`--load-state` + `GBA_STATE_HASH`) across the intro (`1..1032`) and every captured tutorial/VS/AI snapshot to verify all features bit-for-bit against the ROM interpreter.
 
-## Phase 11 — Native 2D Renderer, Native Audio, Full UI & All Modes
-- [ ] **11A — Native 2D Tactical & Battle-Scene Renderer (SDL2 + WASM)**
-- [ ] **11B — Native Audio Mixer (SDL2 + WebAudio)**
-- [ ] **11C — Native UI, Campaign/Field Training/War Room/VS Flow, Shop, Records & Saves**
-- [ ] **11D — Native Design Maps Editor**
+## Phase 11 — ROM Asset Extraction, Campaign Scripts & Pure Zig Simulation
+- [ ] **11A — ROM Asset & Data Extractor (`tools/extract_assets.zig`):** Extract maps, unit/terrain/CO tables, tilesets, sprites, portraits, palettes, UI/dialogue text, and `m4a` audio banks from `game/aw.gba`.
+- [ ] **11B — Campaign Scripts & Meta-Progression Extractor:** Extract briefings, scripted mission events/tutorials, unlock graph, Hachi's Shop, Records, and Sound Room metadata.
+- [ ] **11C — Standalone Pure Zig Headless `GameEngine`:** Decouple `GameState`, tactical rules, and AI from GBA WRAM addresses and `rt.r[]`, verified against `v2` replays.
 
-## Phase 12 — Final Cutover (`v3` Pure Native Zig)
-- [ ] **12A — Tag `v2` Baseline & Delete Legacy/GBA Layers:** Tag `v2` as the permanent oracle baseline, then delete `src/game/legacy/`, `src/gba/`, `src/game/dispatch.zig`, `src/game/abi.zig`, and `rt.r[]` shims.
+## Phase 12 — Native 2D Renderer, Native Audio, Full UI & All Modes
+- [ ] **12A — Native 2D Tactical & Battle-Scene Renderer (SDL2 + WASM)**
+- [ ] **12B — Native Audio Mixer (SDL2 + WebAudio)**
+- [ ] **12C — Native UI, Campaign/Field Training/War Room/VS Flow, Shop, Records & Saves**
+- [ ] **12D — Native Design Maps Editor**
+
+## Phase 13 — Final Cutover (`v3` Pure Native Zig)
+- [ ] **13A — Tag `v2` Baseline & Delete Legacy/GBA Layers:** Tag `v2` as the permanent oracle baseline, then delete `src/game/legacy/`, `src/gba/`, `src/game/dispatch.zig`, `src/game/abi.zig`, and `rt.r[]` shims.
 
 ---
 
 ## Verification Workflow
-- **Fast Inner Loop (Debug, every batch):**
-  - `zig build test --summary all && zig build test -Dnative-hal=true --summary all && zig build oracle-test --summary all`
-  - Every new function must have both `*Native` and ABI-wrapper (`func_08XXXXXX`) differential oracle tests across boundary values.
-- **Milestone Gate (`ReleaseFast`, per sub-phase):**
-  - `zig build -Dnative-hal=true -Doptimize=ReleaseFast && bash scripts/smoke.sh && zig build verify -Doptimize=ReleaseFast --summary all`
-  - Confirms `FT_EXACT` against `scratch/ref_ft.bmp`, unchanged protected ROM/save SHA-256 hashes, `conformance`, `vs_conformance`, and WASM build.
+- **Lean Inner Loop (~3s):**
+  - `zig build test` — GBA hardware/BIOS/PPU/DMA/HAL unit tests.
+  - `zig build state-hash -Doptimize=ReleaseFast` — `GBA_INTERP=1` vs native full-memory (`EWRAM + VRAM + OAM + PAL`) hash check across intro (`1..1032`).
+  - Targeted `zig build oracle-test -- --test-filter <name>` when lifting or editing specific functions.
+- **Milestone Gate (`ReleaseFast`):**
+  - `zig build verify -Doptimize=ReleaseFast --summary all` — `test` + `oracle-test` + `state-hash` + `vs-conformance` + `FT_EXACT` `smoke` + `wasm`.

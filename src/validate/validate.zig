@@ -159,7 +159,9 @@ pub fn runValidate(
     v_seen[h].seen +%= 1;
 
     const max_calls: u16 = if (g_validate_val <= 0) 0 else @intCast(@min(g_validate_val, 0xFFFF));
-    if (v_seen[h].calls >= max_calls or v_seen[h].failed) return 0;
+    if (v_seen[h].failed) return 0;
+    const is_pow2_tail = seen_now >= max_calls and (seen_now & (seen_now - 1)) == 0 and v_seen[h].calls < max_calls +| 12;
+    if (v_seen[h].calls >= max_calls and !is_pow2_tail) return 0;
 
     if (!every_init) {
         every_init = true;
@@ -168,7 +170,7 @@ pub fn runValidate(
             validate_every = if (parsed > 0) @intCast(parsed) else 1;
         }
     }
-    if (seen_now % validate_every != 0) return 0;
+    if (!is_pow2_tail and seen_now % validate_every != 0) return 0;
 
     v_seen[h].calls += 1;
 

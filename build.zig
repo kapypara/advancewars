@@ -537,6 +537,15 @@ pub fn build(b: *std.Build) void {
     const conformance_step = b.step("conformance", "Run 165/165 lockstep conformance check without touching game/aw.sav");
     conformance_step.dependOn(&conformance_cmd.step);
 
+    const state_hash_cmd = b.addSystemCommand(&.{ "python3", "tools/state_hash_diff.py", "--bin" });
+    state_hash_cmd.addArtifactArg(awre_exe);
+    state_hash_cmd.addArg("--rom");
+    state_hash_cmd.addFileArg(rom_lazy);
+    state_hash_cmd.addArgs(&.{ "--frames", "1032" });
+    state_hash_cmd.has_side_effects = true;
+    const state_hash_step = b.step("state-hash", "Compare pure-interpreter vs native full-memory hashes across intro (frames 1-1032)");
+    state_hash_step.dependOn(&state_hash_cmd.step);
+
     const vs_conformance_cmd = b.addSystemCommand(&.{ "bash", "scripts/vs_conformance.sh" });
     vs_conformance_cmd.addArtifactArg(awre_exe);
     vs_conformance_cmd.addFileArg(rom_lazy);
@@ -562,13 +571,13 @@ pub fn build(b: *std.Build) void {
     smoke_exact_cmd.addFileArg(rom_lazy);
     smoke_exact_cmd.has_side_effects = true;
 
-    const verify_step = b.step("verify", "Run parallel verification suite (oracle-test, dual-HAL tests, wasm, conformance, vs-conformance, FT_EXACT smoke)");
+    const verify_step = b.step("verify", "Run lean verification suite (test, oracle-test, state-hash, vs-conformance, FT_EXACT smoke, wasm)");
     verify_step.dependOn(oracle_step);
     verify_step.dependOn(test_step);
     verify_step.dependOn(&run_decomp_native_tests.step);
     verify_step.dependOn(b.getInstallStep());
     verify_step.dependOn(wasm_step);
-    verify_step.dependOn(conformance_step);
+    verify_step.dependOn(state_hash_step);
     verify_step.dependOn(vs_conformance_step);
     verify_step.dependOn(&smoke_exact_cmd.step);
 }

@@ -100,6 +100,7 @@ pub const Runner = struct {
     shot_path: ?[*:0]const u8 = null,
     input_path: ?[*:0]const u8 = null,
     dump_dir: ?[*:0]const u8 = null,
+    load_state_path: ?[*:0]const u8 = null,
 
     dumps: [max_dumps]DumpPoint = @splat(.{}),
     num_dumps: usize = 0,
@@ -139,6 +140,9 @@ pub const Runner = struct {
             } else if (std.mem.eql(u8, arg, "--dump-dir") and i + 1 < argv.len) {
                 i += 1;
                 self.dump_dir = argv[i];
+            } else if (std.mem.eql(u8, arg, "--load-state") and i + 1 < argv.len) {
+                i += 1;
+                self.load_state_path = argv[i];
             } else if (std.mem.eql(u8, arg, "--screenshot") and i + 1 < argv.len) {
                 i += 1;
                 self.shot_path = argv[i];

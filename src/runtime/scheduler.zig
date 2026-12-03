@@ -13,8 +13,51 @@ const timing = @import("timing.zig");
 const has_posix = builtin.os.tag != .freestanding;
 
 const c_host = if (has_posix) struct {
+    const FILE = opaque {};
     extern "c" fn exit(status: c_int) noreturn;
+    extern "c" fn getenv(name: [*:0]const u8) ?[*:0]const u8;
+    extern "c" fn fopen(filename: [*:0]const u8, mode: [*:0]const u8) ?*FILE;
+    extern "c" fn fwrite(ptr: [*]const u8, size: usize, nmemb: usize, stream: *FILE) usize;
+    extern "c" fn fflush(stream: *FILE) c_int;
 } else struct {};
+
+var state_hash_init: bool = false;
+var state_hash_file: ?*c_host.FILE = null;
+var state_snapshot_loaded: bool = false;
+
+fn fnv1a64(bytes: []const u8) u64 {
+    var h: u64 = 0xcbf29ce484222325;
+    for (bytes) |b| {
+        h ^= b;
+        h *%= 0x100000001b3;
+    }
+    return h;
+}
+
+fn logFrameStateHash(frame: u32) void {
+    if (!has_posix) return;
+    if (!state_hash_init) {
+        state_hash_init = true;
+        if (c_host.getenv("GBA_STATE_HASH")) |path| {
+            if (path[0] != 0) {
+                state_hash_file = c_host.fopen(path, "wb");
+            }
+        }
+    }
+    const f = state_hash_file orelse return;
+    var buf: [192]u8 = undefined;
+    const line = std.fmt.bufPrint(&buf, "{d} {X:0>16} {X:0>16} {X:0>16} {X:0>16} {X:0>16} {X:0>16}\n", .{
+        frame,
+        fnv1a64(state.ewram_buf[0..]),
+        fnv1a64(state.iwram_buf[0..]),
+        fnv1a64(state.vram_buf[0..]),
+        fnv1a64(state.oam_buf[0..]),
+        fnv1a64(state.palette_buf[0..]),
+        fnv1a64(state.io_regs_buf[0..]),
+    }) catch return;
+    _ = c_host.fwrite(line.ptr, 1, line.len, f);
+    _ = c_host.fflush(f);
+}
 
 pub fn checkInterrupts(comptime Rt: type) void {
     if (state.soft_reset_pending or validate_mod.g_validating or (state.in_irq and (state.cpsr & 0x80) != 0)) return;
@@ -135,6 +178,11 @@ pub fn advanceCycles(comptime Rt: type, cycles: u32) void {
                 state.io_regs_buf[0x131] = @truncate(keys >> 8);
 
                 if (!validate_mod.g_validating) {
+                    if (!state_snapshot_loaded and state.frame_count == 60) {
+                        state_snapshot_loaded = true;
+                        _ = save_io.loadStateSnapshot(disp.display_load_state_path());
+                    }
+                    logFrameStateHash(state.frame_count);
                     disp.display_render_frame();
                 }
                 disp.display_pace();
