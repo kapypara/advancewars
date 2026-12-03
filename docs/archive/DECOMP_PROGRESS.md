@@ -1,3 +1,5 @@
+> **Historical Archive (Stages 0–80, `zig-recomp-v1`):** For active Phase 9 refactoring status, see [docs/NATIVE_ZIG_PLAN.md](NATIVE_ZIG_PLAN.md) (`2,048` legacy entries across `21` files remaining at commit `1145cb6`; `low_peel_7.zig` deleted, `ai_turn.zig` added).
+
 # Side-by-Side Zig Decompilation Progress
 
 Clean native Zig source in `src/game/` runs side-by-side with the weak-linked fallback shards in `gen/`. Every lifted function overrides its corresponding `func_080XXXXX` symbol automatically across both native SDL2 (`awre`) and WebAssembly (`awre.wasm`).
