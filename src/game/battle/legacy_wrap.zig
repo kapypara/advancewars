@@ -2040,9 +2040,10 @@ pub fn func_08052F10() callconv(.c) void {
     rt.r[13] -%= 8;
 
     const a0 = rt.r[0] & 0xFFFF;
+    const a1 = rt.r[1] & 0xFFFF;
     const a2: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[2])));
     const oam_buf = rt.r[13];
-    rt.r[0] = a0;
+    rt.r[0] = a2;
     rt.r[1] = oam_buf;
     if (!abi.call(sprite_anim.func_080135FC, 0x08052F33)) return;
 
@@ -2054,7 +2055,7 @@ pub fn func_08052F10() callconv(.c) void {
     const sub_tbl = abi.read32(0x08052FE0);
     const side_w = abi.read16(abi.read32(0x08052FE4) +% (a0 << 4) +% 2);
     const factor = abi.read16(sub_tbl +% (side_w *% 20) +% 0x12);
-    const tile_bits = ((a0 << 8) +% (factor *% a2)) & abi.read32(0x08052FE8);
+    const tile_bits = ((a0 << 8) +% (factor *% a1)) & abi.read32(0x08052FE8);
     abi.write16(oam_buf +% 4, @truncate((abi.read16(oam_buf +% 4) & abi.read32(0x08052FEC)) | tile_bits));
 
     const out_ptr = abi.read32(0x08052FF0);

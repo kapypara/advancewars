@@ -344,7 +344,8 @@ fn swiInner(ctx: anytype, number: u32) void {
                         var j: u32 = 0;
                         while (j < length and dp < decomp_size) : (j += 1) {
                             ctx.advanceCycles(14);
-                            tmp_buf[tmp_idx] = ctx.busRead8(dst +% ref +% j);
+                            const src_off = ref +% j;
+                            tmp_buf[tmp_idx] = if (tmp_idx == 1 and src_off == dp -% 1) tmp_buf[0] else ctx.busRead8(dst +% src_off);
                             tmp_idx += 1;
                             if (tmp_idx == 2) {
                                 ctx.busWrite16(dst +% dp -% 1, @as(u16, tmp_buf[0]) | (@as(u16, tmp_buf[1]) << 8));
@@ -598,6 +599,17 @@ test "BIOS SWI Div, Sqrt, ArcTan2, CpuSet, CpuFastSet, BitUnPack, LZ77, RL, BgAf
     ctx.r[1] = 0x0600_0000;
     swi(&ctx, 0x12);
     try std.testing.expectEqualStrings("AAAA", ctx.vram_mem[0..4]);
+
+    // SWI 0x12 LZ77UnCompVram with disp = 0 (1 literal 'A' still in tmp_buf[0], back-ref reads tmp_buf[0] -> 4 bytes 'AAAA')
+    ctx.busWrite32(0x0200_0420, (4 << 8) | 0x10);
+    ctx.busWrite8(0x0200_0424, 0x40); // bit 7=0 ('A'), bit 6=1 (copy)
+    ctx.busWrite8(0x0200_0425, 'B');
+    ctx.busWrite8(0x0200_0426, 0x00); // len = 0 + 3 = 3
+    ctx.busWrite8(0x0200_0427, 0x00); // disp = 0 -> ref = dp - 1 (must read tmp_buf[0]!)
+    ctx.r[0] = 0x0200_0420;
+    ctx.r[1] = 0x0600_0100;
+    swi(&ctx, 0x12);
+    try std.testing.expectEqualStrings("BBBB", ctx.vram_mem[0x100..0x104]);
 
     // SWI 0x14 RLUnCompWram ("XXXXYY")
     ctx.busWrite32(0x0200_0500, (6 << 8) | 0x30);

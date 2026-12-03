@@ -1803,3 +1803,58 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
 // Phase 9I.4-b1 — Link / SIO IRQ, Session State & Ring-Buffer Sync (0x08030010..0x08031870)
 // ---------------------------------------------------------------------------
 
+test "oracle: func_08052F10 battle portrait OAM tile and anim slot update" {
+    oracle.ensureInit();
+
+    const seed = struct {
+        fn run(side: u32, src_proc: u32, dst_proc: u32) void {
+            const proc_base = types.addr.proc_table;
+            const anim_base = types.addr.anim_pool;
+            const proc_stride: u32 = types.proc_slot_stride;
+            const anim_stride: u32 = types.anim_slot_stride;
+            const side_tbl = rt.bus_read32(0x08052FE4);
+            const out_ptr = rt.bus_read32(0x08052FF0);
+            const flag_ptr = rt.bus_read32(0x08052FF4);
+            const dst_proc_ptr = rt.bus_read32(0x08052FFC);
+
+            rt.bus_write16(proc_base +% src_proc *% proc_stride +% 0x26, 2);
+            rt.bus_write16(proc_base +% dst_proc *% proc_stride +% 0x26, 3);
+            rt.bus_write32(anim_base +% 2 *% anim_stride +% 0x30, 0x1234_5678);
+            rt.bus_write32(anim_base +% 2 *% anim_stride +% 0x34, 0xABCD_0000);
+            rt.bus_write32(anim_base +% 3 *% anim_stride +% 0x30, 0);
+            rt.bus_write32(anim_base +% 3 *% anim_stride +% 0x34, 0);
+
+            rt.bus_write16(side_tbl +% (side << 4) +% 2, 1); // Recon/Tank entry with +0x12 stride
+            rt.bus_write16(flag_ptr, 1);
+            rt.bus_write16(dst_proc_ptr, @truncate(dst_proc));
+            rt.bus_write16(out_ptr +% 2, 0xFFFF);
+            rt.bus_write16(out_ptr +% 4, 0xFFFF);
+        }
+    }.run;
+
+    const cases = [_][4]u32{
+        .{ 0, 1, 5, 8 },
+        .{ 1, 2, 7, 9 },
+    };
+
+    const anim_stride: u32 = types.anim_slot_stride;
+    for (cases) |tc| {
+        seed(tc[0], tc[2], tc[3]);
+        _ = oracle.runAbi(battle.legacy_wrap.func_08052F10, .{ tc[0], tc[1], tc[2], 0 });
+        const nat_w0 = rt.bus_read32(types.addr.anim_pool +% 3 *% anim_stride +% 0x30);
+        const nat_w1 = rt.bus_read32(types.addr.anim_pool +% 3 *% anim_stride +% 0x34);
+        const nat_out = rt.bus_read32(rt.bus_read32(0x08052FF0));
+
+        seed(tc[0], tc[2], tc[3]);
+        _ = oracle.runInterp(0x08052F10, .{ tc[0], tc[1], tc[2], 0 });
+        const int_w0 = rt.bus_read32(types.addr.anim_pool +% 3 *% anim_stride +% 0x30);
+        const int_w1 = rt.bus_read32(types.addr.anim_pool +% 3 *% anim_stride +% 0x34);
+        const int_out = rt.bus_read32(rt.bus_read32(0x08052FF0));
+
+        try std.testing.expectEqual(int_w0, nat_w0);
+        try std.testing.expectEqual(int_w1, nat_w1);
+        try std.testing.expectEqual(int_out, nat_out);
+    }
+}
+
+
