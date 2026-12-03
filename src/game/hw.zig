@@ -2960,7 +2960,7 @@ pub fn func_0800F00C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_10.func_08008E28, 0x0800F033)) return;
+            if (!abi.call(map.render.func_08008E28, 0x0800F033)) return;
             continue :blk 6;
         },
         5 => {
@@ -3023,14 +3023,14 @@ pub fn func_0800F00C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_14.func_0800A100, 0x0800F06B)) return;
+            if (!abi.call(map.render.func_0800A100, 0x0800F06B)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_19.func_0800A6F8, 0x0800F073)) return;
+            if (!abi.call(map.render.func_0800A6F8, 0x0800F073)) return;
             continue :blk 15;
         },
         15 => {
@@ -3044,7 +3044,7 @@ pub fn func_0800F00C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_10.func_0800B9DC, 0x0800F083)) return;
+            if (!abi.call(map.render.func_0800B9DC, 0x0800F083)) return;
             continue :blk 17;
         },
         17 => {
@@ -3488,7 +3488,7 @@ pub fn func_0800E75C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(low_peel_3.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
             continue :blk 28;
         },
         13 => {
@@ -4378,7 +4378,7 @@ pub fn func_0800E8EC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(low_peel_3.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
             continue :blk 4;
         },
         4 => {
@@ -4441,7 +4441,7 @@ pub fn func_0800EB10() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(low_peel_3.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
             continue :blk 8;
         },
         8 => {
@@ -4495,7 +4495,7 @@ pub fn func_0800EBFA() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(low_peel_3.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
             continue :blk 6;
         },
         6 => {
@@ -4525,7 +4525,7 @@ pub fn func_0800EDF4() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(low_peel_3.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
             continue :blk 2;
         },
         2 => {
@@ -6392,7 +6392,7 @@ pub fn func_0800EA02() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(low_peel_3.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
             continue :blk 11;
         },
         11 => {
@@ -6854,7 +6854,7 @@ pub fn func_0800F016() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_10.func_08008E28, 0x0800F033)) return;
+            if (!abi.call(map.render.func_08008E28, 0x0800F033)) return;
             continue :blk 5;
         },
         4 => {
@@ -6917,14 +6917,14 @@ pub fn func_0800F016() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_14.func_0800A100, 0x0800F06B)) return;
+            if (!abi.call(map.render.func_0800A100, 0x0800F06B)) return;
             continue :blk 13;
         },
         13 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_19.func_0800A6F8, 0x0800F073)) return;
+            if (!abi.call(map.render.func_0800A6F8, 0x0800F073)) return;
             continue :blk 14;
         },
         14 => {
@@ -6938,7 +6938,7 @@ pub fn func_0800F016() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_10.func_0800B9DC, 0x0800F083)) return;
+            if (!abi.call(map.render.func_0800B9DC, 0x0800F083)) return;
             continue :blk 16;
         },
         16 => {

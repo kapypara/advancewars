@@ -152,17 +152,6 @@ pub fn func_08077B20() callconv(.c) void { writeUnpackFlagsByte(0x08077B20, 0x08
 pub fn func_08077B64() callconv(.c) void { writeUnpackFlagsByte(0x08077B64, 0x08077B6B, false, 0x12, 0x3); }
 pub fn func_08077BA0() callconv(.c) void { writeUnpackFlagsByte(0x08077BA0, 0x08077BA7, false, 0xF, 0xC); }
 
-pub fn func_0800BBEC() callconv(.c) void {
-    if (!abi.enter(0x0800BBEC)) return;
-    abi.fetches(10);
-    abi.setRegNz(&rt.r[1], (rt.r[6] << 2) << 8);
-    rt.cpuSub(null, rt.r[4], 0xB4, true);
-    rt.r[10] = 0;
-    abi.setRegNz(&rt.r[2], rt.r[4] >> 8);
-    abi.setRegNz(&rt.r[0], 0);
-    low_peel_10.func_0800BBFC();
-}
-
 pub fn func_08077B78() callconv(.c) void { writeUnpackFlagsByte(0x08077B78, 0x08077B7F, true, 0x14, 0x3); }
 pub fn func_08077B8C() callconv(.c) void { writeUnpackFlagsByte(0x08077B8C, 0x08077B93, true, 0xE, 0xC); }
 pub fn func_08077BD8() callconv(.c) void { writeUnpackFlagsByte(0x08077BD8, 0x08077BDF, true, 0xC, 0xC); }

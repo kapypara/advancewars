@@ -11,3 +11,5 @@ test {
     _ = legacy_wrap;
     _ = shared;
 }
+
+pub const render = @import("map/render.zig");
