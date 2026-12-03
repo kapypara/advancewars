@@ -2,14 +2,13 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const state = @import("../state.zig");
 const abi = @import("../abi.zig");
 const dispatch = @import("../dispatch.zig");
 const hal = @import("../hal.zig");
 const hw = @import("../hw.zig");
-const low_peel_1 = @import("low_peel_1.zig");
 const low_peel_18 = @import("low_peel_18.zig");
 const low_peel_5 = @import("low_peel_5.zig");
-const low_peel_7 = @import("low_peel_7.zig");
 const low_peel_9 = @import("low_peel_9.zig");
 const proc = @import("../proc.zig");
 const sound = @import("../sound.zig");
@@ -3461,67 +3460,6 @@ pub fn func_080529BC() callconv(.c) void {
     }
 }
 
-pub fn func_0805FAFC() callconv(.c) void {
-    if (!abi.enter(0x0805FAFC)) return;
-    abi.fetches(8);
-    rt.r[8] = rt.r[3];
-    rt.r[9] = rt.r[4];
-    rt.r[10] = rt.r[5];
-    popRegsSeq(&.{ 4, 5, 6, 7 });
-    popRegsSeq(&.{ 1 });
-    rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
-}
-
-pub fn func_0805FD02() callconv(.c) void {
-    if (!abi.enter(0x0805FD02)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(5);
-            rt.r[5] = abi.read16(rt.r[5] +% 0x0);
-            rt.cpuSub(null, rt.r[5], rt.r[4], true);
-            if (rt.CPU_Z) {
-                continue :blk 1;
-            }
-            continue :blk 2;
-        },
-        1 => {
-            abi.fetches(4);
-            abi.setRegNz(&rt.r[0], 0x1);
-            rt.cpuSub(&rt.r[0], 0, rt.r[0], true);
-            continue :blk 3;
-        },
-        2 => {
-            abi.fetches(4);
-            abi.setRegNz(&rt.r[0], 0x0);
-            continue :blk 3;
-        },
-        3 => {
-            abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 1 });
-            rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
-        },
-        else => unreachable,
-    }
-}
-
-pub fn func_0805FEF8() callconv(.c) void {
-    if (!abi.enter(0x0805FEF8)) return;
-    abi.fetches(5);
-    popRegsSeq(&.{ 4, 5, 6, 7 });
-    popRegsSeq(&.{ 1 });
-    rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
-}
-
-pub fn func_080606FC() callconv(.c) void {
-    if (!abi.enter(0x080606FC)) return;
-    abi.fetches(6);
-    rt.r[13] +%= 0x8;
-    popRegsSeq(&.{ 4, 5 });
-    popRegsSeq(&.{ 0 });
-    rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
-}
-
 pub fn func_0806A078() callconv(.c) void {
     if (!abi.enter(0x0806A078)) return;
     blk: switch (@as(u32, 0)) {
@@ -3799,7 +3737,7 @@ pub fn func_0806F9F6() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08031488, 0x0806F9FD)) return;
+            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806F9FD)) return;
             continue :blk 2;
         },
         2 => {
@@ -3817,7 +3755,7 @@ pub fn func_0806F9F8() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_7.func_08031488, 0x0806F9FD)) return;
+            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806F9FD)) return;
             continue :blk 1;
         },
         1 => {

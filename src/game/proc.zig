@@ -3,17 +3,17 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const ui = @import("ui.zig");
+const map = @import("map.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const dma = @import("dma.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_10 = @import("legacy/low_peel_10.zig");
-const low_peel_15 = @import("legacy/low_peel_15.zig");
 const low_peel_19 = @import("legacy/low_peel_19.zig");
 const low_peel_3 = @import("legacy/low_peel_3.zig");
 const low_peel_6 = @import("legacy/low_peel_6.zig");
-const low_peel_7 = @import("legacy/low_peel_7.zig");
 const low_peel_8 = @import("legacy/low_peel_8.zig");
 const mem = @import("mem.zig");
 const menu = @import("menu.zig");
@@ -991,7 +991,7 @@ pub fn func_08017254() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(script +% 8)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(script +% 0xA)));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(script +% 0xC)));
-    if (!abi.call(low_peel_3.func_080242B8, 0x08017279)) return;
+    if (!abi.call(unit.spawnUnitAndRefreshMap, 0x08017279)) return;
 
     abi.fetches(9);
     abi.write32(entry_ptr, abi.read32(entry_ptr) +% 0x10);
@@ -1085,7 +1085,7 @@ pub fn func_08018154() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(dx));
     rt.r[1] = @bitCast(abi.signExtend16(dy));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(s +% 0xC)));
-    if (!abi.call(low_peel_19.func_08020868, 0x08018179)) return;
+    if (!abi.call(map.drawContextMapCursor, 0x08018179)) return;
     abi.fetches(5);
     abi.popReturn();
 }
@@ -1099,7 +1099,7 @@ pub fn func_080181D8() callconv(.c) void {
 /// Cutscene script opcode: refresh tactical markers via `0x08026750`, advance `+0x10`, return `0` (`0x08018260`).
 pub fn func_08018260() callconv(.c) void {
     if (!abi.enter(0x08018260)) return;
-    runCutsceneStep10(.pass_slot_u16, 0, 0, low_peel_7.func_08026750, 0x0801828C, 0, 0x0801826D);
+    runCutsceneStep10(.pass_slot_u16, 0, 0, unit.advanceTurnWeatherAndResetUnits, 0x0801828C, 0, 0x0801826D);
 }
 
 /// Spawn `0x0801108C` proc, init I/O state via `0x0807B460`, and store `(r1, r2)` into `+0x20/+0x24` (`0x08011060`).
@@ -1270,7 +1270,7 @@ pub fn func_08017214() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(s +% 8)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(s +% 0xA)));
     abi.setRegNz(&rt.r[2], 0xA);
-    if (!abi.call(low_peel_15.func_0802928C, 0x08017235)) return;
+    if (!abi.call(ui.focusCursorAndPanCamera, 0x08017235)) return;
 
     abi.fetches(13);
     abi.write32(pool +% 8 +% slot_off, abi.read32(0x08017250));

@@ -2,13 +2,13 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const turn = @import("turn.zig");
+const map = @import("map.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const hal = @import("hal.zig");
 const hw = @import("hw.zig");
 const low_peel_10 = @import("legacy/low_peel_10.zig");
-const low_peel_11 = @import("legacy/low_peel_11.zig");
-const low_peel_14 = @import("legacy/low_peel_14.zig");
 const low_peel_6 = @import("legacy/low_peel_6.zig");
 const mem = @import("mem.zig");
 const sound = @import("sound.zig");
@@ -80,14 +80,25 @@ pub fn runFrameTick() callconv(.c) void {
 }
 
 /// Snapshot frame input state (`0x0300_1E70`) halfwords `+0x54` and `+0x50` into shadow slots (`0x0805BA34`).
-pub fn snapshotFrameInput() callconv(.c) void {
-    if (!abi.enter(0x0805BA34)) return;
-    abi.fetches(15);
+pub fn snapshotFrameInputNative() void {
     _ = hal.input.readRaw();
     const val_a = mem.readU16(types.addr.frame_input_state +% 0x54);
     mem.writeU16(types.addr.frame_input_shadow_a, val_a);
     const val_b = mem.readU16(types.addr.frame_input_state +% 0x50);
     mem.writeU16(types.addr.frame_input_shadow_b, val_b);
+}
+
+/// Snapshot frame input state (`0x0300_1E70`) halfwords `+0x54` and `+0x50` into shadow slots (`0x0805BA34`).
+pub fn snapshotFrameInput() callconv(.c) void {
+    if (!abi.enter(0x0805BA34)) return;
+    if (comptime hal.config.is_native) {
+        snapshotFrameInputNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(15);
+    snapshotFrameInputNative();
+    const val_b = mem.readU16(types.addr.frame_input_shadow_b);
 
     rt.r[2] = types.addr.frame_input_shadow_b;
     rt.cpuAdd(&rt.r[1], types.addr.frame_input_state, 0x50, true);
@@ -136,13 +147,13 @@ pub fn runGatedFrameTick() callconv(.c) void {
                 rt.cpuSub(null, submode, 1, true);
                 if (submode == 1) {
                     abi.fetches(4);
-                    if (!abi.call(low_peel_11.func_08034A1C, 0x080384D5)) return;
+                    if (!abi.call(turn.stepTurnPhaseStateMachine, 0x080384D5)) return;
                 }
             }
 
             const post_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
                 .{ .func = low_peel_6.func_080138F8, .ret = 0x080384D9 },
-                .{ .func = low_peel_14.func_0802196C, .ret = 0x080384DD },
+                .{ .func = map.syncCameraScrollStrips, .ret = 0x080384DD },
                 .{ .func = battle.func_080224C8, .ret = 0x080384E1 },
                 .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },
                 .{ .func = low_peel_6.func_08015874, .ret = 0x080384E9 },
@@ -171,4 +182,5 @@ test "isSoftResetComboPressed detects active-low A+B+Select+Start" {
     try std.testing.expect(!isSoftResetComboPressed(0x03F7)); // Start released
     try std.testing.expect(isSoftResetComboPressed(0x03F0)); // A+B+Select+Start pressed
     try std.testing.expect(isSoftResetComboPressed(0x0000)); // all keys pressed
+    try std.testing.expect(@TypeOf(snapshotFrameInputNative) == fn () void);
 }

@@ -1646,7 +1646,7 @@ pub fn func_08004C38() callconv(.c) void {
     if (!abi.call(func_08004BE8, 0x08004C5F)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_14.func_0801F4B8, 0x08004C63)) return;
+    if (!abi.call(map.rebuildMapPropertyLists, 0x08004C63)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_10.func_0800C3AC, 0x08004C67)) return;
     abi.fetches(4);

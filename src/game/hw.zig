@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const state_mod = @import("state.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const clusters_low = @import("legacy/clusters_low.zig");
@@ -10,7 +11,6 @@ const hal = @import("hal.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_11 = @import("legacy/low_peel_11.zig");
 const low_peel_13 = @import("legacy/low_peel_13.zig");
-const low_peel_15 = @import("legacy/low_peel_15.zig");
 const low_peel_2 = @import("legacy/low_peel_2.zig");
 const low_peel_3 = @import("legacy/low_peel_3.zig");
 const low_peel_5 = @import("legacy/low_peel_5.zig");
@@ -71,18 +71,18 @@ pub fn pollKeypadInput() callconv(.c) void {
     var poll_hw = (mode == 0);
     if (!poll_hw) {
         abi.fetches(4);
-        if (!abi.call(low_peel_1.func_080316B4, 0x0801123D)) return;
+        if (!abi.call(state_mod.isLinkReplayInputActive, 0x0801123D)) return;
         abi.fetches(6);
         const is_replay: u8 = @truncate(rt.r[0]);
         abi.setRegNz(&rt.r[0], is_replay);
         rt.cpuSub(null, is_replay, 1, true);
         if (is_replay == 1) {
             abi.fetches(4);
-            if (!abi.call(low_peel_15.func_080316CC, 0x08011249)) return;
+            if (!abi.call(state_mod.pollAndSyncLinkInputFrame, 0x08011249)) return;
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
-            if (!abi.call(low_peel_15.func_08031544, 0x08011251)) return;
+            if (!abi.call(state_mod.applyLinkInputFrameToPlayers, 0x08011251)) return;
             abi.fetches(3);
             poll_hw = false;
         } else {

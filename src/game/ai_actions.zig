@@ -4,13 +4,87 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
 const ai = @import("ai.zig");
+const battle = @import("battle.zig");
+const co = @import("co.zig");
+const dispatch = @import("dispatch.zig");
 const hal = @import("hal.zig");
 const map = @import("map.zig");
 const math = @import("math.zig");
 const mem = @import("mem.zig");
 const pathfinding = @import("pathfinding.zig");
+const turn = @import("turn.zig");
 const types = @import("types.zig");
 const unit = @import("unit.zig");
+
+const ActionDispatchResult = enum {
+    no_action,
+    committed_longjmp,
+    already_unwound,
+};
+
+fn callAbiPreservingLr(func: *const fn () callconv(.c) void, ret_addr: u32) bool {
+    const saved_lr = rt.r[14];
+    const ok = abi.call(func, ret_addr);
+    if (ok) rt.r[14] = saved_lr;
+    return ok;
+}
+
+const RuntimeExternalAbiOps = struct {
+    fn recompLookupFn(addr: u32) ?*const fn () callconv(.c) void {
+        return dispatch.recompLookupFn(addr);
+    }
+    fn getLr() u32 {
+        return rt.r[14];
+    }
+    fn setLr(val: u32) void {
+        rt.r[14] = val;
+    }
+    fn call(func: *const fn () callconv(.c) void, ret_addr: u32) bool {
+        return abi.call(func, ret_addr);
+    }
+};
+
+fn callExternalVoidAbiWith(comptime Ops: type, addr_thumb: u32, ret_addr: u32) bool {
+    const f = Ops.recompLookupFn(addr_thumb & ~@as(u32, 1)) orelse
+        @panic("ai_actions: external ROM target missing from dispatch.bx_table");
+    const saved_lr = Ops.getLr();
+    const ok = Ops.call(f, ret_addr);
+    if (ok) Ops.setLr(saved_lr);
+    return ok;
+}
+
+fn callExternalAiLongjmpAbiWith(comptime Ops: type, addr_thumb: u32, ret_addr: u32) ActionDispatchResult {
+    return if (callExternalVoidAbiWith(Ops, addr_thumb, ret_addr)) .no_action else .already_unwound;
+}
+
+fn callExternalVoidAbi(addr_thumb: u32, ret_addr: u32) bool {
+    return callExternalVoidAbiWith(RuntimeExternalAbiOps, addr_thumb, ret_addr);
+}
+
+fn callExternalAiLongjmpAbi(addr_thumb: u32, ret_addr: u32) ActionDispatchResult {
+    return callExternalAiLongjmpAbiWith(RuntimeExternalAbiOps, addr_thumb, ret_addr);
+}
+
+fn finishActionDispatchAbi(fetches_count: u32, outcome: ActionDispatchResult) void {
+    switch (outcome) {
+        .no_action => {
+            if (comptime hal.config.is_native) {
+                abi.retLr();
+            } else {
+                abi.fetches(fetches_count);
+                abi.popReturn();
+            }
+        },
+        .committed_longjmp => {
+            if (comptime !hal.config.is_native) {
+                abi.fetches(fetches_count);
+                rt.r[13] +%= 4;
+            }
+            ai.aiLongjmp(types.addr.ai_jmp_buf, 1);
+        },
+        .already_unwound => return,
+    }
+}
 
 /// Execute `ai.commitAiUnitActionNative` and return `true` (ROM `commitAiUnitAction` always exits via `longjmp`).
 fn commitAiActionRunsLongjmp(dest_x: u16, dest_y: u16, action_id: u8, param_a: u8, param_b: u8) bool {
@@ -46,9 +120,21 @@ pub fn clearAiMapOverlayBufferNative() void {
 /// Clear AI map overlay buffer from GBA ABI (`0x08068164`).
 pub fn clearAiMapOverlayBuffer() callconv(.c) void {
     if (!abi.enter(0x08068164)) return;
-    if (comptime !hal.config.is_native) abi.fetches(12);
+    if (comptime hal.config.is_native) {
+        clearAiMapOverlayBufferNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(12);
+    abi.pushLr();
+    abi.pushReg(4);
     clearAiMapOverlayBufferNative();
-    abi.retLr();
+    abi.fetches(1024 * 8);
+    rt.r[1] = 0x0400;
+    rt.r[2] = 0x03FF;
+    rt.r[3] = 0;
+    rt.r[4] = abi.popReg();
+    abi.popReturn();
 }
 
 /// Approach `(tx, ty)` via the lowest-threat reachable stop tile, falling back to retreat/cover; always `longjmp`s (`0x08060078`).
@@ -1065,7 +1151,7 @@ pub fn approachNearestEnemyTransportOrPropertyNative() bool {
             if (mem.readU8(transport_tbl +% 0x1A +% (tile & 0x1F)) == 0) continue;
 
             const reach_i16: i16 = reach_i8;
-            if (reach_i16 < best_cost) {
+            if (reach_i16 <= best_cost) {
                 best_x = @intCast(x);
                 best_y = @intCast(y);
                 best_cost = reach_i16;
@@ -1639,6 +1725,937 @@ pub fn advanceAiUnitByState() callconv(.c) void {
     finishAbiLongjmpOrReturn(8, did_lj);
 }
 
+fn enterVoidAbi(addr: u32) bool {
+    if (!abi.enter(addr)) return false;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    return true;
+}
+
+fn exitVoidAbiWith(comptime Ops: type, fetches_count: u32, ok: bool) void {
+    if (!ok) return;
+    if (comptime hal.config.is_native) {
+        Ops.retLr();
+    } else {
+        Ops.fetches(fetches_count);
+        Ops.popReturn();
+    }
+}
+
+pub fn exitVoidAbi(fetches_count: u32, ok: bool) void {
+    exitVoidAbiWith(abi, fetches_count, ok);
+}
+
+/// Copy `ai_scratch_50f0` into `action_cmd_packet_buf` and submit via `0x08031BA0` (`0x0806447C`).
+fn submitAiActionPacketImpl() bool {
+    const dst = types.addr.action_cmd_packet_buf;
+    const src = types.addr.ai_scratch_50f0;
+    mem.writeU8(dst +% 0x0, mem.readU8(src +% 0x0));
+    mem.writeU8(dst +% 0x2, mem.readU8(src +% 0x2));
+    mem.writeU8(dst +% 0x3, mem.readU8(src +% 0x3));
+    mem.writeU8(dst +% 0x4, mem.readU8(src +% 0x4));
+    mem.writeU8(dst +% 0x5, mem.readU8(src +% 0x5));
+    mem.writeU8(dst +% 0x1, mem.readU8(src +% 0x1));
+    mem.writeU32(dst +% 0x8, mem.readU32(src +% 0x8));
+    mem.writeU8(dst +% 0x6, mem.readU8(src +% 0x6));
+    mem.writeU8(dst +% 0x7, mem.readU8(src +% 0x7));
+    mem.writeU8(dst +% 0x12, mem.readU8(src +% 0x12));
+    var i: u32 = 0;
+    while (i <= 5) : (i += 1) {
+        mem.writeU8(dst +% 0xC +% i, mem.readU8(src +% 0xC +% i));
+    }
+    rt.r[0] = dst;
+    return callExternalVoidAbi(0x0803_1BA1, 0x0806_44C9);
+}
+
+pub fn submitAiActionPacketNative() void {
+    _ = submitAiActionPacketImpl();
+}
+
+/// Submit AI action packet from GBA ABI (`0x0806447C`).
+pub fn submitAiActionPacket() callconv(.c) void {
+    if (!enterVoidAbi(0x0806447C)) return;
+    const ok = submitAiActionPacketImpl();
+    exitVoidAbi(94, ok);
+}
+
+/// Guard friendly property if threatened or commit best attack when counter-loss/power allows (`0x080648A8`).
+pub fn guardPropertyOrCommitAiAttackNative() bool {
+    if (guardEmptyFriendlyPropertyNative()) return true;
+    const max_loss_0 = mem.readU8(mem.readU32(types.addr.ai_max_counter_loss_ptr));
+    const hp_mod: u8 = @truncate(mem.readU8(mem.readU32(types.addr.active_unit_ptr) +% 0x0A) % 100);
+    if (max_loss_0 <= hp_mod) {
+        const army_slot = mem.readU8(types.addr.active_cursor_state);
+        const active_flag: u16 = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% @offsetOf(types.UnitEntity, "active_flag"));
+        if (active_flag == 0) return false;
+    }
+    return selectAndCommitBestAiAttackNative();
+}
+
+/// Guard property or commit AI attack from GBA ABI (`0x080648A8`).
+pub fn guardPropertyOrCommitAiAttack() callconv(.c) void {
+    if (!abi.enter(0x080648A8)) return;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    const did_lj = guardPropertyOrCommitAiAttackNative();
+    finishActionDispatchAbi(31, if (did_lj) .committed_longjmp else .no_action);
+}
+
+/// Evaluate CO-specific AI power readiness predicate and activate CO Power when ready (`0x0806490C`).
+fn tryActivateAiCoPowerImpl() bool {
+    const army_slot = mem.readU8(types.addr.active_cursor_state);
+    if (co.isCoPowerReadyNative(army_slot) == 0) return true;
+
+    const army_slot_u16 = mem.readU16(types.addr.active_cursor_state);
+    const entity = mem.entitySlotAddr(mem.entityTableBase(), army_slot_u16);
+    const co_id = mem.readU8(entity +% @offsetOf(types.UnitEntity, "co_id"));
+    const handler_ptr = mem.readU32(types.CoPower.entryAddr(co_id) +% types.CoPower.ai_power_check_fn_off);
+    if (handler_ptr == 0) return true;
+
+    const check_ret: u8 = switch (handler_ptr & ~@as(u32, 1)) {
+        0x0806_3298 => @intFromBool(mem.readU32(types.addr.ai_co_power_counter) <= 1),
+        0x0806_32AC => ai.consumeAiCoPowerDelayFlagNative(),
+        0x0806_32C4 => ai.shouldAiUseHealCoPowerNative(),
+        0x0806_3324 => ai.shouldAiUseWeatherCoPowerNative(),
+        else => blk: {
+            const saved_lr = rt.r[14];
+            dispatch.awre_cpu_bx(handler_ptr);
+            rt.r[14] = saved_lr;
+            break :blk @as(u8, @truncate(rt.r[0]));
+        },
+    };
+    if (check_ret != 1) return true;
+
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
+        rt.r[0] = 0xE;
+        rt.r[1] = 0;
+        rt.r[2] = mem.readU8(types.addr.active_cursor_state);
+        rt.r[3] = 0;
+        if (!callAbiPreservingLr(turn.func_08034988, 0x0806_4963)) return false;
+    }
+
+    rt.r[0] = mem.readU8(types.addr.active_cursor_state);
+    return callAbiPreservingLr(unit.func_0801C120, 0x0806_4969);
+}
+
+pub fn tryActivateAiCoPowerNative() void {
+    _ = tryActivateAiCoPowerImpl();
+}
+
+/// Try activating AI CO Power from GBA ABI (`0x0806490C`).
+pub fn tryActivateAiCoPower() callconv(.c) void {
+    if (!enterVoidAbi(0x0806490C)) return;
+    const ok = tryActivateAiCoPowerImpl();
+    exitVoidAbi(32, ok);
+}
+
+fn planEmptyTransportUnitActionImpl() ActionDispatchResult {
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    if ((mem.readU8(active_unit +% 9) & 0xC0) != 0) return .no_action;
+    return switch (mem.readU8(active_unit +% 0)) {
+        0x07 => callExternalAiLongjmpAbi(0x0806_05AD, 0x0806_49A5),
+        0x14 => callExternalAiLongjmpAbi(0x0806_0671, 0x0806_49AB),
+        else => .no_action,
+    };
+}
+
+/// Dispatch empty APC (`0x07`) or T-Copter (`0x14`) action planner (`0x08064980`).
+pub fn planEmptyTransportUnitActionNative() bool {
+    return planEmptyTransportUnitActionImpl() != .no_action;
+}
+
+/// Plan empty transport unit action from GBA ABI (`0x08064980`).
+pub fn planEmptyTransportUnitAction() callconv(.c) void {
+    if (!abi.enter(0x08064980)) return;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    const outcome = planEmptyTransportUnitActionImpl();
+    finishActionDispatchAbi(19, outcome);
+}
+
+fn planLoadedTransportUnitActionImpl() ActionDispatchResult {
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    if ((mem.readU8(active_unit +% 9) & 0xC0) == 0) return .no_action;
+    return switch (mem.readU8(active_unit +% 0)) {
+        0x07 => callExternalAiLongjmpAbi(0x0806_0709, 0x0806_4C7D),
+        0x14 => callExternalAiLongjmpAbi(0x0806_07C5, 0x0806_4C83),
+        else => .no_action,
+    };
+}
+
+/// Dispatch loaded APC (`0x07`) or T-Copter (`0x14`) action planner (`0x08064C58`).
+pub fn planLoadedTransportUnitActionNative() bool {
+    return planLoadedTransportUnitActionImpl() != .no_action;
+}
+
+/// Plan loaded transport unit action from GBA ABI (`0x08064C58`).
+pub fn planLoadedTransportUnitAction() callconv(.c) void {
+    if (!abi.enter(0x08064C58)) return;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    const outcome = planLoadedTransportUnitActionImpl();
+    finishActionDispatchAbi(19, outcome);
+}
+
+/// Plan Infantry/Mech action: merge, capture, attack, transport boarding, or Lander approach (`0x08064C94`).
+pub fn planInfantryUnitActionNative() bool {
+    if (mergeDamagedUnitNative()) return true;
+    if (captureBestPropertyOrWaitNative()) return true;
+
+    const max_loss_0 = mem.readU8(mem.readU32(types.addr.ai_max_counter_loss_ptr));
+    const hp_mod: u8 = @truncate(mem.readU8(mem.readU32(types.addr.active_unit_ptr) +% 0x0A) % 100);
+    var should_attack = max_loss_0 < hp_mod;
+    if (!should_attack) {
+        const army_slot = mem.readU8(types.addr.active_cursor_state);
+        const active_flag: u16 = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% @offsetOf(types.UnitEntity, "active_flag"));
+        should_attack = active_flag != 0;
+    }
+    if (should_attack) {
+        if (selectAndCommitBestAiAttackNative()) return true;
+    }
+
+    rt.r[13] -%= 8;
+    defer rt.r[13] +%= 8;
+    const max_mp_ptr = rt.r[13];
+    const pos_ptr = rt.r[13] +% 4;
+
+    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    pathfinding.computeReachableTilesNative(
+        mem.readU8(active_unit +% 2),
+        mem.readU8(active_unit +% 3),
+        mem.readU8(active_unit +% 0),
+        mem.readU8(max_mp_ptr),
+        0,
+    );
+    _ = callExternalVoidAbi(0x0802_5DFD, 0x0806_4CF1);
+
+    const unit_cnt: i32 = @bitCast(ai.countActiveArmyUnitsByClassNative(1));
+    const denom: i32 = @intCast(mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 9));
+    const limit = math.divSigned32(unit_cnt, denom);
+    const target_ptr = ai.popNextAvailableAiTargetGroupNative(limit, 0);
+
+    if (target_ptr != 0) {
+        const cur_unit = mem.readU32(types.addr.active_unit_ptr);
+        mem.writeU8(cur_unit +% 9, mem.readU8(cur_unit +% 9) & ~@as(u8, 0x38));
+        const tx = mem.readU8(target_ptr +% 1);
+        const ty = mem.readU8(target_ptr +% 2);
+        if ((mem.readU8(types.addr.ai_flags_50e4) & 1) != 0) {
+            if (tryBoardTransportOrApproachNative(tx, ty, 0x14, 2)) return true;
+        } else {
+            if (tryBoardTransportOrApproachNative(tx, ty, 7, 1)) return true;
+        }
+        return moveToLowestThreatReachableTileNative(tx, ty);
+    }
+
+    if ((mem.readU8(types.addr.ai_flags_50e4) & 1) == 0) {
+        return moveInfantryTowardAvailableLanderNative();
+    }
+
+    const cur_unit = mem.readU32(types.addr.active_unit_ptr);
+    mem.writeU8(cur_unit +% 9, (mem.readU8(cur_unit +% 9) & ~@as(u8, 0x38)) | 0x10);
+    if (findAndCommitTransportLoadNative()) return true;
+
+    const u_for_air = mem.readU32(types.addr.active_unit_ptr);
+    pathfinding.computeReachableTilesNative(mem.readU8(u_for_air +% 2), mem.readU8(u_for_air +% 3), 0x14, 0x78, 0);
+    if (ai.collectReachableCapturablePropertiesNative(mem.readU32(types.addr.ai_node_list_ptr)) == 0) {
+        return moveInfantryTowardAvailableLanderNative();
+    }
+
+    const u_for_tcopter = mem.readU32(types.addr.active_unit_ptr);
+    pathfinding.computeReachableTilesNative(
+        mem.readU8(u_for_tcopter +% 2),
+        mem.readU8(u_for_tcopter +% 3),
+        mem.readU8(u_for_tcopter +% 0),
+        0x78,
+        0xFFFF,
+    );
+    mem.writeU16(pos_ptr, 0x270F);
+    ai.findReachableEmptyTransportCopterTileNative(pos_ptr);
+    const px = mem.readU16(pos_ptr);
+    if (px == 0x270F) {
+        return moveInfantryTowardAvailableLanderNative();
+    }
+    return moveToLowestThreatReachableTileNative(px, mem.readU16(pos_ptr +% 2));
+}
+
+/// Plan Infantry unit action from GBA ABI (`0x08064C94`).
+pub fn planInfantryUnitAction() callconv(.c) void {
+    if (!abi.enter(0x08064C94)) return;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    const did_lj = planInfantryUnitActionNative();
+    finishActionDispatchAbi(27, if (did_lj) .committed_longjmp else .no_action);
+}
+
+/// Move empty Lander toward best coastal facility in production queue, else wait in best cover (`0x08064F30`).
+pub fn moveLanderTowardTargetPropertyOrCoverNative() bool {
+    rt.r[13] -%= 4;
+    defer rt.r[13] +%= 4;
+    const pos_ptr = rt.r[13];
+
+    var best_dist: i16 = 0x7FFF;
+    mem.writeU16(pos_ptr, 0x270F);
+
+    const cnt = ai.buildAiProductionFacilityQueueNative();
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const ux = mem.readU8(active_unit +% 2);
+    const uy = mem.readU8(active_unit +% 3);
+
+    var i: i32 = 0;
+    while (i < cnt) : (i += 1) {
+        const queue_base = mem.readU32(types.addr.ai_build_queue_ptr);
+        const entry = queue_base +% (@as(u32, @intCast(i)) << 2);
+        if (mem.readU8(entry +% 2) != 6) continue;
+
+        const ex = mem.readU8(entry +% 0);
+        const ey = mem.readU8(entry +% 1);
+        pathfinding.computeReachableTilesNative(ex, ey, 0x17, 0x78, 0);
+
+        const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, uy) << 2));
+        const dist: i8 = mem.readI8(reach_row +% ux);
+        if (dist < best_dist) {
+            best_dist = dist;
+            mem.writeU16(pos_ptr, ex);
+            mem.writeU16(pos_ptr +% 2, ey);
+        }
+    }
+
+    const best_x = mem.readU16(pos_ptr);
+    if (best_x == 0x270F) {
+        return pickBestCoverAlwaysLongjmp();
+    }
+
+    const ws = mem.cameraStateAddr();
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_target_dist_layer_off);
+    pathfinding.computeReachableTilesNative(@truncate(best_x), @truncate(mem.readU16(pos_ptr +% 2)), 0x17, 0x78, 0);
+    return retreatOrMoveTowardTargetDistNative();
+}
+
+/// Move Lander toward target property or cover from GBA ABI (`0x08064F30`).
+pub fn moveLanderTowardTargetPropertyOrCover() callconv(.c) void {
+    if (!abi.enter(0x08064F30)) return;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    const did_lj = moveLanderTowardTargetPropertyOrCoverNative();
+    finishActionDispatchAbi(30, if (did_lj) .committed_longjmp else .no_action);
+}
+
+fn planLanderUnitActionImpl() ActionDispatchResult {
+    const ws = mem.cameraStateAddr();
+    const node_list = mem.readU32(types.addr.ai_node_list_ptr);
+    pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
+
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    if ((mem.readU8(active_unit +% 9) & 0xC0) != 0) {
+        return callExternalAiLongjmpAbi(0x0806_2525, 0x0806_4F29);
+    }
+
+    pathfinding.computeReachableTilesNative(
+        mem.readU8(active_unit +% 2),
+        mem.readU8(active_unit +% 3),
+        mem.readU8(active_unit +% 0),
+        0x78,
+        1,
+    );
+    pathfinding.expandReachableFrontierNative(0x79);
+    ai.collectReachableCargoPickupUnitsNative(node_list);
+
+    rt.r[13] -%= 4;
+    defer rt.r[13] +%= 4;
+    const pos_ptr = rt.r[13];
+
+    while (true) {
+        mem.writeU16(pos_ptr, 0x270F);
+        _ = ai.popLowestScoreTileIntoOutNative(node_list, pos_ptr);
+        const px = mem.readU16(pos_ptr);
+        if (px == 0x270F) {
+            _ = moveLanderTowardTargetPropertyOrCoverNative();
+            return .committed_longjmp;
+        }
+        const py = mem.readU16(pos_ptr +% 2);
+        const row_off = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, py));
+        const uid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, @as(u32, row_off) +% px));
+        const assigned_addr = types.addr.ai_unit_assigned_flags +% (uid & 0x3F);
+        mem.writeU8(assigned_addr, mem.readU8(assigned_addr) +% 1);
+
+        const found = ai.findAdjacentShoreOrPortTileNative(@intCast(px), @intCast(py), pos_ptr);
+        if (found != 1) continue;
+
+        const sx = mem.readU16(pos_ptr);
+        const sy = mem.readU16(pos_ptr +% 2);
+        const cur_unit = mem.readU32(types.addr.active_unit_ptr);
+        pathfinding.computeReachableTilesNative(@truncate(sx), @truncate(sy), mem.readU8(cur_unit +% 0), 0x78, 1);
+        const ux = mem.readU8(cur_unit +% 2);
+        const uy = mem.readU8(cur_unit +% 3);
+        const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, uy) << 2));
+        const reach_cost: i32 = mem.readI8(reach_row +% ux);
+        const move_range: i32 = @intCast(ai.getUnitEffectiveMoveRangeNative(cur_unit));
+        if (reach_cost > move_range) {
+            _ = moveToLowestThreatReachableTileNative(sx, sy);
+        } else {
+            _ = commitAiActionRunsLongjmp(sx, sy, 2, 0, 0);
+        }
+        return .committed_longjmp;
+    }
+}
+
+/// Plan Lander unit action: loaded unload planner (`0x08062524`) or empty cargo pickup/approach (`0x08064DF4`).
+pub fn planLanderUnitActionNative() bool {
+    return planLanderUnitActionImpl() != .no_action;
+}
+
+/// Plan Lander unit action from GBA ABI (`0x08064DF4`).
+pub fn planLanderUnitAction() callconv(.c) void {
+    if (!abi.enter(0x08064DF4)) return;
+    if (comptime !hal.config.is_native) abi.pushLr();
+    const outcome = planLanderUnitActionImpl();
+    finishActionDispatchAbi(33, outcome);
+}
+
+/// Focus camera on cargo-unload target unit if visible in fog layer 1, or advance substate (`0x08066BB4`).
+fn focusAiActionTargetOrAdvanceSubstateImpl() bool {
+    const ws = mem.cameraStateAddr();
+    const uid = mem.readU8(types.addr.ai_scratch_50f0 +% 6);
+    const u = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, uid) *% @as(u32, types.unit_record_stride);
+    const ux = mem.readU8(u +% 2);
+    const uy = mem.readU8(u +% 3);
+    const row_off = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, uy));
+    const vis = mem.readU8(types.MapWorkspace.fogLayerAddr(ws, 1) +% row_off +% ux);
+    if (vis == 0) {
+        mem.writeU16(types.addr.ai_action_substate_5010, 3);
+        return true;
+    }
+    rt.r[0] = ux;
+    rt.r[1] = uy;
+    if (!callExternalVoidAbi(0x0802_928D, 0x0806_6BEF)) return false;
+    mem.writeU32(types.addr.ai_prod_denom_5104, 0);
+    mem.writeU16(types.addr.ai_action_substate_5010, 4);
+    return true;
+}
+
+pub fn focusAiActionTargetOrAdvanceSubstateNative() void {
+    _ = focusAiActionTargetOrAdvanceSubstateImpl();
+}
+
+/// Focus AI action target or advance substate from GBA ABI (`0x08066BB4`).
+pub fn focusAiActionTargetOrAdvanceSubstate() callconv(.c) void {
+    if (!enterVoidAbi(0x08066BB4)) return;
+    const ok = focusAiActionTargetOrAdvanceSubstateImpl();
+    exitVoidAbi(47, ok);
+}
+
+/// Pan camera toward target unit and advance substate when timeout (>30) or button A pressed (`0x08066C28`).
+fn panCameraToAiTargetUnitImpl() bool {
+    const uid = mem.readU8(types.addr.ai_scratch_50f0 +% 6);
+    const u = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, uid) *% @as(u32, types.unit_record_stride);
+    mem.writeU16(types.addr.cursor_tile_x, mem.readU8(u +% 2));
+    mem.writeU16(types.addr.cursor_tile_y, mem.readU8(u +% 3));
+    rt.r[0] = 2;
+    if (!callAbiPreservingLr(map.func_08020D14, 0x0806_6C4B)) return false;
+
+    const denom: i32 = @bitCast(mem.readU32(types.addr.ai_prod_denom_5104) +% 1);
+    mem.writeU32(types.addr.ai_prod_denom_5104, @bitCast(denom));
+    const key_ptr = mem.readU32(types.addr.ai_input_state_ptr_31b4);
+    if (denom > 0x1E or (mem.readU16(key_ptr) & 1) != 0) {
+        mem.writeU16(types.addr.ai_action_substate_5010, 3);
+    }
+    return true;
+}
+
+pub fn panCameraToAiTargetUnitNative() void {
+    _ = panCameraToAiTargetUnitImpl();
+}
+
+/// Pan camera to AI target unit from GBA ABI (`0x08066C28`).
+pub fn panCameraToAiTargetUnit() callconv(.c) void {
+    if (!enterVoidAbi(0x08066C28)) return;
+    const ok = panCameraToAiTargetUnitImpl();
+    exitVoidAbi(41, ok);
+}
+
+/// Finalize AI unit move substate once `battle_lock_b == 0`, clearing unload procs (`0x08066D00`).
+fn finalizeAiUnitMoveSubstateImpl() bool {
+    const lock = mem.readI16(types.addr.battle_lock_b);
+    if (lock != 0) return true;
+
+    const slot0 = mem.readI16(types.addr.ai_unload_proc_slots);
+    if (slot0 != 0) {
+        rt.r[0] = @bitCast(@as(i32, slot0));
+        if (!callExternalVoidAbi(0x0803_6845, 0x0806_6D1B)) return false;
+    }
+    const slot1 = mem.readI16(types.addr.ai_unload_proc_slots +% 2);
+    if (slot1 != 0) {
+        rt.r[0] = @bitCast(@as(i32, slot1));
+        if (!callExternalVoidAbi(0x0803_6845, 0x0806_6D27)) return false;
+    }
+    if (!callExternalVoidAbi(0x0802_6061, 0x0806_6D2B)) return false;
+
+    mem.writeU16(types.addr.ai_state_51b0, 2);
+    mem.writeU16(types.addr.ai_action_substate_5010, @truncate(@as(u16, @bitCast(lock))));
+    return true;
+}
+
+pub fn finalizeAiUnitMoveSubstateNative() void {
+    _ = finalizeAiUnitMoveSubstateImpl();
+}
+
+/// Finalize AI unit move substate from GBA ABI (`0x08066D00`).
+pub fn finalizeAiUnitMoveSubstate() callconv(.c) void {
+    if (!enterVoidAbi(0x08066D00)) return;
+    const ok = finalizeAiUnitMoveSubstateImpl();
+    exitVoidAbi(37, ok);
+}
+
+/// Spawn cargo unload animation or step animation for cargo slot `0..1` (`0x08066D64`).
+fn spawnCargoSlotUnloadAnimImpl(slot: u8) bool {
+    const slot_idx: u32 = slot;
+    const proc_slot_addr = types.addr.ai_unload_proc_slots +% (slot_idx << 1);
+    mem.writeU16(proc_slot_addr, 0);
+
+    const param = mem.readU8(types.addr.ai_scratch_50f0 +% 6 +% slot_idx);
+    if (param == 0) return true;
+
+    const active_unit = mem.readU32(types.addr.active_unit_ptr);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    const cargo_unit_idx = mem.readU8(active_unit +% 7 +% slot_idx);
+    const cargo_unit = unit_list +% @as(u32, cargo_unit_idx) *% @as(u32, types.unit_record_stride);
+    const cargo_type = mem.readU8(cargo_unit +% 0);
+    const army_idx: u32 = (types.UnitRecord.unitIndexFromOffset(active_unit -% unit_list) & 0xC0) >> 6;
+    const tx = mem.readU16(types.addr.unit_move_target);
+    const ty = mem.readU16(types.addr.unit_move_target +% 2);
+
+    if (param == 5) {
+        mem.writeU8(types.addr.path_step_buf +% 0, 0x0A);
+        mem.writeU8(types.addr.path_step_buf +% 1, 0xFF);
+        rt.r[13] -%= 4;
+        defer rt.r[13] +%= 4;
+        mem.writeU32(rt.r[13], types.addr.path_step_buf);
+        rt.r[0] = tx;
+        rt.r[1] = ty;
+        rt.r[2] = army_idx;
+        rt.r[3] = cargo_type;
+        return callExternalVoidAbi(0x0803_67BD, 0x0806_6DD3);
+    }
+
+    const dir_idx: u16 = param -% 1;
+    mem.writeU16(types.addr.unload_dir_idx, dir_idx);
+    const steps_ptr = types.addr.ai_unload_dir_steps_table +% @as(u32, @intCast(@as(i32, @as(i16, @bitCast(dir_idx))) << 1));
+    const proc_idx: u16 = blk: {
+        rt.r[13] -%= 4;
+        defer rt.r[13] +%= 4;
+        mem.writeU32(rt.r[13], steps_ptr);
+        rt.r[0] = tx;
+        rt.r[1] = ty;
+        rt.r[2] = army_idx;
+        rt.r[3] = cargo_type;
+        if (!callExternalVoidAbi(0x0803_67BD, 0x0806_6E43)) return false;
+        break :blk @truncate(rt.r[0]);
+    };
+
+    mem.writeU16(proc_slot_addr, proc_idx);
+    unit.unloadCargoSlotNative(@intCast(slot));
+    mem.writeU32(types.addr.ai_cargo_unload_count_51a4, mem.readU32(types.addr.ai_cargo_unload_count_51a4) +% 1);
+    rt.r[0] = cargo_type;
+    return callExternalVoidAbi(0x0802_9B09, 0x0806_6E59);
+}
+
+pub fn spawnCargoSlotUnloadAnimNative(slot: u8) void {
+    _ = spawnCargoSlotUnloadAnimImpl(slot);
+}
+
+/// Spawn cargo slot unload anim from GBA ABI `r0 = slot` (`0x08066D64`).
+pub fn spawnCargoSlotUnloadAnim() callconv(.c) void {
+    if (!enterVoidAbi(0x08066D64)) return;
+    const ok = spawnCargoSlotUnloadAnimImpl(@truncate(rt.r[0]));
+    exitVoidAbi(90, ok);
+}
+
+fn isScratchMetaAction(action: u8) bool {
+    return switch (action) {
+        1, 0xC, 0xD, 0xE, 0xF, 0x10, 0x11 => true,
+        else => false,
+    };
+}
+
+/// Initialize AI action execution from `ai_scratch_50f0` and pan camera to acting unit (`0x08066818`).
+fn startAiUnitActionExecutionImpl() bool {
+    const scratch = types.addr.ai_scratch_50f0;
+    mem.writeU32(types.addr.rng_seed, mem.readU32(scratch +% 8));
+    const action = mem.readU8(scratch +% 0);
+
+    if (isScratchMetaAction(action)) {
+        if (action == 0xF) {
+            const unit_idx = mem.readU8(scratch +% 1);
+            mem.writeU8(types.addr.selected_unit_idx, unit_idx);
+            const active_unit = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, unit_idx) *% @as(u32, types.unit_record_stride);
+            mem.writeU32(types.addr.active_unit_ptr, active_unit);
+            const cur_fuel = mem.readU8(active_unit +% 6);
+            mem.writeU8(active_unit +% 6, (cur_fuel & 0x80) | (mem.readU8(scratch +% 0x12) & 0x7F));
+        } else if (action == 0x10) {
+            const unit_idx = mem.readU8(scratch +% 1);
+            mem.writeU8(types.addr.selected_unit_idx, unit_idx);
+            const active_unit = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, unit_idx) *% @as(u32, types.unit_record_stride);
+            mem.writeU32(types.addr.active_unit_ptr, active_unit);
+            rt.r[0] = mem.readU8(active_unit +% 2);
+            rt.r[1] = mem.readU8(active_unit +% 3);
+            if (!callExternalVoidAbi(0x0802_928D, 0x0806_689D)) return false;
+        }
+        mem.writeU16(types.addr.ai_action_substate_5010, 2);
+        return true;
+    }
+
+    const unit_idx = mem.readU8(scratch +% 1);
+    mem.writeU8(types.addr.selected_unit_idx, unit_idx);
+    const active_unit = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, unit_idx) *% @as(u32, types.unit_record_stride);
+    mem.writeU32(types.addr.active_unit_ptr, active_unit);
+
+    mem.writeU16(types.addr.unit_move_origin, mem.readU8(scratch +% 4));
+    mem.writeU16(types.addr.unit_move_origin +% 2, mem.readU8(scratch +% 5));
+    mem.writeU16(types.addr.unit_move_target, mem.readU8(scratch +% 2));
+    mem.writeU16(types.addr.unit_move_target +% 2, mem.readU8(scratch +% 3));
+    mem.writeU8(active_unit +% 1, mem.readU8(active_unit +% 1) & 0xFB);
+
+    if (mem.readU16(types.addr.turn_phase) == 0x10) {
+        mem.writeU8(types.addr.move_fuel_cost, 0);
+        const cur_fuel = mem.readU8(active_unit +% 6);
+        mem.writeU8(active_unit +% 6, (cur_fuel & 0x80) | (mem.readU8(scratch +% 0x12) & 0x7F));
+        mem.writeU16(types.addr.ai_action_substate_5010, 1);
+    }
+
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) == 0 or
+        mem.readU16(types.addr.battle_ui_mode_4220) != 4)
+    {
+        const cur_unit = mem.readU32(types.addr.active_unit_ptr);
+        rt.r[0] = mem.readU8(cur_unit +% 2);
+        rt.r[1] = mem.readU8(cur_unit +% 3);
+        if (!callExternalVoidAbi(0x0802_928D, 0x0806_6931)) return false;
+    }
+
+    mem.writeU16(types.addr.ai_action_substate_5010, 1);
+    return true;
+}
+
+pub fn startAiUnitActionExecutionNative() void {
+    _ = startAiUnitActionExecutionImpl();
+}
+
+/// Start AI unit action execution from GBA ABI (`0x08066818`).
+pub fn startAiUnitActionExecution() callconv(.c) void {
+    if (!enterVoidAbi(0x08066818)) return;
+    const ok = startAiUnitActionExecutionImpl();
+    exitVoidAbi(29, ok);
+}
+
+/// Commit the active unit's action encoded in `ai_scratch_50f0[0]` (`0x080669A0`).
+fn executeAiScratchActionPhaseImpl() bool {
+    const action = mem.readU8(types.addr.ai_scratch_50f0);
+    if (!isScratchMetaAction(action)) {
+        const active_unit = mem.readU32(types.addr.active_unit_ptr);
+        mem.writeU8(active_unit +% 1, mem.readU8(active_unit +% 1) | 0x01);
+        mem.writeU8(active_unit +% 2, @truncate(mem.readU16(types.addr.unit_move_target)));
+        mem.writeU8(active_unit +% 3, @truncate(mem.readU16(types.addr.unit_move_target +% 2)));
+        if (!callExternalVoidAbi(0x0802_3EDD, 0x0806_69E1)) return false;
+    }
+
+    if (action == 0 or action > 0x11) {
+        mem.writeU16(types.addr.ai_state_51b0, 2);
+        mem.writeU16(types.addr.ai_action_substate_5010, 0);
+        return true;
+    }
+
+    switch (action) {
+        1 => {
+            if (!callAbiPreservingLr(battle.func_08066AC8, 0x0806_6A4D)) return false;
+        },
+        2 => {
+            if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
+        },
+        3 => {
+            if (!callExternalVoidAbi(0x0802_6179, 0x0806_6A65)) return false;
+            if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
+        },
+        4 => return focusAiActionTargetOrAdvanceSubstateImpl(),
+        5 => {
+            if (!callAbiPreservingLr(unit.func_08026738, 0x0806_6A97)) return false;
+        },
+        6 => {
+            if (!callExternalVoidAbi(0x0802_6375, 0x0806_6A75)) return false;
+            if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
+        },
+        7 => {
+            if (!spawnCargoSlotUnloadAnimImpl(1)) return false;
+            if (!spawnCargoSlotUnloadAnimImpl(0)) return false;
+            mem.writeU16(types.addr.ai_action_substate_5010, 5);
+            return true;
+        },
+        8 => {},
+        9 => {
+            unit.executeUnitJoinNative();
+            if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
+        },
+        0xA => {
+            if (!callAbiPreservingLr(battle.func_08066E7C, 0x0806_6A9D)) return false;
+            if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
+        },
+        0xB => {
+            if (!callAbiPreservingLr(battle.func_08066E98, 0x0806_6AA3)) return false;
+            if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
+        },
+        0xC => ai.restoreAiTurnScratchAndResetActedNative(),
+        0xD => {
+            if (!callAbiPreservingLr(battle.func_08066AE8, 0x0806_6A53)) return false;
+        },
+        0xE => {
+            if (!callAbiPreservingLr(battle.func_08066BA0, 0x0806_6A5F)) return false;
+        },
+        0xF => {},
+        0x10 => {
+            if (!callAbiPreservingLr(battle.func_08066EB4, 0x0806_6AA9)) return false;
+        },
+        0x11 => {
+            if (!callAbiPreservingLr(unit.func_0802C55C, 0x0806_6AAF)) return false;
+        },
+        else => unreachable,
+    }
+
+    mem.writeU16(types.addr.ai_state_51b0, 2);
+    mem.writeU16(types.addr.ai_action_substate_5010, 0);
+    return true;
+}
+
+pub fn executeAiScratchActionPhaseNative() void {
+    _ = executeAiScratchActionPhaseImpl();
+}
+
+/// Execute AI scratch action phase from GBA ABI (`0x080669A0`).
+pub fn executeAiScratchActionPhase() callconv(.c) void {
+    if (!enterVoidAbi(0x080669A0)) return;
+    const ok = executeAiScratchActionPhaseImpl();
+    exitVoidAbi(35, ok);
+}
+
+/// Dispatch current AI unit action substate (`0..6`) (`0x080667A4`).
+fn dispatchAiUnitActionSubstateImpl() bool {
+    mem.writeU32(types.addr.ai_cargo_unload_count_51a4, 0);
+    const substate = mem.readI16(types.addr.ai_action_substate_5010);
+    if (@as(u32, @bitCast(@as(i32, substate))) > 6) return true;
+    return switch (substate) {
+        0 => startAiUnitActionExecutionImpl(),
+        1 => callAbiPreservingLr(battle.func_08066964, 0x0806_67F7),
+        2 => executeAiScratchActionPhaseImpl(),
+        3 => callAbiPreservingLr(battle.func_08066C88, 0x0806_6803),
+        4 => panCameraToAiTargetUnitImpl(),
+        5 => finalizeAiUnitMoveSubstateImpl(),
+        6 => blk: {
+            ai.finishAiUnitActionSubstateNative();
+            break :blk true;
+        },
+        else => unreachable,
+    };
+}
+
+pub fn dispatchAiUnitActionSubstateNative() void {
+    _ = dispatchAiUnitActionSubstateImpl();
+}
+
+/// Dispatch AI unit action substate from GBA ABI (`0x080667A4`).
+pub fn dispatchAiUnitActionSubstate() callconv(.c) void {
+    if (!enterVoidAbi(0x080667A4)) return;
+    const ok = dispatchAiUnitActionSubstateImpl();
+    exitVoidAbi(30, ok);
+}
+
+/// Compute deploy cost for `unit_type`, check army gold & unit cap, roll tier, pick facility & spawn unit (`0x08067A48`).
+fn purchaseAndDeployAiUnitImpl() bool {
+    const scratch = types.addr.ai_scratch_50f0;
+    const u_type = mem.readU8(scratch +% 6);
+    const base_cost: i32 = @intCast(mem.readU16(types.UnitStats.entryAddr(u_type) +% types.UnitStats.repair_cost_1hp_off));
+
+    const army_slot = mem.readU16(types.addr.active_cursor_state);
+    const entity = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
+    const co_enabled = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off) != 0;
+    const co_off = types.CoPower.coOffset(mem.readU8(entity +% @offsetOf(types.UnitEntity, "co_id")), co_enabled);
+    const active_off = @as(u32, mem.readU8(entity +% @offsetOf(types.UnitEntity, "active_flag"))) *% types.CoPower.power_active_stride;
+
+    const mod_ptr = mem.readU32(types.addr.co_data_table +% co_off +% active_off +% types.CoPower.unit_mod_table_off +% (@as(u32, u_type) << 2));
+    const cost_delta: i32 = mem.readI16(mod_ptr);
+    const deploy_pct: i32 = @intCast(mem.readU8(types.addr.co_data_table +% co_off +% active_off +% types.CoPower.deploy_cost_scale_pct_off));
+    const total_cost: u32 = @bitCast(math.divSigned32((base_cost +% cost_delta) *% deploy_pct, 100) *% 10);
+
+    if (total_cost > mem.readU32(entity +% @offsetOf(types.UnitEntity, "gold"))) return true;
+    if (@as(i32, @bitCast(mem.readU32(types.addr.ai_total_units))) > 63) return true;
+
+    const tier = ai.rollAiProductionTierNative(u_type -% 1);
+    mem.writeU8(scratch +% 7, tier);
+
+    rt.r[13] -%= 4;
+    defer rt.r[13] +%= 4;
+    const pos_ptr = rt.r[13];
+    if (ai.pickAiProductionFacilityForSelectedUnitNative(pos_ptr) == 0) return true;
+
+    const fx = mem.readU16(pos_ptr);
+    const fy = mem.readU16(pos_ptr +% 2);
+    rt.r[0] = fx;
+    rt.r[1] = fy;
+    rt.r[2] = u_type;
+    if (!callExternalVoidAbi(0x0802_43DD, 0x0806_7B51)) return false;
+
+    const ws = mem.cameraStateAddr();
+    const row_off = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, fy));
+    const uid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, @as(u32, row_off) +% fx));
+    const spawned = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, uid) *% @as(u32, types.unit_record_stride);
+    mem.writeU8(spawned +% 0x9, 0);
+    mem.writeU8(spawned +% 0xA, 0);
+    mem.writeU8(spawned +% 0xB, tier);
+
+    mem.writeU16(types.addr.unit_move_target, fx);
+    mem.writeU16(types.addr.unit_move_target +% 2, fy);
+
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
+        rt.r[0] = 0xD;
+        rt.r[1] = mem.readU8(scratch +% 6);
+        rt.r[2] = mem.readU8(scratch +% 7);
+        rt.r[3] = 0;
+        return callAbiPreservingLr(turn.func_08034988, 0x0806_7BA7);
+    }
+    return true;
+}
+
+pub fn purchaseAndDeployAiUnitNative() void {
+    _ = purchaseAndDeployAiUnitImpl();
+}
+
+/// Purchase and deploy AI unit from GBA ABI (`0x08067A48`).
+pub fn purchaseAndDeployAiUnit() callconv(.c) void {
+    if (!enterVoidAbi(0x08067A48)) return;
+    const ok = purchaseAndDeployAiUnitImpl();
+    exitVoidAbi(112, ok);
+}
+
+/// Count army units/combat units, evaluate production needs, and purchase/deploy chosen unit (`0x08066F10`).
+fn planAiFacilityProductionImpl(mech_chance: i16) bool {
+    mem.writeU8(types.addr.ai_scratch_50f0 +% 6, 0);
+    mem.writeU32(types.addr.ai_combat_unit_count_500c, 0);
+    mem.writeU32(types.addr.ai_total_units, 0);
+
+    const base_idx: u32 = mem.readU16(types.addr.active_army_unit_base);
+    const unit_list = mem.readU32(types.addr.unit_list_ptr);
+    var idx: u32 = base_idx;
+    while (idx < base_idx +% 0x40) : (idx += 1) {
+        const u = unit_list +% idx *% @as(u32, types.unit_record_stride);
+        const utype = mem.readU8(u +% 0);
+        if (utype != 0) {
+            mem.writeU32(types.addr.ai_total_units, mem.readU32(types.addr.ai_total_units) +% 1);
+        }
+        if (mem.readU8(types.addr.ai_combat_unit_type_table +% utype) != 0) {
+            mem.writeU32(types.addr.ai_combat_unit_count_500c, mem.readU32(types.addr.ai_combat_unit_count_500c) +% 1);
+        }
+    }
+
+    mem.writeU32(types.addr.ai_prod_denom_5104, ai.countActiveArmyUnitsByClassNative(1));
+    ai.evaluateAiInfantryNeedNative(mech_chance);
+    ai.evaluateAiTransportProductionNeedsNative();
+    ai.evaluateAiCounterUnitProductionNative();
+    ai.evaluateAiSubmarineNeedNative();
+    ai.chooseAiCompositionBuildUnitNative();
+
+    if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) != 0) {
+        return purchaseAndDeployAiUnitImpl();
+    }
+    return true;
+}
+
+pub fn planAiFacilityProductionNative(mech_chance: i16) void {
+    _ = planAiFacilityProductionImpl(mech_chance);
+}
+
+/// Plan AI facility production from GBA ABI `r0 = mech_chance` (`0x08066F10`).
+pub fn planAiFacilityProduction() callconv(.c) void {
+    if (!enterVoidAbi(0x08066F10)) return;
+    const mech_chance: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
+    const ok = planAiFacilityProductionImpl(mech_chance);
+    exitVoidAbi(50, ok);
+}
+
+/// Evaluate AI production queue across all friendly production facilities (`0x08066EC8`).
+fn evaluateAiProductionQueueImpl() bool {
+    rt.r[13] -%= 4;
+    defer rt.r[13] +%= 4;
+    const score_ptr = rt.r[13];
+    mem.writeU16(score_ptr, 0);
+    ai.addAiDayAggressionBonusNative(score_ptr);
+
+    var count = ai.buildAiProductionFacilityQueueNative();
+    mem.writeU32(types.addr.ai_sub_target_count_5014, ai.countEnemyUnitsByTypeNative(0x15));
+
+    while (count > 0) : (count -= 1) {
+        if (!planAiFacilityProductionImpl(mem.readI16(score_ptr))) return false;
+    }
+    mem.writeU16(types.addr.ai_state_51b0, 4);
+    return true;
+}
+
+pub fn evaluateAiProductionQueueNative() void {
+    _ = evaluateAiProductionQueueImpl();
+}
+
+/// Evaluate AI production queue from GBA ABI (`0x08066EC8`).
+pub fn evaluateAiProductionQueue() callconv(.c) void {
+    if (!enterVoidAbi(0x08066EC8)) return;
+    const ok = evaluateAiProductionQueueImpl();
+    exitVoidAbi(34, ok);
+}
+
+/// Advance AI turn end and apply random weather change if `skip_fuel_off != 0` (`0x08068548`).
+fn advanceAiTurnEndOrWeatherImpl() bool {
+    if (mem.readU8(types.addr.ai_turn_flag_48c4) == 1) return true;
+    if (!callExternalVoidAbi(0x0802_6751, 0x0806_8557)) return false;
+    mem.writeU16(types.addr.ai_state_51b0, 0);
+    if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
+        rt.r[0] = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.pending_weather_off);
+        return callExternalVoidAbi(0x0803_4941, 0x0806_8573);
+    }
+    return true;
+}
+
+pub fn advanceAiTurnEndOrWeatherNative() void {
+    _ = advanceAiTurnEndOrWeatherImpl();
+}
+
+/// Advance AI turn end or weather from GBA ABI (`0x08068548`).
+pub fn advanceAiTurnEndOrWeather() callconv(.c) void {
+    if (!enterVoidAbi(0x08068548)) return;
+    const ok = advanceAiTurnEndOrWeatherImpl();
+    exitVoidAbi(26, ok);
+}
+
+/// Step top-level AI turn state machine (`ai_state_51b0` in `0..5`) (`0x0806820C`).
+fn stepAiTurnStateMachineImpl() bool {
+    const state_val = mem.readI16(types.addr.ai_state_51b0);
+    if (@as(u32, @bitCast(@as(i32, state_val))) > 5) return true;
+    return switch (state_val) {
+        0 => blk: {
+            ai.initAiTurnStateNative();
+            break :blk true;
+        },
+        1 => blk: {
+            dispatchAiPhaseQueueBuilderNative();
+            break :blk true;
+        },
+        2 => callExternalVoidAbi(0x0806_42C9, 0x0806_8255),
+        3 => dispatchAiUnitActionSubstateImpl(),
+        4 => advanceAiTurnEndOrWeatherImpl(),
+        5 => evaluateAiProductionQueueImpl(),
+        else => unreachable,
+    };
+}
+
+pub fn stepAiTurnStateMachineNative() void {
+    _ = stepAiTurnStateMachineImpl();
+}
+
+/// Step AI turn state machine from GBA ABI (`0x0806820C`).
+pub fn stepAiTurnStateMachine() callconv(.c) void {
+    if (!enterVoidAbi(0x0806820C)) return;
+    const ok = stepAiTurnStateMachineImpl();
+    exitVoidAbi(27, ok);
+}
+
 test "ai_actions native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(clearAiMapOverlayBufferNative) == fn () void);
     try std.testing.expect(@TypeOf(moveToLowestThreatReachableTileNative) == fn (u16, u16) bool);
@@ -1673,4 +2690,177 @@ test "ai_actions native-signature helpers preserve exact Zig types" {
     try std.testing.expect(@TypeOf(advanceUnitRole1HqNative) == fn () bool);
     try std.testing.expect(@TypeOf(advanceUnitRole4AttackNative) == fn () bool);
     try std.testing.expect(@TypeOf(advanceAiUnitByStateNative) == fn () bool);
+    try std.testing.expect(@TypeOf(submitAiActionPacketNative) == fn () void);
+    try std.testing.expect(@TypeOf(guardPropertyOrCommitAiAttackNative) == fn () bool);
+    try std.testing.expect(@TypeOf(tryActivateAiCoPowerNative) == fn () void);
+    try std.testing.expect(@TypeOf(planEmptyTransportUnitActionNative) == fn () bool);
+    try std.testing.expect(@TypeOf(planLoadedTransportUnitActionNative) == fn () bool);
+    try std.testing.expect(@TypeOf(planInfantryUnitActionNative) == fn () bool);
+    try std.testing.expect(@TypeOf(planLanderUnitActionNative) == fn () bool);
+    try std.testing.expect(@TypeOf(moveLanderTowardTargetPropertyOrCoverNative) == fn () bool);
+    try std.testing.expect(@TypeOf(dispatchAiUnitActionSubstateNative) == fn () void);
+    try std.testing.expect(@TypeOf(startAiUnitActionExecutionNative) == fn () void);
+    try std.testing.expect(@TypeOf(executeAiScratchActionPhaseNative) == fn () void);
+    try std.testing.expect(@TypeOf(focusAiActionTargetOrAdvanceSubstateNative) == fn () void);
+    try std.testing.expect(@TypeOf(panCameraToAiTargetUnitNative) == fn () void);
+    try std.testing.expect(@TypeOf(finalizeAiUnitMoveSubstateNative) == fn () void);
+    try std.testing.expect(@TypeOf(spawnCargoSlotUnloadAnimNative) == fn (u8) void);
+    try std.testing.expect(@TypeOf(evaluateAiProductionQueueNative) == fn () void);
+    try std.testing.expect(@TypeOf(planAiFacilityProductionNative) == fn (i16) void);
+    try std.testing.expect(@TypeOf(purchaseAndDeployAiUnitNative) == fn () void);
+    try std.testing.expect(@TypeOf(stepAiTurnStateMachineNative) == fn () void);
+    try std.testing.expect(@TypeOf(advanceAiTurnEndOrWeatherNative) == fn () void);
+}
+
+test "exitVoidAbiWith returns early on ok=false without touching SP or g_ret" {
+    const MockAbi = struct {
+        var sp: u32 = 0x0300_7F00;
+        var g_ret: u32 = 0x0806_0001;
+        var fetches_calls: u32 = 0;
+        var ret_lr_calls: u32 = 0;
+        var pop_ret_calls: u32 = 0;
+
+        fn reset() void {
+            sp = 0x0300_7F00;
+            g_ret = 0x0806_0001;
+            fetches_calls = 0;
+            ret_lr_calls = 0;
+            pop_ret_calls = 0;
+        }
+
+        pub fn retLr() void {
+            ret_lr_calls += 1;
+            g_ret = 0xDEAD_BEEF;
+        }
+
+        pub fn fetches(_: u32) void {
+            fetches_calls += 1;
+        }
+
+        pub fn popReturn() void {
+            pop_ret_calls += 1;
+            sp +%= 4;
+            g_ret = 0xDEAD_BEEF;
+        }
+    };
+
+    MockAbi.reset();
+    exitVoidAbiWith(MockAbi, 94, false);
+    try std.testing.expectEqual(@as(u32, 0x0300_7F00), MockAbi.sp);
+    try std.testing.expectEqual(@as(u32, 0x0806_0001), MockAbi.g_ret);
+    try std.testing.expectEqual(@as(u32, 0), MockAbi.fetches_calls);
+    try std.testing.expectEqual(@as(u32, 0), MockAbi.ret_lr_calls);
+    try std.testing.expectEqual(@as(u32, 0), MockAbi.pop_ret_calls);
+
+    MockAbi.reset();
+    exitVoidAbiWith(MockAbi, 94, true);
+    if (comptime hal.config.is_native) {
+        try std.testing.expectEqual(@as(u32, 1), MockAbi.ret_lr_calls);
+        try std.testing.expectEqual(@as(u32, 0), MockAbi.pop_ret_calls);
+        try std.testing.expectEqual(@as(u32, 0x0300_7F00), MockAbi.sp);
+        try std.testing.expectEqual(@as(u32, 0xDEAD_BEEF), MockAbi.g_ret);
+    } else {
+        try std.testing.expectEqual(@as(u32, 0), MockAbi.ret_lr_calls);
+        try std.testing.expectEqual(@as(u32, 1), MockAbi.fetches_calls);
+        try std.testing.expectEqual(@as(u32, 1), MockAbi.pop_ret_calls);
+        try std.testing.expectEqual(@as(u32, 0x0300_7F04), MockAbi.sp);
+        try std.testing.expectEqual(@as(u32, 0xDEAD_BEEF), MockAbi.g_ret);
+    }
+}
+
+test "callExternalVoidAbiWith and callExternalAiLongjmpAbiWith mask Thumb bit, preserve LR, and propagate unwind" {
+    const MockOps = struct {
+        var lr: u32 = 0x0806_44B1;
+        var last_lookup_addr: u32 = 0;
+        var last_ret_addr: u32 = 0;
+        var call_count: u32 = 0;
+        var next_ok: bool = true;
+        var callee_lr_override: u32 = 0x0806_9999;
+
+        fn dummyTarget() callconv(.c) void {}
+
+        fn reset(initial_lr: u32, ok: bool, override_lr: u32) void {
+            lr = initial_lr;
+            last_lookup_addr = 0;
+            last_ret_addr = 0;
+            call_count = 0;
+            next_ok = ok;
+            callee_lr_override = override_lr;
+        }
+
+        pub fn recompLookupFn(addr: u32) ?*const fn () callconv(.c) void {
+            last_lookup_addr = addr;
+            return &dummyTarget;
+        }
+
+        pub fn getLr() u32 {
+            return lr;
+        }
+
+        pub fn setLr(val: u32) void {
+            lr = val;
+        }
+
+        pub fn call(func: *const fn () callconv(.c) void, ret_addr: u32) bool {
+            std.debug.assert(func == &dummyTarget);
+            call_count += 1;
+            last_ret_addr = ret_addr;
+            lr = callee_lr_override;
+            return next_ok;
+        }
+    };
+
+    const external_targets = [_]u32{
+        0x0802_3EDD,
+        0x0802_43DD,
+        0x0802_5DFD,
+        0x0802_6061,
+        0x0802_6179,
+        0x0802_6375,
+        0x0802_6751,
+        0x0802_928D,
+        0x0802_9B09,
+        0x0803_1BA1,
+        0x0803_4941,
+        0x0803_67BD,
+        0x0803_6845,
+        0x0806_05AD,
+        0x0806_0671,
+        0x0806_0709,
+        0x0806_07C5,
+        0x0806_2525,
+        0x0806_42C9,
+    };
+    try std.testing.expectEqual(@as(usize, 19), external_targets.len);
+
+    for (external_targets) |addr_thumb| {
+        MockOps.reset(0x0806_44B1, true, 0x0806_9999);
+        const ok = callExternalVoidAbiWith(MockOps, addr_thumb, 0x0806_44C9);
+        try std.testing.expect(ok);
+        try std.testing.expectEqual(addr_thumb & ~@as(u32, 1), MockOps.last_lookup_addr);
+        try std.testing.expectEqual(@as(u32, 0x0806_44C9), MockOps.last_ret_addr);
+        try std.testing.expectEqual(@as(u32, 1), MockOps.call_count);
+        try std.testing.expectEqual(@as(u32, 0x0806_44B1), MockOps.lr);
+    }
+
+    // Normal return via callExternalAiLongjmpAbiWith -> .no_action and LR restored
+    MockOps.reset(0x0806_4981, true, 0xDEAD_0001);
+    try std.testing.expectEqual(
+        ActionDispatchResult.no_action,
+        callExternalAiLongjmpAbiWith(MockOps, 0x0806_05AD, 0x0806_49A5),
+    );
+    try std.testing.expectEqual(@as(u32, 0x0806_05AC), MockOps.last_lookup_addr);
+    try std.testing.expectEqual(@as(u32, 0x0806_4981), MockOps.lr);
+
+    // Unwind (aiLongjmp or soft_reset_pending) -> ok=false / .already_unwound, LR preserved from callee
+    MockOps.reset(0x0806_4981, false, 0x0806_43CF);
+    try std.testing.expect(!callExternalVoidAbiWith(MockOps, 0x0803_1BA1, 0x0806_44C9));
+    try std.testing.expectEqual(@as(u32, 0x0806_43CF), MockOps.lr);
+
+    MockOps.reset(0x0806_4981, false, 0x0806_43CF);
+    try std.testing.expectEqual(
+        ActionDispatchResult.already_unwound,
+        callExternalAiLongjmpAbiWith(MockOps, 0x0806_05AD, 0x0806_49A5),
+    );
+    try std.testing.expectEqual(@as(u32, 0x0806_43CF), MockOps.lr);
 }

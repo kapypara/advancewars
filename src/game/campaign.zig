@@ -11,14 +11,12 @@ const hw = @import("hw.zig");
 const low_peel_1 = @import("legacy/low_peel_1.zig");
 const low_peel_10 = @import("legacy/low_peel_10.zig");
 const low_peel_11 = @import("legacy/low_peel_11.zig");
-const low_peel_13 = @import("legacy/low_peel_13.zig");
 const low_peel_14 = @import("legacy/low_peel_14.zig");
 const low_peel_15 = @import("legacy/low_peel_15.zig");
 const low_peel_2 = @import("legacy/low_peel_2.zig");
 const low_peel_3 = @import("legacy/low_peel_3.zig");
 const low_peel_4 = @import("legacy/low_peel_4.zig");
 const low_peel_6 = @import("legacy/low_peel_6.zig");
-const low_peel_7 = @import("legacy/low_peel_7.zig");
 const low_peel_8 = @import("legacy/low_peel_8.zig");
 const map = @import("map.zig");
 const math = @import("math.zig");
@@ -1102,7 +1100,7 @@ pub fn func_0803C5CC() callconv(.c) void {
     const dst = abi.read32(0x0803C63C);
     const tbl = abi.read32(0x0803C640);
     const entry_off1 = @as(u32, abi.read8(ptr_arg)) *% 0x70;
-    abi.write32(rt.r[13], 0x4000);
+    abi.write32(rt.r[13], 0x8000);
     abi.write32(rt.r[13] +% 4, 0);
     rt.r[0] = col_x;
     abi.setRegNz(&rt.r[1], 7);
@@ -1112,7 +1110,7 @@ pub fn func_0803C5CC() callconv(.c) void {
 
     abi.fetches(17);
     const entry_off2 = @as(u32, abi.read8(ptr_arg)) *% 0x70;
-    abi.write32(rt.r[13], 0x4000);
+    abi.write32(rt.r[13], 0x8000);
     abi.write32(rt.r[13] +% 4, 0);
     rt.r[0] = col_x;
     abi.setRegNz(&rt.r[1], 0xD);
@@ -1419,7 +1417,7 @@ pub fn func_0803F2C8() callconv(.c) void {
     rt.r[1] = abi.read8(cfg +% 0x35);
     rt.r[2] = abi.read8(cfg +% 0x36);
     rt.r[3] = abi.read8(cfg +% 0x37);
-    if (!abi.call(low_peel_11.func_080246E4, 0x0803F303)) return;
+    if (!abi.call(unit.reorderUnitsByArmyOrder, 0x0803F303)) return;
 
     abi.fetches(4);
     if (!abi.call(unit.func_08021DF8, 0x0803F307)) return;
