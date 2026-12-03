@@ -12,8 +12,8 @@ const low_peel_1 = @import("legacy/low_peel_1.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
-    abi.fetches(1);
-    rt.recompReturn(rt.r[reg]);
+    abi.fetches(3);
+    dispatch.awre_cpu_bx(rt.r[reg]);
 }
 
 fn pushRegs(comptime regs: []const u5) void {

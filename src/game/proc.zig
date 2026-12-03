@@ -11055,8 +11055,8 @@ pub fn func_08011636() callconv(.c) void {
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
-    abi.fetches(1);
-    rt.recompReturn(rt.r[reg]);
+    abi.fetches(3);
+    dispatch.awre_cpu_bx(rt.r[reg]);
 }
 
 fn popReturnFetches4Legacy(comptime addr: u32) void {
@@ -11094,6 +11094,7 @@ fn popReturnTo(comptime reg: u5) void {
 
 fn tailCall0(comptime addr: u32, comptime target: fn () callconv(.c) void) void {
     if (!abi.enter(addr)) return;
+    abi.fetches(3);
     target();
 }
 

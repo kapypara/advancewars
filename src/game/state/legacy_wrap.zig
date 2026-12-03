@@ -6,6 +6,7 @@ const math = @import("../math.zig");
 const low_peel_5 = @import("../legacy/low_peel_5.zig");
 const menu = @import("../menu.zig");
 const save_flash = @import("../save_flash.zig");
+const dispatch = @import("../dispatch.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -10922,8 +10923,8 @@ pub fn func_0801AFFE() callconv(.c) void {
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
-    abi.fetches(1);
-    rt.recompReturn(rt.r[reg]);
+    abi.fetches(3);
+    dispatch.awre_cpu_bx(rt.r[reg]);
 }
 fn pushRegs(comptime regs: []const u5) void {
     inline for (0..regs.len) |idx| {
@@ -10950,6 +10951,7 @@ fn popReturnTo(comptime reg: u5) void {
 }
 fn tailCall0(comptime addr: u32, comptime target: fn () callconv(.c) void) void {
     if (!abi.enter(addr)) return;
+    abi.fetches(3);
     target();
 }
 fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {

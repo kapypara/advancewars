@@ -2,6 +2,7 @@
 
 const rt = @import("runtime");
 const math = @import("math.zig");
+const dispatch = @import("dispatch.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const hal = @import("hal.zig");
@@ -20,8 +21,8 @@ const clusters_low = @import("legacy/clusters_low.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
-    abi.fetches(1);
-    rt.recompReturn(rt.r[reg]);
+    abi.fetches(3);
+    dispatch.awre_cpu_bx(rt.r[reg]);
 }
 
 fn pushRegs(comptime regs: []const u5) void {
@@ -3352,5 +3353,6 @@ pub fn func_080796F0() callconv(.c) void {
 
 fn tailCall0(comptime addr: u32, comptime target: fn () callconv(.c) void) void {
     if (!abi.enter(addr)) return;
+    abi.fetches(3);
     target();
 }
