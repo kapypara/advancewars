@@ -2023,7 +2023,7 @@ pub fn func_08052C98() callconv(.c) void {
     rt.r[0] = abi.read32(entry);
     rt.r[1] = rt.r[2];
     abi.setRegNz(&rt.r[2], 0x10);
-    if (!abi.call(bios.func_080796C0, 0x08052CBD)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x08052CBD)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(entry);
@@ -2268,13 +2268,13 @@ pub fn func_0806CE3C() callconv(.c) void {
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(0x0806CE7C);
     abi.setRegNz(&rt.r[2], 1);
-    if (!abi.call(bios.func_080796BC, 0x0806CE6D)) return;
+    if (!abi.call(bios.bgAffineSetAbi, 0x0806CE6D)) return;
 
     abi.fetches(7);
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(0x0806CE80);
     abi.setRegNz(&rt.r[2], 1);
-    if (!abi.call(bios.func_080796BC, 0x0806CE77)) return;
+    if (!abi.call(bios.bgAffineSetAbi, 0x0806CE77)) return;
 
     abi.fetches(5);
     rt.r[13] +%= 0x14;
@@ -2381,7 +2381,7 @@ pub fn func_080737D8() callconv(.c) void {
     rt.r[4] = wram_buf;
     rt.r[0] = abi.read32(0x08073820);
     rt.r[1] = wram_buf;
-    if (!abi.call(bios.func_080796DC, 0x080737E9)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x080737E9)) return;
 
     abi.fetches(14);
     const tbl = abi.read32(0x08073824);
@@ -2441,7 +2441,7 @@ pub fn func_0807383C() callconv(.c) void {
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(0x08073888);
     abi.setRegNz(&rt.r[2], 1);
-    if (!abi.call(bios.func_080796BC, 0x0807387B)) return;
+    if (!abi.call(bios.bgAffineSetAbi, 0x0807387B)) return;
 
     abi.fetches(9);
     abi.write16(step_ptr, abi.read16(step_ptr) +% 2);
@@ -2592,7 +2592,7 @@ pub fn func_08075B2C() callconv(.c) void {
     rt.r[4] = sz;
     rt.r[0] = src;
     rt.r[1] = wram_buf;
-    if (!abi.call(bios.func_080796DC, 0x08075B45)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x08075B45)) return;
 
     abi.fetches(9);
     const sz16 = sz & 0xFFFF;
@@ -4201,7 +4201,7 @@ pub fn func_08075EB8() callconv(.c) void {
     if (!abi.call(proc.func_08011660, 0x08075ED7)) return;
 
     abi.fetches(4);
-    if (!abi.call(save_flash.func_080796A4, 0x08075EDB)) return;
+    if (!abi.call(hw.fadePaletteChannels, 0x08075EDB)) return;
     abi.fetches(4);
     if (!abi.call(hw.flushShadowPalette, 0x08075EDF)) return;
 
@@ -4923,7 +4923,7 @@ pub fn func_0805DD64() callconv(.c) void {
         rt.r[0] = abi.read32(d.src);
         rt.r[1] = abi.read32(d.dst);
         abi.setRegNz(&rt.r[2], d.len);
-        if (!abi.call(bios.func_080796C0, d.ret)) return;
+        if (!abi.call(bios.cpuFastSetAbi, d.ret)) return;
     }
 
     abi.fetches(12);
@@ -4932,13 +4932,13 @@ pub fn func_0805DD64() callconv(.c) void {
     rt.r[0] = abi.read32(tbl_ptr +% (@as(u32, abi.read8(side_ptr)) << 2));
     rt.r[1] = abi.read32(0x0805DE54);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(bios.func_080796C0, 0x0805DD99)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805DD99)) return;
 
     abi.fetches(10);
     rt.r[0] = abi.read32(tbl_ptr +% (@as(u32, abi.read8(side_ptr +% 1)) << 2));
     rt.r[1] = abi.read32(0x0805DE58);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(bios.func_080796C0, 0x0805DDA9)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805DDA9)) return;
 
     abi.fetches(6);
     const pair_ptr = abi.read32(0x0805DE5C);
@@ -4980,19 +4980,19 @@ pub fn func_0805DD64() callconv(.c) void {
     rt.r[0] = src0_off +% abi.read32(0x0805DE6C);
     rt.r[1] = abi.read32(0x0805DE70);
     abi.setRegNz(&rt.r[2], 0x40);
-    if (!abi.call(bios.func_080796C0, 0x0805DE05)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805DE05)) return;
 
     abi.fetches(10);
     rt.r[0] = src1_off +% abi.read32(0x0805DE74);
     rt.r[1] = abi.read32(0x0805DE78);
     abi.setRegNz(&rt.r[2], 0x80);
-    if (!abi.call(bios.func_080796C0, 0x0805DE15)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805DE15)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(0x0805DE7C);
     rt.r[1] = abi.read32(0x0805DE80);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(bios.func_080796C0, 0x0805DE1F)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805DE1F)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 0);
@@ -5670,7 +5670,7 @@ pub fn func_080715F4() callconv(.c) void {
 
     rt.r[0] = abi.read32(0x0807170C);
     rt.r[1] = abi.read32(0x08071710);
-    if (!abi.call(bios.func_080796E8, 0x08071665)) return;
+    if (!abi.call(bios.rlUnCompVramAbi, 0x08071665)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x08071714);
@@ -5682,7 +5682,7 @@ pub fn func_080715F4() callconv(.c) void {
     const work_buf: u32 = 0x80 << 18;
     rt.r[0] = abi.read32(0x08071718);
     rt.r[1] = work_buf;
-    if (!abi.call(bios.func_080796DC, 0x08071679)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x08071679)) return;
 
     abi.fetches(14);
     const dma_blk = abi.read32(0x0807171C);
@@ -5692,7 +5692,7 @@ pub fn func_080715F4() callconv(.c) void {
     abi.write32(dma_blk +% 8, dma_ctrl);
     rt.r[0] = abi.read32(0x08071724);
     rt.r[1] = work_buf;
-    if (!abi.call(bios.func_080796DC, 0x08071691)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x08071691)) return;
 
     abi.fetches(12);
     abi.write32(dma_blk +% 0, work_buf);
@@ -5968,7 +5968,7 @@ pub fn func_08075968() callconv(.c) void {
     rt.updateNz(rt.r[0]);
     if (!abi.call(proc.func_080116D8, 0x080759C9)) return;
     abi.fetches(4);
-    if (!abi.call(save_flash.func_080796A4, 0x080759CD)) return;
+    if (!abi.call(hw.fadePaletteChannels, 0x080759CD)) return;
     abi.fetches(4);
     if (!abi.call(hw.flushShadowPalette, 0x080759D1)) return;
 
@@ -5977,7 +5977,7 @@ pub fn func_08075968() callconv(.c) void {
     const work_buf: u32 = 0x80 << 18;
     rt.r[0] = abi.read32(0x08075A24);
     rt.r[1] = work_buf;
-    if (!abi.call(bios.func_080796DC, 0x080759DF)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x080759DF)) return;
 
     abi.fetches(14);
     const dma_blk = abi.read32(0x08075A28);
@@ -5987,7 +5987,7 @@ pub fn func_08075968() callconv(.c) void {
     abi.write32(dma_blk +% 8, dma_cnt);
     rt.r[0] = abi.read32(0x08075A30);
     rt.r[1] = work_buf;
-    if (!abi.call(bios.func_080796DC, 0x080759F7)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x080759F7)) return;
 
     abi.fetches(9);
     abi.write32(dma_blk +% 0, work_buf);
@@ -35666,7 +35666,7 @@ pub fn func_080736DC() callconv(.c) void {
             rt.cpuAdd(&rt.r[6], rt.r[2], rt.r[5], true);
             rt.r[0] = abi.read32(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(bios.func_080796DC, 0x08073743)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x08073743)) return;
             continue :blk 4;
         },
         4 => {
@@ -35693,7 +35693,7 @@ pub fn func_080736DC() callconv(.c) void {
             rt.r[5] +%= rt.r[9];
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(bios.func_080796DC, 0x0807376D)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x0807376D)) return;
             continue :blk 6;
         },
         6 => {
@@ -38603,7 +38603,7 @@ pub fn func_08075EE8() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x08075F09)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08075F09)) return;
             continue :blk 7;
         },
         6 => {
@@ -42038,7 +42038,7 @@ pub fn func_08075574() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(bios.func_080796DC, 0x080755E5)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x080755E5)) return;
             continue :blk 15;
         },
         12 => {
@@ -42121,7 +42121,7 @@ pub fn func_08075574() callconv(.c) void {
             rt.r[0] = abi.read32(0x080756B4);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x9, @truncate(rt.r[1]));
-            if (!abi.call(save_flash.func_080796A4, 0x0807563F)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x0807563F)) return;
             continue :blk 22;
         },
         20 => {
@@ -42145,7 +42145,7 @@ pub fn func_08075574() callconv(.c) void {
             rt.r[0] = abi.read32(0x080756B4);
             abi.setRegNz(&rt.r[1], 0xFF);
             abi.write8(rt.r[0] +% 0x9, @truncate(rt.r[1]));
-            if (!abi.call(save_flash.func_080796A4, 0x08075677)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08075677)) return;
             continue :blk 26;
         },
         24 => {
@@ -42426,7 +42426,7 @@ pub fn func_080738A0() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(save_flash.func_080796A4, 0x080738A9)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x080738A9)) return;
             continue :blk 1;
         },
         1 => {
@@ -42793,7 +42793,7 @@ pub fn func_08074C4C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x08074C75)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08074C75)) return;
             continue :blk 5;
         },
         4 => {
@@ -42849,7 +42849,7 @@ pub fn func_08074D40() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x08074D69)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08074D69)) return;
             continue :blk 5;
         },
         4 => {
@@ -43734,7 +43734,7 @@ pub fn func_0807363C() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x10, @truncate(rt.r[3]));
             rt.r[1] = abi.read32(0x080736C4);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(bios.func_080796BC, 0x08073689)) return;
+            if (!abi.call(bios.bgAffineSetAbi, 0x08073689)) return;
             continue :blk 1;
         },
         1 => {
@@ -43807,7 +43807,7 @@ pub fn func_08073EC4() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x08073ED9)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08073ED9)) return;
             continue :blk 3;
         },
         3 => {
@@ -44586,7 +44586,7 @@ pub fn func_0807592C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x08075941)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08075941)) return;
             continue :blk 3;
         },
         3 => {
@@ -44675,7 +44675,7 @@ pub fn func_08075A3C() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x08075A5B)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08075A5B)) return;
             continue :blk 9;
         },
         6 => {

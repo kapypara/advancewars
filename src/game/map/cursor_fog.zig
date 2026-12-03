@@ -6576,7 +6576,7 @@ pub fn openTileInfoScreenOrMapTilesNative(tile_id: u16) void {
         _ = shared.callAbiPreservingLr(state.loop.setTileInfoProcPtr, 0x0802267B);
         rt.r[0] = mem.readU32(types.addr.tile_info_table +% @as(u32, tile_id) *% types.tile_info_stride +% 4);
         rt.r[1] = mem.readU32(types.addr.tile_info_proc_ptr);
-        _ = shared.callAbiPreservingLr(bios.func_080796DC, 0x08022691);
+        _ = shared.callAbiPreservingLr(bios.lz77UnCompWramAbi, 0x08022691);
     } else {
         rt.r[0] = 0xE5 << 3;
         _ = shared.callAbiPreservingLr(proc.func_08012D8C, 0x08022659);
@@ -6639,7 +6639,7 @@ pub fn openTileInfoScreenOrMapTiles() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x080226A0);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-            if (!abi.call(bios.func_080796DC, 0x08022691)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x08022691)) return;
             continue :blk 7;
         },6 => {
             abi.fetches(7);

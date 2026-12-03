@@ -448,13 +448,13 @@ pub fn func_08003778() callconv(.c) void {
 /// Enter top-level game mode `1` via `0x080001FC` (`0x08004588`).
 pub fn func_08004588() callconv(.c) void {
     if (!abi.enter(0x08004588)) return;
-    callSingleU32(crt.func_080001FC, 1, 6, 0x08004591, false);
+    callSingleU32(crt.setMainLoopMode, 1, 6, 0x08004591, false);
 }
 
 /// Enter top-level game mode `4` via `0x080001FC` (`0x08004644`).
 pub fn func_08004644() callconv(.c) void {
     if (!abi.enter(0x08004644)) return;
-    callSingleU32(crt.func_080001FC, 4, 6, 0x0800464D, false);
+    callSingleU32(crt.setMainLoopMode, 4, 6, 0x0800464D, false);
 }
 
 /// Run title/boot transition `0x08002DEC` (`0x080046D4`).
@@ -708,7 +708,7 @@ pub fn func_0800F738() callconv(.c) void {
 /// Start top-level game state `1` via `0x080001FC` (`0x08000280`).
 pub fn func_08000280() callconv(.c) void {
     if (!abi.enter(0x08000280)) return;
-    callSingleU32(crt.func_080001FC, 1, 6, 0x08000289, false);
+    callSingleU32(crt.setMainLoopMode, 1, 6, 0x08000289, false);
 }
 
 /// Set flag `[0x08000C70] = 1`, spawn `0x08000C74` proc storing `u16(r0)` at `+0x1E` (`0x08000C54`).
@@ -783,7 +783,7 @@ fn callMenu19608Spawn02E4(comptime def_ref: u32, comptime r0_ret: u32, comptime 
 fn finishWithMenu01FC(comptime ret_addr: u32) void {
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(crt.func_080001FC, ret_addr)) return;
+    if (!abi.call(crt.setMainLoopMode, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -893,7 +893,7 @@ pub fn func_08004624() callconv(.c) void {
     if (!abi.call(sound.switchBgmAndSyncVolume, 0x0800462D)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(crt.func_080001FC, 0x08004633)) return;
+    if (!abi.call(crt.setMainLoopMode, 0x08004633)) return;
     abi.fetches(9);
     rt.r[0] = abi.read32(abi.read32(0x08004640)) +% 0xAE;
     abi.setRegNz(&rt.r[1], 0);
@@ -1223,7 +1223,7 @@ pub fn func_080046E0() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 6);
-    if (!abi.call(crt.func_080001FC, 0x080046F1)) return;
+    if (!abi.call(crt.setMainLoopMode, 0x080046F1)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0800471C);
@@ -1408,7 +1408,7 @@ pub fn func_08005AFC() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 8);
-    if (!abi.call(crt.func_080001FC, 0x08005B05)) return;
+    if (!abi.call(crt.setMainLoopMode, 0x08005B05)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(0x08005B3C);
@@ -1432,7 +1432,7 @@ pub fn func_08005AFC() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 8);
-    if (!abi.call(crt.func_080001FC, 0x08005B37)) return;
+    if (!abi.call(crt.setMainLoopMode, 0x08005B37)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1595,7 +1595,7 @@ pub fn func_08004888() callconv(.c) void {
     if (!abi.call(ui.legacy_wrap_1.func_080195E8, 0x080048A5)) return;
     abi.fetches(5);
     rt.r[0] = 7;
-    if (!abi.call(crt.func_080001FC, 0x080048AB)) return;
+    if (!abi.call(crt.setMainLoopMode, 0x080048AB)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x080048D4);
     rt.r[1] = abi.read32(0x080048D8);
@@ -2016,7 +2016,7 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
     const work_buf: u32 = 0x80 << 18;
     rt.r[0] = ui_state;
     rt.r[1] = work_buf;
-    if (!abi.call(bios.func_080796DC, pools.ret_lz)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, pools.ret_lz)) return;
 
     abi.fetches(16);
     const dma_blk = abi.read32(pools.dma_dst0);
@@ -2218,7 +2218,7 @@ fn initModeMenuSubscreen(comptime cfg: ModeMenuCfg) void {
         abi.fetches(6);
         rt.r[0] = abi.read32(cfg.pool_lz0);
         rt.r[1] = abi.read32(cfg.pool_lz1);
-        if (!abi.call(bios.func_080796E8, cfg.ret_96e8)) return;
+        if (!abi.call(bios.rlUnCompVramAbi, cfg.ret_96e8)) return;
         abi.fetches(8);
         rt.r[0] = abi.read32(cfg.pool_tiles);
         rt.r[1] = 0x80 << 2;
@@ -2635,7 +2635,7 @@ pub fn func_0807217C() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = abi.read32(0x080723B0);
     rt.r[1] = abi.read32(0x080723B4);
-    if (!abi.call(bios.func_080796E8, 0x08072213)) return;
+    if (!abi.call(bios.rlUnCompVramAbi, 0x08072213)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x080723B8);
@@ -2912,7 +2912,7 @@ pub fn func_080749A0() callconv(.c) void {
     rt.r[1] = 0xC0 << 19;
     rt.r[2] = abi.read32(0x08074B24);
     rt.updateNz(rt.r[1]);
-    if (!abi.call(bios.func_080796C0, 0x080749C3)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x080749C3)) return;
 
     const bg0 = abi.read32(0x08074B28);
     const bg1 = abi.read32(0x08074B2C);
@@ -3097,7 +3097,7 @@ pub fn func_08074CA8() callconv(.c) void {
     rt.r[4] = tmp;
     rt.r[0] = abi.read32(0x08074D2C);
     rt.r[1] = tmp;
-    if (!abi.call(bios.func_080796DC, 0x08074CC7)) return;
+    if (!abi.call(bios.lz77UnCompWramAbi, 0x08074CC7)) return;
 
     abi.fetches(11);
     const map_base = abi.read32(0x08074D30);
@@ -3137,7 +3137,7 @@ pub fn func_08074CA8() callconv(.c) void {
     if (!abi.call(proc.func_0801153C, 0x08074D17)) return;
 
     abi.fetches(4);
-    if (!abi.call(save_flash.func_080796A4, 0x08074D1B)) return;
+    if (!abi.call(hw.fadePaletteChannels, 0x08074D1B)) return;
 
     abi.fetches(11);
     rt.r[0] = 0x80;
@@ -3647,7 +3647,7 @@ pub fn func_0800070C() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 7;
         },
         7 => {
@@ -3777,7 +3777,7 @@ pub fn func_0800070C() callconv(.c) void {
         20 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 22;
         },
         21 => {
@@ -3815,7 +3815,7 @@ pub fn func_0800070C() callconv(.c) void {
         25 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 28;
         },
         26 => {
@@ -3892,7 +3892,7 @@ pub fn func_08000714() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 5;
         },
         5 => {
@@ -4022,7 +4022,7 @@ pub fn func_08000714() callconv(.c) void {
         18 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 20;
         },
         19 => {
@@ -4060,7 +4060,7 @@ pub fn func_08000714() callconv(.c) void {
         23 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 26;
         },
         24 => {
@@ -4165,7 +4165,7 @@ pub fn func_08000742() callconv(.c) void {
         8 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 9;
         },
         9 => {
@@ -4295,7 +4295,7 @@ pub fn func_08000742() callconv(.c) void {
         22 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 24;
         },
         23 => {
@@ -4333,7 +4333,7 @@ pub fn func_08000742() callconv(.c) void {
         27 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 30;
         },
         28 => {
@@ -6445,7 +6445,7 @@ pub fn func_08003938() callconv(.c) void {
         15 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[1], 0x64);
-            if (!abi.call(bios.func_080796CC, 0x080039C5)) return;
+            if (!abi.call(bios.modAbi, 0x080039C5)) return;
             continue :blk 19;
         },
         16 => {
@@ -10882,7 +10882,7 @@ pub fn func_08000340() callconv(.c) void {
         40 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(crt.func_080001FC, 0x080004B3)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x080004B3)) return;
             continue :blk 9;
         },
         41 => {
@@ -11101,7 +11101,7 @@ pub fn func_0800060E() callconv(.c) void {
         24 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 25;
         },
         25 => {
@@ -11292,7 +11292,7 @@ pub fn func_0800060E() callconv(.c) void {
         45 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 47;
         },
         46 => {
@@ -11330,7 +11330,7 @@ pub fn func_0800060E() callconv(.c) void {
         50 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 53;
         },
         51 => {
@@ -11603,7 +11603,7 @@ pub fn func_08000AC4() callconv(.c) void {
         25 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(crt.func_080001FC, 0x08000BFD)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000BFD)) return;
             continue :blk 26;
         },
         26 => {
@@ -18835,7 +18835,7 @@ pub fn func_080004BC() callconv(.c) void {
         66 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 67;
         },
         67 => {
@@ -19018,7 +19018,7 @@ pub fn func_080004BC() callconv(.c) void {
         86 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 88;
         },
         87 => {
@@ -19056,7 +19056,7 @@ pub fn func_080004BC() callconv(.c) void {
         91 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 94;
         },
         92 => {
@@ -19631,7 +19631,7 @@ pub fn func_080004E6() callconv(.c) void {
         63 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 64;
         },
         64 => {
@@ -19814,7 +19814,7 @@ pub fn func_080004E6() callconv(.c) void {
         83 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 85;
         },
         84 => {
@@ -19852,7 +19852,7 @@ pub fn func_080004E6() callconv(.c) void {
         88 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 91;
         },
         89 => {
@@ -20382,7 +20382,7 @@ pub fn func_0800050C() callconv(.c) void {
         55 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(crt.func_080001FC, 0x08000795)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000795)) return;
             continue :blk 56;
         },
         56 => {
@@ -20573,7 +20573,7 @@ pub fn func_0800050C() callconv(.c) void {
         76 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 78;
         },
         77 => {
@@ -20611,7 +20611,7 @@ pub fn func_0800050C() callconv(.c) void {
         81 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 84;
         },
         82 => {
@@ -26039,7 +26039,7 @@ pub fn func_08005D44() callconv(.c) void {
         139 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(crt.func_080001FC, 0x080066DF)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x080066DF)) return;
             continue :blk 163;
         },
         140 => {
@@ -29195,7 +29195,7 @@ pub fn func_08006300() callconv(.c) void {
         36 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(crt.func_080001FC, 0x080066DF)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x080066DF)) return;
             continue :blk 52;
         },
         37 => {
@@ -31937,7 +31937,7 @@ pub fn func_08006564() callconv(.c) void {
         17 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(crt.func_080001FC, 0x080066DF)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x080066DF)) return;
             continue :blk 28;
         },
         18 => {
@@ -34922,7 +34922,7 @@ pub fn func_080048F8() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x9);
-            if (!abi.call(crt.func_080001FC, 0x08004905)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08004905)) return;
             continue :blk 2;
         },
         2 => {
@@ -35495,7 +35495,7 @@ pub fn func_08000802() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(crt.func_080001FC, 0x08000813)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000813)) return;
             continue :blk 3;
         },
         2 => {
@@ -35541,7 +35541,7 @@ pub fn func_08000802() callconv(.c) void {
         7 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(crt.func_080001FC, 0x08000859)) return;
+            if (!abi.call(crt.setMainLoopMode, 0x08000859)) return;
             continue :blk 10;
         },
         8 => {

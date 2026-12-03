@@ -4493,7 +4493,7 @@ pub fn func_08010144() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 17);
             abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[0]);
             rt.r[0] = rt.r[13];
-            if (!abi.call(bios.func_080796C4, 0x08010293)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x08010293)) return;
             continue :blk 20;
         },
         15 => {
@@ -4522,7 +4522,7 @@ pub fn func_08010144() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x80);
             abi.setRegNz(&rt.r[3], rt.r[3] << 17);
             abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[3]);
-            if (!abi.call(bios.func_080796C0, 0x080102CD)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x080102CD)) return;
             continue :blk 10;
         },
         16 => {
@@ -4553,7 +4553,7 @@ pub fn func_08010144() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[4], true);
             rt.r[2] = abi.read16(rt.r[2] +% 0x8);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 1);
-            if (!abi.call(bios.func_080796C4, 0x08010227)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x08010227)) return;
             continue :blk 21;
         },
         19 => {
@@ -4595,7 +4595,7 @@ pub fn func_080101FE() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[4], true);
             rt.r[2] = abi.read16(rt.r[2] +% 0x8);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 1);
-            if (!abi.call(bios.func_080796C4, 0x08010227)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x08010227)) return;
             continue :blk 1;
         },
         1 => {
@@ -4773,7 +4773,7 @@ pub fn func_080101FE() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 17);
             abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[0]);
             rt.r[0] = rt.r[13];
-            if (!abi.call(bios.func_080796C4, 0x08010293)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x08010293)) return;
             continue :blk 17;
         },
         14 => {
@@ -4802,7 +4802,7 @@ pub fn func_080101FE() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x80);
             abi.setRegNz(&rt.r[3], rt.r[3] << 17);
             abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[3]);
-            if (!abi.call(bios.func_080796C0, 0x080102CD)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x080102CD)) return;
             continue :blk 2;
         },
         15 => {

@@ -5363,7 +5363,7 @@ pub fn func_0801B654() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(save_flash.func_08079908, 0x0801B669)) return;
+            if (!abi.call(save_flash.initFlashTimer, 0x0801B669)) return;
             continue :blk 3;
         },
         2 => {
@@ -5469,7 +5469,7 @@ pub fn func_0801B7B8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(save_flash.func_08079BE8, 0x0801B7D1)) return;
+            if (!abi.call(save_flash.selectFlashBank, 0x0801B7D1)) return;
             continue :blk 3;
         },
         2 => {
@@ -6084,7 +6084,7 @@ pub fn func_0801B758() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(save_flash.func_08079D48, 0x0801B76F)) return;
+            if (!abi.call(save_flash.eraseFlashSector, 0x0801B76F)) return;
             continue :blk 5;
         },
         3 => {

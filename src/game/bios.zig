@@ -9,12 +9,12 @@ const hal = @import("hal.zig");
 /// No-op callback stub (`0x080796A0`).
 pub fn noop() void {}
 
-/// Typed cross-module bridge calling GBA BIOS `Div` (`SWI 0x06`, `func_080796C8`) with exact ABI state.
+/// Typed cross-module bridge calling GBA BIOS `Div` (`SWI 0x06`, `divAbi`) with exact ABI state.
 pub inline fn divSwiCall(comptime ret_addr: u32) bool {
-    return abi.call(func_080796C8, ret_addr);
+    return abi.call(divAbi, ret_addr);
 }
 
-pub fn func_080796A0() callconv(.c) void {
+pub fn noopAbi() callconv(.c) void {
     if (!abi.enter(0x080796A0)) return;
     abi.fetches(3);
     noop();
@@ -26,7 +26,7 @@ pub fn bgAffineSet(src: u32, dst: u32, count: u32) void {
     hal.bios.bgAffineSet(src, dst, count);
 }
 
-pub fn func_080796BC() callconv(.c) void {
+pub fn bgAffineSetAbi() callconv(.c) void {
     if (!abi.enter(0x080796BC)) return;
     abi.fetches(6);
     hal.bios.invoke(.bg_affine_set);
@@ -38,7 +38,7 @@ pub fn cpuFastSet(src: u32, dst: u32, control: u32) void {
     hal.bios.cpuFastSet(src, dst, control);
 }
 
-pub fn func_080796C0() callconv(.c) void {
+pub fn cpuFastSetAbi() callconv(.c) void {
     if (!abi.enter(0x080796C0)) return;
     abi.fetches(6);
     hal.bios.invoke(.cpu_fast_set);
@@ -50,7 +50,7 @@ pub fn cpuSet(src: u32, dst: u32, control: u32) void {
     hal.bios.cpuSet(src, dst, control);
 }
 
-pub fn func_080796C4() callconv(.c) void {
+pub fn cpuSetAbi() callconv(.c) void {
     if (!abi.enter(0x080796C4)) return;
     abi.fetches(6);
     hal.bios.invoke(.cpu_set);
@@ -62,7 +62,7 @@ pub fn div(num: i32, den: i32) i32 {
     return hal.bios.div(num, den).quot;
 }
 
-pub fn func_080796C8() callconv(.c) void {
+pub fn divAbi() callconv(.c) void {
     if (!abi.enter(0x080796C8)) return;
     abi.fetches(6);
     hal.bios.invoke(.div);
@@ -74,7 +74,7 @@ pub fn mod(num: i32, den: i32) i32 {
     return hal.bios.div(num, den).rem;
 }
 
-pub fn func_080796CC() callconv(.c) void {
+pub fn modAbi() callconv(.c) void {
     if (!abi.enter(0x080796CC)) return;
     abi.fetches(7);
     hal.bios.invoke(.div);
@@ -87,7 +87,7 @@ pub fn huffUnComp(src: u32, dst: u32) void {
     hal.bios.huffUnComp(src, dst);
 }
 
-pub fn func_080796D4() callconv(.c) void {
+pub fn huffUnCompAbi() callconv(.c) void {
     if (!abi.enter(0x080796D4)) return;
     abi.fetches(6);
     hal.bios.invoke(.huff_uncomp);
@@ -99,7 +99,7 @@ pub fn lz77UnCompVram(src: u32, dst: u32) void {
     hal.bios.lz77UnCompVram(src, dst);
 }
 
-pub fn func_080796D8() callconv(.c) void {
+pub fn lz77UnCompVramAbi() callconv(.c) void {
     if (!abi.enter(0x080796D8)) return;
     abi.fetches(6);
     hal.bios.invoke(.lz77_uncomp_vram);
@@ -111,7 +111,7 @@ pub fn lz77UnCompWram(src: u32, dst: u32) void {
     hal.bios.lz77UnCompWram(src, dst);
 }
 
-pub fn func_080796DC() callconv(.c) void {
+pub fn lz77UnCompWramAbi() callconv(.c) void {
     if (!abi.enter(0x080796DC)) return;
     abi.fetches(6);
     hal.bios.invoke(.lz77_uncomp_wram);
@@ -123,7 +123,7 @@ pub fn rlUnCompVram(src: u32, dst: u32) void {
     hal.bios.rlUnCompVram(src, dst);
 }
 
-pub fn func_080796E8() callconv(.c) void {
+pub fn rlUnCompVramAbi() callconv(.c) void {
     if (!abi.enter(0x080796E8)) return;
     abi.fetches(6);
     hal.bios.invoke(.rl_uncomp_vram);
@@ -135,7 +135,7 @@ pub fn rlUnCompWram(src: u32, dst: u32) void {
     hal.bios.rlUnCompWram(src, dst);
 }
 
-pub fn func_080796EC() callconv(.c) void {
+pub fn rlUnCompWramAbi() callconv(.c) void {
     if (!abi.enter(0x080796EC)) return;
     abi.fetches(6);
     hal.bios.invoke(.rl_uncomp_wram);
@@ -146,3 +146,34 @@ pub fn func_080796EC() callconv(.c) void {
 test "game.bios module compiles cleanly" {
     _ = noop;
 }
+
+pub fn multiBootSwiAbi() callconv(.c) void {
+    if (!abi.enter(0x080796E0)) return;
+    blk: switch (@as(u32, 0)) {
+        0 => {
+            abi.fetches(4);
+            abi.setRegNz(&rt.r[1], 0x1);
+            hal.bios.invoke(.multiboot);
+            continue :blk 1;
+        },
+        1 => {
+            abi.fetches(3);
+            rt.recompReturn(rt.r[14]); return;
+        },
+        else => unreachable,
+    }
+}
+
+pub fn softResetToRomAbi() callconv(.c) void {
+    if (!abi.enter(0x080796F0)) return;
+    abi.fetches(8);
+    rt.r[3] = abi.read32(0x08079700);
+    abi.setRegNz(&rt.r[2], 0);
+    abi.write8(rt.r[3], 0);
+    rt.r[1] = abi.read32(0x08079704);
+    rt.r[13] = rt.r[1];
+    hal.bios.invoke(.register_ram_reset);
+    abi.fetches(3);
+    hal.bios.invoke(.soft_reset);
+}
+

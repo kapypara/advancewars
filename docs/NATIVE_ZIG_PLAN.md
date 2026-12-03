@@ -52,7 +52,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
 **Relocation Rule:** Because `9I.6`–`9I.14b` moved functions by ROM address range, every `9J` chunk must audit each function's real responsibility and **relocate misfiled functions** to their true domain module (and split oversized files >15k lines into focused submodules). Each chunk is verified with `zig build test`, `zig build state-hash -Doptimize=ReleaseFast`, and `zig build vs-conformance -Doptimize=ReleaseFast`.
 
 - **Group 1 — Leaf Runtime, BIOS, CRT, Flash, Math & Audio (`280` entries):**
-  - [ ] **9J.1a — CRT, BIOS & Flash Save (`46` entries):** Convert `src/game/crt.zig` (`3`), `src/game/bios.zig` (`11`), and `src/game/save_flash.zig` (`32` + `clampChannel`) into named `*Native` Zig (preserve `.sav` SHA-256).
+  - [x] **9J.1a — CRT, BIOS & Flash Save (`46` entries):** Convert `src/game/crt.zig` (`3`), `src/game/bios.zig` (`11`), and `src/game/save_flash.zig` (`32` + `clampChannel`) into named `*Native` Zig (preserve `.sav` SHA-256).
   - [ ] **9J.1b — Math & `libgcc` Soft-Float (`108` entries):** Convert `src/game/math.zig` (`108`) into idiomatic Zig math/fixed-point/soft-float helpers; relocate any non-math display/utility hooks.
   - [ ] **9J.1c — m4a Audio Engine (`106` entries):** Convert `src/game/sound.zig` (`104` `func_08*` + `2` `run*`) into named `*Native` m4a mixer/BGM/SFX functions.
   - [ ] **9J.1d — Shared Cluster Helpers (`20` entries in `legacy_clusters.zig`):** Inline/convert `18` `enter_*` + `2` `run*` in `src/game/legacy_clusters.zig` as their callers are lifted; track remaining multi-caller helpers until `9J.5c` deletes the file.

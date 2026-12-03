@@ -421,7 +421,7 @@ pub fn drawDecimalNumberOamNative(x: i16, y: i16, val: i16, pal_attr: u16) void 
         const x_masked: u32 = @as(u32, @bitCast(@as(i32, cur_x) -% 8)) & 0x1FF;
         rt.r[0] = @as(u32, @bitCast(@as(i32, cur_val)));
         rt.r[1] = 10;
-        if (!abi.call(bios.func_080796CC, 0x08038CC1)) return;
+        if (!abi.call(bios.modAbi, 0x08038CC1)) return;
         const digit = rt.r[0];
         const attr2: u16 = @truncate((digit << 1) +% @as(u32, pal_attr) +% 0x1000);
         rt.r[0] = x_masked;

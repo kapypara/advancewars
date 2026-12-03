@@ -179,7 +179,7 @@ pub fn run0801319C(start_block: u32) void {
     abi.setRegNz(&rt.r[0], rt.r[0] << 19);
     abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[0]);
     abi.copyRegFlags(&rt.r[0], rt.r[3]);
-    if (!abi.call(bios.func_080796C4, 0x0801B841)) return;
+    if (!abi.call(bios.cpuSetAbi, 0x0801B841)) return;
     abi.fetches(4);
     popReturnTo(0);
 }
@@ -1697,7 +1697,7 @@ pub fn enter_080784E0(start_block: u32) void {
             rt.r[2] = abi.read32(0x08078600);
             rt.r[0] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(bios.func_080796C4, 0x08078577)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x08078577)) return;
             continue :blk 2;
         },
         2 => {
@@ -1787,7 +1787,7 @@ pub fn enter_080784E0(start_block: u32) void {
             rt.r[2] = abi.read32(0x08078714);
             rt.r[0] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(bios.func_080796C4, 0x080786B5)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x080786B5)) return;
             continue :blk 6;
         },
         6 => {
@@ -2027,7 +2027,7 @@ pub fn enter_08078258(start_block: u32) void {
             abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[1]);
             rt.r[1] = abi.read32(0x080782C4);
             rt.r[2] = abi.read32(0x080782C8);
-            if (!abi.call(bios.func_080796C4, 0x0807826F)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x0807826F)) return;
             continue :blk 1;
         },
         1 => {

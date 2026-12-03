@@ -647,7 +647,7 @@ pub fn func_0805279C() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[13] +% 0x18);
             abi.setRegNz(&rt.r[2], 0x80);
             rt.r[14] = 0x08052801;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x08052801)) return;
             continue :blk 8;
@@ -667,7 +667,7 @@ pub fn func_0805279C() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[13] +% 0x1C);
             abi.setRegNz(&rt.r[2], 0x8);
             rt.r[14] = 0x08052811;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x08052811)) return;
             continue :blk 7;
@@ -849,7 +849,7 @@ pub fn func_08052A34() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(bios.func_080796C0, 0x08052A89)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x08052A89)) return;
             continue :blk 7;
         },
         6 => {
@@ -903,7 +903,7 @@ pub fn func_08052A34() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x08052A89;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x08052A89)) return;
             continue :blk 13;
@@ -2706,7 +2706,7 @@ pub fn func_08056ED8() callconv(.c) void {
             rt.r[2] = abi.read32(0x08056F78);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[2], 0x80);
-            if (!abi.call(bios.func_080796C0, 0x08056F37)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x08056F37)) return;
             continue :blk 4;
         },
         4 => {
@@ -5882,7 +5882,7 @@ pub fn func_0805BAC0() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 2);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x0805BB07;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0805BB07)) return;
             continue :blk 7;
@@ -5901,7 +5901,7 @@ pub fn func_0805BAC0() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805BB28);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x0805BB11;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0805BB11)) return;
             continue :blk 10;
@@ -6325,7 +6325,7 @@ pub fn func_0805BE14() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], rt.r[1], true);
             abi.setRegNz(&rt.r[2], 0xD2);
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
-            if (!abi.call(bios.func_080796C0, 0x0805BE4F)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805BE4F)) return;
             continue :blk 4;
         },
         3 => {
@@ -6370,7 +6370,7 @@ pub fn func_0805BE14() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[1], true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x88);
-            if (!abi.call(bios.func_080796C0, 0x0805BE69)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805BE69)) return;
             continue :blk 5;
         },
         5 => {
@@ -7761,7 +7761,7 @@ pub fn func_08052AE4() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[7] = abi.read32(0x08052B7C);
             rt.r[1] = abi.read32(rt.r[7] +% 0x0);
-            if (!abi.call(bios.func_080796DC, 0x08052B0F)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x08052B0F)) return;
             continue :blk 1;
         },
         1 => {
@@ -7858,7 +7858,7 @@ pub fn func_08052AE4() callconv(.c) void {
             rt.r[0] = abi.read32(0x08052C34);
             rt.r[1] = abi.read32(rt.r[13] +% 0x0);
             rt.r[2] = rt.r[9];
-            if (!abi.call(bios.func_080796C0, 0x08052C1F)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x08052C1F)) return;
             continue :blk 10;
         },
         8 => {
@@ -9526,7 +9526,7 @@ pub fn func_08053E54() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[1], true);
             abi.setRegNz(&rt.r[2], 0xA0);
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
-            if (!abi.call(bios.func_080796C0, 0x08053FB7)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x08053FB7)) return;
             continue :blk 6;
         },
         5 => {
@@ -9551,7 +9551,7 @@ pub fn func_08053E54() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[1], true);
             abi.setRegNz(&rt.r[2], 0x80);
             abi.setRegNz(&rt.r[2], rt.r[2] << 1);
-            if (!abi.call(bios.func_080796C0, 0x08053F13)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x08053F13)) return;
             continue :blk 7;
         },
         6 => {
@@ -16543,7 +16543,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805BD3C);
             rt.r[0] = abi.read32(0x0805BD40);
             abi.setRegNz(&rt.r[2], 0x10);
-            if (!abi.call(bios.func_080796C0, 0x0805BBD7)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805BBD7)) return;
             continue :blk 3;
         },
         3 => {
@@ -16866,7 +16866,7 @@ pub fn func_0805BF1C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0805C034);
             abi.setRegNz(&rt.r[2], rt.r[5] >> 2);
-            if (!abi.call(bios.func_080796C0, 0x0805BFB7)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805BFB7)) return;
             continue :blk 4;
         },
         4 => {
@@ -16927,7 +16927,7 @@ pub fn func_0805BF1C() callconv(.c) void {
             rt.r[1] +%= rt.r[8];
             abi.setRegNz(&rt.r[2], rt.r[5] >> 2);
             rt.r[14] = 0x0805BFF5;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x0805BFF5)) return;
             continue :blk 8;
@@ -17006,7 +17006,7 @@ pub fn func_0805BF1C() callconv(.c) void {
             rt.r[1] +%= rt.r[8];
             abi.setRegNz(&rt.r[2], rt.r[5] >> 2);
             rt.r[14] = 0x0805C097;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x0805C097)) return;
             continue :blk 14;
@@ -20296,7 +20296,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[6], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0805E4EC);
-            if (!abi.call(bios.func_080796D8, 0x0805E439)) return;
+            if (!abi.call(bios.lz77UnCompVramAbi, 0x0805E439)) return;
             continue :blk 1;
         },
         1 => {
@@ -20306,7 +20306,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[6], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0805E4F0);
-            if (!abi.call(bios.func_080796D8, 0x0805E447)) return;
+            if (!abi.call(bios.lz77UnCompVramAbi, 0x0805E447)) return;
             continue :blk 2;
         },
         2 => {
@@ -20316,7 +20316,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[1] = abi.read32(0x0805E4F4);
             abi.setRegNz(&rt.r[2], 0x8);
-            if (!abi.call(bios.func_080796C0, 0x0805E455)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805E455)) return;
             continue :blk 3;
         },
         3 => {
@@ -20325,7 +20325,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.r[1] = abi.read32(0x0805E4F8);
             abi.setRegNz(&rt.r[2], 0x8);
-            if (!abi.call(bios.func_080796C0, 0x0805E461)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805E461)) return;
             continue :blk 4;
         },
         4 => {
@@ -24156,7 +24156,7 @@ pub fn func_0805B5E0() callconv(.c) void {
             rt.r[0] = rt.r[13];
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.r[14] = 0x0805B8E7;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 19; }
             if (!rt.recompCalled(0x0805B8E7)) return;
             continue :blk 18;
@@ -24182,7 +24182,7 @@ pub fn func_0805B5E0() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[13] +% 0x14);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.r[14] = 0x0805B8F5;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 19; }
             if (!rt.recompCalled(0x0805B8F5)) return;
             continue :blk 21;
@@ -24204,7 +24204,7 @@ pub fn func_0805B5E0() callconv(.c) void {
             rt.r[2] = abi.read32(0x0805B9BC);
             rt.r[0] = rt.r[13];
             rt.r[14] = 0x0805B8D7;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 19; }
             if (!rt.recompCalled(0x0805B8D7)) return;
             continue :blk 16;
@@ -24246,7 +24246,7 @@ pub fn func_0805B5E0() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 2);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x0805B907;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 19; }
             if (!rt.recompCalled(0x0805B907)) return;
             continue :blk 29;
@@ -24302,7 +24302,7 @@ pub fn func_0805B5E0() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805B9C8);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x0805B911;
-            rt.g_ret = 0; bios.func_080796C0();
+            rt.g_ret = 0; bios.cpuFastSetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 19; }
             if (!rt.recompCalled(0x0805B911)) return;
             continue :blk 33;
@@ -24642,7 +24642,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0x1, true);
             abi.setRegNz(&rt.r[1], 0xA);
             rt.r[14] = 0x0805C3C5;
-            rt.g_ret = 0; bios.func_080796C8();
+            rt.g_ret = 0; bios.divAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C3C5)) return;
             continue :blk 25;
@@ -24703,7 +24703,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0x1, true);
             abi.setRegNz(&rt.r[1], 0xA);
             rt.r[14] = 0x0805C403;
-            rt.g_ret = 0; bios.func_080796C8();
+            rt.g_ret = 0; bios.divAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C403)) return;
             continue :blk 36;
@@ -24825,7 +24825,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0x1, true);
             abi.setRegNz(&rt.r[1], 0xA);
             rt.r[14] = 0x0805C42F;
-            rt.g_ret = 0; bios.func_080796C8();
+            rt.g_ret = 0; bios.divAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C42F)) return;
             continue :blk 44;
@@ -24863,7 +24863,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0x1, true);
             abi.setRegNz(&rt.r[1], 0xA);
             rt.r[14] = 0x0805C453;
-            rt.g_ret = 0; bios.func_080796C8();
+            rt.g_ret = 0; bios.divAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C453)) return;
             continue :blk 48;
@@ -28358,7 +28358,7 @@ pub fn func_08052CD0() callconv(.c) void {
             rt.r[0] = rt.r[9];
             rt.r[1] = rt.r[10];
             abi.setRegNz(&rt.r[2], 0x10);
-            if (!abi.call(bios.func_080796C0, 0x08052D37)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x08052D37)) return;
             continue :blk 3;
         },
         3 => {
@@ -30601,7 +30601,7 @@ pub fn func_0805BDA4() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[2], 0xA2);
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
-            if (!abi.call(bios.func_080796C0, 0x0805BDD7)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805BDD7)) return;
             continue :blk 4;
         },
         3 => {
@@ -30673,7 +30673,7 @@ pub fn func_0805BEC8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[2], 0xB2);
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
-            if (!abi.call(bios.func_080796C0, 0x0805BEFB)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805BEFB)) return;
             continue :blk 4;
         },
         3 => {
@@ -30747,7 +30747,7 @@ pub fn func_0805C0DC() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805C130);
             rt.r[1] +%= rt.r[12];
             abi.setRegNz(&rt.r[2], rt.r[5] >> 2);
-            if (!abi.call(bios.func_080796C0, 0x0805C127)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805C127)) return;
             continue :blk 4;
         },
         3 => {
@@ -30844,7 +30844,7 @@ pub fn func_0805C148() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805C1C4);
             rt.cpuAdd(&rt.r[1], rt.r[7], rt.r[1], true);
             abi.setRegNz(&rt.r[2], rt.r[4] >> 2);
-            if (!abi.call(bios.func_080796C0, 0x0805C1A7)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805C1A7)) return;
             continue :blk 5;
         },
         5 => {
@@ -30916,7 +30916,7 @@ pub fn func_0805C1C8() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805C22C);
             rt.cpuAdd(&rt.r[1], rt.r[7], rt.r[1], true);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 2);
-            if (!abi.call(bios.func_080796C0, 0x0805C213)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805C213)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -30971,7 +30971,7 @@ pub fn func_0805C230() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805C280);
             rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[1], true);
             abi.setRegNz(&rt.r[2], rt.r[3] >> 2);
-            if (!abi.call(bios.func_080796C0, 0x0805C269)) return;
+            if (!abi.call(bios.cpuFastSetAbi, 0x0805C269)) return;
             continue :blk 1;
         },
         else => unreachable,

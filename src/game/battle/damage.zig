@@ -34,14 +34,14 @@ pub inline fn resolveCombatStateCall(comptime ret_addr: u32) bool {
 }
 
 
-/// [Phase 4 API — uncalled while GBA_VALIDATE requires bios.func_080796C8 SWI 0x06 Div]
+/// [Phase 4 API — uncalled while GBA_VALIDATE requires bios.divAbi SWI 0x06 Div]
 /// Compute raw scaled battle HP damage: `((100 - defense_pct) * base_damage) / 100`.
 pub inline fn computeScaledDamage(defense_pct: i32, base_damage: i32) i32 {
     return @divTrunc((100 - defense_pct) * base_damage, 100);
 }
 
 
-/// [Phase 4 API — uncalled while GBA_VALIDATE requires bios.func_080796C8 SWI 0x06 Div]
+/// [Phase 4 API — uncalled while GBA_VALIDATE requires bios.divAbi SWI 0x06 Div]
 /// Compute scaled counterattack power from defender remaining HP and `counter_power`: `(max(remaining_hp, 0) * counter_power) / 100`.
 pub inline fn computeCounterAttackPower(remaining_hp: i16, counter_power: i16) i16 {
     const eff_hp: i32 = if (remaining_hp < 0) 0 else remaining_hp;
@@ -1476,7 +1476,7 @@ pub fn computeSidePowerAndLuck() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0xA, true);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(bios.func_080796CC, 0x080233AD)) return;
+            if (!abi.call(bios.modAbi, 0x080233AD)) return;
             continue :blk 23;
         },
         23 => {

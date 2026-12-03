@@ -655,7 +655,7 @@ pub fn func_08003918() callconv(.c) void {
     rt.r[4] = rt.r[4] << 5;
     rt.updateNz(rt.r[4]);
     rt.cpuAdd(&rt.r[1], rt.r[4], 0, true);
-    if (!abi.call(bios.func_080796CC, 0x0800392D)) return;
+    if (!abi.call(bios.modAbi, 0x0800392D)) return;
 
     abi.fetches(7);
     rt.r[0] = rt.asrConst(rt.r[0], 5);

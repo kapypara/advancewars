@@ -7849,14 +7849,14 @@ pub fn func_0806C4B0() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0806C68C);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(bios.func_080796DC, 0x0806C56B)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x0806C56B)) return;
             continue :blk 12;
         },
         11 => {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0806C698);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(bios.func_080796DC, 0x0806C583)) return;
+            if (!abi.call(bios.lz77UnCompWramAbi, 0x0806C583)) return;
             continue :blk 13;
         },
         12 => {
@@ -9637,7 +9637,7 @@ pub fn func_08069B58() callconv(.c) void {
         110 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(save_flash.func_080796E0, 0x08069E53)) return;
+            if (!abi.call(bios.multiBootSwiAbi, 0x08069E53)) return;
             continue :blk 117;
         },
         111 => {

@@ -868,7 +868,7 @@ pub fn func_08052A98() callconv(.c) void {
     rt.r[3] = base;
     rt.r[2] = (((rt.r[0] << 1) +% rt.r[0]) << 3) +% base;
     rt.r[0] = abi.read32(rt.r[2]);
-    if (!abi.call(bios.func_080796D8, 0x08052AAD)) return;
+    if (!abi.call(bios.lz77UnCompVramAbi, 0x08052AAD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -891,7 +891,7 @@ pub fn func_08052AB4() callconv(.c) void {
     rt.r[4] = tbl +% (sub +% slot);
     rt.r[0] = abi.read32(rt.r[4]);
     rt.r[2] = (rt.r[2] << 9) >> 11;
-    if (!abi.call(bios.func_080796C0, 0x08052AD5)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x08052AD5)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1662,7 +1662,7 @@ fn runFlashEraseAndVerify(comptime cfg: FlashOpCfg) void {
 
     if (!cfg.pre_setup) {
         rt.r[0] = fp +% cfg.buf_off;
-        if (!abi.call(save_flash.func_08079A74, cfg.ret_setup)) return;
+        if (!abi.call(save_flash.copyFlashFnToRam, cfg.ret_setup)) return;
         abi.fetches(39);
     }
 
@@ -1674,7 +1674,7 @@ fn runFlashEraseAndVerify(comptime cfg: FlashOpCfg) void {
 
     if (cfg.pre_setup) {
         rt.r[0] = fp +% cfg.buf_off;
-        if (!abi.call(save_flash.func_08079A74, cfg.ret_setup)) return;
+        if (!abi.call(save_flash.copyFlashFnToRam, cfg.ret_setup)) return;
     }
 
     abi.fetches(10);
@@ -10267,6 +10267,89 @@ fn run0800FB9C(start_block: u32) void {
     if (!abi.call(math.func_0807ADF0, 0x0800FBC3)) return;
     while (true) {
         abi.fetches(3);
+    }
+}
+
+
+pub fn fadePaletteChannelsBody() callconv(.c) void {
+    if (!abi.enter(0x080796A8)) return;
+    abi.fetches(4);
+    abi.fetches(6);
+    {
+        var addr: u32 = rt.r[13] +% 0xFFFFFFF0;
+        rt.r[13] +%= 0xFFFFFFF0;
+        inline for ([_]u5{ 4, 5, 6, 7 }) |reg| {
+            abi.write32(addr, rt.r[reg]);
+            addr +%= 4;
+        }
+    }
+    rt.r[7] = 0x3E0;
+    while (true) {
+        abi.fetches(12);
+        rt.r[15] = 0x08000110;
+        rt.r[0] = abi.read32(rt.r[15] -% 0x14);
+        rt.r[0] = rt.r[0] +% (rt.r[7] >> 5);
+        rt.r[5] = rt.sext8(abi.read8(rt.r[0] +% 0x0));
+        rt.updateNz(rt.r[5] & rt.r[5]);
+        if (!rt.CPU_Z) {
+            abi.fetches(14);
+            rt.r[15] = 0x08000124;
+            rt.r[4] = abi.read32(rt.r[15] -% 0x2C);
+            rt.r[0] = rt.r[7] >> 1;
+            rt.r[0] = rt.r[0] +% (rt.r[0] << 1);
+            rt.r[0] = rt.r[0] +% 0x30;
+            rt.r[4] = rt.r[4] +% rt.r[0];
+            rt.r[6] = 0x1E;
+            while (true) {
+                abi.fetches(2); // extra 2 fetches for r4 -= 3 vs r1/r2 channel blocks (14 total)
+                rt.r[4] = rt.r[4] -% 0x3;
+                clampChannel(0, rt.r[4], 0x0);
+                clampChannel(1, rt.r[4], 0x1);
+                clampChannel(2, rt.r[4], 0x2);
+                abi.fetches(16);
+                rt.r[0] = rt.r[0] +% (rt.r[1] << 5);
+                rt.r[0] = rt.r[0] +% (rt.r[2] << 10);
+                rt.r[15] = 0x080001B4;
+                rt.r[1] = abi.read32(rt.r[15] -% 0xC0);
+                rt.r[1] = rt.r[1] +% rt.r[6];
+                abi.write16(rt.r[1] +% rt.r[7], @truncate(rt.r[0]));
+                rt.cpuSub(&rt.r[6], rt.r[6], 0x2, true);
+                if (rt.CPU_N) break;
+            }
+        }
+        abi.fetches(6);
+        rt.cpuSub(&rt.r[7], rt.r[7], 0x20, true);
+        if (rt.CPU_N) break;
+    }
+    abi.fetches(6);
+    {
+        var addr: u32 = rt.r[13];
+        rt.r[13] +%= 0x10;
+        inline for ([_]u5{ 4, 5, 6, 7 }, 0..) |reg, idx| {
+            rt.r[reg] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);
+            addr +%= 4;
+        }
+    }
+    abi.retLr();
+}
+
+pub fn fadePaletteChannels() callconv(.c) void { legacy_clusters.tailCall0(0x080796A4, fadePaletteChannelsBody); }
+
+fn clampChannel(comptime reg: u5, addr: u32, off: u32) void {
+    abi.fetches(12);
+    rt.r[reg] = abi.read8(addr +% off);
+    rt.r[reg] = rt.r[reg] +% rt.r[5];
+    abi.write8(addr +% off, @truncate(rt.r[reg]));
+    rt.cpuSub(&rt.r[reg], rt.r[reg], 0x20, true);
+    if (rt.CPU_N) {
+        abi.fetches(4);
+        rt.r[reg] = 0x0;
+    }
+    abi.fetches(6);
+    rt.cpuSub(null, rt.r[reg], 0x20, true);
+    if (rt.CPU_C) {
+        abi.fetches(4);
+        rt.r[reg] = 0x1F;
     }
 }
 

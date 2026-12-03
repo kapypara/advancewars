@@ -2462,7 +2462,7 @@ pub fn func_08054A5C() callconv(.c) void {
     rt.r[0] = abi.read32(gfx_tbl +% (@as(u32, pal_lut) *% 12));
     rt.r[1] = tile_dst_off +% abi.read32(0x08054B98);
     rt.r[2] = 0x400;
-    if (!abi.call(bios.func_080796C0, 0x08054B15)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x08054B15)) return;
 
     abi.fetches(12);
     const sub_tbl = abi.read32(0x08054B9C);

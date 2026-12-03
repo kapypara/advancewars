@@ -1215,13 +1215,13 @@ pub fn func_0805E808() callconv(.c) void {
     rt.r[0] = abi.read32(0x0805E83C);
     rt.r[1] = 0xC0 << 19;
     rt.r[2] = 0xB0 << 3;
-    if (!abi.call(bios.func_080796C0, 0x0805E819)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805E819)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x0805E840);
     rt.r[1] = 0xA0 << 19;
     rt.r[2] = 8;
-    if (!abi.call(bios.func_080796C0, 0x0805E825)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805E825)) return;
 
     abi.fetches(7);
     rt.r[4] = abi.read32(0x0805E844);
@@ -1289,7 +1289,7 @@ pub fn func_0805E930() callconv(.c) void {
     rt.r[0] = abi.read32(0x0805E954);
     rt.r[1] = abi.read32(0x0805E958);
     rt.r[2] = 0x10;
-    if (!abi.call(bios.func_080796C0, 0x0805E94F)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0805E94F)) return;
     abi.fetches(4);
     abi.popReturn();
 }

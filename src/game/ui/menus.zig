@@ -3774,7 +3774,7 @@ pub fn tickSaveProgressBarProc() callconv(.c) void {
 /// Step link palette fade every 4th frame, decrementing `proc->+0x1C` and clearing proc at `0` (`0x080333D0`).
 pub fn tickLinkPaletteFadeOutProcNative(proc_ptr: u32) void {
     if ((mem.readU32(types.addr.frame_gate_mask) & 3) == 0) {
-        _ = shared.callAbiPreservingLr(save_flash.func_080796A4, 0x080333E5);
+        _ = shared.callAbiPreservingLr(hw.fadePaletteChannels, 0x080333E5);
         _ = shared.callAbiPreservingLr(hw.flushShadowPalette, 0x080333E9);
         mem.writeU16(proc_ptr +% 0x1C, mem.readU16(proc_ptr +% 0x1C) -% 1);
     }
@@ -3815,7 +3815,7 @@ pub fn tickLinkPaletteFadeOutProc() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(save_flash.func_080796A4, 0x080333E5)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x080333E5)) return;
             continue :blk 5;
         },
         3 => {
@@ -3852,7 +3852,7 @@ pub fn tickLinkPaletteFadeOutProc() callconv(.c) void {
 
 /// Step link palette fade every frame, decrementing `i16(proc->+0x1E)` and clearing proc when `< 0` (`0x08033420`).
 pub fn tickLinkPaletteFadeStepProcNative(proc_ptr: u32) void {
-    _ = shared.callAbiPreservingLr(save_flash.func_080796A4, 0x08033429);
+    _ = shared.callAbiPreservingLr(hw.fadePaletteChannels, 0x08033429);
     _ = shared.callAbiPreservingLr(hw.flushShadowPalette, 0x0803342D);
     const next_t: i16 = @bitCast(mem.readU16(proc_ptr +% 0x1E) -% 1);
     mem.writeU16(proc_ptr +% 0x1E, @bitCast(next_t));
@@ -3876,7 +3876,7 @@ pub fn tickLinkPaletteFadeStepProc() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(save_flash.func_080796A4, 0x08033429)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08033429)) return;
             continue :blk 1;
         },
         1 => {

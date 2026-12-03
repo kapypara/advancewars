@@ -223,7 +223,7 @@ pub fn func_08038058() callconv(.c) void {
 /// Fade out audio volume using rate `0xFE` via `0x080796F0` (`0x080386D8`).
 pub fn func_080386D8() callconv(.c) void {
     if (!abi.enter(0x080386D8)) return;
-    callSoundCue(save_flash.func_080796F0, 0xFE, 0x080386E1);
+    callSoundCue(bios.softResetToRomAbi, 0xFE, 0x080386E1);
 }
 
 fn callSoundVoid(comptime target: fn () callconv(.c) void, comptime ret_addr: u32) void {
@@ -6686,7 +6686,7 @@ fn run08078728(start_block: u32) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[0], true);
             rt.r[2] = abi.read32(0x08078930);
             rt.r[0] = rt.r[13];
-            if (!abi.call(bios.func_080796C4, 0x08078911)) return;
+            if (!abi.call(bios.cpuSetAbi, 0x08078911)) return;
             continue :blk 15;
         },
         15 => {

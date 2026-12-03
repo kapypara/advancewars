@@ -8492,7 +8492,7 @@ pub fn func_0801AFC8() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.r[4] = abi.read32(0x0801AFDC);
-            if (!abi.call(save_flash.func_080797FC, 0x0801AFD1)) return;
+            if (!abi.call(save_flash.identifyFlashChip, 0x0801AFD1)) return;
             continue :blk 1;
         },
         1 => {

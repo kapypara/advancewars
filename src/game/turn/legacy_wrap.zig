@@ -1035,7 +1035,7 @@ pub fn func_080333B0() callconv(.c) void {
     if (!abi.call(proc.func_08011660, 0x080333C5)) return;
 
     abi.fetches(4);
-    if (!abi.call(save_flash.func_080796A4, 0x080333C9)) return;
+    if (!abi.call(hw.fadePaletteChannels, 0x080333C9)) return;
 
     abi.fetches(4);
     if (!abi.call(hw.flushShadowPalette, 0x080333CD)) return;

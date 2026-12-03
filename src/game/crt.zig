@@ -1,17 +1,13 @@
 //! Lifted GBA CRT / IRQ entrypoints (`0x080000C0..0x080001FF`).
 
 const rt = @import("runtime");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
-const bios = @import("bios.zig");
-const hw = @import("hw.zig");
 const mem = @import("mem.zig");
-const types = @import("types.zig");
 const dispatch = @import("dispatch.zig");
 
-
-
-
-pub fn func_080000C0() callconv(.c) void {
+/// GBA ROM entrypoint (`0x080000C0`). Sets IRQ/SVC/SYS stacks and jumps to `AgbMain`.
+pub fn crtStart() callconv(.c) void {
     if (!abi.enter(0x080000C0)) return;
     abi.fetches(20);
     rt.r[0] = 0x12;
@@ -32,19 +28,80 @@ pub fn func_080000C0() callconv(.c) void {
     abi.fetches(3);
 }
 
-pub fn func_080000E4() callconv(.c) void {
+/// GBA CRT post-main return stub (`0x080000E4`).
+pub fn crtStartReturn() callconv(.c) void {
     if (!abi.enter(0x080000E4)) return;
     abi.fetches(3);
 }
 
-pub fn func_080001FC() callconv(.c) void {
+/// Set main loop mode and mark state dirty (`0x080001FC`).
+pub fn setMainLoopModeNative(mode: u16) void {
+    const ctx = mem.readU32(mem.readU32(0x08000208));
+    mem.writeU16(ctx +% 4, mode);
+    mem.writeU8(ctx +% 6, 1);
+}
+
+/// ABI wrapper for `setMainLoopModeNative` (`0x080001FC`).
+pub fn setMainLoopMode() callconv(.c) void {
     if (!abi.enter(0x080001FC)) return;
     abi.fetches(8);
-    rt.r[1] = abi.read32(0x08000208);
-    rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-    abi.write16(rt.r[1] +% 0x4, @truncate(rt.r[0]));
+    setMainLoopModeNative(@truncate(rt.r[0]));
+    rt.r[1] = abi.read32(abi.read32(0x08000208));
     abi.setRegNz(&rt.r[0], 0x1);
-    abi.write8(rt.r[1] +% 0x6, @truncate(rt.r[0]));
-    rt.recompReturn(rt.r[14]); return;
+    rt.recompReturn(rt.r[14]);
 }
+
+pub fn setjmpBodyAbi() callconv(.c) void {
+    if (!abi.enter(0x080796B0)) return;
+    abi.fetches(4);
+    abi.fetches(10);
+    {
+        var addr: u32 = rt.r[0];
+        rt.r[0] +%= 0x2C;
+        inline for (4..15) |reg| {
+            abi.write32(addr, rt.r[reg]);
+            addr +%= 4;
+        }
+    }
+    rt.r[0] = 0x0;
+    rt.updateNz(rt.r[14] & 0x1);
+    if (rt.CPU_Z) {
+        rt.r[15] = rt.r[14];
+        abi.retLr();
+        return;
+    }
+    abi.fetches(4);
+    abi.retLr();
+}
+
+pub fn longjmpBodyAbi() callconv(.c) void {
+    if (!abi.enter(0x080796B8)) return;
+    abi.fetches(4);
+    abi.fetches(12);
+    {
+        var addr: u32 = rt.r[0];
+        rt.r[0] +%= 0x2C;
+        inline for (4..15, 0..) |reg, idx| {
+            rt.r[reg] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);
+            addr +%= 4;
+        }
+    }
+    rt.r[0] = rt.r[1];
+    rt.updateNz(rt.r[0]);
+    if (rt.CPU_Z) {
+        rt.r[0] = 0x1;
+    }
+    rt.updateNz(rt.r[14] & 0x1);
+    if (rt.CPU_Z) {
+        rt.r[15] = rt.r[14];
+        abi.retLr();
+        return;
+    }
+    abi.fetches(4);
+    abi.retLr();
+}
+
+pub fn setjmpAbi() callconv(.c) void { legacy_clusters.tailCall0(0x080796AC, setjmpBodyAbi); }
+
+pub fn longjmpAbi() callconv(.c) void { legacy_clusters.tailCall0(0x080796B4, longjmpBodyAbi); }
 

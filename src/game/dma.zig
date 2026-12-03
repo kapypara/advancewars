@@ -29,7 +29,7 @@ pub fn copy16Abi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     abi.setRegNz(&rt.r[2], byteCountToHalfwords(rt.r[2]));
-    if (!abi.call(bios.func_080796C4, 0x0800FD9F)) return;
+    if (!abi.call(bios.cpuSetAbi, 0x0800FD9F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -106,12 +106,12 @@ pub fn copyAutoAbi() callconv(.c) void {
         abi.fetches(6);
         abi.setRegNz(&rt.r[2], rt.r[2] >> 18);
         rt.cpuAdd(&rt.r[0], rt.r[3], 0, true);
-        if (!abi.call(bios.func_080796C0, 0x0800FDC7)) return;
+        if (!abi.call(bios.cpuFastSetAbi, 0x0800FDC7)) return;
     } else {
         abi.fetches(6);
         abi.setRegNz(&rt.r[2], rt.r[2] >> 17);
         rt.cpuAdd(&rt.r[0], rt.r[3], 0, true);
-        if (!abi.call(bios.func_080796C4, 0x0800FDBD)) return;
+        if (!abi.call(bios.cpuSetAbi, 0x0800FDBD)) return;
         abi.fetches(3);
     }
     abi.fetches(4);
@@ -194,7 +194,7 @@ pub fn fastCopy32Abi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     abi.setRegNz(&rt.r[2], byteCountToWords(rt.r[2]));
-    if (!abi.call(bios.func_080796C0, 0x0800FDD7)) return;
+    if (!abi.call(bios.cpuFastSetAbi, 0x0800FDD7)) return;
     abi.fetches(4);
     abi.popReturn();
 }

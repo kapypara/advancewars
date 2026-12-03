@@ -9653,7 +9653,7 @@ pub fn func_08070ED0() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(save_flash.func_080796A4, 0x08070ED9)) return;
+            if (!abi.call(hw.fadePaletteChannels, 0x08070ED9)) return;
             continue :blk 1;
         },
         1 => {
@@ -13313,7 +13313,7 @@ pub fn func_08070F0C() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x10, @truncate(rt.r[3]));
             rt.r[1] = abi.read32(0x08070F70);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(bios.func_080796BC, 0x08070F49)) return;
+            if (!abi.call(bios.bgAffineSetAbi, 0x08070F49)) return;
             continue :blk 1;
         },
         1 => {
