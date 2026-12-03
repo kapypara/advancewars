@@ -9,8 +9,8 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
-- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.12a`):** In progress (`2,233 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`729` legacy entries** in `src/game/legacy/` (`9I.12b`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
+- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.12b`):** In progress (`2,373 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
+- **Remaining in Phase 9:** **`589` legacy entries** in `src/game/legacy/` (`9I.13a`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
 
 ---
 

@@ -945,7 +945,7 @@ pub fn func_0803290C() callconv(.c) void {
     const y = abi.read16(rt.r[0] +% 0x20);
     rt.r[0] = x;
     rt.r[1] = y;
-    if (!abi.call(low_peel_12.func_08049998, 0x08032919)) return;
+    if (!abi.call(legacy_wrap_2.func_08049998, 0x08032919)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1922,7 +1922,7 @@ pub fn func_08049E08() callconv(.c) void {
     rt.r[1] = abi.read32(abi.read32(0x08049E1C));
     abi.write32(rt.r[1] +% 0x50, 0x40);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(low_peel_8.func_0804A400, 0x08049E19)) return;
+    if (!abi.call(legacy_wrap_2.func_0804A400, 0x08049E19)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2375,7 +2375,7 @@ pub fn func_0806A8B4() callconv(.c) void {
     rt.r[2] = abi.read16(rt.r[0] +% 0x24);
     rt.r[1] = abi.read16(rt.r[0] +% 0x28);
     rt.r[0] = rt.r[2];
-    if (!abi.call(low_peel_12.func_08049998, 0x0806A8C1)) return;
+    if (!abi.call(legacy_wrap_2.func_08049998, 0x0806A8C1)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -10506,7 +10506,7 @@ pub fn func_08042850() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0xE);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_12.func_080498C4, 0x080429A9)) return;
+            if (!abi.call(legacy_wrap_2.func_080498C4, 0x080429A9)) return;
             continue :blk 25;
         },
         25 => {
@@ -10693,7 +10693,7 @@ pub fn func_08042B7C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0xE);
-            if (!abi.call(low_peel_12.func_08049998, 0x08042C39)) return;
+            if (!abi.call(legacy_wrap_2.func_08049998, 0x08042C39)) return;
             continue :blk 8;
         },
         5 => {
@@ -12395,7 +12395,7 @@ pub fn func_080448B0() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x60);
             abi.setRegNz(&rt.r[1], 0x7);
-            if (!abi.call(low_peel_12.func_08049998, 0x08044A23)) return;
+            if (!abi.call(legacy_wrap_2.func_08049998, 0x08044A23)) return;
             continue :blk 20;
         },
         18 => {
@@ -19800,7 +19800,7 @@ pub fn func_08043F04() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x60);
             abi.setRegNz(&rt.r[2], 0x7);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_12.func_080498C4, 0x0804430B)) return;
+            if (!abi.call(legacy_wrap_2.func_080498C4, 0x0804430B)) return;
             continue :blk 75;
         },
         75 => {
@@ -22388,7 +22388,7 @@ pub fn func_0804727C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[2], 0x4);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_12.func_080498C4, 0x0804743D)) return;
+            if (!abi.call(legacy_wrap_2.func_080498C4, 0x0804743D)) return;
             continue :blk 38;
         },
         38 => {
@@ -22909,7 +22909,7 @@ pub fn func_08047B64() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x5D, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[4]));
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(low_peel_8.func_08048084, 0x08047D95)) return;
+            if (!abi.call(legacy_wrap_2.func_08048084, 0x08047D95)) return;
             continue :blk 30;
         },
         29 => {
@@ -27580,7 +27580,7 @@ pub fn func_08047838() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x080478C4);
             abi.setRegNz(&rt.r[1], 0x4);
-            if (!abi.call(low_peel_12.func_08049998, 0x080478AB)) return;
+            if (!abi.call(legacy_wrap_2.func_08049998, 0x080478AB)) return;
             continue :blk 8;
         },
         8 => {

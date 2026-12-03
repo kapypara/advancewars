@@ -105,7 +105,6 @@ fn callCheckJumpTarget(comptime target: fn () callconv(.c) void, lr: u32, jump_p
     return .next;
 }
 
-pub fn func_0804FA04() callconv(.c) void { bxReg(0x0804FA04, 0); }
 pub fn func_080779D2() callconv(.c) void { bxReg(0x080779D2, 3); }
 /// GCC `__call_via_r0`..`__call_via_ip` indirect branch trampolines (`func_0807B44C` accounts for ~32.6% of dynamic calls).
 pub fn func_080775A0() callconv(.c) void {
@@ -113,13 +112,6 @@ pub fn func_080775A0() callconv(.c) void {
     abi.fetches(4);
     rt.r[2] = 0x080775A4;
     dispatch.awre_cpu_bx(0x080775A4);
-}
-
-pub fn func_0804F7FE() callconv(.c) void {
-    if (!abi.enter(0x0804F7FE)) return;
-    abi.fetches(3);
-    abi.setRegNz(&rt.r[0], 0);
-    ui.legacy_wrap_2.func_0804F800();
 }
 
 pub fn func_0806F426() callconv(.c) void {

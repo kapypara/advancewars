@@ -1023,7 +1023,7 @@ pub fn func_0806A890() callconv(.c) void {
     rt.r[2] = abi.read16(rt.r[0] +% 0x28);
     abi.setRegNz(&rt.r[3], @as(u32, 0x80) << 2);
     abi.copyRegFlags(&rt.r[0], base_tile);
-    if (!abi.call(low_peel_12.func_080498C4, 0x0806A8A3)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_080498C4, 0x0806A8A3)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0806A8B0));

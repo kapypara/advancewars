@@ -644,7 +644,7 @@ pub fn run0801319C(start_block: u32) void {
 
 // --- Cluster 31: enter_0803D680 (blocks 7..9) ---
 // --- Cluster 34: enter_0804FE74 (blocks 6..11) ---
-fn run0804FE74(start_block: u32) void {
+pub fn run0804FE74(start_block: u32) void {
     blk: switch (start_block) {
         6 => {
             abi.fetches(4);
@@ -678,26 +678,6 @@ fn run0804FE74(start_block: u32) void {
         },
         else => unreachable,
     }
-}
-
-pub fn func_0804FEF2() callconv(.c) void {
-    if (!abi.enter(0x0804FEF2)) return;
-    run0804FE74(6);
-}
-
-pub fn func_0804FEF6() callconv(.c) void {
-    if (!abi.enter(0x0804FEF6)) return;
-    run0804FE74(7);
-}
-
-pub fn func_0804FF04() callconv(.c) void {
-    if (!abi.enter(0x0804FF04)) return;
-    run0804FE74(10);
-}
-
-pub fn func_0804FF0A() callconv(.c) void {
-    if (!abi.enter(0x0804FF0A)) return;
-    run0804FE74(11);
 }
 
 // --- Cluster 35: enter_08014BF8 ---
