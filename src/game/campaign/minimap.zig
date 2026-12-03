@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const legacy_wrap = @import("legacy_wrap.zig");
 const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
 const co = @import("../co.zig");
 const dma = @import("../dma.zig");
@@ -41,7 +42,7 @@ pub fn isMapAvailableForModeNative(map_id: u16, players: u16) u8 {
         if ((map_id -% 0xA7) <= 8) return 0;
         if (mem.readU8(ui_base +% 1) != 3) return 1;
         rt.r[0] = map_id;
-        _ = abi.call(low_peel_4.func_0803F0A8, 0x08038E01);
+        _ = abi.call(legacy_wrap.func_0803F0A8, 0x08038E01);
         return if ((rt.r[0] & 0xFF) != 0) 1 else 0;
     }
     return if (map.cursor_fog.getTileInfoCategoryByteNative(map_id) == @as(u8, @truncate(players))) 1 else 0;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const campaign = @import("../campaign.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const co = @import("../co.zig");
@@ -220,7 +221,7 @@ pub fn func_0801CCD4() callconv(.c) void {
     rt.r[1] &= 0xFF;
     rt.r[2] = abi.read32(0x0801CCEC);
     abi.setRegNz(&rt.r[3], 5);
-    if (!abi.call(low_peel_11.func_0803BCC0, 0x0801CCE7)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803BCC0, 0x0801CCE7)) return;
     abi.fetches(4);
     abi.popReturn();
 }

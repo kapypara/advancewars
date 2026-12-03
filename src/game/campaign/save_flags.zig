@@ -319,7 +319,7 @@ fn querySaveFlagBit(comptime flag_id: u32, comptime returns_val: bool, comptime 
     abi.pushLr();
     abi.setRegNz(&rt.r[0], flag_id);
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(low_peel_4.func_0803EF74, ret_addr)) return;
+    if (!abi.call(legacy_wrap.func_0803EF74, ret_addr)) return;
     abi.fetches(4);
     if (returns_val) popReturnValue() else abi.popReturn();
 }
@@ -476,7 +476,7 @@ pub fn func_0803F294() callconv(.c) void {
     rt.r[2] = rt.r[0] & 0xFF;
     abi.setRegNz(&rt.r[0], 0);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(low_peel_8.func_0803F1DC, 0x0803F2A5)) return;
+    if (!abi.call(legacy_wrap.func_0803F1DC, 0x0803F2A5)) return;
     abi.fetches(6);
     rt.r[0] &= 0xFF;
     popReturnValue();
@@ -510,7 +510,7 @@ pub fn func_0804017C() callconv(.c) void {
     abi.fetches(8);
     abi.pushLr();
     abi.write8(abi.read32(0x0804018C) +% 0x1D, 3);
-    if (!abi.call(low_peel_8.func_0803EE5C, 0x08040189)) return;
+    if (!abi.call(legacy_wrap.func_0803EE5C, 0x08040189)) return;
     abi.fetches(4);
     abi.popReturn();
 }

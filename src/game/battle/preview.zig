@@ -5386,7 +5386,7 @@ pub fn confirmUnitMovePathNative(tx: i16, ty: i16) void {
 
     if (mem.readU32(types.addr.unit_move_origin) == mem.readU32(types.addr.unit_move_target)) return;
 
-    _ = shared.callAbiPreservingLr(low_peel_11.func_0803AAB8, 0x0802F99D);
+    _ = shared.callAbiPreservingLr(campaign.flow.exportMovePathToStepBuf, 0x0802F99D);
     const ox = mem.readU16(types.addr.unit_move_origin);
     const oy = mem.readU16(types.addr.unit_move_origin +% 2);
     if (validateAndTruncatePathNative(ox, oy, types.addr.path_step_buf, 4)) {
@@ -5471,7 +5471,7 @@ pub fn confirmUnitMovePath() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_11.func_0803AAB8, 0x0802F99D)) return;
+            if (!abi.call(campaign.flow.exportMovePathToStepBuf, 0x0802F99D)) return;
             continue :blk 8;
         },
         7 => {
@@ -5578,7 +5578,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
     mem.writeU16(types.addr.active_army_slot_4870, mem.readU16(types.addr.active_cursor_state));
     map.cursor_fog.showReachabilityOverlayNative(@as(u16, @bitCast(tx)), @as(u16, @bitCast(ty)), 0);
     mem.writeU16(types.addr.battle_substate, 1);
-    _ = shared.callAbiPreservingLr(low_peel_15.func_0803AC5C, 0x0802F921);
+    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803AC5C, 0x0802F921);
     rt.r[0] = 0x69;
     _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F927);
 }
@@ -5848,7 +5848,7 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802F948);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[6]));
-            if (!abi.call(low_peel_15.func_0803AC5C, 0x0802F921)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803AC5C, 0x0802F921)) return;
             continue :blk 28;
         },
         28 => {
@@ -5905,7 +5905,7 @@ pub fn stepBattleIdleStateNative() void {
                 const cell2 = @as(u32, row_off2) +% cx2;
                 const uidx = mem.readU8(types.MapWorkspace.tileAddrU8(ws2, types.MapWorkspace.unit_layer_off, cell2));
                 rt.r[0] = mem.unitRecordAddr(mem.unitListBase(), uidx);
-                _ = shared.callAbiPreservingLr(low_peel_11.func_0803CBC4, 0x0802F0A7);
+                _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803CBC4, 0x0802F0A7);
                 return;
             } else {
                 rt.r[0] = 0xC;
@@ -6274,7 +6274,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
             rt.r[0] = abi.read32(rt.r[3] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(low_peel_11.func_0803CBC4, 0x0802F0A7)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803CBC4, 0x0802F0A7)) return;
             continue :blk 43;
         },
         39 => {

@@ -1138,7 +1138,7 @@ pub fn func_08000AC4() callconv(.c) void {
         29 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xD8);
-            if (!abi.call(low_peel_8.func_0803D8C8, 0x08000C15)) return;
+            if (!abi.call(sound.switchBgmAndSyncVolume, 0x08000C15)) return;
             continue :blk 30;
         },
         30 => {

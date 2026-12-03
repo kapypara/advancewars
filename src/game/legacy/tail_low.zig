@@ -105,9 +105,6 @@ fn callCheckJumpTarget(comptime target: fn () callconv(.c) void, lr: u32, jump_p
 pub fn func_0800F8FA() callconv(.c) void { bxReg(0x0800F8FA, 0); }
 pub fn func_0800FCF8() callconv(.c) void { bxReg(0x0800FCF8, 0); }
 pub fn func_08010970() callconv(.c) void { bxReg(0x08010970, 0); }
-pub fn func_0803FCF6() callconv(.c) void { bxReg(0x0803FCF6, 0); }
-pub fn func_0803FD02() callconv(.c) void { bxReg(0x0803FD02, 0); }
-pub fn func_0803FD1A() callconv(.c) void { bxReg(0x0803FD1A, 0); }
 pub fn func_0804FA04() callconv(.c) void { bxReg(0x0804FA04, 0); }
 pub fn func_080779D2() callconv(.c) void { bxReg(0x080779D2, 3); }
 pub fn func_08077EA0() callconv(.c) void { bxReg(0x08077EA0, 3); }
@@ -147,12 +144,6 @@ pub fn func_0800F7F6() callconv(.c) void {
     low_peel_3.func_0800F7F8();
 }
 
-pub fn func_0803E9EE() callconv(.c) void {
-    if (!abi.enter(0x0803E9EE)) return;
-    abi.fetches(3);
-    rt.updateNz(rt.r[0]);
-    low_peel_8.func_0803E9F0();
-}
 
 pub fn func_0804F7FE() callconv(.c) void {
     if (!abi.enter(0x0804F7FE)) return;

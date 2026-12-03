@@ -96,7 +96,6 @@ fn popReturnFetches4(addr: u32) void {
 }
 
 // --- Cluster 1 & 6 & 18 & 23 (tail) & 24 (tail): simple pop-return stubs ---
-pub fn func_0803FD0C() callconv(.c) void { popReturnFetches4(0x0803FD0C); }
 pub fn func_0805220E() callconv(.c) void { popReturnFetches4(0x0805220E); }
 pub fn func_08050204() callconv(.c) void { popReturnFetches4(0x08050204); }
 pub fn func_08040304() callconv(.c) void { popReturnFetches4(0x08040304); }
@@ -293,13 +292,6 @@ fn run08060602(start_block: u32) void {
 }
 
 // --- Cluster 10: enter_0803EFE8 (block 2) ---
-pub fn func_0803F008() callconv(.c) void {
-    if (!abi.enter(0x0803F008)) return;
-    abi.fetches(5);
-    abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
-    popReturnTo(1);
-}
-
 // --- Cluster 11: enter_0802F9E0 (blocks 3..4) ---
 // --- Cluster 12: enter_08044354 (block 2) ---
 pub fn func_08044374() callconv(.c) void {
@@ -907,20 +899,6 @@ pub fn func_0801B820() callconv(.c) void {
 }
 
 // --- Cluster 31: enter_0803D680 (blocks 7..9) ---
-pub fn func_0803D6DC() callconv(.c) void {
-    if (!abi.enter(0x0803D6DC)) return;
-    abi.fetches(4);
-    if (!abi.call(sprite_anim.func_08013744, 0x0803D6E1)) return;
-    abi.fetches(6);
-    abi.copyRegFlags(&rt.r[0], rt.r[4]);
-    abi.copyRegFlags(&rt.r[1], rt.r[5]);
-    if (!abi.call(sprite_anim.func_08013794, 0x0803D6E9)) return;
-    abi.fetches(6);
-    rt.r[13] +%= 0xC;
-    popRegsSeq(&.{ 4, 5 });
-    popReturnTo(0);
-}
-
 // --- Cluster 34: enter_0804FE74 (blocks 6..11) ---
 fn run0804FE74(start_block: u32) void {
     blk: switch (start_block) {

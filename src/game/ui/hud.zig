@@ -43,9 +43,9 @@ const unit = @import("../unit.zig");
 const facade = @import("../ui.zig");
 const shared = @import("shared.zig");
 
-/// Typed cross-module bridge drawing a UI panel (`func_0803FD1C`).
+/// Typed cross-module bridge drawing a UI panel (`campaign.legacy_wrap.func_0803FD1C`).
 pub inline fn drawUiPanelCall(comptime ret_addr: u32) bool {
-    return abi.call(low_peel_8.func_0803FD1C, ret_addr);
+    return abi.call(campaign.legacy_wrap.func_0803FD1C, ret_addr);
 }
 
 

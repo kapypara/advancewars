@@ -665,7 +665,7 @@ pub fn func_0803E224() callconv(.c) void {
     abi.write32(abi.read32(0x0803E238), val);
     rt.r[0] = val;
     rt.r[1] = abi.read32(0x0803E240);
-    if (!abi.call(low_peel_11.func_0803E170, 0x0803E233)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803E170, 0x0803E233)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1132,7 +1132,7 @@ pub fn func_08039154() callconv(.c) void {
     if (!abi.call(low_peel_3.func_0800FC74, 0x0803916F)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_2.func_0803FB00, 0x08039173)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803FB00, 0x08039173)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1211,7 +1211,7 @@ pub fn func_0803A128() callconv(.c) void {
     if (!abi.enter(0x0803A128)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_8.func_0803A0E8, 0x0803A12F)) return;
+    if (!abi.call(campaign.flow.calcAverageCampaignScore, 0x0803A12F)) return;
     abi.fetches(6);
     const v0: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], v0);
@@ -1233,7 +1233,7 @@ pub fn func_0803A224() callconv(.c) void {
     const v: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], v);
     rt.r[1] = abi.read32(0x0803A240);
-    if (!abi.call(low_peel_4.func_0803FB84, 0x0803A239)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803FB84, 0x0803A239)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1316,7 +1316,7 @@ pub fn func_08015F8C() callconv(.c) void {
     if (!abi.call(low_peel_19.func_0801A7A4, 0x08015FA5)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_4.func_0803F87C, 0x08015FA9)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08015FA9)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1364,7 +1364,7 @@ pub fn func_0803ABB8() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(low_peel_11.func_0803A6C8, 0x0803ABC1)) return;
+    if (!abi.call(campaign.flow.recalcMovePathRemainingCost, 0x0803ABC1)) return;
 
     abi.fetches(4);
     if (!abi.call(func_0803AB5C, 0x0803ABC5)) return;
@@ -1377,7 +1377,7 @@ pub fn func_0803ABB8() callconv(.c) void {
     if (!abi.call(pathfinding.reconstructShortestPath, 0x0803ABD1)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_11.func_0803A9B8, 0x0803ABD5)) return;
+    if (!abi.call(campaign.flow.applyPathStepBufToMovePath, 0x0803ABD5)) return;
 
     abi.fetches(4);
     abi.popReturn();

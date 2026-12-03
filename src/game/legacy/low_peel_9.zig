@@ -9460,7 +9460,7 @@ pub fn func_08076944() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x2C, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_15.func_0803E608, 0x08076959)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803E608, 0x08076959)) return;
             continue :blk 1;
         },
         1 => {

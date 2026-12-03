@@ -371,7 +371,7 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     mem.writeU32(rt.r[13], 0x0300_3314);
     if (!abi.call(clusters_low.func_0801A768, 0x08038751)) return;
     if (!abi.call(low_peel_3.func_08015FB4, 0x08038755)) return;
-    if (!abi.call(low_peel_4.func_0803F87C, 0x08038759)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08038759)) return;
     rt.r[0] = 0x0A6B_99CD;
     if (!abi.call(low_peel_1.func_08010A78, 0x0803875F)) return;
     if (!abi.call(low_peel_1.func_08010968, 0x08038763)) return;
@@ -617,7 +617,7 @@ pub fn updateFieldTrainingContinueFlagNative() void {
     var flag: u16 = 0;
     if ((ui_word & 0xFFFF00) == 0x800000) {
         if (mem.readU8(types.addr.result_summary_buf +% 0x1D) <= 1) {
-            _ = abi.call(low_peel_8.func_0803A664, 0x08039C7F);
+            _ = abi.call(campaign.flow.isPlayerTeamAlive, 0x08039C7F);
             if ((rt.r[0] & 0xFF) != 0) flag = 1;
         }
     }
@@ -652,7 +652,7 @@ pub fn isBattleClearEligibleNative() u8 {
     const ui_base = types.addr.battle_ui_state;
     if (mem.readU8(ui_base +% 0x32) != 0) return 1;
     if (mem.readU8(ui_base +% 1) != 3) {
-        _ = abi.call(low_peel_8.func_0803A664, 0x08039CDF);
+        _ = abi.call(campaign.flow.isPlayerTeamAlive, 0x08039CDF);
         return if ((rt.r[0] & 0xFF) != 0) 1 else 0;
     }
     const ent_base = mem.readU32(types.addr.entity_table_ptr);
@@ -747,13 +747,13 @@ pub fn recordBattleResultAndRank() callconv(.c) void {
 pub fn dispatchPostBattleModeNative(arg: u32) void {
     const mode = mem.readU8(types.addr.battle_ui_state +% 1);
     if (mode > 4) return;
-    _ = abi.call(low_peel_2.func_0803A6B4, 0x08039F2B);
+    _ = abi.call(campaign.flow.noopCampaignHook, 0x08039F2B);
     rt.r[0] = arg;
     switch (mode) {
         0 => advanceFieldTrainingNextMissionNative(),
-        1 => _ = abi.call(low_peel_11.func_0803A140, 0x08039F3D),
+        1 => _ = abi.call(campaign.flow.advanceCampaignAfterBattle, 0x08039F3D),
         2 => _ = abi.call(legacy_wrap.func_0803A224, 0x08039F49),
-        3, 4 => _ = abi.call(low_peel_4.func_0803A244, 0x08039F55),
+        3, 4 => _ = abi.call(campaign.flow.advanceWarRoomOrVsAfterBattle, 0x08039F55),
         else => unreachable,
     }
 }
@@ -771,7 +771,7 @@ pub fn dispatchPostBattleMode() callconv(.c) void {
 /// Advance Field Training mission index and transition to next mission or graduation (`0x08039F5C`).
 pub fn advanceFieldTrainingNextMissionNative() void {
     var graduated = false;
-    _ = abi.call(low_peel_8.func_0803A664, 0x08039F65);
+    _ = abi.call(campaign.flow.isPlayerTeamAlive, 0x08039F65);
     if ((rt.r[0] & 0xFF) != 0) {
         const ui_base = types.addr.battle_ui_state;
         const ent = mem.readU32(types.addr.entity_table_ptr);
@@ -779,7 +779,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
         rt.r[1] = mem.readU8(ent +% 0x96);
         _ = abi.call(low_peel_3.func_080169B8, 0x08039F7B);
     }
-    _ = abi.call(low_peel_8.func_0803A664, 0x08039F7F);
+    _ = abi.call(campaign.flow.isPlayerTeamAlive, 0x08039F7F);
     const sum = types.addr.result_summary_buf;
     const ui_base = types.addr.battle_ui_state;
     const map_id = mem.readU8(ui_base +% 2);
@@ -806,7 +806,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
         _ = abi.call(low_peel_6.func_08015E3C, 0x08039FF5);
         rt.r[0] = @as(u32, @bitCast(@as(i32, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))))));
         rt.r[1] = 0x0803_DE29;
-        _ = abi.call(low_peel_4.func_0803FB84, 0x08039FFF);
+        _ = abi.call(campaign.legacy_wrap.func_0803FB84, 0x08039FFF);
     }
 }
 /// Advance Field Training mission index and transition (`0x08039F5C`).

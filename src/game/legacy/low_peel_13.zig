@@ -1855,7 +1855,7 @@ pub fn func_0806C21C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_0803A664, 0x0806C235)) return;
+            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0806C235)) return;
             continue :blk 4;
         },
         4 => {
@@ -3883,7 +3883,7 @@ pub fn func_0806E994() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[4] = abi.read32(0x0806E9F0);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_15.func_0803E608, 0x0806E9E9)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803E608, 0x0806E9E9)) return;
             continue :blk 5;
         },
         4 => {
@@ -11739,7 +11739,7 @@ pub fn func_080753CC() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[13] -%= 0x4;
-            if (!abi.call(low_peel_8.func_0803A0E8, 0x080753D5)) return;
+            if (!abi.call(campaign.flow.calcAverageCampaignScore, 0x080753D5)) return;
             continue :blk 1;
         },
         1 => {
@@ -12463,7 +12463,7 @@ pub fn func_08075EE8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xE0);
-            if (!abi.call(low_peel_8.func_0803D8C8, 0x08075F29)) return;
+            if (!abi.call(sound.switchBgmAndSyncVolume, 0x08075F29)) return;
             continue :blk 4;
         },
         4 => {

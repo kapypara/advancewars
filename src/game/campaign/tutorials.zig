@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const legacy_wrap = @import("legacy_wrap.zig");
 const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
 const co = @import("../co.zig");
 const dma = @import("../dma.zig");
@@ -371,7 +372,7 @@ pub fn func_08037950() callconv(.c) void {
         mem.writeU32(types.addr.battle_cmd_flag, 1);
         rt.r[0] = 1;
         rt.r[1] = 1;
-        _ = abi.call(low_peel_4.func_0803EF74, 0x08037971);
+        _ = abi.call(legacy_wrap.func_0803EF74, 0x08037971);
     }
     if (rt.g_ret == 0) {
         rt.r[14] = saved_lr;
@@ -415,7 +416,7 @@ pub fn refreshCampaignStageUnlocksNative() void {
         mem.writeU8(ui_base +% 0x36, 3);
         rt.r[0] = 0x12;
         rt.r[1] = 1;
-        _ = abi.call(low_peel_4.func_0803EF74, 0x08037E57);
+        _ = abi.call(legacy_wrap.func_0803EF74, 0x08037E57);
         return;
     }
     if (isMissionClearedNative(5)) {

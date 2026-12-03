@@ -6743,7 +6743,7 @@ pub fn getTileInfoCategoryByte() callconv(.c) void {
 pub fn getTileInfoParamWordNative(tile_id: u16) u32 {
     if ((tile_id -% 0xA4) <= 0xB) {
         rt.r[0] = @as(u8, @truncate(tile_id +% 0x5C));
-        _ = shared.callAbiPreservingLr(low_peel_2.func_0803F128, 0x08022885);
+        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803F128, 0x08022885);
         return rt.r[0];
     }
     return mem.readU32(types.addr.tile_info_table +% @as(u32, tile_id) *% types.tile_info_stride +% 0x18);
@@ -6777,7 +6777,7 @@ pub fn getTileInfoParamWord() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x5C, true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(low_peel_2.func_0803F128, 0x08022885)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803F128, 0x08022885)) return;
             continue :blk 3;
         },2 => {
             abi.fetches(10);

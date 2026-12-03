@@ -919,7 +919,7 @@ pub fn func_08014004() callconv(.c) void {
 /// Proc script opcode: play music track `i16(half4)` via `0x0803D8C8` (`0x080140A0`).
 pub fn func_080140A0() callconv(.c) void {
     if (!abi.enter(0x080140A0)) return;
-    runProcScriptStep(0x080140CC, .sext16_4_r0, low_peel_8.func_0803D8C8, 0, 0x080140BD);
+    runProcScriptStep(0x080140CC, .sext16_4_r0, sound.switchBgmAndSyncVolume, 0, 0x080140BD);
 }
 
 /// Proc script opcode: play sound effect `i16(half4)` via `0x0803D880` (`0x080140D0`).

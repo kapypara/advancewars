@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
+const campaign = @import("../campaign.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -707,7 +708,7 @@ pub fn func_0804C984() callconv(.c) void {
             rt.r[13] -%= 0x4;
             rt.r[7] = abi.read32(0x0804CB58);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(low_peel_11.func_0803ED44, 0x0804C995)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803ED44, 0x0804C995)) return;
             continue :blk 1;
         },
         1 => {
@@ -8713,7 +8714,7 @@ pub fn func_08055AE8() callconv(.c) void {
         8 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x23);
-            if (!abi.call(low_peel_8.func_0803D830, 0x08055C7B)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08055C7B)) return;
             continue :blk 11;
         },
         9 => {
@@ -9458,7 +9459,7 @@ pub fn func_08056324() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[4], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08056481)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08056481)) return;
             continue :blk 14;
         },
         11 => {
@@ -10462,7 +10463,7 @@ pub fn func_08056C3C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[3], true);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[2] +% rt.r[1]));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08056CDB)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08056CDB)) return;
             continue :blk 8;
         },
         6 => {
@@ -10496,7 +10497,7 @@ pub fn func_08056C3C() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
             rt.r[14] = 0x08056D21;
-            rt.g_ret = 0; low_peel_8.func_0803D830();
+            rt.g_ret = 0; sound.playBgmOrSpawnWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x08056D21)) return;
             continue :blk 9;
@@ -11172,7 +11173,7 @@ pub fn func_0805716C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[5], true);
             abi.setRegNz(&rt.r[5], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[5]));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08057223)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08057223)) return;
             continue :blk 7;
         },
         6 => {
@@ -13977,7 +13978,7 @@ pub fn func_0805AEF4() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.r[14] = 0x0805AFED;
-            rt.g_ret = 0; low_peel_8.func_0803D830();
+            rt.g_ret = 0; sound.playBgmOrSpawnWait();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805AFED)) return;
             continue :blk 15;

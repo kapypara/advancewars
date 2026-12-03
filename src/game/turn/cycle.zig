@@ -1415,7 +1415,7 @@ pub fn enterLinkBattleInputModeNative() void {
     mem.writeU16(tm2 +% 4, 6);
     _ = shared.callAbiPreservingLr(sound.func_0803D920, 0x080318D3);
     rt.r[0] = 0xCE;
-    _ = shared.callAbiPreservingLr(low_peel_8.func_0803D8C8, 0x080318D9);
+    _ = shared.callAbiPreservingLr(sound.switchBgmAndSyncVolume, 0x080318D9);
 }
 
 
@@ -1484,7 +1484,7 @@ pub fn enterLinkBattleInputMode() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xCE);
-            if (!abi.call(low_peel_8.func_0803D8C8, 0x080318D9)) return;
+            if (!abi.call(sound.switchBgmAndSyncVolume, 0x080318D9)) return;
             continue :blk 5;
         },
         5 => {
@@ -3373,7 +3373,7 @@ pub fn packLocalSaveFlagsAndRecordsNative() void {
 
         rt.r[0] = s_u32;
         rt.r[1] = tmp_name_buf;
-        _ = shared.callAbiPreservingLr(low_peel_4.func_0803F0FC, 0x08032DDF);
+        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803F0FC, 0x08032DDF);
         if (@as(u8, @truncate(rt.r[0])) == 1) {
             for (0..0x11) |i| {
                 const off: u32 = @intCast(i);
@@ -3494,7 +3494,7 @@ pub fn packLocalSaveFlagsAndRecords() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(low_peel_4.func_0803F0FC, 0x08032DDF)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08032DDF)) return;
             continue :blk 9;
         },
         9 => {

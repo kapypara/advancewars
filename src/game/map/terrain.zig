@@ -5251,7 +5251,7 @@ pub fn loadMapLayoutNative(map_id: u16) void {
 
     rt.r[1] = facade.cursor_fog.getTileInfoParamWordNative(map_id);
     rt.r[0] = ws +% types.map_meta_4722_off;
-    _ = shared.callAbiPreservingLr(low_peel_4.func_0803F0C8, 0x0801F1D5);
+    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803F0C8, 0x0801F1D5);
 
     mem.writeU8(mem.cameraStateAddr() +% types.map_meta_473b_off, facade.cursor_fog.getTileInfoCategoryByteNative(map_id));
 
@@ -5344,7 +5344,7 @@ pub fn loadMapLayout() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_4.func_0803F0C8, 0x0801F1D5)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803F0C8, 0x0801F1D5)) return;
             continue :blk 7;
         },6 => {
             abi.fetches(10);

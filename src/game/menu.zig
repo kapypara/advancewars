@@ -895,7 +895,7 @@ pub fn func_08004624() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0xD8);
-    if (!abi.call(low_peel_8.func_0803D8C8, 0x0800462D)) return;
+    if (!abi.call(sound.switchBgmAndSyncVolume, 0x0800462D)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
     if (!abi.call(low_peel_1.func_080001FC, 0x08004633)) return;

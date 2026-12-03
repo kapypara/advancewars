@@ -2567,7 +2567,7 @@ pub fn func_08075490() callconv(.c) void {
     abi.write16(abi.read32(0x080754C8), 0);
     abi.write16(abi.read32(0x080754CC), 0);
     abi.setRegNz(&rt.r[0], 0xDF);
-    if (!abi.call(low_peel_8.func_0803D8C8, 0x080754B9)) return;
+    if (!abi.call(sound.switchBgmAndSyncVolume, 0x080754B9)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x080754D0);

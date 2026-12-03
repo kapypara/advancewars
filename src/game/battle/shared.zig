@@ -886,7 +886,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
         if (!abi.call(low_peel_5.func_080783BC, cfg.ret_mid1)) return;
         abi.fetches(5);
         abi.setRegNz(&rt.r[0], 0x51);
-        if (!abi.call(low_peel_8.func_0803D830, cfg.ret_mid2)) return;
+        if (!abi.call(sound.playBgmOrSpawnWait, cfg.ret_mid2)) return;
         abi.fetches(11);
     } else {
         abi.fetches(6);

@@ -2223,7 +2223,7 @@ pub fn dispatchTurnControllerPhase() callconv(.c) void {
 
 /// Wait until turn banner audio proc clears, then advance to `turn_phase = 11` (`0x080350C0`).
 pub fn waitTurnPhaseAudioAndAdvance11Native() void {
-    _ = shared.callAbiPreservingLr(low_peel_4.func_0803D9B4, 0x080350C7);
+    _ = shared.callAbiPreservingLr(sound.isBgmFadeProcActive, 0x080350C7);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
         mem.writeU16(types.addr.turn_phase, 0xB);
     }
@@ -2242,7 +2242,7 @@ pub fn waitTurnPhaseAudioAndAdvance11() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(low_peel_4.func_0803D9B4, 0x080350C7)) return;
+            if (!abi.call(sound.isBgmFadeProcActive, 0x080350C7)) return;
             continue :blk 1;
         },
         1 => {
@@ -3519,10 +3519,10 @@ pub fn playUnitAnimSlotSfxNative(slot_ptr: u32) void {
         if (sfx == 0) return;
         const final_sfx: i16 = @truncate(@as(i32, @bitCast(@as(u32, sfx) +% toggle_off +% type_off)));
         rt.r[0] = @bitCast(@as(i32, final_sfx));
-        _ = shared.callAbiPreservingLr(low_peel_8.func_0803D830, 0x08035E1F);
+        _ = shared.callAbiPreservingLr(sound.playBgmOrSpawnWait, 0x08035E1F);
     } else if (mem.readU16(desc +% 0x1A) != 0) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(desc +% 0x1A)));
-        _ = shared.callAbiPreservingLr(low_peel_8.func_0803D830, 0x08035E33);
+        _ = shared.callAbiPreservingLr(sound.playBgmOrSpawnWait, 0x08035E33);
     }
 }
 
@@ -3611,7 +3611,7 @@ pub fn playUnitAnimSlotSfx() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[2], 0x1A);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08035E33)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08035E33)) return;
             continue :blk 8;
         },
         10 => {
@@ -3626,7 +3626,7 @@ pub fn playUnitAnimSlotSfx() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             abi.setRegNz(&rt.r[0], rt.sext16(@truncate(rt.r[0])));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08035E1F)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08035E1F)) return;
             continue :blk 12;
         },
         12 => {
@@ -3723,7 +3723,7 @@ pub fn startUnitAnimSlotLoopSfxNative(slot_ptr: u32) void {
         mem.writeU32(rt.r[0] +% 0x18, mem.readU32(desc +% 0x20));
     } else if (sfx_mode != 0 and sfx_mode != 0x8000) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(desc +% 0x1E)));
-        _ = shared.callAbiPreservingLr(low_peel_8.func_0803D830, 0x08035EDF);
+        _ = shared.callAbiPreservingLr(sound.playBgmOrSpawnWait, 0x08035EDF);
     }
 }
 
@@ -3820,7 +3820,7 @@ pub fn startUnitAnimSlotLoopSfx() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             abi.setRegNz(&rt.r[2], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08035EDF)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08035EDF)) return;
             continue :blk 6;
         },
         else => unreachable,
@@ -3842,7 +3842,7 @@ pub fn startUnitAnimSlotSfxOrStepNative(slot_ptr: u32) void {
         playUnitAnimSlotSfxNative(slot_ptr);
     } else if (sfx_mode != 0) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(desc +% 0x1E)));
-        _ = shared.callAbiPreservingLr(low_peel_8.func_0803D830, 0x08035F53);
+        _ = shared.callAbiPreservingLr(sound.playBgmOrSpawnWait, 0x08035F53);
     }
 }
 
@@ -3941,7 +3941,7 @@ pub fn startUnitAnimSlotSfxOrStep() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             abi.setRegNz(&rt.r[2], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
-            if (!abi.call(low_peel_8.func_0803D830, 0x08035F53)) return;
+            if (!abi.call(sound.playBgmOrSpawnWait, 0x08035F53)) return;
             continue :blk 6;
         },
         10 => {
