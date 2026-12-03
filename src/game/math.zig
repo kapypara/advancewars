@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 
+const proc = @import("proc.zig");
 const abi = @import("abi.zig");
 const dispatch = @import("dispatch.zig");
 const low_peel_3 = @import("legacy/low_peel_3.zig");
@@ -11576,7 +11577,7 @@ pub fn func_0807CF10() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x88);
-            if (!abi.call(low_peel_3.func_08012D8C, 0x0807CF39)) return;
+            if (!abi.call(proc.func_08012D8C, 0x0807CF39)) return;
             continue :blk 5;
         },
         4 => {

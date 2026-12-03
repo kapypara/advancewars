@@ -33,61 +33,6 @@ fn popRegsSeq(comptime regs: []const u5) void {
 }
 
 // === COMP [1] funcs=22 enters=14 lines=1719 ===
-pub fn func_0800F164() callconv(.c) void {
-    if (!abi.enter(0x0800F164)) return;
-    enter_0800F164(0);
-}
-
-pub fn func_0800FBC4() callconv(.c) void {
-    if (!abi.enter(0x0800FBC4)) return;
-    enter_0800FBC4(0);
-}
-
-pub fn func_0800FC58() callconv(.c) void {
-    if (!abi.enter(0x0800FC58)) return;
-    enter_0800FC58(0);
-}
-
-pub fn func_0800FD54() callconv(.c) void {
-    if (!abi.enter(0x0800FD54)) return;
-    enter_0800FD54(0);
-}
-
-pub fn func_08010A00() callconv(.c) void {
-    if (!abi.enter(0x08010A00)) return;
-    enter_08010A00(0);
-}
-
-pub fn func_0801114C() callconv(.c) void {
-    if (!abi.enter(0x0801114C)) return;
-    enter_0801114C(0);
-}
-
-pub fn func_080130A0() callconv(.c) void {
-    if (!abi.enter(0x080130A0)) return;
-    enter_080130A0(0);
-}
-
-pub fn func_080130BE() callconv(.c) void {
-    if (!abi.enter(0x080130BE)) return;
-    enter_080130A0(2);
-}
-
-pub fn func_080134D4() callconv(.c) void {
-    if (!abi.enter(0x080134D4)) return;
-    enter_080134D4(0);
-}
-
-pub fn func_080139D4() callconv(.c) void {
-    if (!abi.enter(0x080139D4)) return;
-    enter_080139D4(0);
-}
-
-pub fn func_080149E0() callconv(.c) void {
-    if (!abi.enter(0x080149E0)) return;
-    enter_080149E0(0);
-}
-
 pub fn func_08018290() callconv(.c) void {
     if (!abi.enter(0x08018290)) return;
     enter_08018290(0);
@@ -137,7 +82,7 @@ pub fn func_0801B700() callconv(.c) void {
 
 
 
-fn enter_0800F164(start_block: u32) void {
+pub fn enter_0800F164(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(6);
@@ -416,7 +361,7 @@ fn enter_0800FC58(start_block: u32) void {
     }
 }
 
-fn enter_0800FD54(start_block: u32) void {
+pub fn enter_0800FD54(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(10);
@@ -474,7 +419,7 @@ fn enter_0800FD54(start_block: u32) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(clusters_low.func_08014AF0, 0x08014A1F)) return;
+            if (!abi.call(sprite_anim.func_08014AF0, 0x08014A1F)) return;
             continue :blk 6;
         },
         6 => {
@@ -510,7 +455,7 @@ fn enter_0800FD54(start_block: u32) void {
     }
 }
 
-fn enter_08010A00(start_block: u32) void {
+pub fn enter_08010A00(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(8);
@@ -630,7 +575,7 @@ fn enter_08010A00(start_block: u32) void {
     }
 }
 
-fn enter_0801114C(start_block: u32) void {
+pub fn enter_0801114C(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(15);
@@ -724,7 +669,7 @@ fn enter_0801114C(start_block: u32) void {
     }
 }
 
-fn enter_080130A0(start_block: u32) void {
+pub fn enter_080130A0(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(7);
@@ -1027,7 +972,7 @@ pub fn enter_080139D4(start_block: u32) void {
     }
 }
 
-fn enter_080149E0(start_block: u32) void {
+pub fn enter_080149E0(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(8);
@@ -2065,6 +2010,5 @@ fn enter_0806EC18(start_block: u32) void {
 
 
 test "clusters_low_2 exports are callable" {
-    try std.testing.expect(@TypeOf(func_0800F164) == fn () callconv(.c) void);
     try std.testing.expect(@TypeOf(func_0806EE0A) == fn () callconv(.c) void);
 }

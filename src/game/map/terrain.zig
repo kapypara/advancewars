@@ -62,7 +62,7 @@ pub inline fn queryTileAttrCall(comptime ret_addr: u32) bool {
 
 /// Typed cross-module bridge updating a tile overlay grid cell (`func_0800E698`).
 pub inline fn updateTileOverlayCall(comptime ret_addr: u32) bool {
-    return abi.call(low_peel_10.func_0800E698, ret_addr);
+    return abi.call(hw.func_0800E698, ret_addr);
 }
 
 
@@ -638,14 +638,14 @@ pub fn isMoveTargetTileOccupied() callconv(.c) void {
 /// Redraw all 16x16 visible viewport terrain tiles and mark BG dirty (`0x0801FF70`).
 pub fn refreshViewportTerrainTiles() callconv(.c) void {
     if (!abi.enter(0x0801FF70)) return;
-    shared.forEachViewportTile(drawMapUnitAtTile, 0x0801FF99, low_peel_1.func_08011814, 0x0801FFAF);
+    shared.forEachViewportTile(drawMapUnitAtTile, 0x0801FF99, proc.func_08011814, 0x0801FFAF);
 }
 
 
 /// Redraw all 16x16 visible viewport overlay tiles and trigger overlay refresh (`0x08020190`).
 pub fn refreshViewportOverlayTiles() callconv(.c) void {
     if (!abi.enter(0x08020190)) return;
-    shared.forEachViewportTile(drawViewportOverlayTile, 0x080201B9, low_peel_1.func_08011824, 0x080201CF);
+    shared.forEachViewportTile(drawViewportOverlayTile, 0x080201B9, proc.func_08011824, 0x080201CF);
 }
 
 
@@ -6179,7 +6179,7 @@ pub fn redrawFullViewportTerrainNative() void {
             @truncate(@as(u32, @bitCast(row +% cam_tile_px_y))),
         );
     }
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011834, 0x0801F7A5);
+    _ = shared.callAbiPreservingLr(proc.func_08011834, 0x0801F7A5);
 }
 
 
@@ -6237,7 +6237,7 @@ pub fn redrawFullViewportTerrain() callconv(.c) void {
             continue :blk 3;
         },3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08011834, 0x0801F7A5)) return;
+            if (!abi.call(proc.func_08011834, 0x0801F7A5)) return;
             continue :blk 4;
         },4 => {
             abi.fetches(5);
@@ -6254,7 +6254,7 @@ pub fn redrawFullViewportTerrain() callconv(.c) void {
 
 /// Step animated terrain and unit tile frames when pending DMA load `<= 0x1000` (`0x0801F824`).
 pub fn tickMapTerrainAndUnitAnimNative() void {
-    _ = shared.callAbiPreservingLr(low_peel_3.func_0800FD10, 0x0801F82B);
+    _ = shared.callAbiPreservingLr(hw.func_0800FD10, 0x0801F82B);
     const pending: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
     if (pending > 0x1000) return;
 
@@ -6312,7 +6312,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(low_peel_3.func_0800FD10, 0x0801F82B)) return;
+            if (!abi.call(hw.func_0800FD10, 0x0801F82B)) return;
             continue :blk 1;
         },
         1 => {
@@ -6642,7 +6642,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
 
 /// Step animated shoreline tiles in VRAM (`0x0600_3EC0`) when pending DMA load `<= 0x1000` (`0x0801FA94`).
 pub fn tickMapShorelineTileAnimNative() void {
-    _ = shared.callAbiPreservingLr(low_peel_3.func_0800FD10, 0x0801FA9B);
+    _ = shared.callAbiPreservingLr(hw.func_0800FD10, 0x0801FA9B);
     const pending: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
     if (pending > 0x1000) return;
 
@@ -6677,7 +6677,7 @@ pub fn tickMapShorelineTileAnim() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(low_peel_3.func_0800FD10, 0x0801FA9B)) return;
+            if (!abi.call(hw.func_0800FD10, 0x0801FA9B)) return;
             continue :blk 1;
         },
         1 => {

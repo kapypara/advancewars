@@ -57,7 +57,7 @@ pub fn clearMapRegion0FBEC(comptime pool_ref: u32, comptime ret_addr: u32) void 
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(pool_ref);
-    if (!abi.call(low_peel_3.func_0800FBEC, ret_addr)) return;
+    if (!abi.call(hw.func_0800FBEC, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -79,7 +79,7 @@ pub fn uploadBgCharSlotFromDispcnt(comptime src_ref: u32, comptime ctrl_ref: u32
     rt.r[0] = abi.read32(src_ref);
     rt.r[1] = dst;
     rt.r[2] = abi.read32(base_ref);
-    return abi.call(low_peel_3.func_0800FE24, ret_addr);
+    return abi.call(hw.func_0800FE24, ret_addr);
 }
 
 
@@ -129,7 +129,7 @@ pub fn configMapWindowBlendRegs(
     abi.write8(ctrl +% 1, abi.read8(ctrl +% 1) | t2_mask);
     abi.write16(abi.read32(bg_a), val_a);
     abi.write16(abi.read32(bg_b), val_b);
-    if (!abi.call(low_peel_3.func_080104D4, ret2)) return;
+    if (!abi.call(proc.func_080104D4, ret2)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -199,7 +199,7 @@ pub fn drawMapLayerEntry(
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], bg_id & 0xFF);
-    if (!abi.call(low_peel_1.func_080117EC, ret4)) return;
+    if (!abi.call(proc.func_080117EC, ret4)) return;
 
     abi.fetches(8);
     rt.r[3] = abi.read32(rt.r[13]);

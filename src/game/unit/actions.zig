@@ -526,7 +526,7 @@ pub fn purchaseAndSpawnUnitAtTile() callconv(.c) void {
 pub fn reorderUnitsByArmyOrderNative(a0: u8, a1: u8, a2: u8, a3: u8) void {
     if (a0 == 1 and a1 == 2 and a2 == 3 and a3 == 4) return;
     rt.r[0] = 0xC00;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_08012D8C, 0x08024711);
+    _ = shared.callAbiPreservingLr(proc.func_08012D8C, 0x08024711);
     const tmp_buf = rt.r[0];
 
     var i: u32 = 0;
@@ -543,7 +543,7 @@ pub fn reorderUnitsByArmyOrderNative(a0: u8, a1: u8, a2: u8, a3: u8) void {
     facade.records.copyArmyUnitSliceNative(tmp_buf +% 0x900, a3);
 
     rt.r[0] = tmp_buf;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_08012E14, 0x08024761);
+    _ = shared.callAbiPreservingLr(proc.func_08012E14, 0x08024761);
 }
 
 
@@ -576,7 +576,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xC0);
             abi.setRegNz(&rt.r[0], rt.r[0] << 4);
-            if (!abi.call(low_peel_3.func_08012D8C, 0x08024711)) return;
+            if (!abi.call(proc.func_08012D8C, 0x08024711)) return;
             continue :blk 3;
         },
         2 => {
@@ -667,7 +667,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
         12 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[13] +% 0x4);
-            if (!abi.call(low_peel_3.func_08012E14, 0x08024761)) return;
+            if (!abi.call(proc.func_08012E14, 0x08024761)) return;
             continue :blk 8;
         },
         else => unreachable,
@@ -2143,7 +2143,7 @@ pub fn destroyUnitWithAnimNative(unit_ptr: u32) void {
     );
     rt.r[0] = types.addr.unit_destroy_anim_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_080131E0, 0x0802AA89);
+    _ = shared.callAbiPreservingLr(proc.func_080131E0, 0x0802AA89);
     const slot_idx: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     const slot_addr = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, slot_idx) *% @as(i32, types.proc_slot_stride)));
     mem.writeU32(slot_addr +% types.ProcSlot.data_18_off, unit_ptr);
@@ -2223,7 +2223,7 @@ pub fn destroyUnitWithAnim() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0802AAA0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_3.func_080131E0, 0x0802AA89)) return;
+            if (!abi.call(proc.func_080131E0, 0x0802AA89)) return;
             continue :blk 8;
         },
         7 => {
@@ -2256,7 +2256,7 @@ pub fn destroyUnitWithAnim() callconv(.c) void {
 pub fn stepDefeatedArmyUnitDestroyProcNative(proc_ptr: u32) void {
     if (mem.readU16(proc_ptr +% types.ProcSlot.param_20_off) == 1) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08028677);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08028677);
     }
     rt.r[0] = types.addr.unit_destroy_anim_proc_def;
     _ = shared.callAbiPreservingLr(proc.func_08013B70, 0x0802867D);
@@ -2275,7 +2275,7 @@ pub fn stepDefeatedArmyUnitDestroyProcNative(proc_ptr: u32) void {
         }
     }
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x080286E5);
+    _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080286E5);
 }
 
 
@@ -2411,7 +2411,7 @@ pub fn commitUnloadActionProcNative() void {
     if (mem.readI16(types.addr.battle_lock_b) != 0) return;
     const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(proc_idx);
-    _ = shared.callAbiPreservingLr(low_peel_6.func_08013248, 0x08029B37);
+    _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08029B37);
 
     const slot_addr = types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride)));
     if (mem.readI16(slot_addr +% types.ProcSlot.param_24_off) == 0) {
@@ -2479,7 +2479,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             rt.r[4] = abi.read32(0x08029B9C);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
-            if (!abi.call(low_peel_6.func_08013248, 0x08029B37)) return;
+            if (!abi.call(proc.func_08013248, 0x08029B37)) return;
             continue :blk 3;
         },
         3 => {
@@ -2758,7 +2758,7 @@ pub fn stepApcManualSupplyProcNative(proc_ptr: u32) void {
         mem.writeU16(types.addr.cursor_tile_x +% 2, mem.readU16(types.addr.unit_move_target +% 2));
     }
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-    _ = shared.callAbiPreservingLr(low_peel_6.func_08013248, 0x0802A18B);
+    _ = shared.callAbiPreservingLr(proc.func_08013248, 0x0802A18B);
     facade.records.commitActiveUnitWaitActionNative();
     if (param20 == 0 and mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = 5;
@@ -2939,7 +2939,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802A1CC);
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[4]));
-            if (!abi.call(low_peel_6.func_08013248, 0x0802A18B)) return;
+            if (!abi.call(proc.func_08013248, 0x0802A18B)) return;
             continue :blk 15;
         },
         12 => {
@@ -3160,7 +3160,7 @@ pub fn stepTurnStartPropertyRepairProcNative() void {
     if (idx == 0x33) {
         markActiveProcStateDoneNative();
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802A673);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802A673);
     }
 }
 
@@ -3769,7 +3769,7 @@ pub fn stepTurnStartApcResupplyProcNative() void {
 
     if (idx == 0x33) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802A973);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802A973);
     }
 }
 

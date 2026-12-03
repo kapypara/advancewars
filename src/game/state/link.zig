@@ -2607,7 +2607,7 @@ pub fn readLinkRecvFrameWords() callconv(.c) void {
 fn spawnWaitProcAndEnterPhase2(comptime ret_addr: u32) void {
     rt.r[0] = types.addr.link_wait_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_080131E0, ret_addr);
+    _ = shared.callAbiPreservingLr(proc.func_080131E0, ret_addr);
     mem.writeU16(mem.readU32(types.addr.turn_mode_ptr) +% 4, 2);
 }
 
@@ -2983,7 +2983,7 @@ pub fn processLinkIncomingPackets() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = types.addr.link_wait_proc_def;
             rt.r[1] = 0x0;
-            if (!abi.call(low_peel_3.func_080131E0, 0x08031345)) return;
+            if (!abi.call(proc.func_080131E0, 0x08031345)) return;
             continue :blk 24;
         },
         18 => {
@@ -3230,7 +3230,7 @@ pub fn processLinkIncomingPackets() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = types.addr.link_wait_proc_def;
             rt.r[1] = 0x0;
-            if (!abi.call(low_peel_3.func_080131E0, 0x0803121D)) return;
+            if (!abi.call(proc.func_080131E0, 0x0803121D)) return;
             continue :blk 65;
         },
         56 => {
@@ -3896,7 +3896,7 @@ pub fn mergeLinkArmySaveRecords() callconv(.c) void {
 pub fn resetLinkInputSyncBuffersNative() void {
     const rb = mem.readU32(types.addr.link_ring_buf_ptr);
     mem.writeU16(rb, (mem.readU16(rb) +% 1) & 7);
-    _ = shared.callAbiPreservingLr(clusters_low_2.func_0801114C, 0x080314A7);
+    _ = shared.callAbiPreservingLr(proc.func_0801114C, 0x080314A7);
     mem.writeU16(types.addr.reg_ime, 0);
     for (0..4) |i| {
         const rb2 = mem.readU32(types.addr.link_ring_buf_ptr);
@@ -3928,7 +3928,7 @@ pub fn resetLinkInputSyncBuffers() callconv(.c) void {
             abi.write16(rt.r[1], @truncate(rt.r[0]));
             rt.r[0] = 0x7 & abi.read16(rt.r[1]);
             abi.write16(rt.r[1], @truncate(rt.r[0]));
-            if (!abi.call(clusters_low_2.func_0801114C, 0x080314A7)) return;
+            if (!abi.call(proc.func_0801114C, 0x080314A7)) return;
             continue :blk 1;
         },
         1 => {
@@ -4079,7 +4079,7 @@ pub fn applyLinkInputFrameToPlayersNative() void {
     for (0..4) |p_usize| {
         rt.r[0] = types.addr.frame_input_state +% (@as(u32, @intCast(p_usize)) *% 0x14);
         rt.r[1] = keys[p_usize];
-        _ = shared.callAbiPreservingLr(low_peel_6.func_080111A8, 0x08031693);
+        _ = shared.callAbiPreservingLr(proc.func_080111A8, 0x08031693);
     }
 }
 /// Apply link input frame to per-player `frame_input_state` (`0x08031544`).
@@ -4300,7 +4300,7 @@ pub fn applyLinkInputFrameToPlayers() callconv(.c) void {
             abi.fetches(4);
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[7], true);
             rt.r[1] = abi.read16(rt.r[4]);
-            if (!abi.call(low_peel_6.func_080111A8, 0x08031693)) return;
+            if (!abi.call(proc.func_080111A8, 0x08031693)) return;
             continue :blk 27;
         },
         27 => {

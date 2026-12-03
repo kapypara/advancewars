@@ -217,7 +217,7 @@ pub fn enterBattleSubmenu(
         abi.fetches(6);
         rt.r[0] = abi.read32(tail_proc_ref);
         abi.setRegNz(&rt.r[1], 0);
-        if (!abi.call(low_peel_6.func_0801320C, r4)) return;
+        if (!abi.call(proc.func_0801320C, r4)) return;
     }
     abi.fetches(4);
     abi.popReturn();
@@ -868,7 +868,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
     rt.r[2] = abi.read32(tbl24_base +% rec_off +% 0x44);
     rt.r[3] = abi.read32(tbl24_base +% rec_off +% 0x58);
     abi.write32(rt.r[13], 0);
-    if (!abi.call(low_peel_10.func_08013330, cfg.ret_render)) return;
+    if (!abi.call(proc.func_08013330, cfg.ret_render)) return;
 
     abi.fetches(13);
     const slot_ptr = tbl24_base +% tbl6c_off +% 0x24 +% (a1 << 1);

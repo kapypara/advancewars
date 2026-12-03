@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const sprite_anim = @import("../sprite_anim.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1108,11 +1109,11 @@ pub fn syncCameraScrollStripsNative() void {
                 @bitCast(@as(u16, @truncate(@as(u32, @bitCast(map_x))))),
                 @bitCast(@as(u16, @truncate(@as(u32, @bitCast(cam_py))))),
             );
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011814, 0x08021A03);
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011824, 0x08021A07);
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011834, 0x08021A0B);
+            _ = shared.callAbiPreservingLr(proc.func_08011814, 0x08021A03);
+            _ = shared.callAbiPreservingLr(proc.func_08011824, 0x08021A07);
+            _ = shared.callAbiPreservingLr(proc.func_08011834, 0x08021A0B);
             if (mem.readU8(types.addr.reachability_visible_flag) == 1) {
-                _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x08021A17);
+                _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08021A17);
             }
         } else {
             const map_x: i32 = (cur_px_x >> 4) +% 0xF;
@@ -1122,11 +1123,11 @@ pub fn syncCameraScrollStripsNative() void {
                 @bitCast(@as(u16, @truncate(@as(u32, @bitCast(map_x))))),
                 @bitCast(@as(u16, @truncate(@as(u32, @bitCast(cam_py))))),
             );
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011814, 0x08021A03);
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011824, 0x08021A07);
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011834, 0x08021A0B);
+            _ = shared.callAbiPreservingLr(proc.func_08011814, 0x08021A03);
+            _ = shared.callAbiPreservingLr(proc.func_08011824, 0x08021A07);
+            _ = shared.callAbiPreservingLr(proc.func_08011834, 0x08021A0B);
             if (mem.readU8(types.addr.reachability_visible_flag) == 1) {
-                _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x08021A17);
+                _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08021A17);
             }
         }
     }
@@ -1166,11 +1167,11 @@ pub fn syncCameraScrollStripsNative() void {
                 @bitCast(@as(u16, @truncate(@as(u32, @bitCast(map_y))))),
             );
         }
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08011814, 0x08021AAF);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08011824, 0x08021AB3);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08011834, 0x08021AB7);
+        _ = shared.callAbiPreservingLr(proc.func_08011814, 0x08021AAF);
+        _ = shared.callAbiPreservingLr(proc.func_08011824, 0x08021AB3);
+        _ = shared.callAbiPreservingLr(proc.func_08011834, 0x08021AB7);
         if (mem.readU8(types.addr.reachability_visible_flag) == 1) {
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x08021AC3);
+            _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08021AC3);
         }
     }
 
@@ -1405,7 +1406,7 @@ pub fn syncCameraScrollStrips() callconv(.c) void {
             continue :blk 19;
         },17 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08011824, 0x08021A07)) return;
+            if (!abi.call(proc.func_08011824, 0x08021A07)) return;
             continue :blk 20;
         },18 => {
             abi.fetches(3);
@@ -1416,11 +1417,11 @@ pub fn syncCameraScrollStrips() callconv(.c) void {
             continue :blk 21;
         },20 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08011834, 0x08021A0B)) return;
+            if (!abi.call(proc.func_08011834, 0x08021A0B)) return;
             continue :blk 22;
         },21 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08011824, 0x08021AB3)) return;
+            if (!abi.call(proc.func_08011824, 0x08021AB3)) return;
             continue :blk 23;
         },22 => {
             abi.fetches(6);
@@ -1433,7 +1434,7 @@ pub fn syncCameraScrollStrips() callconv(.c) void {
             continue :blk 24;
         },23 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08011834, 0x08021AB7)) return;
+            if (!abi.call(proc.func_08011834, 0x08021AB7)) return;
             continue :blk 25;
         },24 => {
             abi.fetches(4);
@@ -1666,7 +1667,7 @@ pub fn updateCursorAnimProc() callconv(.c) void {
 pub fn showReachabilityOverlayNative(r0_unused: u32, r1_unused: u32, mode: u16) void {
     _ = r0_unused;
     _ = r1_unused;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_08011910, 0x0802038B);
+    _ = shared.callAbiPreservingLr(proc.func_08011910, 0x0802038B);
     var y: u16 = 0;
     while (y <= 10) : (y += 1) {
         var x: u16 = 0;
@@ -1679,11 +1680,11 @@ pub fn showReachabilityOverlayNative(r0_unused: u32, r1_unused: u32, mode: u16) 
             facade.terrain.updateReachabilityHighlightTileNative(map_x, map_y);
         }
     }
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x080203C7);
+    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x080203C7);
     mem.writeU8(types.addr.reachability_visible_flag, 1);
     rt.r[0] = types.addr.cursor_anim_proc_script;
     rt.r[1] = 0xFF;
-    _ = shared.callAbiPreservingLr(low_peel_6.func_0801320C, 0x080203D5);
+    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x080203D5);
     mem.writeU16(rt.r[0] +% types.ProcSlot.timer_1e_off, mode);
 }
 
@@ -1701,7 +1702,7 @@ pub fn showReachabilityOverlay() callconv(.c) void {
             shared.pushRegs(&.{ 4, 5, 6, 7, 14 });
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[7], rt.r[2] >> 16);
-            if (!abi.call(low_peel_3.func_08011910, 0x0802038B)) return;
+            if (!abi.call(proc.func_08011910, 0x0802038B)) return;
             continue :blk 1;
         },1 => {
             abi.fetches(3);
@@ -2028,7 +2029,7 @@ pub fn drawMapCursorSpriteNative(x: i16, y: i16, mode: i16) void {
     rt.r[1] = @bitCast(@as(i32, y) +% dy);
     rt.r[2] = sprite_ptr;
     rt.r[3] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_1.func_080157E4, ret_addr);
+    _ = shared.callAbiPreservingLr(sprite_anim.func_080157E4, ret_addr);
     rt.r[13] +%= 8;
 }
 
@@ -2373,7 +2374,7 @@ pub fn drawMapCursorSprite() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[2]);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_1.func_080157E4, 0x08020855)) return;
+            if (!abi.call(sprite_anim.func_080157E4, 0x08020855)) return;
             continue :blk 18;
         },42 => {
             abi.fetches(6);
@@ -2415,7 +2416,7 @@ pub fn drawMapCursorSprite() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[2]);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_1.func_080157E4, 0x080207A9)) return;
+            if (!abi.call(sprite_anim.func_080157E4, 0x080207A9)) return;
             continue :blk 44;
         },44 => {
             abi.fetches(3);
@@ -2511,7 +2512,7 @@ pub fn drawContextMapCursorNative(x: i16, y: i16, cursor_kind: i16) void {
         rt.r[1] = @bitCast(@as(i32, y));
         rt.r[2] = mem.readU32(types.addr.cursor_action_icon_oam_b +% (@as(u32, @bitCast(@as(i32, icon_idx))) << 2));
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(low_peel_1.func_080157E4, 0x08020B27);
+        _ = shared.callAbiPreservingLr(sprite_anim.func_080157E4, 0x08020B27);
         rt.r[13] +%= 8;
     }
 
@@ -2779,7 +2780,7 @@ pub fn drawContextMapCursor() callconv(.c) void {
             abi.setRegNz(&rt.r[5], 0x0);
             abi.write32(rt.r[13] +% 0x4, rt.r[5]);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
-            if (!abi.call(low_peel_1.func_080157E4, 0x08020B27)) return;
+            if (!abi.call(sprite_anim.func_080157E4, 0x08020B27)) return;
             continue :blk 33;
         },22 => {
             abi.fetches(10);
@@ -5542,7 +5543,7 @@ pub fn configWeatherFogBlendRegsNative() void {
         mem.writeU16(types.addr.co_fade_level_1e60, 6);
         mem.writeU16(types.addr.co_fade_inv_2f30, 0x10);
     }
-    _ = shared.callAbiPreservingLr(low_peel_3.func_080104D4, 0x08022065);
+    _ = shared.callAbiPreservingLr(proc.func_080104D4, 0x08022065);
 }
 
 
@@ -5627,7 +5628,7 @@ pub fn configWeatherFogBlendRegs() callconv(.c) void {
         },4 => {
             abi.fetches(5);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(low_peel_3.func_080104D4, 0x08022065)) return;
+            if (!abi.call(proc.func_080104D4, 0x08022065)) return;
             continue :blk 5;
         },5 => {
             abi.fetches(5);
@@ -6581,14 +6582,14 @@ pub fn updateArmyStatusPalettes() callconv(.c) void {
 pub fn openTileInfoScreenOrMapTilesNative(tile_id: u16) void {
     if ((tile_id -% 0xA4) > 0xB) {
         rt.r[0] = 0xA14;
-        _ = shared.callAbiPreservingLr(low_peel_3.func_08012D8C, 0x08022677);
+        _ = shared.callAbiPreservingLr(proc.func_08012D8C, 0x08022677);
         _ = shared.callAbiPreservingLr(state.loop.setTileInfoProcPtr, 0x0802267B);
         rt.r[0] = mem.readU32(types.addr.tile_info_table +% @as(u32, tile_id) *% types.tile_info_stride +% 4);
         rt.r[1] = mem.readU32(types.addr.tile_info_proc_ptr);
         _ = shared.callAbiPreservingLr(bios.func_080796DC, 0x08022691);
     } else {
         rt.r[0] = 0xE5 << 3;
-        _ = shared.callAbiPreservingLr(low_peel_3.func_08012D8C, 0x08022659);
+        _ = shared.callAbiPreservingLr(proc.func_08012D8C, 0x08022659);
         _ = shared.callAbiPreservingLr(state.loop.setTileInfoProcPtr, 0x0802265D);
         rt.r[1] = mem.readU32(types.addr.tile_info_proc_ptr);
         rt.r[0] = 8;
@@ -6621,13 +6622,13 @@ pub fn openTileInfoScreenOrMapTiles() callconv(.c) void {
         },1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08022698);
-            if (!abi.call(low_peel_3.func_08012D8C, 0x08022677)) return;
+            if (!abi.call(proc.func_08012D8C, 0x08022677)) return;
             continue :blk 3;
         },2 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xE5);
             abi.setRegNz(&rt.r[0], rt.r[0] << 3);
-            if (!abi.call(low_peel_3.func_08012D8C, 0x08022659)) return;
+            if (!abi.call(proc.func_08012D8C, 0x08022659)) return;
             continue :blk 4;
         },3 => {
             abi.fetches(4);

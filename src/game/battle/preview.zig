@@ -1535,7 +1535,7 @@ pub fn enterAttackTargetSelectCallbackNative(key_flags: u8) void {
     pathfinding.markUnitAttackableTargetsAtTileNative(tx, ty, mem.readU32(types.addr.active_unit_ptr));
     rt.r[0] = types.addr.attack_target_select_menu_def;
     rt.r[1] = 1;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_080131E0, 0x0802E46B);
+    _ = shared.callAbiPreservingLr(proc.func_080131E0, 0x0802E46B);
     _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E46F);
     _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08022074, 0x0802E473);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E477);
@@ -1593,7 +1593,7 @@ pub fn enterAttackTargetSelectCallback() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802E484);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(low_peel_3.func_080131E0, 0x0802E46B)) return;
+            if (!abi.call(proc.func_080131E0, 0x0802E46B)) return;
             continue :blk 5;
         },
         5 => {
@@ -2060,7 +2060,7 @@ pub fn openProductionBuyMenuNative(tx: i16, ty: i16) void {
     populateProductionBuyListNative(domain_mask);
     rt.r[0] = types.addr.production_buy_menu_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_080131E0, 0x0802E809);
+    _ = shared.callAbiPreservingLr(proc.func_080131E0, 0x0802E809);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E80D);
 }
 
@@ -2129,7 +2129,7 @@ pub fn openProductionBuyMenu() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802E814);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_3.func_080131E0, 0x0802E809)) return;
+            if (!abi.call(proc.func_080131E0, 0x0802E809)) return;
             continue :blk 8;
         },
         4 => {
@@ -2630,7 +2630,7 @@ pub fn clearBuyMenuBgTilemapNative() void {
             mem.writeU16(tile_addr, 0x0174);
         }
     }
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x0802E9BF);
+    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802E9BF);
 }
 
 
@@ -2952,7 +2952,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[1] = @bitCast(@as(i32, tile_y));
         rt.r[2] = types.addr.bg2_reach_tilemap_buf;
         rt.r[3] = name_ptr;
-        _ = shared.callAbiPreservingLr(low_peel_10.func_08012A68, 0x0802EB01);
+        _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x0802EB01);
 
         const utype = mem.readU8(entry_addr);
         const utype_stats = types.UnitStats.entryAddr(utype);
@@ -2973,7 +2973,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[1] = @bitCast(@as(i32, tile_y));
         rt.r[2] = types.addr.bg2_reach_tilemap_buf;
         rt.r[3] = final_cost;
-        _ = shared.callAbiPreservingLr(low_peel_6.func_08012B04, 0x0802EBDF);
+        _ = shared.callAbiPreservingLr(proc.func_08012B04, 0x0802EBDF);
 
         const icon_utype = mem.readU8(entry_addr);
         mem.writeU32(rt.r[13], army_tile_base);
@@ -2985,7 +2985,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[3] = icon_utype;
         _ = shared.callAbiPreservingLr(map.legacy_wrap.func_0801FD54, 0x0802EC03);
     }
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x0802EC23);
+    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802EC23);
 }
 
 
@@ -3464,7 +3464,7 @@ pub fn stepProductionBuyMenuProcNative() void {
     const input_ptr3 = mem.readU32(types.addr.ai_input_state_ptr_31b4);
     if ((mem.readU16(input_ptr3 +% 4) & 3) != 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802EE2D);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802EE2D);
         clearBuyMenuBgTilemapNative();
         _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803C878, 0x0802EE35);
         return;
@@ -3895,7 +3895,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
 /// Clear and populate `bg_tilemap_buffer` (`0x0201_3340`) for tile info display and mark BG dirty (`0x0802F384`).
 pub fn initBattleBgTilemapBufferNative() void {
     shared.initBattleTilemapBufferHelper(types.addr.bg_tilemap_buffer);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011814, 0x0802F489);
+    _ = shared.callAbiPreservingLr(proc.func_08011814, 0x0802F489);
 }
 
 
@@ -4151,7 +4151,7 @@ pub fn initBattleBgTilemapBuffer() callconv(.c) void {
 /// Clear and populate `bg2_reach_tilemap_buf` (`0x0201_2B40`) for tile info display and mark display dirty (`0x0802F4A4`).
 pub fn initBattleBg2ReachTilemapBufferNative() void {
     shared.initBattleTilemapBufferHelper(types.addr.bg2_reach_tilemap_buf);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x0802F5A9);
+    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802F5A9);
 }
 
 
@@ -7253,7 +7253,7 @@ pub fn clearCameraOffsetAndWaitKeyProcNative() void {
     const keyinput = mem.readU16(types.addr.reg_keyinput);
     if ((~keyinput & 0x9) != 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802FDF5);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802FDF5);
     }
 }
 

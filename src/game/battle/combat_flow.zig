@@ -48,7 +48,7 @@ const shared = @import("shared.zig");
 pub fn spawnPropertyCaptureAnimProcNative(tile_x: u16, tile_y: u16, prev_pts: u16, new_pts: u16, new_owner_army: u16) void {
     rt.r[0] = types.addr.capture_anim_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_6.func_0801320C, 0x08027881);
+    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08027881);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     mem.writeU16(cap +% 0xC, tile_x);
@@ -2683,7 +2683,7 @@ pub fn stepDailyFuelCrashProcNative() void {
         const state38 = mem.readI16(cur_slot +% @offsetOf(types.ProcSlot, "state38"));
         if (state38 > 0x32) {
             rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802ACED);
+            _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802ACED);
             return;
         }
         const base: i32 = @intCast(mem.readU16(types.addr.active_army_unit_base));
@@ -3472,7 +3472,7 @@ pub fn stepBattleCurtainOpenProcNative(proc_ptr: u32) void {
             if (@as(i32, col) >= @as(i32, limit) or col > 0xE) break;
         }
     }
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x0802C2A1);
+    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802C2A1);
     const cur = mem.readU16(proc_ptr +% types.ProcSlot.timer_1e_off);
     if (cur == 0x15) {
         mem.writeU32(proc_ptr +% @offsetOf(types.ProcSlot, "on_idle"), 0);
@@ -3594,7 +3594,7 @@ pub fn stepBattleCurtainCloseProcNative(proc_ptr: u32) void {
             if (@as(i32, col) > @as(i32, limit) or col > 0xE) break;
         }
     }
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x0802C303);
+    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802C303);
     const cur = mem.readU16(proc_ptr +% types.ProcSlot.timer_1e_off);
     if (cur == 0x15) {
         mem.writeU32(proc_ptr +% @offsetOf(types.ProcSlot, "on_idle"), 0);
@@ -3740,7 +3740,7 @@ pub fn spawnMapBattleOutcomeSpriteNative(effect_id: u8) void {
     rt.r[1] = 0;
     rt.r[2] = mem.readU32(types.addr.map_battle_outcome_anim_ptrs +% (@as(u32, effect_id) << 2));
     rt.r[3] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_10.func_080133C0, 0x0802C3EF);
+    _ = shared.callAbiPreservingLr(proc.func_080133C0, 0x0802C3EF);
     const slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
 
     const cam2 = mem.readU32(types.addr.camera_state_ptr);
@@ -3768,7 +3768,7 @@ pub fn spawnMapBattleOutcomeSpriteNative(effect_id: u8) void {
 
     rt.r[0] = mem.readU32(types.addr.map_battle_outcome_tiles_ptrs +% (@as(u32, effect_id) << 2));
     rt.r[1] = types.addr.vram_hud_terrain_dst;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_0800FE24, 0x0802C44B);
+    _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x0802C44B);
 
     rt.r[0] = types.addr.map_battle_outcome_pal_rom;
     rt.r[1] = 0x98 << 2;
@@ -3895,7 +3895,7 @@ pub fn spawnMapBattleOutcomeSprite() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write32(rt.r[13] +% 0x0, rt.r[1]);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_10.func_080133C0, 0x0802C3EF)) return;
+            if (!abi.call(proc.func_080133C0, 0x0802C3EF)) return;
             continue :blk 8;
         },
         8 => {
@@ -4278,7 +4278,7 @@ pub fn stepCombatUiBlendInProcNative(proc_ptr: u32) void {
         const dispcnt_hi = mem.readU8(types.addr.dispcnt_shadow +% 1);
         mem.writeU8(types.addr.dispcnt_shadow +% 1, dispcnt_hi | 1);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802C793);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802C793);
     }
 }
 
@@ -4356,7 +4356,7 @@ pub fn waitCombatCameraPanAndInputProcNative() void {
     rt.r[0] = 0x66;
     _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802C7E9);
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802C7F1);
+    _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802C7F1);
 }
 
 
@@ -4456,7 +4456,7 @@ pub fn stepCombatUiBlendOutProcNative(proc_ptr: u32) void {
     } else {
         _ = shared.callAbiPreservingLr(hw.clearWindowShadows, 0x0802C83D);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802C845);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802C845);
     }
 }
 
@@ -4529,7 +4529,7 @@ pub fn syncCursorAfterCombatPreviewProcNative(proc_ptr: u32) void {
         mem.writeU16(types.addr.cursor_tile_y, @bitCast(cam_ty));
     }
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08012830, 0x0802C883);
+    _ = shared.callAbiPreservingLr(proc.func_08012830, 0x0802C883);
     mem.writeU16(types.addr.battle_substate, 0);
 }
 
@@ -4559,7 +4559,7 @@ pub fn syncCursorAfterCombatPreviewProc() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(low_peel_1.func_08012830, 0x0802C883)) return;
+            if (!abi.call(proc.func_08012830, 0x0802C883)) return;
             continue :blk 3;
         },
         2 => {
@@ -5227,7 +5227,7 @@ pub fn stepMapBattleHpDrainProcNative() void {
     {
         mem.writeU16(cur_proc +% @offsetOf(types.ProcSlot, "state38"), 0x1E);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802CDC7);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802CDC7);
     }
 }
 
@@ -5395,7 +5395,7 @@ pub fn finishMapBattleProcNative() void {
     _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802CE4B);
 
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802CE51);
+    _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802CE51);
 }
 
 
@@ -5720,7 +5720,7 @@ pub fn launchCombatResolutionNative(target_unit_idx: u8, proc_timer: u8) void {
     _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802EFD8, if (anim_mode == 0) 0x0802D605 else 0x0802D5CF);
     rt.r[0] = if (anim_mode == 0) types.addr.map_battle_proc_def else types.addr.anim_battle_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_080131E0, if (anim_mode == 0) 0x0802D60D else 0x0802D5D7);
+    _ = shared.callAbiPreservingLr(proc.func_080131E0, if (anim_mode == 0) 0x0802D60D else 0x0802D5D7);
     const spawned_idx: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     const spawned_slot = shared.procSlotAddrSigned(spawned_idx);
     mem.writeU16(spawned_slot +% types.ProcSlot.timer_1e_off, proc_timer);
@@ -6826,14 +6826,14 @@ pub fn launchCombatResolution() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802D5F8);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_3.func_080131E0, 0x0802D5D7)) return;
+            if (!abi.call(proc.func_080131E0, 0x0802D5D7)) return;
             continue :blk 80;
         },
         79 => {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802D634);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(low_peel_3.func_080131E0, 0x0802D60D)) return;
+            if (!abi.call(proc.func_080131E0, 0x0802D60D)) return;
             continue :blk 81;
         },
         80 => {
@@ -6895,13 +6895,13 @@ pub fn waitCombatAndResumeActionProcNative() void {
     if (dir < 0) {
         _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802D67D);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(low_peel_6.func_08013248, 0x0802D687);
+        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x0802D687);
         facade.preview.openUnitActionMenuNative();
     } else {
         rt.r[0] = @as(u8, @truncate(@as(u16, @bitCast(dir))));
         _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_08026140, 0x0802D6A9);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802D6B1);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802D6B1);
     }
 }
 
@@ -7003,7 +7003,7 @@ pub fn waitCombatAndResumeActionProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802D69C);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(low_peel_6.func_08013248, 0x0802D687)) return;
+            if (!abi.call(proc.func_08013248, 0x0802D687)) return;
             continue :blk 12;
         },
         11 => {

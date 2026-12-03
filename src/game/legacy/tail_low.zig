@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const battle = @import("../battle.zig");
 const save_flash = @import("../save_flash.zig");
+const proc = @import("../proc.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const clusters_low = @import("clusters_low.zig");
@@ -103,9 +104,6 @@ fn callCheckJumpTarget(comptime target: fn () callconv(.c) void, lr: u32, jump_p
     return .next;
 }
 
-pub fn func_0800F8FA() callconv(.c) void { bxReg(0x0800F8FA, 0); }
-pub fn func_0800FCF8() callconv(.c) void { bxReg(0x0800FCF8, 0); }
-pub fn func_08010970() callconv(.c) void { bxReg(0x08010970, 0); }
 pub fn func_0804FA04() callconv(.c) void { bxReg(0x0804FA04, 0); }
 pub fn func_080779D2() callconv(.c) void { bxReg(0x080779D2, 3); }
 /// GCC `__call_via_r0`..`__call_via_ip` indirect branch trampolines (`func_0807B44C` accounts for ~32.6% of dynamic calls).
@@ -115,21 +113,6 @@ pub fn func_080775A0() callconv(.c) void {
     rt.r[2] = 0x080775A4;
     dispatch.awre_cpu_bx(0x080775A4);
 }
-
-pub fn func_0800F2C2() callconv(.c) void {
-    if (!abi.enter(0x0800F2C2)) return;
-    abi.fetches(3);
-    rt.updateNz(rt.r[0]);
-    low_peel_6.func_0800F2C4();
-}
-
-pub fn func_0800F7F6() callconv(.c) void {
-    if (!abi.enter(0x0800F7F6)) return;
-    abi.fetches(3);
-    abi.setRegNz(&rt.r[0], rt.r[0] << 12);
-    low_peel_3.func_0800F7F8();
-}
-
 
 pub fn func_0804F7FE() callconv(.c) void {
     if (!abi.enter(0x0804F7FE)) return;
@@ -168,34 +151,6 @@ pub fn func_080055A8() callconv(.c) void {
     low_peel_10.func_080055AC();
 }
 
-pub fn func_0800FC10() callconv(.c) void {
-    if (!abi.enter(0x0800FC10)) return;
-    abi.fetches(6);
-    rt.cpuAdd(&rt.r[3], rt.r[3], 0x90, true);
-    rt.r[0] <<= 12;
-    rt.cpuAdd(&rt.r[2], rt.r[2], 0x90, true);
-    abi.setRegNz(&rt.r[0], rt.r[0] << 12);
-    low_peel_6.func_0800FC18();
-}
-
-pub fn func_08011636() callconv(.c) void {
-    if (!abi.enter(0x08011636)) return;
-    abi.fetches(5);
-    abi.setRegNz(&rt.r[0], rt.r[0] << 12);
-    abi.setRegNz(&rt.r[4], rt.r[2] << 19);
-    abi.setRegNz(&rt.r[1], rt.r[0] << 8);
-    low_peel_3.func_0801163C();
-}
-
-pub fn func_0800EE12() callconv(.c) void {
-    if (!abi.enter(0x0800EE12)) return;
-    abi.fetches(7);
-    rt.r[10] = 0;
-    abi.setRegNz(&rt.r[2], rt.r[4] >> 8);
-    abi.setRegNz(&rt.r[0], 0);
-    low_peel_3.func_0800EE1C();
-}
-
 pub fn func_0801BCB4() callconv(.c) void {
     if (!abi.enter(0x0801BCB4)) return;
     abi.fetches(8);
@@ -211,17 +166,6 @@ pub fn func_0801BCB4() callconv(.c) void {
 
 pub fn func_08077B00() callconv(.c) void { writeUnpackFieldByte(0x08077B00, 0x08077B07, 0x1D); }
 pub fn func_08077BB4() callconv(.c) void { writeUnpackFieldByte(0x08077BB4, 0x08077BBB, 0x1B); }
-
-
-pub fn func_0800F710() callconv(.c) void {
-    if (!abi.enter(0x0800F710)) return;
-    abi.fetches(8);
-    abi.setRegNz(&rt.r[4], rt.r[0] >> 19);
-    rt.r[0] = (rt.r[2] >> 24) << 12;
-    rt.cpuAdd(&rt.r[3], rt.r[3], 0x88, true);
-    abi.setRegNz(&rt.r[0], rt.r[0] << 12);
-    menu.func_0800F71C();
-}
 
 
 pub fn func_08077B20() callconv(.c) void { writeUnpackFlagsByte(0x08077B20, 0x08077B27, false, 0xA, 0xC); }
@@ -342,9 +286,9 @@ pub fn func_08059DD4() callconv(.c) void {
     const init_seq = .{
         .{ &math.func_0807B434, @as(u32, 0x08059DDB) },
         .{ &hw.func_08010544, @as(u32, 0x08059DDF) },
-        .{ &low_peel_6.func_08010574, @as(u32, 0x08059DE3) },
-        .{ &clusters_low_2.func_0800FD54, @as(u32, 0x08059DE7) },
-        .{ &clusters_low_2.func_080130A0, @as(u32, 0x08059DEB) },
+        .{ &proc.func_08010574, @as(u32, 0x08059DE3) },
+        .{ &hw.func_0800FD54, @as(u32, 0x08059DE7) },
+        .{ &proc.func_080130A0, @as(u32, 0x08059DEB) },
     };
     inline for (init_seq) |s| {
         if (!abi.call(s[0].*, s[1])) return;
@@ -352,17 +296,17 @@ pub fn func_08059DD4() callconv(.c) void {
     }
     rt.r[0] = abi.read32(0x08059E10);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(low_peel_3.func_080131E0, 0x08059DF3)) return;
+    if (!abi.call(proc.func_080131E0, 0x08059DF3)) return;
     abi.fetches(4);
 
     while (true) {
         const frame_seq = .{
             .{ &sprite_anim.func_08014B3C, @as(u32, 0x08059DF7) },
-            .{ &low_peel_6.func_080138F8, @as(u32, 0x08059DFB) },
+            .{ &proc.func_080138F8, @as(u32, 0x08059DFB) },
             .{ &low_peel_6.func_0801A0A8, @as(u32, 0x08059DFF) },
             .{ &math.func_0807AD88, @as(u32, 0x08059E03) },
-            .{ &low_peel_14.func_08010144, @as(u32, 0x08059E07) },
-            .{ &low_peel_6.func_08010574, @as(u32, 0x08059E0B) },
+            .{ &proc.func_08010144, @as(u32, 0x08059E07) },
+            .{ &proc.func_08010574, @as(u32, 0x08059E0B) },
             .{ &low_peel_3.func_0801A06C, @as(u32, 0x08059E0F) },
         };
         inline for (frame_seq) |s| {

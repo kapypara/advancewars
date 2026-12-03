@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const proc = @import("../proc.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1333,7 +1334,7 @@ pub fn func_0803C818() callconv(.c) void {
     abi.pushLr();
     rt.r[0] = abi.read32(0x0803C828);
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(low_peel_6.func_08015824, 0x0803C823)) return;
+    if (!abi.call(sprite_anim.func_08015824, 0x0803C823)) return;
     abi.fetches(4);
     abi.popReturn();
 }

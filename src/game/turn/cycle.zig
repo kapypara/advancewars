@@ -2319,7 +2319,7 @@ pub fn stepLinkAbortCheckProcNative() void {
     mem.writeU8(types.addr.battle_ui_state +% 0x32, 1);
     _ = state.link.sendLinkSyncWordNative(types.addr.frame_gate_mask, 1);
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08031F25);
+    _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08031F25);
 }
 
 
@@ -2687,7 +2687,7 @@ pub fn stepLinkCancelWaitProcNative() void {
     _ = shared.callAbiPreservingLr(proc.func_08013B70, 0x08032997);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) == -1) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x080329AB);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080329AB);
     }
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
@@ -2695,7 +2695,7 @@ pub fn stepLinkCancelWaitProcNative() void {
         _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x080329BF);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x080329CB);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080329CB);
     }
     const ov = mem.readU32(types.addr.map_overlay_ptr);
     const next = switchTurnOverlayStageNative(mem.readU16(ov), 0, 2);
@@ -2919,7 +2919,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
     if (watchdog_ok == 0 or mem.readU8(tm2 +% 0x1A) > 0x3C or stalled_cnt != 0) {
         mem.writeU16(tm2 +% 4, 7);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08032D41);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08032D41);
         return;
     }
 
@@ -2928,7 +2928,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
     if (local_status == 2) {
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08032D41);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08032D41);
         return;
     }
 
@@ -2953,7 +2953,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
         rt.r[0] = 0x71;
         _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08032D39);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08032D41);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08032D41);
         return;
     }
 
@@ -2972,7 +2972,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
             rt.r[0] = 0x71;
             _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08032D39);
             rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-            _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08032D41);
+            _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08032D41);
             return;
         }
     }
@@ -4238,7 +4238,7 @@ pub fn openLinkDisconnectPromptProcNative() void {
     if (mem.readU8(tm +% 0xA +% @as(u32, @bitCast(slot))) == 2) {
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0803373B);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0803373B);
     }
 }
 
@@ -4353,7 +4353,7 @@ pub fn handleLinkSelectInputProcNative() void {
         rt.r[0] = 0x71;
         _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0803378D);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08033795);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08033795);
     }
 }
 
@@ -4817,7 +4817,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
                 _ = shared.callAbiPreservingLr(sound.func_0803D784, 0x08034285);
                 mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
                 rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-                _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08034293);
+                _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08034293);
             }
         }
     }
@@ -4892,11 +4892,11 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         _ = mem.readU32(dma3 +% 8);
         rt.r[0] = types.addr.multiboot_loader_stub_rom;
         rt.r[1] = types.addr.multiboot_loader_ewram_dst;
-        _ = shared.callAbiPreservingLr(low_peel_3.func_0800FE24, 0x08034397);
+        _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x08034397);
         rt.r[4] = types.addr.multiboot_loader_ewram_dst;
         _ = shared.callAbiPreservingLr(math.func_0807B45C, 0x0803439B);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x080343A3);
+        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080343A3);
     }
 }
 

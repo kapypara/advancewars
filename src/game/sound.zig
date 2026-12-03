@@ -606,7 +606,7 @@ pub fn func_0803DAE0() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x0803DAF8) +% 1);
-    if (!abi.call(low_peel_6.func_08015E3C, 0x0803DAEB)) return;
+    if (!abi.call(sprite_anim.func_08015E3C, 0x0803DAEB)) return;
 
     abi.fetches(7);
     const val: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));

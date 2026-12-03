@@ -190,17 +190,17 @@ fn runVBlankCoreNative(immediate_dma: bool, with_sprite_anim: bool) void {
     if (immediate_dma) mem.writeU16(types.addr.dma_immediate_flag, 1);
     if (!abi.call(sound.func_0803D79C, 0x080383A7)) return;
     link.processLinkIncomingPacketsNative();
-    if (!abi.call(low_peel_3.func_0800FCD4, 0x080383AF)) return;
+    if (!abi.call(hw.func_0800FCD4, 0x080383AF)) return;
     if (!abi.call(hw.func_08015A54, 0x080383B3)) return;
     if (!abi.call(hw.resetPaletteFadeState, 0x080383B7)) return;
     if (mem.readU8(types.addr.frame_tick_done) != 0) {
         abi.fetches(12);
         mem.writeU8(types.addr.frame_tick_done, 0);
         if (!abi.call(hw.func_08015A38, 0x080383C7)) return;
-        if (!abi.call(low_peel_6.func_08010974, 0x080383CB)) return;
-        if (!abi.call(low_peel_14.func_08010144, 0x080383CF)) return;
-        if (!abi.call(low_peel_10.func_08011844, 0x080383D3)) return;
-        if (!abi.call(low_peel_6.func_0800FC18, 0x080383D7)) return;
+        if (!abi.call(proc.func_08010974, 0x080383CB)) return;
+        if (!abi.call(proc.func_08010144, 0x080383CF)) return;
+        if (!abi.call(proc.func_08011844, 0x080383D3)) return;
+        if (!abi.call(hw.func_0800FC18, 0x080383D7)) return;
         if (with_sprite_anim) {
             if (!abi.call(sprite_anim.func_080159CC, 0x08038543)) return;
         }
@@ -260,9 +260,9 @@ pub fn runFrameLoopStepNative() void {
     _ = abi.call(hw.pollKeypadInput, 0x08038581);
     _ = abi.call(main_loop.snapshotFrameInput, 0x08038585);
     _ = abi.call(low_peel_10.func_08018530, 0x08038589);
-    _ = abi.call(low_peel_6.func_080138F8, 0x0803858D);
+    _ = abi.call(proc.func_080138F8, 0x0803858D);
     _ = abi.call(hw.flushOamQueueA, 0x08038591);
-    _ = abi.call(low_peel_6.func_08015874, 0x08038595);
+    _ = abi.call(sprite_anim.func_08015874, 0x08038595);
     _ = abi.call(sound.func_0803D7A8, 0x08038599);
     mem.writeU8(types.addr.frame_tick_done, 1);
 }
@@ -287,7 +287,7 @@ pub fn haltInfiniteLoop() callconv(.c) void {
 pub fn resetEngineAndEnterTitleNative() void {
     abi.fetches(50);
     mem.writeU32(0x0300_4440, 0);
-    _ = abi.call(low_peel_1.func_0800F1B0, 0x080385D9);
+    _ = abi.call(hw.func_0800F1B0, 0x080385D9);
     setActiveSceneCallbackNative(0);
     setVBlankCallbackNative(0);
     mem.writeU8(types.addr.frame_tick_done, 0);
@@ -300,19 +300,19 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(clusters_low.func_0801B820, 0x08038605);
     _ = abi.call(turn.legacy_wrap.func_08034C98, 0x08038609);
     _ = abi.call(turn.legacy_wrap.func_08034C74, 0x0803860D);
-    _ = abi.call(clusters_low_2.func_080149E0, 0x08038611);
-    _ = abi.call(clusters_low_2.func_080134D4, 0x08038615);
-    _ = abi.call(clusters_low_2.func_0800FD54, 0x08038619);
-    _ = abi.call(clusters_low_2.func_0800FC58, 0x0803861D);
-    _ = abi.call(clusters_low_2.func_0800FBC4, 0x08038621);
+    _ = abi.call(sprite_anim.func_080149E0, 0x08038611);
+    _ = abi.call(proc.func_080134D4, 0x08038615);
+    _ = abi.call(hw.func_0800FD54, 0x08038619);
+    _ = abi.call(hw.func_0800FC58, 0x0803861D);
+    _ = abi.call(hw.func_0800FBC4, 0x08038621);
     _ = abi.call(clusters_low_2.func_08018290, 0x08038625);
-    _ = abi.call(clusters_low_2.func_080130A0, 0x08038629);
+    _ = abi.call(proc.func_080130A0, 0x08038629);
     turn.missions.resetMapAnimSlotsAndTilesNative();
-    _ = abi.call(clusters_low_2.func_0800F164, 0x08038631);
-    _ = abi.call(clusters_low_2.func_0801114C, 0x08038635);
+    _ = abi.call(hw.func_0800F164, 0x08038631);
+    _ = abi.call(proc.func_0801114C, 0x08038635);
     _ = abi.call(legacy_wrap.func_0801CCF0, 0x08038639);
-    _ = abi.call(clusters_low_2.func_08010A00, 0x0803863D);
-    _ = abi.call(low_peel_6.func_08010974, 0x08038641);
+    _ = abi.call(proc.func_08010A00, 0x0803863D);
+    _ = abi.call(proc.func_08010974, 0x08038641);
     _ = abi.call(sound.func_0803D72C, 0x08038645);
     rt.r[0] = 3;
     _ = abi.call(sound.func_0803D760, 0x0803864B);
@@ -352,7 +352,7 @@ pub fn gbaEntryPointMain() callconv(.c) void {
     if (!abi.call(hw.func_0807AE14, 0x0803872B)) return;
     rt.r[0] = 0x0200_8000;
     rt.r[1] = 0x8000;
-    if (!abi.call(low_peel_3.func_08012CF0, 0x08038735)) return;
+    if (!abi.call(proc.func_08012CF0, 0x08038735)) return;
     gbaPostSramMainBody(rt.r[0], saved_sp);
 }
 
@@ -371,12 +371,12 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     rt.r[3] = 2;
     mem.writeU32(rt.r[13], 0x0300_3314);
     if (!abi.call(clusters_low.func_0801A768, 0x08038751)) return;
-    if (!abi.call(low_peel_3.func_08015FB4, 0x08038755)) return;
+    if (!abi.call(sprite_anim.func_08015FB4, 0x08038755)) return;
     if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08038759)) return;
     rt.r[0] = 0x0A6B_99CD;
-    if (!abi.call(low_peel_1.func_08010A78, 0x0803875F)) return;
-    if (!abi.call(low_peel_1.func_08010968, 0x08038763)) return;
-    if (!abi.call(low_peel_6.func_08010974, 0x08038767)) return;
+    if (!abi.call(proc.func_08010A78, 0x0803875F)) return;
+    if (!abi.call(proc.func_08010968, 0x08038763)) return;
+    if (!abi.call(proc.func_08010974, 0x08038767)) return;
     rt.r[0] = 0;
     rt.r[1] = 0x0803_8291;
     if (!abi.call(hw.registerIrqHandler, 0x0803876F)) return;
@@ -478,16 +478,16 @@ pub fn setTileInfoProcPtr() callconv(.c) void {
 /// Load battle tilemaps, menu icons, palette, and refresh map/units (`0x08039814`).
 pub fn loadBattleTilemapsAndUiGfxNative() void {
     rt.r[0] = 0x082E_21D8;
-    _ = abi.call(low_peel_14.func_08010D00, 0x0803981D);
-    _ = abi.call(clusters_low_2.func_08010A00, 0x08039821);
-    _ = abi.call(low_peel_6.func_08010974, 0x08039825);
+    _ = abi.call(proc.func_08010D00, 0x0803981D);
+    _ = abi.call(proc.func_08010A00, 0x08039821);
+    _ = abi.call(proc.func_08010974, 0x08039825);
     const mode = mem.readU8(types.addr.battle_ui_state +% 1);
     if (mode <= 4) {
         rt.r[0] = 0;
         if (mode == 0) {
             _ = abi.call(sprite_anim.func_080126CC, 0x0803985F);
         } else if (mode == 1 or mode == 2) {
-            _ = abi.call(low_peel_6.func_0801272C, 0x08039867);
+            _ = abi.call(proc.func_0801272C, 0x08039867);
         }
     }
     const sz: u32 = 0x800;
@@ -684,7 +684,7 @@ pub fn isBattleClearEligible() callconv(.c) void {
 pub fn recordBattleResultAndRankNative() void {
     setVBlankCallbackNative(0x0803_83A1);
     setActiveSceneCallbackNative(0x0803_83F9);
-    _ = abi.call(clusters_low_2.func_0800FC58, 0x08039D5D);
+    _ = abi.call(hw.func_0800FC58, 0x08039D5D);
     if (isBattleClearEligibleNative() == 0) {
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         return;
@@ -804,7 +804,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
         _ = abi.call(ui.legacy_wrap_1.func_0803DB00, 0x08039FE1);
     } else {
         rt.r[0] = mem.readU8(ui_base +% 1);
-        _ = abi.call(low_peel_6.func_08015E3C, 0x08039FF5);
+        _ = abi.call(sprite_anim.func_08015E3C, 0x08039FF5);
         rt.r[0] = @as(u32, @bitCast(@as(i32, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))))));
         rt.r[1] = 0x0803_DE29;
         _ = abi.call(campaign.legacy_wrap.func_0803FB84, 0x08039FFF);

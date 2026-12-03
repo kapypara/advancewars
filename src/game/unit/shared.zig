@@ -87,7 +87,7 @@ pub fn spawnProcDefZero(comptime def_pool_ref: u32, comptime ret_addr: u32) bool
     abi.pushLr();
     rt.r[0] = abi.read32(def_pool_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(low_peel_6.func_0801320C, ret_addr)) return false;
+    if (!abi.call(proc.func_0801320C, ret_addr)) return false;
     return true;
 }
 
@@ -97,7 +97,7 @@ pub fn spawnProc131E0Zero(comptime def_pool_ref: u32, comptime ret_addr: u32) vo
     abi.pushLr();
     rt.r[0] = abi.read32(def_pool_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(low_peel_3.func_080131E0, ret_addr)) return;
+    if (!abi.call(proc.func_080131E0, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -197,7 +197,7 @@ pub fn spawnUnitAnimEffect(
     rt.r[2] = abi.read32(obj_ref);
     abi.setRegNz(&rt.r[1], 0);
     abi.setRegNz(&rt.r[3], init_mode);
-    if (!abi.call(low_peel_10.func_080133C0, r0)) return;
+    if (!abi.call(proc.func_080133C0, r0)) return;
 
     abi.fetches(8);
     const slot_id: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
@@ -256,7 +256,7 @@ pub fn drawEntityPairMarker(unit_ptr: u32, hdr_base: u32, tile_off: u32, ret_add
     rt.r[1] = sy;
     rt.r[2] = abi.read32(0x0802CD34);
     rt.r[3] = abi.read32(rt.r[13] +% 8);
-    return abi.call(low_peel_1.func_080157E4, ret_addr);
+    return abi.call(sprite_anim.func_080157E4, ret_addr);
 }
 
 

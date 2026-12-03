@@ -159,7 +159,7 @@ pub fn stepMapPreviewRevealAnim() callconv(.c) void {
 /// Initialize map preview tilemap and scroll offsets (`0x080391C8`).
 pub fn initMapPreviewTilemapNative(tilemap_dst: u32) void {
     rt.r[0] = 0xA14;
-    _ = abi.call(low_peel_3.func_08012D8C, 0x080391DD);
+    _ = abi.call(proc.func_08012D8C, 0x080391DD);
     state.loop.setTileInfoProcPtrNative(rt.r[0]);
     const proc_buf = mem.readU32(types.addr.tile_info_proc_ptr);
     const cam = mem.readU32(types.addr.camera_state_ptr);
@@ -185,7 +185,7 @@ pub fn initMapPreviewTilemapNative(tilemap_dst: u32) void {
     const sy: i32 = @divFloor((@as(i32, mem.readI16(pb +% 2)) << 2) - 0xA0, 2);
     mem.writeU16(types.addr.camera_scroll_x_off, @truncate(@as(u32, @bitCast(sx))));
     mem.writeU16(types.addr.camera_scroll_y_off, @truncate(@as(u32, @bitCast(sy))));
-    _ = abi.call(low_peel_3.func_08012E14, 0x08039277);
+    _ = abi.call(proc.func_08012E14, 0x08039277);
 }
 /// Initialize map preview tilemap and scroll offsets (`0x080391C8`).
 pub fn initMapPreviewTilemap() callconv(.c) void {
