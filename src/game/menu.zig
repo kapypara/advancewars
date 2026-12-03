@@ -885,7 +885,7 @@ pub fn func_08004608() callconv(.c) void {
     abi.fetches(8);
     rt.r[0] = abi.read32(abi.read32(0x08004620)) +% 0x9C;
     abi.setRegNz(&rt.r[1], 8);
-    if (!abi.call(ui.func_08048AE8, 0x0800461B)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_08048AE8, 0x0800461B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1004,7 +1004,7 @@ pub fn func_08004F0C() callconv(.c) void {
     rt.r[0] = abi.read32(abi.read32(0x08004F30));
     abi.setRegNz(&rt.r[1], 7);
     abi.write16(rt.r[0] +% 2, 7);
-    if (!abi.call(unit.func_08021DF8, 0x08004F27)) return;
+    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08004F27)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1014,7 +1014,7 @@ pub fn func_080052C8() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0x70);
-    if (!unit.lookupUnitRecordCall(0x080052D1)) return;
+    if (!unit.records.lookupUnitRecordCall(0x080052D1)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_6.func_08019A6C, 0x080052D5)) return;
     abi.fetches(5);
@@ -1032,7 +1032,7 @@ pub fn func_0800E738() callconv(.c) void {
     abi.write32(rt.r[13] +% 4, rt.r[5]);
     rt.r[4] = rt.r[0];
     rt.r[5] = rt.r[1];
-    if (!map.writeTileGridCall(0x0800E743)) return;
+    if (!map.terrain.writeTileGridCall(0x0800E743)) return;
     abi.fetches(6);
     rt.r[0] = rt.r[4];
     rt.r[1] = rt.r[5];
@@ -1041,7 +1041,7 @@ pub fn func_0800E738() callconv(.c) void {
     rt.r[2] = rt.r[0];
     rt.r[0] = rt.r[4];
     rt.r[1] = rt.r[5];
-    if (!map.writeTileGridCall(0x0800E755)) return;
+    if (!map.terrain.writeTileGridCall(0x0800E755)) return;
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[5] = abi.read32(rt.r[13] +% 4);
@@ -1064,7 +1064,7 @@ pub fn func_08002A9C() callconv(.c) void {
         if (idx > 0) abi.fetches(6);
         rt.r[0] = abi.read32(ent.ref);
         abi.setRegNz(&rt.r[1], @intCast(idx));
-        if (!abi.call(battle.func_0802FC70, ent.ret)) return;
+        if (!abi.call(battle.legacy_wrap.func_0802FC70, ent.ret)) return;
     }
 
     abi.fetches(12);
@@ -1204,13 +1204,13 @@ pub fn func_080045EC() callconv(.c) void {
     if (!abi.enter(0x080045EC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(map.func_08020D6C, 0x080045F3)) return;
+    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080045F3)) return;
     abi.fetches(4);
     if (!abi.call(campaign.func_080381C4, 0x080045F7)) return;
     abi.fetches(4);
-    if (!abi.call(unit.func_08021DF8, 0x080045FB)) return;
+    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x080045FB)) return;
     abi.fetches(4);
-    if (!abi.call(map.func_080226B8, 0x080045FF)) return;
+    if (!abi.call(map.legacy_wrap.func_080226B8, 0x080045FF)) return;
     abi.fetches(4);
     if (!abi.call(func_08002AF0, 0x08004603)) return;
     abi.fetches(4);
@@ -1266,7 +1266,7 @@ pub fn func_0800473C() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(low_peel_6.func_08002B50, 0x0800474F)) return;
     abi.fetches(4);
-    if (!abi.call(unit.func_08021DF8, 0x08004753)) return;
+    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08004753)) return;
 
     abi.fetches(13);
     const st = abi.read32(abi.read32(0x08004768));
@@ -1285,14 +1285,14 @@ pub fn func_0800496C() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(proc.func_08019608, 0x08004977)) return;
     abi.fetches(4);
-    if (!abi.call(unit.func_08021DF8, 0x0800497B)) return;
+    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0800497B)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x08004990);
     abi.setRegNz(&rt.r[1], 2);
     abi.setRegNz(&rt.r[2], 3);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(ui.func_080195E8, 0x08004987)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_080195E8, 0x08004987)) return;
 
     abi.fetches(4);
     if (!abi.call(func_08004930, 0x0800498B)) return;
@@ -1325,12 +1325,12 @@ pub fn func_08004994() callconv(.c) void {
     abi.write16(ctx1 +% 0x46, 0x15);
     abi.write16(ctx1 +% 0x48, 0x10);
     abi.setRegNz(&rt.r[0], 0x70);
-    if (!unit.lookupUnitRecordCall(0x080049C9)) return;
+    if (!unit.records.lookupUnitRecordCall(0x080049C9)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 0x10);
     abi.setRegNz(&rt.r[1], 0x10);
-    if (!abi.call(map.setMapCursorPixel, 0x080049D1)) return;
+    if (!abi.call(map.terrain.setMapCursorPixel, 0x080049D1)) return;
 
     abi.fetches(4);
     if (!abi.call(low_peel_1.func_0800199C, 0x080049D5)) return;
@@ -1462,7 +1462,7 @@ pub fn func_0800856C() callconv(.c) void {
             abi.write8(abi.read32(dst_ptr) +% 0x12 +% @as(u32, @intCast(i)), @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], @intCast(i + 1));
         }
-        if (!abi.call(unit.countArmyUnits, ret_addr)) return;
+        if (!abi.call(unit.records.countArmyUnits, ret_addr)) return;
     }
 
     abi.fetches(7);
@@ -1591,13 +1591,13 @@ pub fn func_08004888() callconv(.c) void {
     if (!abi.call(proc.func_08019608, 0x08004893)) return;
     abi.fetches(5);
     rt.r[0] = 0x70;
-    if (!unit.lookupUnitRecordCall(0x08004899)) return;
+    if (!unit.records.lookupUnitRecordCall(0x08004899)) return;
     abi.fetches(8);
     rt.r[0] = abi.read32(0x080048D0);
     rt.r[1] = 2;
     rt.r[2] = 2;
     rt.r[3] = 0;
-    if (!abi.call(ui.func_080195E8, 0x080048A5)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_080195E8, 0x080048A5)) return;
     abi.fetches(5);
     rt.r[0] = 7;
     if (!abi.call(low_peel_1.func_080001FC, 0x080048AB)) return;
@@ -1646,7 +1646,7 @@ pub fn func_08004C38() callconv(.c) void {
     if (!abi.call(func_08004BE8, 0x08004C5F)) return;
 
     abi.fetches(4);
-    if (!abi.call(map.rebuildMapPropertyLists, 0x08004C63)) return;
+    if (!abi.call(map.terrain.rebuildMapPropertyLists, 0x08004C63)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_10.func_0800C3AC, 0x08004C67)) return;
     abi.fetches(4);
@@ -1846,7 +1846,7 @@ fn runUiMetricAccumAndPalDma(comptime cfg: ScreenUiAccumCfg) bool {
     rt.r[0] = cfg.init_sum;
     rt.r[1] = 0;
     rt.updateNz(0);
-    if (!abi.call(battle.func_0802FC70, cfg.rets[0])) return false;
+    if (!abi.call(battle.legacy_wrap.func_0802FC70, cfg.rets[0])) return false;
 
     inline for (slot_ids, 0..) |_, i| {
         const is_last = (i == slot_ids.len - 1);
@@ -1858,7 +1858,7 @@ fn runUiMetricAccumAndPalDma(comptime cfg: ScreenUiAccumCfg) bool {
             rt.r[0] = total & 0xFFFF;
             rt.r[1] = slot_ids[i + 1];
             rt.updateNz(rt.r[1]);
-            if (!abi.call(battle.func_0802FC70, cfg.rets[i + 1])) return false;
+            if (!abi.call(battle.legacy_wrap.func_0802FC70, cfg.rets[i + 1])) return false;
         }
     }
 
@@ -2033,12 +2033,12 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
     _ = dma_ctrl;
     abi.write32(dma_blk +% 8, exact_ctrl);
     rt.r[0] = abi.read32(dma_blk +% 8);
-    if (!abi.call(ui.func_08046E00, pools.ret_46e00)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_08046E00, pools.ret_46e00)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 0);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(ui.func_08043C64, pools.ret_43c64)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_08043C64, pools.ret_43c64)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(pools.pal0);
@@ -2103,15 +2103,15 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
 
     if (is_ending) {
         abi.fetches(4);
-        if (!abi.call(ui.func_08076914, 0x08076C9F)) return;
+        if (!abi.call(ui.legacy_wrap_2.func_08076914, 0x08076C9F)) return;
         abi.fetches(4);
-        if (!abi.call(ui.func_0806A8E4, 0x08076CA3)) return;
+        if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x08076CA3)) return;
         abi.fetches(8);
         rt.r[0] = 7;
         rt.r[1] = 0xF0 << 1;
         rt.r[2] = 0xF;
         rt.updateNz(0xF);
-        if (!abi.call(ui.func_0806A8C4, 0x08076CAF)) return;
+        if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x08076CAF)) return;
         abi.fetches(4);
         if (!abi.call(low_peel_9.func_08076778, 0x08076CB3)) return;
         abi.fetches(4);
@@ -3067,7 +3067,7 @@ pub fn func_080749A0() callconv(.c) void {
     if (!abi.call(low_peel_3.func_0800FC74, 0x08074B0F)) return;
 
     abi.fetches(4);
-    if (!abi.call(ui.func_080754F4, 0x08074B13)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_080754F4, 0x08074B13)) return;
 
     abi.fetches(10);
     rt.r[13] +%= 0xC;

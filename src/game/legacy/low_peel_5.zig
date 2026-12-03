@@ -87,7 +87,7 @@ pub fn func_080438E4() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(battle.func_080226A4, 0x080438F7)) return;
+            if (!abi.call(battle.legacy_wrap.func_080226A4, 0x080438F7)) return;
             continue :blk 4;
         },
         3 => {
@@ -870,7 +870,7 @@ pub fn func_0804910C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0804901C, 0x08049123)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0804901C, 0x08049123)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -1113,7 +1113,7 @@ pub fn func_0804C39C() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(ui.func_0806C25C, 0x0804C3A3)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0806C25C, 0x0804C3A3)) return;
             continue :blk 1;
         },
         1 => {
@@ -1395,7 +1395,7 @@ pub fn func_0804D864() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804D88C);
-            if (!abi.call(ui.func_0804C680, 0x0804D881)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0804C680, 0x0804D881)) return;
             continue :blk 6;
         },
         6 => {
@@ -2526,7 +2526,7 @@ pub fn func_08050502() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(ui.func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0804FD1C, 0x08050529)) return;
             continue :blk 5;
         },
         5 => {
@@ -2581,7 +2581,7 @@ pub fn func_08050504() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(ui.func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0804FD1C, 0x08050529)) return;
             continue :blk 4;
         },
         4 => {
@@ -2630,7 +2630,7 @@ pub fn func_08050508() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(ui.func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0804FD1C, 0x08050529)) return;
             continue :blk 3;
         },
         3 => {
@@ -2843,7 +2843,7 @@ pub fn func_08051888() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(unit.hasAnyHumanArmyWithFlag40, 0x0805188F)) return;
+            if (!abi.call(unit.records.hasAnyHumanArmyWithFlag40, 0x0805188F)) return;
             continue :blk 1;
         },
         1 => {
@@ -2971,7 +2971,7 @@ pub fn func_0805A018() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_08052658, 0x0805A023)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_08052658, 0x0805A023)) return;
             continue :blk 2;
         },
         2 => {
@@ -4333,7 +4333,7 @@ pub fn func_0806DF10() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(ui.func_0806DE4C, 0x0806DF3D)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0806DE4C, 0x0806DF3D)) return;
             continue :blk 3;
         },
         2 => {
@@ -4391,7 +4391,7 @@ pub fn func_0806E2E4() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(ui.func_0806E0E4, 0x0806E311)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0806E0E4, 0x0806E311)) return;
             continue :blk 4;
         },
         4 => {
@@ -4436,7 +4436,7 @@ pub fn func_0806E2E8() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(ui.func_0806E0E4, 0x0806E311)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0806E0E4, 0x0806E311)) return;
             continue :blk 3;
         },
         3 => {
@@ -4846,7 +4846,7 @@ pub fn func_08070248() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(ui.func_0806A8E4, 0x0807024F)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x0807024F)) return;
             continue :blk 1;
         },
         1 => {
@@ -6297,7 +6297,7 @@ pub fn func_0807750C() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_08076934, 0x08077537)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_08076934, 0x08077537)) return;
             continue :blk 7;
         },
         7 => {

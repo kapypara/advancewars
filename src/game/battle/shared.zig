@@ -122,7 +122,7 @@ pub fn callWith26C88Arg(comptime flag: u8, comptime tbl_off: u32, comptime state
     rt.r[0] = val;
     rt.r[1] = state;
     rt.r[2] = tbl_off;
-    if (!abi.call(facade.setupBattlePreview, ret_addr)) return;
+    if (!abi.call(facade.damage.setupBattlePreview, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -132,7 +132,7 @@ pub fn call2C368WithId(comptime id: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], id);
-    if (!abi.call(facade.spawnMapBattleOutcomeSprite, ret_addr)) return;
+    if (!abi.call(facade.combat_flow.spawnMapBattleOutcomeSprite, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -142,7 +142,7 @@ pub fn call2E508WithPool(comptime pool_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(pool_ref);
-    if (!abi.call(facade.func_0802E508, ret_addr)) return;
+    if (!abi.call(facade.legacy_wrap.func_0802E508, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -209,7 +209,7 @@ pub fn enterBattleSubmenu(
     abi.fetches(4);
     if (!abi.call(proc.func_08019608, r2)) return;
     abi.fetches(4);
-    if (!abi.call(turn.enterTurnPhase17, r3)) return;
+    if (!abi.call(turn.missions.enterTurnPhase17, r3)) return;
     if (tail_fn) |fn_ptr| {
         abi.fetches(4);
         if (!abi.call(fn_ptr, r4)) return;
@@ -407,7 +407,7 @@ pub fn initCombatStatIconOam(comptime cfg: CombatStatIconOamCfg) void {
     const v1 = abi.read16(anim_base +% a_off +% 0x34);
     rt.r[0] = v0;
     rt.r[1] = v1;
-    if (!abi.call(ui.func_08054BA8, cfg.ret_sub)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_08054BA8, cfg.ret_sub)) return;
 
     abi.fetches(8);
     const oam_buf = rt.r[13];
@@ -962,7 +962,7 @@ pub fn uploadCombatUiTileBank(comptime cfg: CombatTileBankCfg) void {
     const side_ptr = abi.read32(cfg.side_pool);
     const side = abi.read16(side_ptr);
     rt.r[0] = if (cfg.head_lut_pool) |hlp| abi.read16(abi.read32(hlp) +% (@as(u32, side) << 1)) else side;
-    if (!abi.call(ui.func_0805EC38, cfg.ret_head)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_0805EC38, cfg.ret_head)) return;
 
     const lut_base = abi.read32(cfg.lut_pool);
     if (cfg.write_one_flag) {
@@ -1069,7 +1069,7 @@ pub fn computeUnitCoAdjustedCost(unit_ptr: u32, army_slot: u8) i32 {
 
 pub fn computeCombatHpLostVisual(unit_ptr: u32, rem_hp: i16) i32 {
     const hp_raw = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F;
-    const vis_before: i32 = facade.visualHp(hp_raw);
+    const vis_before: i32 = facade.damage.visualHp(hp_raw);
     if (rem_hp == 0) return vis_before;
     return vis_before - 1 - bios.div(@as(i32, rem_hp) - 1, 10);
 }
@@ -1082,8 +1082,8 @@ pub inline fn readCurrentMapParam1E() u16 {
 
 
 pub fn canSelectAnimMode(target_mode: u8) u8 {
-    if (facade.menuIsSkipFuelEnabledNative() == 1) return 1;
-    if (facade.menuIsMapParam1EZeroNative() != 0) return 1;
+    if (facade.combat_flow.menuIsSkipFuelEnabledNative() == 1) return 1;
+    if (facade.combat_flow.menuIsMapParam1EZeroNative() != 0) return 1;
     return if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.mode_flag_09_off) != target_mode) 1 else 0;
 }
 

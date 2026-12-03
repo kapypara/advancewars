@@ -372,7 +372,7 @@ pub fn func_0801B8BC() callconv(.c) void {
     if (!abi.enter(0x0801B8BC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!unit.lookupUnitRecordCall(0x0801B8C3)) return;
+    if (!unit.records.lookupUnitRecordCall(0x0801B8C3)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0801B8D0);
     abi.setRegNz(&rt.r[1], 0);
@@ -451,9 +451,9 @@ pub fn func_0801C19C() callconv(.c) void {
     if (!sound.playSfxCall(0x23, 0x0801C1A5)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(turn.func_080353A8, 0x0801C1AB)) return;
+    if (!abi.call(turn.legacy_wrap.func_080353A8, 0x0801C1AB)) return;
     abi.fetches(4);
-    if (!abi.call(unit.func_0801C150, 0x0801C1AF)) return;
+    if (!abi.call(unit.legacy_wrap.func_0801C150, 0x0801C1AF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -461,7 +461,7 @@ pub fn func_0801C19C() callconv(.c) void {
 /// Play SFX `0xC4` and enter CO substate `0x0801C188` (`0x0801C1B4`).
 pub fn func_0801C1B4() callconv(.c) void {
     if (!abi.enter(0x0801C1B4)) return;
-    callAudioC4ThenVoid(unit.func_0801C188, 0x0801C1BD, 0x0801C1C1);
+    callAudioC4ThenVoid(unit.legacy_wrap.func_0801C188, 0x0801C1BD, 0x0801C1C1);
 }
 
 /// Tear down BG layers (`0x08011910`, `0x08011804`) and spawn CO panel proc `[0x0801C924]` (`0x0801C910`).
@@ -482,7 +482,7 @@ pub fn func_0801C910() callconv(.c) void {
 /// Play SFX `0xC4` and enter CO substate `0x0801C150` (`0x0801C93C`).
 pub fn func_0801C93C() callconv(.c) void {
     if (!abi.enter(0x0801C93C)) return;
-    callAudioC4ThenVoid(unit.func_0801C150, 0x0801C945, 0x0801C949);
+    callAudioC4ThenVoid(unit.legacy_wrap.func_0801C150, 0x0801C945, 0x0801C949);
 }
 
 /// Unpack both CO screen buffers `[0x0801CA2C]` and `[0x0801CA30]` via `0x0800FC9C` (`0x0801CA18`).
@@ -902,7 +902,7 @@ pub fn applyCoPowerHealUnitNative(unit_ptr: u32) void {
     const off = armyCoTableOffsetNative(active_army);
     const co_heal: i32 = mem.readU8(types.addr.co_data_table +% off.co_off +% off.active_off +% types.CoPower.heal_bonus_off);
     const heal_steps: u16 = @truncate(@as(u32, @bitCast(@as(i32, unit_mod) +% co_heal +% 2)));
-    _ = unit.repairUnitHpNative(unit_ptr, heal_steps, 0);
+    _ = unit.records.repairUnitHpNative(unit_ptr, heal_steps, 0);
 
     const end_army = mem.readU16(types.addr.active_cursor_state);
     const end_slot = mem.entitySlotAddr(mem.entityTableBase(), end_army);
@@ -944,7 +944,7 @@ pub fn applyCoPowerHealUnit() callconv(.c) void {
     rt.r[8] = types.addr.battle_ui_state;
     rt.r[9] = saved_gold;
     rt.r[12] = unit_ptr;
-    if (!abi.call(unit.repairUnitHp, 0x0801C327)) return;
+    if (!abi.call(unit.records.repairUnitHp, 0x0801C327)) return;
 
     abi.fetches(17);
     const end_army = mem.readU16(types.addr.active_cursor_state);
@@ -1503,11 +1503,11 @@ pub fn initCoPowerUnitEffectProcNative(proc_ptr: u32) void {
     if (fn1 != 0) {
         rt.r[0] = mem.readU8(entry);
         rt.r[1] = mem.readU8(entry +% 1);
-        _ = callAbiPreservingLr(unit.func_0801CCB8, 0x0801C3AF);
+        _ = callAbiPreservingLr(unit.legacy_wrap.func_0801CCB8, 0x0801C3AF);
         mem.writeU16(proc_ptr +% types.ProcSlot.param_22_off, 1);
         mem.writeU16(proc_ptr +% types.ProcSlot.timer_1e_off, 0);
     } else {
-        _ = callAbiPreservingLr(turn.func_08035230, 0x0801C387);
+        _ = callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0801C387);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 0);
         rt.r[0] = proc_ptr;
         _ = callAbiPreservingLr(low_peel_6.func_080132D8, 0x0801C391);
@@ -1553,12 +1553,12 @@ pub fn initCoPowerUnitEffectProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[3], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
             rt.r[1] = abi.read8(rt.r[1] +% 0x1);
-            if (!abi.call(unit.func_0801CCB8, 0x0801C3AF)) return;
+            if (!abi.call(unit.legacy_wrap.func_0801CCB8, 0x0801C3AF)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(turn.func_08035230, 0x0801C387)) return;
+            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0801C387)) return;
             continue :blk 4;
         },
         3 => {
@@ -1628,12 +1628,12 @@ pub fn stepCoPowerUnitEffectProcNative(proc_ptr: u32) void {
                 if (fog_vis != 0 and (status & types.UnitRecord.status_carried_mask) == 0) {
                     rt.r[0] = ux;
                     rt.r[1] = uy;
-                    if (!callAbiPreservingLr(ui.focusCursorAndPanCamera, 0x0801C4C9)) return;
+                    if (!callAbiPreservingLr(ui.hud.focusCursorAndPanCamera, 0x0801C4C9)) return;
                     if (findProcSlotByScript(types.addr.co_power_wait_proc_def) != -1) return;
                     if (!callIndirectAbi(fn2, unit_ptr, 0x0801C4FD)) return;
                     rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
                     rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
-                    if (!callAbiPreservingLr(unit.func_0801CCD4, 0x0801C505)) return;
+                    if (!callAbiPreservingLr(unit.legacy_wrap.func_0801CCD4, 0x0801C505)) return;
                 } else {
                     if (!callIndirectAbi(fn2, unit_ptr, 0x0801C49B)) return;
                 }
@@ -1649,7 +1649,7 @@ pub fn stepCoPowerUnitEffectProcNative(proc_ptr: u32) void {
     if (mem.readU16(proc_ptr +% types.ProcSlot.param_22_off) == 0x33) {
         clearActiveProcOnIdle();
     }
-    _ = callAbiPreservingLr(unit.func_08021DF8, 0x0801C533);
+    _ = callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0801C533);
 }
 
 /// Step CO Power unit-effect proc `r0` (`0x0801C3BC`).
@@ -1824,7 +1824,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_08021DF8, 0x0801C533)) return;
+            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0801C533)) return;
             continue :blk 6;
         },
         16 => {
@@ -1889,7 +1889,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(ui.focusCursorAndPanCamera, 0x0801C4C9)) return;
+            if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x0801C4C9)) return;
             continue :blk 22;
         },
         21 => {
@@ -1945,7 +1945,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x2);
             rt.r[1] = abi.read8(rt.r[4] +% 0x3);
-            if (!abi.call(unit.func_0801CCD4, 0x0801C505)) return;
+            if (!abi.call(unit.legacy_wrap.func_0801CCD4, 0x0801C505)) return;
             continue :blk 23;
         },
         else => unreachable,
@@ -1981,7 +1981,7 @@ pub fn stepCoPowerMassDamageProcNative(proc_ptr: u32) void {
     const active_team = mem.readU8(mem.entitySlotAddr(entity_base, active_army) +% @offsetOf(types.UnitEntity, "team_id"));
 
     while (army_id <= 4) : (army_id +%= 1) {
-        if (unit.isArmyAliveNative(army_id) != 0) {
+        if (unit.records.isArmyAliveNative(army_id) != 0) {
             const team = mem.readU8(mem.entitySlotAddr(entity_base, army_id) +% @offsetOf(types.UnitEntity, "team_id"));
             if (team != active_team) break;
         }
@@ -2002,12 +2002,12 @@ pub fn stepCoPowerMassDamageProcNative(proc_ptr: u32) void {
             (mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "status")) & types.UnitRecord.status_carried_mask) == 0)
         {
             reduceUnitHpByDamage(unit_ptr, 10);
-            if (!callAbiPreservingLr(map.refreshViewportTerrainTiles, 0x0801C731)) return;
+            if (!callAbiPreservingLr(map.terrain.refreshViewportTerrainTiles, 0x0801C731)) return;
             const ux = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
             const uy = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
             rt.r[0] = ux;
             rt.r[1] = uy;
-            if (!callAbiPreservingLr(ui.focusCursorAndPanCamera, 0x0801C739)) return;
+            if (!callAbiPreservingLr(ui.hud.focusCursorAndPanCamera, 0x0801C739)) return;
             if (!spawnCoPowerHitProc(ux, uy)) return;
             break;
         }
@@ -2107,7 +2107,7 @@ pub fn stepCoPowerMassDamageProc() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.isArmyAlive, 0x0801C693)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x0801C693)) return;
             continue :blk 11;
         },
         10 => {
@@ -2266,14 +2266,14 @@ pub fn stepCoPowerMassDamageProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
             abi.write8(rt.r[4] +% 0x4, @truncate(rt.r[0]));
-            if (!abi.call(map.refreshViewportTerrainTiles, 0x0801C731)) return;
+            if (!abi.call(map.terrain.refreshViewportTerrainTiles, 0x0801C731)) return;
             continue :blk 25;
         },
         25 => {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x2);
             rt.r[1] = abi.read8(rt.r[4] +% 0x3);
-            if (!abi.call(ui.focusCursorAndPanCamera, 0x0801C739)) return;
+            if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x0801C739)) return;
             continue :blk 26;
         },
         26 => {
@@ -2317,7 +2317,7 @@ pub fn applyCoPowerMassDamageAllEnemiesNative() void {
             reduceUnitHpByDamage(unit_ptr, 10);
         }
     }
-    _ = callAbiPreservingLr(unit.func_0801C150, 0x0801C833);
+    _ = callAbiPreservingLr(unit.legacy_wrap.func_0801C150, 0x0801C833);
 }
 
 /// Apply 10 HP mass damage to all non-carried enemy units (`0x0801C778`).
@@ -2399,7 +2399,7 @@ pub fn applyCoPowerMassDamageAllEnemies() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_0801C150, 0x0801C833)) return;
+            if (!abi.call(unit.legacy_wrap.func_0801C150, 0x0801C833)) return;
             continue :blk 7;
         },
         6 => {
@@ -2804,7 +2804,7 @@ pub fn selectAndFocusMeteorTargetNative(proc_ptr: u32) void {
     const unit_ptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, target_idx) *% @as(u32, types.unit_record_stride);
     rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
     rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
-    _ = callAbiPreservingLr(ui.focusCursorAndPanCamera, 0x0801CA0B);
+    _ = callAbiPreservingLr(ui.hud.focusCursorAndPanCamera, 0x0801CA0B);
 }
 
 /// Select Meteor Strike target for proc `r0` and pan camera (`0x0801C9DC`).
@@ -2856,7 +2856,7 @@ pub fn selectAndFocusMeteorTarget() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x2);
             rt.r[1] = abi.read8(rt.r[1] +% 0x3);
-            if (!abi.call(ui.focusCursorAndPanCamera, 0x0801CA0B)) return;
+            if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x0801CA0B)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -2871,7 +2871,7 @@ pub fn playMeteorImpactAtProcTargetNative(proc_ptr: u32) void {
         @as(u32, @bitCast(@as(i32, target_idx) *% @as(i32, types.unit_record_stride)));
     rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
     rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
-    _ = callAbiPreservingLr(ui.func_0807427C, 0x0801CB9F);
+    _ = callAbiPreservingLr(ui.legacy_wrap_2.func_0807427C, 0x0801CB9F);
 }
 
 /// Trigger Meteor Strike impact effect for proc `r0` (`0x0801CB7C`).
@@ -2913,7 +2913,7 @@ pub fn playMeteorImpactAtProcTarget() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x2);
             rt.r[1] = abi.read8(rt.r[1] +% 0x3);
-            if (!abi.call(ui.func_0807427C, 0x0801CB9F)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0807427C, 0x0801CB9F)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -2940,7 +2940,7 @@ pub fn applyMeteorStrikeDiamondDamageNative(proc_ptr: u32) void {
             applyAreaDamageAtTileNative(cx + d[0], cy + d[1], dmg);
         }
     }
-    _ = callAbiPreservingLr(unit.func_0801C150, 0x0801CC77);
+    _ = callAbiPreservingLr(unit.legacy_wrap.func_0801C150, 0x0801CC77);
 }
 
 /// Apply Meteor Strike diamond area damage for proc `r0` (`0x0801CBA8`).
@@ -2969,7 +2969,7 @@ pub fn applyMeteorStrikeDiamondDamage() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_0801C150, 0x0801CC77)) return;
+            if (!abi.call(unit.legacy_wrap.func_0801C150, 0x0801CC77)) return;
             continue :blk 3;
         },
         2 => {

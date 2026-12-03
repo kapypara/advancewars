@@ -45,7 +45,7 @@ const shared = @import("shared.zig");
 
 /// Typed cross-module bridge resolving combat state (`func_0802FC70`).
 pub inline fn resolveCombatStateCall(comptime ret_addr: u32) bool {
-    return abi.call(facade.func_0802FC70, ret_addr);
+    return abi.call(facade.legacy_wrap.func_0802FC70, ret_addr);
 }
 
 
@@ -2093,7 +2093,7 @@ pub fn applyCombatOutcomeToUnit() callconv(.c) void {
         if (applyCombatHpAmmoNative(ctx_addr)) {
             abi.pushLr();
             rt.r[0] = uptr;
-            if (!abi.call(unit.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
             abi.popReturn();
             return;
         }
@@ -2168,7 +2168,7 @@ pub fn applyCombatOutcomeToUnit() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(unit.noopUnitHook, 0x0802377B)) return;
+            if (!abi.call(unit.records.noopUnitHook, 0x0802377B)) return;
             continue :blk 9;
         },
         9 => {
@@ -2206,7 +2206,7 @@ pub fn applyCombatOutcomeToUnit() callconv(.c) void {
         10 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(unit.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
             continue :blk 11;
         },
         11 => {
@@ -2237,10 +2237,10 @@ pub fn commitCombatOutcome() callconv(.c) void {
         if (applyCombatHpAmmoNative(atk_ctx)) {
             abi.pushLr();
             rt.r[0] = mem.readU32(atk_ctx);
-            if (!abi.call(unit.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
             if (applyCombatHpAmmoNative(def_ctx)) {
                 rt.r[0] = mem.readU32(def_ctx);
-                if (!abi.call(unit.func_0802AAF8, 0x080237B5)) return;
+                if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
             }
             abi.popReturn();
             return;
@@ -2248,7 +2248,7 @@ pub fn commitCombatOutcome() callconv(.c) void {
         if (applyCombatHpAmmoNative(def_ctx)) {
             abi.pushLr();
             rt.r[0] = mem.readU32(def_ctx);
-            if (!abi.call(unit.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
             abi.popReturn();
             return;
         }
@@ -3948,13 +3948,13 @@ pub fn isUnitVisibleWithAlliesNative(unit_ptr: u32, x: u16, y: i16) u8 {
     if ((mem.readU8(prop_ent +% @offsetOf(types.UnitEntity, "flags_1c")) & 2) != 0) return 1;
 
     var found: u16 = 0;
-    if (sx > 0) found +%= map.hasAlliedUnitAtTileNative(sx - 1, sy);
-    if (sy > 0) found +%= map.hasAlliedUnitAtTileNative(sx, sy - 1);
+    if (sx > 0) found +%= map.cursor_fog.hasAlliedUnitAtTileNative(sx - 1, sy);
+    if (sy > 0) found +%= map.cursor_fog.hasAlliedUnitAtTileNative(sx, sy - 1);
     const ws_cur = mem.cameraStateAddr();
     const width: i16 = @bitCast(mem.readU16(ws_cur));
-    if (@as(i32, sx) < @as(i32, width) - 1) found +%= map.hasAlliedUnitAtTileNative(sx + 1, sy);
+    if (@as(i32, sx) < @as(i32, width) - 1) found +%= map.cursor_fog.hasAlliedUnitAtTileNative(sx + 1, sy);
     const height: i16 = @bitCast(mem.readU16(ws_cur +% 2));
-    if (@as(i32, sy) < @as(i32, height) - 1) found +%= map.hasAlliedUnitAtTileNative(sx, sy + 1);
+    if (@as(i32, sy) < @as(i32, height) - 1) found +%= map.cursor_fog.hasAlliedUnitAtTileNative(sx, sy + 1);
 
     return if (found != 0) 1 else 0;
 }
@@ -4097,7 +4097,7 @@ pub fn isUnitVisibleWithAllies() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.hasAlliedUnitAtTile, 0x08023CA1)) return;
+            if (!abi.call(map.cursor_fog.hasAlliedUnitAtTile, 0x08023CA1)) return;
             continue :blk 9;
         },
         8 => {
@@ -4120,7 +4120,7 @@ pub fn isUnitVisibleWithAllies() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(map.hasAlliedUnitAtTile, 0x08023CB5)) return;
+            if (!abi.call(map.cursor_fog.hasAlliedUnitAtTile, 0x08023CB5)) return;
             continue :blk 12;
         },
         11 => {
@@ -4149,7 +4149,7 @@ pub fn isUnitVisibleWithAllies() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.hasAlliedUnitAtTile, 0x08023CD5)) return;
+            if (!abi.call(map.cursor_fog.hasAlliedUnitAtTile, 0x08023CD5)) return;
             continue :blk 15;
         },
         14 => {
@@ -4178,7 +4178,7 @@ pub fn isUnitVisibleWithAllies() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(map.hasAlliedUnitAtTile, 0x08023CF5)) return;
+            if (!abi.call(map.cursor_fog.hasAlliedUnitAtTile, 0x08023CF5)) return;
             continue :blk 18;
         },
         17 => {
@@ -5226,7 +5226,7 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
         }
         if (show_gold) {
             const ea = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
-            facade.drawHudDecimalDigitsNative(
+            facade.combat_flow.drawHudDecimalDigitsNative(
                 @truncate(@as(u32, @bitCast(x_i32 + 0x39)) & 0x1FF),
                 @truncate((@as(u32, y_px) +% 8) & 0xFFFF),
                 mem.readU32(ea +% @offsetOf(types.UnitEntity, "gold")),
@@ -5243,7 +5243,7 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
         rt.r[2] = 0x0808_1854;
         _ = shared.callAbiPreservingLr(low_peel_6.func_0800FADC, 0x08026CF1);
 
-        facade.drawHudDecimalDigitsNative(
+        facade.combat_flow.drawHudDecimalDigitsNative(
             @truncate(@as(u32, @bitCast(x_i32 + 0x39)) & 0x1FF),
             @truncate(@as(u32, @bitCast(y_i32 + 8)) & 0xFFFF),
             mem.readU16(types.addr.day_counter),
@@ -5389,7 +5389,7 @@ pub fn showArmyHudOverlayCard() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(facade.drawHudDecimalDigits, 0x08026D09)) return;
+            if (!abi.call(facade.combat_flow.drawHudDecimalDigits, 0x08026D09)) return;
             continue :blk 7;
         },
         5 => {
@@ -5428,7 +5428,7 @@ pub fn showArmyHudOverlayCard() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[3], true);
             rt.r[2] = abi.read32(rt.r[2] +% 0x0);
-            if (!abi.call(facade.drawHudDecimalDigits, 0x08026DAF)) return;
+            if (!abi.call(facade.combat_flow.drawHudDecimalDigits, 0x08026DAF)) return;
             continue :blk 9;
         },
         7 => {
@@ -6209,19 +6209,19 @@ pub fn initPropertyCaptureAnimNative() void {
 
     rt.r[0] = @bitCast(@as(i32, mem.readI16(cap5 +% 0x10)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(cap5 +% 0x12)));
-    _ = shared.callAbiPreservingLr(unit.func_08027018, 0x08027377);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027018, 0x08027377);
     mem.writeU8(mem.readU32(types.addr.capture_anim_state_ptr) +% 8, @truncate(rt.r[0]));
 
     const cap6 = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(cap6 +% 0x14)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(cap6 +% 0x16)));
-    _ = shared.callAbiPreservingLr(unit.func_08027080, 0x08027389);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027080, 0x08027389);
     mem.writeU8(mem.readU32(types.addr.capture_anim_state_ptr) +% 9, @truncate(rt.r[0]));
 
     const cap7 = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(cap7 +% 0x18)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(cap7 +% 0x1A)));
-    _ = shared.callAbiPreservingLr(unit.func_080270E8, 0x0802739B);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080270E8, 0x0802739B);
     const cap8 = mem.readU32(types.addr.capture_anim_state_ptr);
     mem.writeU8(cap8 +% 0xA, @truncate(rt.r[0]));
     mem.writeU8(cap8 +% 0xB, 0xFF);
@@ -6519,7 +6519,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[5]));
             abi.setRegNz(&rt.r[2], 0x12);
             rt.r[1] = rt.sext16(abi.read16(rt.r[3] +% rt.r[2]));
-            if (!abi.call(unit.func_08027018, 0x08027377)) return;
+            if (!abi.call(unit.legacy_wrap.func_08027018, 0x08027377)) return;
             continue :blk 24;
         },
         24 => {
@@ -6531,7 +6531,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[5]));
             abi.setRegNz(&rt.r[2], 0x16);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(unit.func_08027080, 0x08027389)) return;
+            if (!abi.call(unit.legacy_wrap.func_08027080, 0x08027389)) return;
             continue :blk 25;
         },
         25 => {
@@ -6543,7 +6543,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[5]));
             abi.setRegNz(&rt.r[2], 0x1A);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(unit.func_080270E8, 0x0802739B)) return;
+            if (!abi.call(unit.legacy_wrap.func_080270E8, 0x0802739B)) return;
             continue :blk 26;
         },
         26 => {
@@ -7070,7 +7070,7 @@ pub fn stepCaptureClearSpritesProc() callconv(.c) void {
 /// Step capture flash proc animating bounce offset table `capture_flash_offset_table` and SFX `0x6E` (`0x0802759C`).
 pub fn stepCaptureFlashProcNative(proc_ptr: u32) void {
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.func_08027578, 0x080275A5);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x080275A5);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     const frame = mem.readU16(cap) +% 1;
@@ -7104,7 +7104,7 @@ pub fn stepCaptureFlashProc() callconv(.c) void {
             abi.fetches(6);
             shared.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(facade.func_08027578, 0x080275A5)) return;
+            if (!abi.call(facade.legacy_wrap.func_08027578, 0x080275A5)) return;
             continue :blk 1;
         },
         1 => {
@@ -7166,7 +7166,7 @@ pub fn stepCaptureFlashProc() callconv(.c) void {
 /// Step capture raising/lowering gauge proc toward target capture points (`0x08027620`).
 pub fn stepCaptureRaisingProcNative(proc_ptr: u32) void {
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.func_08027578, 0x0802762B);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x0802762B);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[13] -%= 4;
@@ -7222,7 +7222,7 @@ pub fn stepCaptureRaisingProc() callconv(.c) void {
             shared.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(facade.func_08027578, 0x0802762B)) return;
+            if (!abi.call(facade.legacy_wrap.func_08027578, 0x0802762B)) return;
             continue :blk 1;
         },
         1 => {
@@ -7400,7 +7400,7 @@ pub fn stepCaptureHoldTimerProcNative(proc_ptr: u32) void {
         mem.writeU32(proc_ptr +% 8, 0);
     }
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.func_08027578, 0x08027707);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x08027707);
 }
 
 
@@ -7434,7 +7434,7 @@ pub fn stepCaptureHoldTimerProc() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(facade.func_08027578, 0x08027707)) return;
+            if (!abi.call(facade.legacy_wrap.func_08027578, 0x08027707)) return;
             continue :blk 3;
         },
         2 => {
@@ -7458,7 +7458,7 @@ pub fn stepCaptureHoldTimerProc() callconv(.c) void {
 /// Step capture owner flip animation over 20 frames, transitioning to `stepCaptureHoldTimerProc` (`0x08027710`).
 pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.func_08027578, 0x0802771B);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x0802771B);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[13] -%= 4;
@@ -7489,7 +7489,7 @@ pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     if (mem.readU8(cap4 +% 4) == 0xC) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(cap4 +% 0x1C)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(cap4 +% 0x1E)));
-        _ = shared.callAbiPreservingLr(unit.func_08027150, 0x08027785);
+        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027150, 0x08027785);
         mem.writeU8(mem.readU32(types.addr.capture_anim_state_ptr) +% 0xB, @truncate(rt.r[0]));
     }
 
@@ -7525,7 +7525,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             shared.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(facade.func_08027578, 0x0802771B)) return;
+            if (!abi.call(facade.legacy_wrap.func_08027578, 0x0802771B)) return;
             continue :blk 1;
         },
         1 => {
@@ -7606,7 +7606,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
             abi.setRegNz(&rt.r[3], 0x1E);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
-            if (!abi.call(unit.func_08027150, 0x08027785)) return;
+            if (!abi.call(unit.legacy_wrap.func_08027150, 0x08027785)) return;
             continue :blk 9;
         },
         8 => {
@@ -7685,7 +7685,7 @@ pub fn initCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     if (mem.readI8(cap +% 4) != 0) {
         rt.r[0] = proc_ptr;
-        _ = shared.callAbiPreservingLr(facade.func_08027578, 0x08027847);
+        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x08027847);
         mem.writeU32(proc_ptr +% 8, 0);
         return;
     }
@@ -7739,7 +7739,7 @@ pub fn initCaptureFlipOwnerProc() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.func_08027578, 0x08027847)) return;
+            if (!abi.call(facade.legacy_wrap.func_08027578, 0x08027847)) return;
             continue :blk 3;
         },
         2 => {

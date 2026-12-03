@@ -54,7 +54,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
     }) |dc| {
         // Primary digits (0x0802C0C4)
         @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x3F000]))[0 .. 4 + 16 * 16], 0);
-        battle.drawHudDecimalDigitsNative(dc.x, dc.y, dc.val);
+        battle.combat_flow.drawHudDecimalDigitsNative(dc.x, dc.y, dc.val);
         const nd0 = rt.bus_read32(0x0203_F000);
         try std.testing.expect(nd0 > 0 and nd0 <= 16);
         var nargs0: [16][4]u32 = undefined;
@@ -73,7 +73,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
 
         // Alt digits (0x0802C11C)
         @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x3F000]))[0 .. 4 + 16 * 16], 0);
-        battle.drawHudAltDecimalDigitsNative(dc.x, dc.y, dc.val);
+        battle.combat_flow.drawHudAltDecimalDigitsNative(dc.x, dc.y, dc.val);
         const nd1 = rt.bus_read32(0x0203_F000);
         try std.testing.expectEqual(nd0, nd1);
         var nargs1: [16][4]u32 = undefined;
@@ -98,7 +98,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         .{ .col = 14, .tile = 9, .pal = 0 },
     }) |fc| {
         @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x12B40]))[0..0x500], 0xAA);
-        battle.fillBattleCurtainTileStripNative(fc.col, fc.tile, fc.pal);
+        battle.combat_flow.fillBattleCurtainTileStripNative(fc.col, fc.tile, fc.pal);
         var nat_buf: [0x500]u8 = undefined;
         oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_buf);
 
@@ -117,7 +117,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         @memset(@as([*]u8, @ptrCast(&rt.iwram.?[0x0E10]))[0..types.proc_slot_stride], 0);
         rt.bus_write32(proc0 +% @offsetOf(types.ProcSlot, "on_idle"), 0x0802_C265);
         rt.bus_write16(proc0 +% types.ProcSlot.timer_1e_off, timer_val);
-        battle.stepBattleCurtainOpenProcNative(proc0);
+        battle.combat_flow.stepBattleCurtainOpenProcNative(proc0);
         var nat_open_tiles: [0x500]u8 = undefined;
         var nat_open_proc: [types.proc_slot_stride]u8 = undefined;
         oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_open_tiles);
@@ -140,7 +140,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         @memset(@as([*]u8, @ptrCast(&rt.iwram.?[0x0E10]))[0..types.proc_slot_stride], 0);
         rt.bus_write32(proc0 +% @offsetOf(types.ProcSlot, "on_idle"), 0x0802_C2BD);
         rt.bus_write16(proc0 +% types.ProcSlot.timer_1e_off, timer_val);
-        battle.stepBattleCurtainCloseProcNative(proc0);
+        battle.combat_flow.stepBattleCurtainCloseProcNative(proc0);
         var nat_close_tiles: [0x500]u8 = undefined;
         var nat_close_proc: [types.proc_slot_stride]u8 = undefined;
         oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_close_tiles);
@@ -168,7 +168,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         }
         for ([_]u32{ 0, 23 }) |len| {
             @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x3F240]))[0..32], 0xEE);
-            battle.copyBytesNative(src_addr, dst_addr, len);
+            battle.combat_flow.copyBytesNative(src_addr, dst_addr, len);
             var nat_cp: [32]u8 = undefined;
             oracle.readBytes(dst_addr, &nat_cp);
 
@@ -182,7 +182,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
 
     // 5. isCombatMenuRootProcDefNative (0x0802C680)
     for ([_]u32{ types.addr.combat_menu_root_proc_def, types.addr.combat_menu_root_proc_def + 1, 0 }) |ptr| {
-        const nat_res = battle.isCombatMenuRootProcDefNative(ptr);
+        const nat_res = battle.combat_flow.isCombatMenuRootProcDefNative(ptr);
         const int_res = oracle.runInterp(0x0802C680, .{ ptr, 0, 0, 0 }) != 0;
         try std.testing.expectEqual(int_res, nat_res);
     }
@@ -202,7 +202,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         rt.bus_write8(unit_a +% @offsetOf(types.UnitRecord, "tile_y"), dc.ay);
         rt.bus_write8(unit_b +% @offsetOf(types.UnitRecord, "tile_x"), dc.bx);
         rt.bus_write8(unit_b +% @offsetOf(types.UnitRecord, "tile_y"), dc.by);
-        const nat_ptr = battle.selectMapBattleAttackAnimPtrNative(unit_a, unit_b);
+        const nat_ptr = battle.combat_flow.selectMapBattleAttackAnimPtrNative(unit_a, unit_b);
         const int_ptr = oracle.runInterp(0x0802C94C, .{ unit_a, unit_b, 0, 0 });
         try std.testing.expectEqual(int_ptr, nat_ptr);
     }
@@ -220,7 +220,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         rt.bus_write8(unit_b +% @offsetOf(types.UnitRecord, "tile_x"), oc.bx);
         rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.hq_x_off, oc.hq1);
         rt.bus_write8(entityPtr(entity_tbl, 2) +% types.UnitEntity.hq_x_off, oc.hq2);
-        const nat_ord = battle.isUnitOrderedBeforeInBattleSceneNative(unit_a, unit_b);
+        const nat_ord = battle.combat_flow.isUnitOrderedBeforeInBattleSceneNative(unit_a, unit_b);
         const int_ord: u8 = @truncate(oracle.runInterp(0x0802CE68, .{ unit_a, unit_b, 0, 0 }));
         try std.testing.expectEqual(int_ord, nat_ord);
     }
@@ -229,14 +229,14 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
     rt.bus_write16(types.addr.unit_move_origin, 0x0013);
     rt.bus_write16(types.addr.unit_move_origin +% 2, 0x0007);
     rt.bus_write32(types.addr.saved_unit_move_origin, 0);
-    unit.saveUnitMoveOriginNative();
+    unit.actions.saveUnitMoveOriginNative();
     const nat_saved_orig = rt.bus_read32(types.addr.saved_unit_move_origin);
     rt.bus_write32(types.addr.saved_unit_move_origin, 0);
     _ = oracle.runInterp(0x0802D6F4, .{ 0, 0, 0, 0 });
     try std.testing.expectEqual(rt.bus_read32(types.addr.saved_unit_move_origin), nat_saved_orig);
 
     rt.bus_write32(types.addr.unit_move_origin, 0);
-    unit.restoreUnitMoveOriginNative();
+    unit.actions.restoreUnitMoveOriginNative();
     const nat_rest_orig = rt.bus_read32(types.addr.unit_move_origin);
     rt.bus_write32(types.addr.unit_move_origin, 0);
     _ = oracle.runInterp(0x0802D70C, .{ 0, 0, 0, 0 });
@@ -312,7 +312,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
 
     // 9a. target == 0 (ammo decrement + wait)
     seedCombatLaunch(0, 0, 5);
-    battle.launchCombatResolutionNative(0, 10);
+    battle.combat_flow.launchCombatResolutionNative(0, 10);
     var nat_u1_wait: [types.unit_record_stride]u8 = undefined;
     oracle.readBytes(rt.bus_read32(types.addr.unit_list_ptr) +% @as(u32, types.unit_record_stride), &nat_u1_wait);
     const nat_done = rt.bus_read8(types.addr.action_menu_done_flag);
@@ -332,7 +332,7 @@ test "oracle 9I.3-b1: combat HUD digits, curtain strips/procs, byte copy, orderi
         .{ .mode = 3, .ctrl = 0, .timer = 13, .exp_proc = types.addr.map_battle_proc_def },
     }) |lc| {
         seedCombatLaunch(lc.mode, lc.ctrl, 9);
-        battle.launchCombatResolutionNative(65, lc.timer);
+        battle.combat_flow.launchCombatResolutionNative(65, lc.timer);
         const nat_pkt_rng = rt.bus_read32(types.addr.action_cmd_packet_buf +% 8);
         const nat_left = rt.bus_read8(types.addr.combat_left_slot);
         const nat_right = rt.bus_read8(types.addr.combat_right_slot);
@@ -402,29 +402,29 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
     const ui_state = types.addr.battle_ui_state;
     for ([_]u8{ 0, 1, 3 }) |gm| {
         rt.bus_write8(ui_state +% types.BattleUiState.game_mode_off, gm);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D768, .{ 0, 0, 0, 0 }))), battle.menuIsNotMode3Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D768, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuIsNotMode3Native());
     }
 
     // Real ROM map_ids: 116 (0x74, u16_1E=0), 130 (u16_1E=1), 1 (u16_1E=2), 0 (u16_1E=0xFFFF)
     for ([_]u8{ 116, 130, 1, 0 }) |mid| {
         rt.bus_write8(ui_state +% types.BattleUiState.map_id_off, mid);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D77C, .{ 0, 0, 0, 0 }))), battle.menuIsPredeployedOrNoShopMapNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7D0, .{ 0, 0, 0, 0 }))), battle.menuIsMapId0x74Native());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7E4, .{ 0, 0, 0, 0 }))), battle.menuIsMapParam1EZeroNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D988, .{ 0, 0, 0, 0 }))), battle.menuIsMapParam1ENot1Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D77C, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuIsPredeployedOrNoShopMapNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7D0, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuIsMapId0x74Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7E4, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuIsMapParam1EZeroNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D988, .{ 0, 0, 0, 0 }))), battle.preview.menuIsMapParam1ENot1Native());
     }
 
     for ([_]u8{ 0, 1, 2 }) |sf| {
         rt.bus_write8(ui_state +% types.BattleUiState.skip_fuel_off, sf);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7A0, .{ 0, 0, 0, 0 }))), battle.menuIsSkipFuelEnabledNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7B8, .{ 0, 0, 0, 0 }))), battle.menuIsSkipFuelGuardNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7A0, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuIsSkipFuelEnabledNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D7B8, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuIsSkipFuelGuardNative());
     }
 
     for ([_]u8{ 0x74, 1 }) |mid| {
         for ([_]u8{ 0, 1, 2 }) |sf| {
             rt.bus_write8(ui_state +% types.BattleUiState.map_id_off, mid);
             rt.bus_write8(ui_state +% types.BattleUiState.skip_fuel_off, sf);
-            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D808, .{ 0, 0, 0, 0 }))), battle.menuCanShowSaveOrSuspendNative());
+            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D808, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuCanShowSaveOrSuspendNative());
         }
     }
 
@@ -434,19 +434,19 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
                 rt.bus_write8(ui_state +% types.BattleUiState.skip_fuel_off, sf);
                 rt.bus_write8(ui_state +% types.BattleUiState.map_id_off, mid);
                 rt.bus_write8(ui_state +% types.BattleUiState.mode_flag_09_off, mode);
-                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D82C, .{ 0, 0, 0, 0 }))), battle.menuCanShowAnimOption0Native());
-                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D85C, .{ 0, 0, 0, 0 }))), battle.menuCanSelectAnimMode0Native());
-                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D88C, .{ 0, 0, 0, 0 }))), battle.menuCanSelectAnimMode1Native());
-                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D8BC, .{ 0, 0, 0, 0 }))), battle.menuCanSelectAnimMode2Native());
-                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D8EC, .{ 0, 0, 0, 0 }))), battle.menuCanSelectAnimMode3Native());
+                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D82C, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuCanShowAnimOption0Native());
+                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D85C, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuCanSelectAnimMode0Native());
+                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D88C, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuCanSelectAnimMode1Native());
+                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D8BC, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuCanSelectAnimMode2Native());
+                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D8EC, .{ 0, 0, 0, 0 }))), battle.combat_flow.menuCanSelectAnimMode3Native());
             }
         }
     }
 
     for ([_]u8{ 0, 1, 2 }) |snd| {
         rt.bus_write8(ui_state +% types.BattleUiState.sound_flag_off, snd);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D91C, .{ 0, 0, 0, 0 }))), battle.menuIsSoundFlagOnNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D930, .{ 0, 0, 0, 0 }))), battle.menuIsSoundFlagOffNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D91C, .{ 0, 0, 0, 0 }))), battle.preview.menuIsSoundFlagOnNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D930, .{ 0, 0, 0, 0 }))), battle.preview.menuIsSoundFlagOffNative());
     }
 
     // menuCanUseCoPowerNative (0x0802D9AC)
@@ -457,7 +457,7 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
             rt.bus_write32(e1 +% @offsetOf(types.UnitEntity, "funds"), funds);
             for ([_]u8{ 0, 1 }) |en| {
                 rt.bus_write8(ui_state +% types.BattleUiState.co_powers_enabled_off, en);
-                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9AC, .{ 0, 0, 0, 0 }))), battle.menuCanUseCoPowerNative());
+                try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9AC, .{ 0, 0, 0, 0 }))), battle.preview.menuCanUseCoPowerNative());
             }
         }
     }
@@ -483,7 +483,7 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
 
     for ([_]u8{ 0, 1, 2, 3 }) |start_mode| {
         seedMenuEnv(start_mode, 1);
-        battle.cycleBattleAnimModeAndPreviewNative(4, 5, 6);
+        battle.preview.cycleBattleAnimModeAndPreviewNative(4, 5, 6);
         const nat_mode = rt.bus_read8(ui_state +% types.BattleUiState.mode_flag_09_off);
         const nat_sum1a = rt.bus_read16(types.addr.result_summary_buf +% 0x1A);
         const expected_mode: u8 = if (start_mode == 3) 0 else start_mode + 1;
@@ -508,7 +508,7 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
 
     for ([_]u8{ 0, 1 }) |start_snd| {
         seedMenuEnv(0, start_snd);
-        battle.toggleBattleSoundFlagAndRefreshNative();
+        battle.preview.toggleBattleSoundFlagAndRefreshNative();
         const nat_snd = rt.bus_read8(ui_state +% types.BattleUiState.sound_flag_off);
         try std.testing.expectEqual(@as(u8, 1 - start_snd), nat_snd);
         var nat_procs: [4 * types.proc_slot_stride]u8 = undefined;
@@ -528,16 +528,16 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         oracle.resetWram();
         const ul = rt.bus_read32(types.addr.unit_list_ptr);
         rt.bus_write16(types.addr.active_army_unit_base, 0);
-        try std.testing.expectEqual(@as(u8, 2), unit.menuHasActiveArmyUnitsNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9D4, .{ 0, 0, 0, 0 }))), unit.menuHasActiveArmyUnitsNative());
+        try std.testing.expectEqual(@as(u8, 2), unit.actions.menuHasActiveArmyUnitsNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9D4, .{ 0, 0, 0, 0 }))), unit.actions.menuHasActiveArmyUnitsNative());
 
         setUnit(ul, 0, 51, 1, 0, 1, 1, 100, 0, 99, 0, 0);
-        try std.testing.expectEqual(@as(u8, 2), unit.menuHasActiveArmyUnitsNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9D4, .{ 0, 0, 0, 0 }))), unit.menuHasActiveArmyUnitsNative());
+        try std.testing.expectEqual(@as(u8, 2), unit.actions.menuHasActiveArmyUnitsNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9D4, .{ 0, 0, 0, 0 }))), unit.actions.menuHasActiveArmyUnitsNative());
 
         setUnit(ul, 0, 50, 1, 0, 2, 2, 100, 0, 99, 0, 0);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuHasActiveArmyUnitsNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9D4, .{ 0, 0, 0, 0 }))), unit.menuHasActiveArmyUnitsNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuHasActiveArmyUnitsNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802D9D4, .{ 0, 0, 0, 0 }))), unit.actions.menuHasActiveArmyUnitsNative());
     }
 
     // 3b. Join, Capture (Sami vs Non-Sami), Load, Unload 0/1, Supply, Submerge/Surface, Direct/Indirect/Fog Attack
@@ -597,28 +597,28 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         }) |cc| {
             rt.bus_write8(ui_state +% types.BattleUiState.co_enabled_off, cc.co_en);
             rt.bus_write8(b.e1 +% types.UnitEntity.co_id_off, cc.co_id);
-            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DA6C, .{ 0, 0, 0, 0 }))), unit.menuCanJoinAtTargetTileNative());
-            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD5C, .{ 0, 0, 0, 0 }))), unit.menuCanLoadAtTargetTileNative());
-            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DACC, .{ 0, 0, 0, 0 }))), unit.menuCanCaptureAtTargetTileNative());
-            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB18, .{ 0, 0, 0, 0 }))), unit.menuCanCaptureSamiNative());
-            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB58, .{ 0, 0, 0, 0 }))), unit.menuCanCaptureNonSamiNative());
+            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DA6C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanJoinAtTargetTileNative());
+            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD5C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanLoadAtTargetTileNative());
+            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DACC, .{ 0, 0, 0, 0 }))), unit.actions.menuCanCaptureAtTargetTileNative());
+            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB18, .{ 0, 0, 0, 0 }))), unit.actions.menuCanCaptureSamiNative());
+            try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB58, .{ 0, 0, 0, 0 }))), unit.actions.menuCanCaptureNonSamiNative());
         }
 
         // Joinable unit at (4,3) -> Join=0, Capture=1
         setUnit(b.ul, b.ws, 2, 1, 0, 4, 3, 50, 0, 99, 0, 0);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanJoinAtTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DA6C, .{ 0, 0, 0, 0 }))), unit.menuCanJoinAtTargetTileNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanCaptureAtTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DACC, .{ 0, 0, 0, 0 }))), unit.menuCanCaptureAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanJoinAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DA6C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanJoinAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanCaptureAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DACC, .{ 0, 0, 0, 0 }))), unit.actions.menuCanCaptureAtTargetTileNative());
 
         // Friendly APC (type 0x07) at (4,3) -> Load=0, Capture=1
         // Reset (4,3) fog_overlay to Plain (0x01) since APC unloads/loads on Plain
         rt.bus_write8(types.MapWorkspace.tileAddrU8(b.ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row3) +% 4), 0x01);
         setUnit(b.ul, b.ws, 2, 0x07, 0, 4, 3, 100, 0, 70, 0, 0);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanLoadAtTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD5C, .{ 0, 0, 0, 0 }))), unit.menuCanLoadAtTargetTileNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanCaptureAtTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DACC, .{ 0, 0, 0, 0 }))), unit.menuCanCaptureAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanLoadAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD5C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanLoadAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanCaptureAtTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DACC, .{ 0, 0, 0, 0 }))), unit.actions.menuCanCaptureAtTargetTileNative());
     }
 
     // Unload Slot 0 & Slot 1 (0x0802DD84 / 0x0802DDC0)
@@ -637,18 +637,18 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         // Clear unit_layer at (5,5) for move target check (moving unit vacates occupancy in UI preview)
         rt.bus_write8(types.MapWorkspace.tileAddrU8(b.ws, types.MapWorkspace.unit_layer_off, @as(u32, row5) +% 5), 0);
 
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanUnloadCargoSlot0Native());
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanUnloadCargoSlot1Native());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD84, .{ 0, 0, 0, 0 }))), unit.menuCanUnloadCargoSlot0Native());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DDC0, .{ 0, 0, 0, 0 }))), unit.menuCanUnloadCargoSlot1Native());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanUnloadCargoSlot0Native());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanUnloadCargoSlot1Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD84, .{ 0, 0, 0, 0 }))), unit.actions.menuCanUnloadCargoSlot0Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DDC0, .{ 0, 0, 0, 0 }))), unit.actions.menuCanUnloadCargoSlot1Native());
 
         // Clear cargo slots -> both disabled (1)
         rt.bus_write8(b.ul +% 1 *% @as(u32, types.unit_record_stride) +% 7, 0);
         rt.bus_write8(b.ul +% 1 *% @as(u32, types.unit_record_stride) +% 8, 0);
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanUnloadCargoSlot0Native());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanUnloadCargoSlot1Native());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD84, .{ 0, 0, 0, 0 }))), unit.menuCanUnloadCargoSlot0Native());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DDC0, .{ 0, 0, 0, 0 }))), unit.menuCanUnloadCargoSlot1Native());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanUnloadCargoSlot0Native());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanUnloadCargoSlot1Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DD84, .{ 0, 0, 0, 0 }))), unit.actions.menuCanUnloadCargoSlot0Native());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DDC0, .{ 0, 0, 0, 0 }))), unit.actions.menuCanUnloadCargoSlot1Native());
     }
 
     // Supply (0x0802DDFC) & Submerge/Surface (0x0802DE4C / 0x0802DE88)
@@ -662,27 +662,27 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         rt.bus_write16(types.addr.unit_move_target +% 2, 4);
         const row4 = rt.bus_read16(types.MapWorkspace.rowEntryAddr(b.ws, 4));
         rt.bus_write8(types.MapWorkspace.tileAddrU8(b.ws, types.MapWorkspace.unit_layer_off, @as(u32, row4) +% 4), 0);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanSupplyFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DDFC, .{ 0, 0, 0, 0 }))), unit.menuCanSupplyFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanSupplyFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DDFC, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSupplyFromTargetTileNative());
 
         // Non-Sub (APC) -> Dive=1, Surface=1
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanSubmergeSubmarineNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanSurfaceSubmarineNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE4C, .{ 0, 0, 0, 0 }))), unit.menuCanSubmergeSubmarineNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE88, .{ 0, 0, 0, 0 }))), unit.menuCanSurfaceSubmarineNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanSubmergeSubmarineNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanSurfaceSubmarineNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE4C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSubmergeSubmarineNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE88, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSurfaceSubmarineNative());
 
         // Submarine (0x18) surfaced -> Dive=0, Surface=1; submerged (status=0x20) -> Dive=1, Surface=0
         setUnit(b.ul, 0, 1, 0x18, 0, 4, 4, 100, 6, 60, 0, 0);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanSubmergeSubmarineNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanSurfaceSubmarineNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE4C, .{ 0, 0, 0, 0 }))), unit.menuCanSubmergeSubmarineNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE88, .{ 0, 0, 0, 0 }))), unit.menuCanSurfaceSubmarineNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanSubmergeSubmarineNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanSurfaceSubmarineNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE4C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSubmergeSubmarineNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE88, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSurfaceSubmarineNative());
 
         setUnit(b.ul, 0, 1, 0x18, types.UnitRecord.status_submerged_mask, 4, 4, 100, 6, 60, 0, 0);
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanSubmergeSubmarineNative());
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanSurfaceSubmarineNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE4C, .{ 0, 0, 0, 0 }))), unit.menuCanSubmergeSubmarineNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE88, .{ 0, 0, 0, 0 }))), unit.menuCanSurfaceSubmarineNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanSubmergeSubmarineNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanSurfaceSubmarineNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE4C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSubmergeSubmarineNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DE88, .{ 0, 0, 0, 0 }))), unit.actions.menuCanSurfaceSubmarineNative());
     }
 
     // Direct Attack (0x0802DB98), Indirect Attack Disabled (0x0802DC3C -> 2), Fog Indirect Attack (0x0802DCC0)
@@ -698,19 +698,19 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         rt.bus_write16(types.addr.action_selected_dir_pair, 0);
 
         // No enemies -> Direct=1, IndirectOrigin=2 (greyed), FogIndirect=1
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanDirectAttackFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, 2), unit.menuCanIndirectAttackFromOriginNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanIndirectAttackFogTargetNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB98, .{ 0, 0, 0, 0 }))), unit.menuCanDirectAttackFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DC3C, .{ 0, 0, 0, 0 }))), unit.menuCanIndirectAttackFromOriginNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DCC0, .{ 0, 0, 0, 0 }))), unit.menuCanIndirectAttackFogTargetNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanDirectAttackFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 2), unit.actions.menuCanIndirectAttackFromOriginNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanIndirectAttackFogTargetNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB98, .{ 0, 0, 0, 0 }))), unit.actions.menuCanDirectAttackFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DC3C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanIndirectAttackFromOriginNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DCC0, .{ 0, 0, 0, 0 }))), unit.actions.menuCanIndirectAttackFogTargetNative());
 
         // Place visible enemy Tank at (5,3) (dist=2) -> Direct=0, IndirectOrigin=1, FogIndirect=1
         setUnit(b.ul, b.ws, 65, 6, 0, 5, 3, 100, 9, 70, 0, 0);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanDirectAttackFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanIndirectAttackFromOriginNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB98, .{ 0, 0, 0, 0 }))), unit.menuCanDirectAttackFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DC3C, .{ 0, 0, 0, 0 }))), unit.menuCanIndirectAttackFromOriginNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanDirectAttackFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanIndirectAttackFromOriginNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB98, .{ 0, 0, 0, 0 }))), unit.actions.menuCanDirectAttackFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DC3C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanIndirectAttackFromOriginNative());
 
         // Hide enemy in fog (fogLayer 0 = 0 at (5,3), fog_enabled = 1) -> FogIndirect=0
         rt.bus_write8(ui_state +% types.BattleUiState.fog_enabled_off, 1);
@@ -718,17 +718,17 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         rt.bus_write8(types.MapWorkspace.fogLayerAddr(b.ws, 0) +% @as(u32, row3) +% 5, 0);
         rt.bus_write8(types.MapWorkspace.fogLayerAddr(b.ws, 1) +% @as(u32, row3) +% 5, 0);
         rt.bus_write8(b.ul +% 65 *% @as(u32, types.unit_record_stride) +% 1, types.UnitRecord.status_hidden_mask);
-        try std.testing.expectEqual(@as(u8, 0), unit.menuCanIndirectAttackFogTargetNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DCC0, .{ 0, 0, 0, 0 }))), unit.menuCanIndirectAttackFogTargetNative());
+        try std.testing.expectEqual(@as(u8, 0), unit.actions.menuCanIndirectAttackFogTargetNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DCC0, .{ 0, 0, 0, 0 }))), unit.actions.menuCanIndirectAttackFogTargetNative());
 
         // Moved Artillery -> IndirectOrigin=1, Direct=1, FogIndirect=1
         rt.bus_write16(types.addr.unit_move_target, 4);
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanDirectAttackFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanIndirectAttackFromOriginNative());
-        try std.testing.expectEqual(@as(u8, 1), unit.menuCanIndirectAttackFogTargetNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB98, .{ 0, 0, 0, 0 }))), unit.menuCanDirectAttackFromTargetTileNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DC3C, .{ 0, 0, 0, 0 }))), unit.menuCanIndirectAttackFromOriginNative());
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DCC0, .{ 0, 0, 0, 0 }))), unit.menuCanIndirectAttackFogTargetNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanDirectAttackFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanIndirectAttackFromOriginNative());
+        try std.testing.expectEqual(@as(u8, 1), unit.actions.menuCanIndirectAttackFogTargetNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DB98, .{ 0, 0, 0, 0 }))), unit.actions.menuCanDirectAttackFromTargetTileNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DC3C, .{ 0, 0, 0, 0 }))), unit.actions.menuCanIndirectAttackFromOriginNative());
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802DCC0, .{ 0, 0, 0, 0 }))), unit.actions.menuCanIndirectAttackFogTargetNative());
     }
 
     // 4. M2.2 Defensive Widening Edge-Case Tests
@@ -755,7 +755,7 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
             rt.bus_write16(atk_ctx +% @offsetOf(types.BattleSideCtx, "ammo"), wt.ammo);
             rt.bus_write16(atk_ctx +% @offsetOf(types.BattleSideCtx, "weapon_used"), 0);
             rt.bus_write16(atk_ctx +% @offsetOf(types.BattleSideCtx, "counter_power"), 0);
-            battle.computeWeaponBaseDamageNative(atk_ctx, def_ctx, wt.dist, 1);
+            battle.damage.computeWeaponBaseDamageNative(atk_ctx, def_ctx, wt.dist, 1);
             var nat_ctx: [0x1C]u8 = undefined;
             oracle.readBytes(atk_ctx, &nat_ctx);
 
@@ -802,7 +802,7 @@ test "oracle 9I.3-b2: menu predicates, anim/sound toggles, unit action predicate
         }.f;
 
         seedHud0();
-        ui.renderBattleInfoHudNative();
+        ui.menus.renderBattleInfoHudNative();
         var nat_pbuf: [1024]u8 = undefined;
         oracle.readBytes(types.addr.palette_shadow_buf, &nat_pbuf);
 
@@ -850,7 +850,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
             rt.bus_write16(ws +% types.CameraState.flags_10_off, tc.cam_flags);
             rt.bus_write16(types.addr.cursor_x_px, tc.cx_px);
             rt.bus_write16(types.addr.cursor_y_px, tc.cy_px);
-            const nat_res = battle.isCameraAndCursorTileAlignedNative();
+            const nat_res = battle.preview.isCameraAndCursorTileAlignedNative();
             const int_res = @as(u8, @truncate(oracle.runInterp(0x0802EF2C, .{ 0, 0, 0, 0 }))) != 0;
             try std.testing.expectEqual(int_res, nat_res);
         }
@@ -887,43 +887,43 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         // Wrong army base
         _ = seedStopEnv(1, 0x40, 2, 0, 0, 0, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(!battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(!battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Unreachable (> 0x78)
         _ = seedStopEnv(1, 0, 0x79, 0, 0, 0, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(!battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(!battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Empty reachable tile
         _ = seedStopEnv(1, 0, 0x78, 0, 0, 0, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Enemy unit at tile
         _ = seedStopEnv(1, 0, 2, 65, 1, 100, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(!battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(!battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Joinable friendly Infantry (50 + 50 <= 100)
         _ = seedStopEnv(1, 0, 2, 2, 1, 50, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Non-joinable friendly Infantry (100 HP target cannot join)
         _ = seedStopEnv(1, 0, 2, 2, 1, 100, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(!battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(!battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Loadable friendly APC (empty cargo)
         _ = seedStopEnv(1, 0, 2, 2, 7, 100, 0, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(battle.preview.canActiveUnitStopAtTileNative(4, 2));
 
         // Full friendly APC (cargo_a != 0)
         _ = seedStopEnv(1, 0, 2, 2, 7, 100, 3, 0);
-        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.canActiveUnitStopAtTileNative(4, 2));
-        try std.testing.expect(!battle.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x0802FA70, .{ 4, 2, 0, 0 }))) != 0, battle.preview.canActiveUnitStopAtTileNative(4, 2));
+        try std.testing.expect(!battle.preview.canActiveUnitStopAtTileNative(4, 2));
     }
 
     // 3. validateAndTruncatePathNative (0x0802FB14)
@@ -961,7 +961,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
         // Immediate terminator (4) -> false
         {
             const pbuf = seedPathEnv(&[_]u8{4}, true);
-            const nat_ok = battle.validateAndTruncatePathNative(2, 2, pbuf, 7);
+            const nat_ok = battle.preview.validateAndTruncatePathNative(2, 2, pbuf, 7);
             const pbuf2 = seedPathEnv(&[_]u8{4}, true);
             const int_ok = @as(u8, @truncate(oracle.runInterp(0x0802FB14, .{ 2, 2, pbuf2, 7 }))) != 0;
             try std.testing.expectEqual(int_ok, nat_ok);
@@ -972,7 +972,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
         {
             const steps = [_]u8{ 1, 2, 0, 3, 4 };
             const pbuf1 = seedPathEnv(&steps, false);
-            const nat_ok = battle.validateAndTruncatePathNative(2, 2, pbuf1, 4);
+            const nat_ok = battle.preview.validateAndTruncatePathNative(2, 2, pbuf1, 4);
             var nat_buf: [16]u8 = undefined;
             oracle.readBytes(pbuf1, &nat_buf);
 
@@ -990,7 +990,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
         {
             const steps = [_]u8{ 1, 2, 1, 4 };
             const pbuf1 = seedPathEnv(&steps, true);
-            const nat_ok = battle.validateAndTruncatePathNative(2, 2, pbuf1, 4);
+            const nat_ok = battle.preview.validateAndTruncatePathNative(2, 2, pbuf1, 4);
             var nat_buf: [16]u8 = undefined;
             oracle.readBytes(pbuf1, &nat_buf);
             const nat_tx = rt.bus_read16(types.addr.unit_move_target);
@@ -1042,7 +1042,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
                     rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, @as(u32, row2_off) +% 3), 0);
                 }
                 pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
-                map.fillReachabilityGridNative(0xFF);
+                map.terrain.fillReachabilityGridNative(0xFF);
                 const r2 = rt.bus_read32(types.addr.reachability_rows +% (2 << 2));
                 rt.bus_write8(r2 +% 2, 0);
                 rt.bus_write8(r2 +% 3, 1);
@@ -1064,7 +1064,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         // Unreachable -> substate stays 1
         _ = seedConfirmEnv(0xFF, false);
-        battle.confirmUnitMovePathNative(4, 2);
+        battle.preview.confirmUnitMovePathNative(4, 2);
         const nat_s_un = rt.bus_read16(types.addr.battle_substate);
         _ = seedConfirmEnv(0xFF, false);
         _ = oracle.runInterp(0x0802F94C, .{ 4, 2, 0, 0 });
@@ -1074,7 +1074,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         // Same-tile (2, 2) -> substate = 3, fuel unchanged (60)
         const nsame = seedConfirmEnv(2, false);
-        battle.confirmUnitMovePathNative(2, 2);
+        battle.preview.confirmUnitMovePathNative(2, 2);
         const nat_same_sub = rt.bus_read16(types.addr.battle_substate);
         const nat_same_fuel = rt.bus_read8(nsame.ul +% 1 *% @as(u32, types.unit_record_stride) +% 6);
         const isame = seedConfirmEnv(2, false);
@@ -1087,7 +1087,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         // Multi-tile valid (4, 2) -> substate = 3, fuel consumed
         const nvalid = seedConfirmEnv(2, false);
-        battle.confirmUnitMovePathNative(4, 2);
+        battle.preview.confirmUnitMovePathNative(4, 2);
         const nat_val_sub = rt.bus_read16(types.addr.battle_substate);
         const nat_val_fuel = rt.bus_read8(nvalid.ul +% 1 *% @as(u32, types.unit_record_stride) +% 6);
         const ivalid = seedConfirmEnv(2, false);
@@ -1099,7 +1099,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         // Blocked by hidden enemy at (3, 2) -> substate = 5, path truncated with 0xA
         _ = seedConfirmEnv(2, true);
-        battle.confirmUnitMovePathNative(4, 2);
+        battle.preview.confirmUnitMovePathNative(4, 2);
         const nat_blk_sub = rt.bus_read16(types.addr.battle_substate);
         var nat_pbuf: [16]u8 = undefined;
         oracle.readBytes(types.addr.path_step_buf, &nat_pbuf);
@@ -1141,7 +1141,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
         }) |tc| {
             // 0x0802F384 -> bg_tilemap_buffer
             seedTilemapEnv(tc.w, tc.h);
-            battle.initBattleBgTilemapBufferNative();
+            battle.preview.initBattleBgTilemapBufferNative();
             var nat_bg: [2048]u8 = undefined;
             oracle.readBytes(types.addr.bg_tilemap_buffer, &nat_bg);
 
@@ -1153,7 +1153,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
             // 0x0802F4A4 -> bg2_reach_tilemap_buf
             seedTilemapEnv(tc.w, tc.h);
-            battle.initBattleBg2ReachTilemapBufferNative();
+            battle.preview.initBattleBg2ReachTilemapBufferNative();
             var nat_bg2: [2048]u8 = undefined;
             oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_bg2);
             const nat_d = rt.bus_read16(0x0300_31D4);
@@ -1179,7 +1179,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
                 rt.bus_write16(types.addr.active_cursor_state, 1);
                 rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
                 rt.bus_write16(types.addr.active_army_unit_base, 0x0000);
-                battle.populateProductionBuyListNative(0x07); // populates ground units (> 7)
+                battle.preview.populateProductionBuyListNative(0x07); // populates ground units (> 7)
                 var i: u32 = 0;
                 while (i < 2048) : (i += 1) {
                     rt.bus_write8(types.addr.bg2_reach_tilemap_buf +% i, 0x77);
@@ -1195,7 +1195,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         for ([_]i16{ 0, 1, 3 }) |scroll_top| {
             _ = seedBuyRowsEnv(0, scroll_top, 10);
-            battle.drawBuyMenuVisibleRowsNative(scroll_top);
+            battle.preview.drawBuyMenuVisibleRowsNative(scroll_top);
             var nat_bg2: [2048]u8 = undefined;
             var nat_anim: [0x200]u8 = undefined;
             oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_bg2);
@@ -1219,7 +1219,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
             .{ .cursor = 10, .scroll = 4, .total = 11 }, // at bottom (4 <= 11-7=4) -> scrolls down to 5
         }) |tc| {
             const p_nat = seedBuyRowsEnv(tc.cursor, tc.scroll, tc.total);
-            battle.refreshBuyMenuScrollAndDescNative(p_nat);
+            battle.preview.refreshBuyMenuScrollAndDescNative(p_nat);
             const nat_s = rt.bus_read16(p_nat +% 0x1E);
             var nat_bg2: [2048]u8 = undefined;
             oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_bg2);
@@ -1268,7 +1268,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
         // Empty tile (0xFF sentinel -> no unit), APC (7, unarmed -> false), Tank (6, direct -> true), Artillery (10, indirect -> true)
         for ([_]u8{ 0xFF, 7, 6, 10 }) |ut| {
             const nws = seedRangePreviewEnv(ut);
-            const nat_ok = battle.startEnemyAttackRangePreviewNative(5, 5);
+            const nat_ok = battle.preview.startEnemyAttackRangePreviewNative(5, 5);
             const nat_sub = rt.bus_read16(types.addr.battle_substate);
             var nat_reach: [16 * 12]u8 = undefined;
             oracle.readBytes(nws +% types.MapWorkspace.ai_reach_layer_off, &nat_reach);
@@ -1325,7 +1325,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
             .{ .tid = 1, .ut = 1, .st = 0 }, // unacted infantry -> substate = 1 + reach grid
         }) |tc| {
             const nws = seedSelectEnv(tc.tid, tc.ut, tc.st);
-            battle.selectTileOrUnitOnMapNative(4, 4);
+            battle.preview.selectTileOrUnitOnMapNative(4, 4);
             const nat_sub = rt.bus_read16(types.addr.battle_substate);
             const nat_cnt = rt.bus_read16(types.addr.buy_menu_unit_count);
             var nat_reach: [16 * 12]u8 = undefined;
@@ -1369,7 +1369,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
                 rt.bus_write16(types.addr.cursor_x_px, 48);
                 rt.bus_write16(types.addr.cursor_y_px, 48);
                 pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
-                map.fillReachabilityGridNative(0xFF);
+                map.terrain.fillReachabilityGridNative(0xFF);
                 rt.bus_write8(rt.bus_read32(types.addr.reachability_rows +% (3 << 2)) +% 3, 0);
                 const path_trail: u32 = 0x0300_00A0;
                 rt.bus_write8(path_trail +% 0x1E, 3);
@@ -1390,7 +1390,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
             .{ .sub = 9, .held = 0, .new_k = 0, .done = 0 }, // out-of-range -> stays 9
         }) |tc| {
             seedDispatchEnv(tc.sub, tc.held, tc.new_k, tc.done);
-            battle.dispatchBattleSubstateNative();
+            battle.preview.dispatchBattleSubstateNative();
             const nat_sub = rt.bus_read16(types.addr.battle_substate);
             const nat_cx = rt.bus_read16(types.addr.cursor_tile_x);
 
@@ -1418,7 +1418,7 @@ test "oracle 9I.3-b4: buy menu rows, tilemaps, path/stop checks, selection, subs
 
         for ([_]u32{ 0x0000_0004, 0xC000_0007, 0xFFFF_FFFF }) |flags| {
             seedSioEnv(flags);
-            battle.disableLinkSioTransferNative();
+            battle.preview.disableLinkSioTransferNative();
             const nat_90 = rt.bus_read32(types.addr.link_sio_state_90);
             const nat_84 = rt.bus_read32(types.addr.link_sio_flags);
             const nat_88 = rt.bus_read32(types.addr.link_sio_state_88);
@@ -1493,7 +1493,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
             for (co_configs) |cfg| {
                 for (funds_list) |gold| {
                     seedBuyEnv(cfg.en, cfg.co_id, cfg.active, gold);
-                    battle.populateProductionBuyListNative(mask);
+                    battle.preview.populateProductionBuyListNative(mask);
                     const nat_cnt = rt.bus_read16(types.addr.buy_menu_unit_count);
                     var nat_buf: [128]u8 = undefined;
                     oracle.readBytes(types.addr.buy_menu_unit_list, &nat_buf);
@@ -1533,7 +1533,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
 
         for ([_]u8{ 8, 9, 10, 11, 14, 18, 1 }) |tid| {
             seedOpenBuyEnv(4, 3, tid);
-            battle.openProductionBuyMenuNative(4, 3);
+            battle.preview.openProductionBuyMenuNative(4, 3);
             const nat_cnt = rt.bus_read16(types.addr.buy_menu_unit_count);
             const nat_lock = rt.bus_read16(types.addr.battle_lock_a);
             var nat_list: [128]u8 = undefined;
@@ -1571,7 +1571,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
         }.f;
 
         seedBg2();
-        battle.clearBuyMenuBgTilemapNative();
+        battle.preview.clearBuyMenuBgTilemapNative();
         var nat_bg2: [2048]u8 = undefined;
         oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_bg2);
         const nat_dirty = rt.bus_read16(0x0300_31D4);
@@ -1593,14 +1593,14 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
             const p2 = types.addr.proc_table +% 2 *% types.proc_slot_stride;
             rt.bus_write32(p2 +% @offsetOf(types.ProcSlot, "script_start"), types.addr.battle_popup_window_proc_def);
             rt.bus_write16(p2 +% 0x48, row_val);
-            const nat_row = battle.getBattlePopupWindowRowNative();
+            const nat_row = battle.preview.getBattlePopupWindowRowNative();
             const int_row: u16 = @truncate(oracle.runInterp(0x0802E4E8, .{ 0, 0, 0, 0 }));
             try std.testing.expectEqual(int_row, nat_row);
             try std.testing.expectEqual(@as(u16, if (row_val > 0xF) 0x10 else 1), nat_row);
         }
         // Not found in proc_table case
         oracle.resetWram();
-        const nat_nf = battle.getBattlePopupWindowRowNative();
+        const nat_nf = battle.preview.getBattlePopupWindowRowNative();
         const int_nf: u16 = @truncate(oracle.runInterp(0x0802E4E8, .{ 0, 0, 0, 0 }));
         try std.testing.expectEqual(int_nf, nat_nf);
     }
@@ -1610,7 +1610,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
         for ([_]u8{ 0, 1, 2, 3 }) |start_mode| {
             oracle.resetWram();
             rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, start_mode);
-            battle.cycleBattleUiMode2CNative();
+            battle.preview.cycleBattleUiMode2CNative();
             const nat_mode = rt.bus_read8(types.addr.battle_ui_state +% types.BattleUiState.weather_off);
             var nat_pal: [0x400]u8 = undefined;
             var nat_vram: [0xE00]u8 = undefined;
@@ -1657,7 +1657,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
             .{ .utype = 6, .hp = 0 },
         }) |tc| {
             const nenv = seedDeleteEnv(tc.utype, tc.hp);
-            battle.commitMenuDeleteRefundActionNative();
+            battle.preview.commitMenuDeleteRefundActionNative();
             const nat_gold = rt.bus_read32(nenv.e1 +% @offsetOf(types.UnitEntity, "gold"));
             const nat_done = rt.bus_read8(types.addr.action_menu_done_flag);
             const nat_cnt = rt.bus_read8(types.addr.unit_active_count);
@@ -1696,7 +1696,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
             oracle.resetWram();
             zeroVram(dst_base);
             rt.bus_write32(types.addr.bg2_cnt_shadow, bg2cnt);
-            battle.loadBattleMenuActionIconsNative();
+            battle.preview.loadBattleMenuActionIconsNative();
             var nat_vram: [0x1000]u8 = undefined;
             oracle.readBytes(dst_base, &nat_vram);
 
@@ -1740,7 +1740,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
         }) |tc| {
             // 0x0802E600
             seedActionMenusEnv(tc.cx, tc.cam_x, tc.guard);
-            battle.openMapOrUnitActionMenuNative();
+            battle.preview.openMapOrUnitActionMenuNative();
             var nat_p0: [8 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_p0);
             const nat_l0 = rt.bus_read16(types.addr.battle_lock_a);
@@ -1756,7 +1756,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
             // 0x0802E668
             seedActionMenusEnv(tc.cx, tc.cam_x, tc.guard);
             const sp_before_668 = rt.r[13];
-            battle.openFieldOptionsMenuNative();
+            battle.preview.openFieldOptionsMenuNative();
             try std.testing.expectEqual(sp_before_668, rt.r[13]);
             oracle.readBytes(types.addr.proc_table, &nat_p0);
             const nat_l1 = rt.bus_read16(types.addr.battle_lock_a);
@@ -1771,7 +1771,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
             // 0x0802E6BC
             seedActionMenusEnv(tc.cx, tc.cam_x, tc.guard);
             const sp_before_6bc = rt.r[13];
-            battle.openCoCommandMenuNative();
+            battle.preview.openCoCommandMenuNative();
             try std.testing.expectEqual(sp_before_6bc, rt.r[13]);
             oracle.readBytes(types.addr.proc_table, &nat_p0);
             const nat_l2 = rt.bus_read16(types.addr.battle_lock_a);
@@ -1785,7 +1785,7 @@ test "oracle 9I.3-b3: buy menu, tilemap, icons, popup row, refund & action menus
 
             // 0x0802E730
             seedActionMenusEnv(tc.cx, tc.cam_x, tc.guard);
-            battle.openUnitActionMenuNative();
+            battle.preview.openUnitActionMenuNative();
             oracle.readBytes(types.addr.proc_table, &nat_p0);
             const nat_l3 = rt.bus_read16(types.addr.battle_lock_a);
 

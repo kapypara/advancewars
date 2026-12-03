@@ -44,8 +44,8 @@ pub fn restoreSavedCursorTo(dst_tile_addr: u32) void {
     mem.writeU16(dst_tile_addr, saved.x);
     mem.writeU16(dst_tile_addr +% 2, saved.y);
     rt.r[2] = types.addr.cursor_x_px;
-    const px = facade.tileToPx(saved.x);
-    const py = facade.tileToPx(saved.y);
+    const px = facade.terrain.tileToPx(saved.x);
+    const py = facade.terrain.tileToPx(saved.y);
     abi.setRegNz(&rt.r[0], px);
     abi.setRegNz(&rt.r[1], py);
     mem.writeCursorPx(px, py);
@@ -267,17 +267,17 @@ pub fn uploadFactionPalettes(
 pub fn refreshMapViewAndCursor(view_pool: u32, cursor_pool: u32, rets: [4]u32) bool {
     abi.fetches(7);
     rt.r[0] = abi.read8(abi.read32(view_pool) +% 0x2C);
-    if (!abi.call(turn.loadWeatherTilesAndPalette, rets[0])) return false;
+    if (!abi.call(turn.missions.loadWeatherTilesAndPalette, rets[0])) return false;
     abi.fetches(4);
-    if (!abi.call(facade.func_080204B4, rets[1])) return false;
+    if (!abi.call(facade.legacy_wrap.func_080204B4, rets[1])) return false;
     abi.fetches(6);
     const cursor_ptr = abi.read32(cursor_pool);
     rt.r[4] = cursor_ptr;
     rt.r[0] = abi.read16(cursor_ptr);
-    if (!abi.call(facade.func_080199A0, rets[2])) return false;
+    if (!abi.call(facade.legacy_wrap.func_080199A0, rets[2])) return false;
     abi.fetches(5);
     rt.r[0] = abi.read16(rt.r[4]);
-    if (!abi.call(unit.func_08019970, rets[3])) return false;
+    if (!abi.call(unit.legacy_wrap.func_08019970, rets[3])) return false;
     return true;
 }
 
@@ -381,7 +381,7 @@ pub fn canTransportUnloadAbi(comptime mode: enum { any, slot0, slot1 }) void {
                 rt.r[0] = @bitCast(@as(i32, x));
                 rt.r[1] = @bitCast(@as(i32, y));
                 rt.r[2] = mem.readU8(transport_ptr +% 7);
-                if (!abi.call(facade.getCargoUnloadDirectionMask, 0x08025991)) return;
+                if (!abi.call(facade.terrain.getCargoUnloadDirectionMask, 0x08025991)) return;
                 abi.fetches(5);
                 if (@as(u8, @truncate(rt.r[0])) != 0) {
                     abi.fetches(4);
@@ -391,7 +391,7 @@ pub fn canTransportUnloadAbi(comptime mode: enum { any, slot0, slot1 }) void {
                     rt.r[0] = @bitCast(@as(i32, x));
                     rt.r[1] = @bitCast(@as(i32, y));
                     rt.r[2] = mem.readU8(transport_ptr +% 8);
-                    if (!abi.call(facade.getCargoUnloadDirectionMask, 0x080259A1)) return;
+                    if (!abi.call(facade.terrain.getCargoUnloadDirectionMask, 0x080259A1)) return;
                     abi.fetches(5);
                     if (@as(u8, @truncate(rt.r[0])) != 0) {
                         abi.fetches(4);
@@ -406,7 +406,7 @@ pub fn canTransportUnloadAbi(comptime mode: enum { any, slot0, slot1 }) void {
                 rt.r[0] = @bitCast(@as(i32, x));
                 rt.r[1] = @bitCast(@as(i32, y));
                 rt.r[2] = mem.readU8(transport_ptr +% 7);
-                if (!abi.call(facade.getCargoUnloadDirectionMask, 0x08025A11)) return;
+                if (!abi.call(facade.terrain.getCargoUnloadDirectionMask, 0x08025A11)) return;
                 abi.fetches(5);
                 if (@as(u8, @truncate(rt.r[0])) != 0) {
                     abi.fetches(3);
@@ -420,7 +420,7 @@ pub fn canTransportUnloadAbi(comptime mode: enum { any, slot0, slot1 }) void {
                 rt.r[0] = @bitCast(@as(i32, x));
                 rt.r[1] = @bitCast(@as(i32, y));
                 rt.r[2] = mem.readU8(transport_ptr +% 8);
-                if (!abi.call(facade.getCargoUnloadDirectionMask, 0x08025A81)) return;
+                if (!abi.call(facade.terrain.getCargoUnloadDirectionMask, 0x08025A81)) return;
                 abi.fetches(5);
                 if (@as(u8, @truncate(rt.r[0])) != 0) {
                     abi.fetches(3);
@@ -460,8 +460,8 @@ pub fn callAbiPreservingLr(func: *const fn () callconv(.c) void, ret_addr: u32) 
 
 pub inline fn clearMapTile2x2Native(x: u16, y: u16) void {
     const cam = mem.readCameraState();
-    const cell_off = facade.wrappedTilemapByteOffset(x, y, cam.cam_x, cam.cam_y);
-    facade.writeMetaTile2x2(types.addr.bg_tilemap_buffer +% cell_off, facade.blank_tile_entry, facade.blank_tile_entry, facade.blank_tile_entry, facade.blank_tile_entry);
+    const cell_off = facade.terrain.wrappedTilemapByteOffset(x, y, cam.cam_x, cam.cam_y);
+    facade.terrain.writeMetaTile2x2(types.addr.bg_tilemap_buffer +% cell_off, facade.terrain.blank_tile_entry, facade.terrain.blank_tile_entry, facade.terrain.blank_tile_entry, facade.terrain.blank_tile_entry);
 }
 
 

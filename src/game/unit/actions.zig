@@ -42,7 +42,7 @@ const shared = @import("shared.zig");
 pub fn advanceTurnWeatherAndResetUnits() callconv(.c) void {
     if (!abi.enter(0x08026750)) return;
     if (comptime hal.config.is_native) {
-        facade.advanceTurnWeatherAndResetUnitsNative();
+        facade.records.advanceTurnWeatherAndResetUnitsNative();
         abi.retLr();
         return;
     }
@@ -50,7 +50,7 @@ pub fn advanceTurnWeatherAndResetUnits() callconv(.c) void {
         0 => {
             abi.fetches(5);
             shared.pushRegs(&.{ 4, 5, 14 });
-            if (!abi.call(turn.stepRandomWeather, 0x08026757)) return;
+            if (!abi.call(turn.cycle.stepRandomWeather, 0x08026757)) return;
             continue :blk 1;
         },
         1 => {
@@ -74,7 +74,7 @@ pub fn advanceTurnWeatherAndResetUnits() callconv(.c) void {
             rt.r[1] = abi.read32(0x080267C0);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(facade.resetActiveArmyUnitActedFlags, 0x080267A1)) return;
+            if (!abi.call(facade.records.resetActiveArmyUnitActedFlags, 0x080267A1)) return;
             continue :blk 4;
         },
         3 => {
@@ -115,7 +115,7 @@ pub fn advanceTurnWeatherAndResetUnits() callconv(.c) void {
 pub fn destroyUnitAndCargoNative(unit_idx: u8) void {
     const unit_list = mem.unitListBase();
     const uptr = mem.unitRecordAddr(unit_list, unit_idx);
-    battle.updateUnitDestroyDefeatFlagNative(uptr);
+    battle.combat_flow.updateUnitDestroyDefeatFlagNative(uptr);
 
     const army_slot: u32 = (@as(u32, unit_idx) >> 6) +% 1;
     const utype = mem.readU8(uptr);
@@ -125,12 +125,12 @@ pub fn destroyUnitAndCargoNative(unit_idx: u8) void {
 
     const cargo_a = mem.readU8(uptr +% @offsetOf(types.UnitRecord, "cargo_a"));
     if (cargo_a != 0) {
-        facade.noopUnitHookNative();
+        facade.records.noopUnitHookNative();
         destroyUnitAndCargoNative(cargo_a);
     }
     const cargo_b = mem.readU8(uptr +% @offsetOf(types.UnitRecord, "cargo_b"));
     if (cargo_b != 0) {
-        facade.noopUnitHookNative();
+        facade.records.noopUnitHookNative();
         destroyUnitAndCargoNative(cargo_b);
     }
     mem.writeU8(uptr, 0);
@@ -157,7 +157,7 @@ pub fn destroyUnitAndCargo() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[5], rt.r[1], rt.r[0], true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(battle.updateUnitDestroyDefeatFlag, 0x08024323)) return;
+            if (!abi.call(battle.combat_flow.updateUnitDestroyDefeatFlag, 0x08024323)) return;
             continue :blk 1;
         },
         1 => {
@@ -265,7 +265,7 @@ pub fn destroyUnitAndCargo() callconv(.c) void {
         11 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.noopUnitHook, 0x0802438D)) return;
+            if (!abi.call(facade.records.noopUnitHook, 0x0802438D)) return;
             continue :blk 14;
         },
         12 => {
@@ -296,7 +296,7 @@ pub fn destroyUnitAndCargo() callconv(.c) void {
         16 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.noopUnitHook, 0x080243CD)) return;
+            if (!abi.call(facade.records.noopUnitHook, 0x080243CD)) return;
             continue :blk 17;
         },
         17 => {
@@ -322,8 +322,8 @@ pub fn purchaseAndSpawnUnitAtTileNative(x: i16, y: i16, unit_type: i16) u32 {
 
     const entity_addr = mem.entitySlotAddr(mem.entityTableBase(), active_army);
     if (mem.readU32(entity_addr +% @offsetOf(types.UnitEntity, "gold")) < total_cost) return 0;
-    if (facade.spawnUnitAndRefreshMapNative(x, y, unit_type) == 0) return 0;
-    facade.spendArmyFundsNative(mem.readU16(types.addr.active_cursor_state), total_cost);
+    if (facade.records.spawnUnitAndRefreshMapNative(x, y, unit_type) == 0) return 0;
+    facade.records.spendArmyFundsNative(mem.readU16(types.addr.active_cursor_state), total_cost);
     return total_cost;
 }
 
@@ -479,7 +479,7 @@ pub fn purchaseAndSpawnUnitAtTile() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             abi.setRegNz(&rt.r[2], rt.r[6] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
-            if (!abi.call(facade.spawnUnitAndRefreshMap, 0x080244D1)) return;
+            if (!abi.call(facade.records.spawnUnitAndRefreshMap, 0x080244D1)) return;
             continue :blk 10;
         },
         9 => {
@@ -509,7 +509,7 @@ pub fn purchaseAndSpawnUnitAtTile() callconv(.c) void {
             rt.r[3] = rt.r[8];
             rt.r[0] = abi.read16(rt.r[3] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(facade.spendArmyFunds, 0x080244E1)) return;
+            if (!abi.call(facade.records.spendArmyFunds, 0x080244E1)) return;
             continue :blk 13;
         },
         13 => {
@@ -537,10 +537,10 @@ pub fn reorderUnitsByArmyOrderNative(a0: u8, a1: u8, a2: u8, a3: u8) void {
         mem.writeU32(tmp_buf +% off +% 8, mem.readU32(types.addr.backup_unit_list_buf +% off +% 8));
     }
 
-    facade.copyArmyUnitSliceNative(tmp_buf, a0);
-    facade.copyArmyUnitSliceNative(tmp_buf +% 0x300, a1);
-    facade.copyArmyUnitSliceNative(tmp_buf +% 0x600, a2);
-    facade.copyArmyUnitSliceNative(tmp_buf +% 0x900, a3);
+    facade.records.copyArmyUnitSliceNative(tmp_buf, a0);
+    facade.records.copyArmyUnitSliceNative(tmp_buf +% 0x300, a1);
+    facade.records.copyArmyUnitSliceNative(tmp_buf +% 0x600, a2);
+    facade.records.copyArmyUnitSliceNative(tmp_buf +% 0x900, a3);
 
     rt.r[0] = tmp_buf;
     _ = shared.callAbiPreservingLr(low_peel_3.func_08012E14, 0x08024761);
@@ -622,7 +622,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(rt.r[13] +% 0x4);
             rt.r[1] = rt.r[10];
-            if (!abi.call(facade.copyArmyUnitSlice, 0x08024733)) return;
+            if (!abi.call(facade.records.copyArmyUnitSlice, 0x08024733)) return;
             continue :blk 9;
         },
         8 => {
@@ -642,7 +642,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[2], true);
             rt.r[1] = abi.read32(rt.r[13] +% 0x0);
-            if (!abi.call(facade.copyArmyUnitSlice, 0x08024741)) return;
+            if (!abi.call(facade.records.copyArmyUnitSlice, 0x08024741)) return;
             continue :blk 10;
         },
         10 => {
@@ -652,7 +652,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[6] << 3);
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[6], true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(facade.copyArmyUnitSlice, 0x0802474F)) return;
+            if (!abi.call(facade.records.copyArmyUnitSlice, 0x0802474F)) return;
             continue :blk 11;
         },
         11 => {
@@ -661,7 +661,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
             abi.setRegNz(&rt.r[7], rt.r[7] << 4);
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[7], true);
             rt.r[1] = rt.r[9];
-            if (!abi.call(facade.copyArmyUnitSlice, 0x0802475B)) return;
+            if (!abi.call(facade.records.copyArmyUnitSlice, 0x0802475B)) return;
             continue :blk 12;
         },
         12 => {
@@ -678,7 +678,7 @@ pub fn reorderUnitsByArmyOrder() callconv(.c) void {
 /// Fill empty army controller slots (`1..num_armies`) with AI controller `2` and unique random allowed CO IDs (`0x080247DC`).
 pub fn fillEmptyArmySlotsWithRandomAiCosNative() void {
     const ui_base = types.addr.battle_ui_state;
-    const num_armies = map.getTileInfoCategoryByteNative(mem.readU8(ui_base +% types.BattleUiState.map_id_off));
+    const num_armies = map.cursor_fog.getTileInfoCategoryByteNative(mem.readU8(ui_base +% types.BattleUiState.map_id_off));
     if (num_armies < 1) return;
 
     var slot: u8 = 1;
@@ -687,7 +687,7 @@ pub fn fillEmptyArmySlotsWithRandomAiCosNative() void {
             mem.writeU8(ui_base +% types.BattleUiState.controllers_base_off +% slot, 2);
             var chosen: u8 = 0;
             while (true) {
-                chosen = facade.pickRandomAllowedCoIdNative();
+                chosen = facade.records.pickRandomAllowedCoIdNative();
                 var conflict = false;
                 var k: u8 = 1;
                 while (k <= num_armies) : (k +%= 1) {
@@ -725,7 +725,7 @@ pub fn fillEmptyArmySlotsWithRandomAiCos() callconv(.c) void {
             shared.pushRegs(&.{ 5, 6, 7 });
             rt.r[0] = abi.read32(0x08024840);
             rt.r[0] = abi.read8(rt.r[0] +% 0x2);
-            if (!abi.call(map.getTileInfoCategoryByte, 0x080247EF)) return;
+            if (!abi.call(map.cursor_fog.getTileInfoCategoryByte, 0x080247EF)) return;
             continue :blk 1;
         },
         1 => {
@@ -783,7 +783,7 @@ pub fn fillEmptyArmySlotsWithRandomAiCos() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(facade.pickRandomAllowedCoId, 0x08024821)) return;
+            if (!abi.call(facade.records.pickRandomAllowedCoId, 0x08024821)) return;
             continue :blk 7;
         },
         7 => {
@@ -873,7 +873,7 @@ pub fn fillEmptyArmySlotsWithRandomAiCos() callconv(.c) void {
 pub fn awardUnitCaptureOrTurnBonusNative(army_slot: u8, is_hq: u8) void {
     _ = army_slot;
     _ = is_hq;
-    facade.noopArmyScoreHookNative();
+    facade.records.noopArmyScoreHookNative();
 }
 
 
@@ -894,11 +894,11 @@ pub fn awardUnitCaptureOrTurnBonus() callconv(.c) void {
     if (!rt.CPU_Z) {
         abi.fetches(5);
         abi.setRegNz(&rt.r[1], 0xA);
-        if (!abi.call(facade.noopArmyScoreHook, 0x08024BCB)) return;
+        if (!abi.call(facade.records.noopArmyScoreHook, 0x08024BCB)) return;
     } else {
         abi.fetches(5);
         abi.setRegNz(&rt.r[1], 0x5);
-        if (!abi.call(facade.noopArmyScoreHook, 0x08024BC3)) return;
+        if (!abi.call(facade.records.noopArmyScoreHook, 0x08024BC3)) return;
         abi.fetches(3);
     }
     abi.fetches(4);
@@ -939,7 +939,7 @@ pub fn awardArmyParDaysBonusNative(army_slot: u8, map_id: i8) void {
             }
         }
     }
-    facade.noopArmyScoreHookNative();
+    facade.records.noopArmyScoreHookNative();
 }
 
 
@@ -1038,7 +1038,7 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[4] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.r[0] = rt.r[10];
-            if (!abi.call(facade.noopArmyScoreHook, 0x08024C97)) return;
+            if (!abi.call(facade.records.noopArmyScoreHook, 0x08024C97)) return;
             continue :blk 10;
         },
         8 => {
@@ -1146,10 +1146,10 @@ pub fn commitActiveUnitCaptureActionNative() void {
     const active_army = mem.readU16(types.addr.active_cursor_state);
     const co_off = co.armyCoTableOffsetNative(active_army);
     const cap_shift = mem.readI8(types.addr.co_data_table +% co_off.co_off +% co_off.active_off +% types.CoPower.capture_speed_shift_off);
-    const inc = facade.computeCaptureIncrement(mem.readU8(active_ptr0 +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F, cap_shift);
+    const inc = facade.records.computeCaptureIncrement(mem.readU8(active_ptr0 +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F, cap_shift);
 
-    facade.clearUnitMovedFlagsNative();
-    facade.commitUnitMoveOriginNative();
+    facade.records.clearUnitMovedFlagsNative();
+    facade.records.commitUnitMoveOriginNative();
 
     const ui_base = types.addr.battle_ui_state;
     const tx = mem.readU16(types.addr.unit_move_target);
@@ -1184,7 +1184,7 @@ pub fn commitActiveUnitCaptureActionNative() void {
             const prev_pts: u16 = mem.readU8(ap +% @offsetOf(types.UnitRecord, "state_flags")) >> 3;
             const unit_off = ap -% mem.unitListBase();
             const owner_army: u16 = @truncate(types.UnitRecord.armySlotFromUnitOffset(unit_off) & 0xFF);
-            battle.spawnPropertyCaptureAnimProcNative(
+            battle.combat_flow.spawnPropertyCaptureAnimProcNative(
                 mem.readU16(types.addr.unit_move_target),
                 mem.readU16(types.addr.unit_move_target +% 2),
                 prev_pts,
@@ -1214,9 +1214,9 @@ pub fn commitActiveUnitCaptureActionNative() void {
         mem.writeU8(ap4 +% @offsetOf(types.UnitRecord, "state_flags"), mem.readU8(ap4 +% @offsetOf(types.UnitRecord, "state_flags")) & 0x07);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.unit_move_target)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(types.addr.unit_move_target +% 2)));
-        _ = shared.callAbiPreservingLr(map.func_08021ADC, 0x08026341);
+        _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08021ADC, 0x08026341);
     }
-    turn.enterBattlePhase0xDNative();
+    turn.cycle.enterBattlePhase0xDNative();
 }
 
 
@@ -1314,12 +1314,12 @@ pub fn commitActiveUnitCaptureAction() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 24);
-            if (!abi.call(facade.clearUnitMovedFlags, 0x08026207)) return;
+            if (!abi.call(facade.records.clearUnitMovedFlags, 0x08026207)) return;
             continue :blk 8;
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(facade.commitUnitMoveOrigin, 0x0802620B)) return;
+            if (!abi.call(facade.records.commitUnitMoveOrigin, 0x0802620B)) return;
             continue :blk 9;
         },
         9 => {
@@ -1424,7 +1424,7 @@ pub fn commitActiveUnitCaptureAction() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[5], true);
             abi.setRegNz(&rt.r[4], rt.r[4] >> 16);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
-            if (!abi.call(battle.spawnPropertyCaptureAnimProc, 0x080262BD)) return;
+            if (!abi.call(battle.combat_flow.spawnPropertyCaptureAnimProc, 0x080262BD)) return;
             continue :blk 12;
         },
         15 => {
@@ -1506,7 +1506,7 @@ pub fn commitActiveUnitCaptureAction() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(turn.enterBattlePhase0xD, 0x08026345)) return;
+            if (!abi.call(turn.cycle.enterBattlePhase0xD, 0x08026345)) return;
             continue :blk 21;
         },
         20 => {
@@ -1520,7 +1520,7 @@ pub fn commitActiveUnitCaptureAction() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             abi.setRegNz(&rt.r[5], 0x2);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[5]));
-            if (!abi.call(map.func_08021ADC, 0x08026341)) return;
+            if (!abi.call(map.legacy_wrap.func_08021ADC, 0x08026341)) return;
             continue :blk 19;
         },
         21 => {
@@ -1544,7 +1544,7 @@ pub fn canSelectFreeTargetTileNative() bool {
     if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_visibility_layer_off, cell)) == 0) return true;
     const occ = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
     if (occ == 0) return false;
-    return facade.isUnitAlliedWithActiveArmyNative(occ);
+    return facade.records.isUnitAlliedWithActiveArmyNative(occ);
 }
 
 
@@ -1627,7 +1627,7 @@ pub fn canSelectFreeTargetTile() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(facade.isUnitAlliedWithActiveArmy, 0x08029699)) return;
+            if (!abi.call(facade.records.isUnitAlliedWithActiveArmy, 0x08029699)) return;
             continue :blk 7;
         },
         7 => {
@@ -1738,7 +1738,7 @@ pub fn hasActiveArmySupplierAtTileNative(x: i16, y: i16) bool {
     const uptr = mem.unitRecordAddr(unit_list, occ);
     const unit_base = types.UnitRecord.unitIndexFromOffset(uptr -% unit_list) & 0xC0;
     if (mem.readU16(types.addr.active_army_unit_base) != unit_base) return false;
-    return facade.hasUnitCapabilityNative(uptr);
+    return facade.records.hasUnitCapabilityNative(uptr);
 }
 
 
@@ -1806,7 +1806,7 @@ pub fn hasActiveArmySupplierAtTile() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(facade.hasUnitCapability, 0x0802A6DB)) return;
+            if (!abi.call(facade.records.hasUnitCapability, 0x0802A6DB)) return;
             continue :blk 4;
         },
         3 => {
@@ -2029,7 +2029,7 @@ pub fn applyResupplyFnAndNotifyNative(unit_ptr: u32, fn_ptr: u32) bool {
     const delta = rt.r[0];
     if (delta == 0) return false;
 
-    ui.spawnFundsDeltaTickProcNative(tx, ty, delta, 0);
+    ui.hud.spawnFundsDeltaTickProcNative(tx, ty, delta, 0);
     return true;
 }
 
@@ -2115,7 +2115,7 @@ pub fn applyResupplyFnAndNotify() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[5] +% 0x0);
             rt.r[0] = rt.r[13];
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ui.spawnFundsDeltaTickProc, 0x0802A87F)) return;
+            if (!abi.call(ui.hud.spawnFundsDeltaTickProc, 0x0802A87F)) return;
             continue :blk 7;
         },
         7 => {
@@ -2134,10 +2134,10 @@ pub fn destroyUnitWithAnimNative(unit_ptr: u32) void {
     if ((mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "status")) & types.UnitRecord.status_carried_mask) != 0) {
         const unit_idx = types.UnitRecord.unitIndexFromOffset(unit_ptr -% mem.unitListBase());
         destroyUnitAndCargoNative(@truncate(unit_idx));
-        map.refreshMapFogAndDisplayNative();
+        map.cursor_fog.refreshMapFogAndDisplayNative();
         return;
     }
-    ui.focusCursorAndPanCameraNative(
+    ui.hud.focusCursorAndPanCameraNative(
         mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x")),
         mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y")),
     );
@@ -2211,12 +2211,12 @@ pub fn destroyUnitWithAnim() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x2);
             rt.r[1] = abi.read8(rt.r[4] +% 0x3);
-            if (!abi.call(ui.focusCursorAndPanCamera, 0x0802AA81)) return;
+            if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x0802AA81)) return;
             continue :blk 6;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(map.refreshMapFogAndDisplay, 0x0802AA73)) return;
+            if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x0802AA73)) return;
             continue :blk 7;
         },
         6 => {
@@ -2415,32 +2415,32 @@ pub fn commitUnloadActionProcNative() void {
 
     const slot_addr = types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride)));
     if (mem.readI16(slot_addr +% types.ProcSlot.param_24_off) == 0) {
-        facade.unloadCargoSlotNative(mem.readI16(slot_addr +% types.ProcSlot.param_22_off));
+        facade.records.unloadCargoSlotNative(mem.readI16(slot_addr +% types.ProcSlot.param_22_off));
     }
 
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(turn.func_08035230, 0x08029B5F);
+    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x08029B5F);
 
     const cur_proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
     const cur_slot_addr = types.addr.proc_table +% @as(u32, @bitCast(cur_proc_idx *% @as(i32, types.proc_slot_stride)));
     if (mem.readI16(cur_slot_addr +% types.ProcSlot.param_24_off) == 0) {
-        map.refreshMapFogAndDisplayNative();
+        map.cursor_fog.refreshMapFogAndDisplayNative();
         if (menuCanUnloadCargoSlot0Native() == 0) {
             mem.writeU16(types.addr.cursor_tile_x, mem.readU16(types.addr.unit_move_target));
             mem.writeU16(types.addr.cursor_tile_x +% 2, mem.readU16(types.addr.unit_move_target +% 2));
-            _ = shared.callAbiPreservingLr(battle.openUnitActionMenu, 0x08029B91);
+            _ = shared.callAbiPreservingLr(battle.preview.openUnitActionMenu, 0x08029B91);
             mem.writeU16(types.addr.battle_substate, 5);
             return;
         }
     }
 
     mem.writeU16(types.addr.battle_substate, 0);
-    facade.commitActiveUnitWaitActionNative();
+    facade.records.commitActiveUnitWaitActionNative();
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[1] = mem.readU8(types.addr.action_selected_dir_pair);
         rt.r[2] = mem.readU8(types.addr.action_selected_dir_pair +% 1);
-        _ = shared.callAbiPreservingLr(facade.func_08034904, 0x08029BD7);
+        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034904, 0x08029BD7);
     }
 }
 
@@ -2503,7 +2503,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x22);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(facade.unloadCargoSlot, 0x08029B55)) return;
+            if (!abi.call(facade.records.unloadCargoSlot, 0x08029B55)) return;
             continue :blk 5;
         },
         5 => {
@@ -2511,7 +2511,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x08029BA4);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(turn.func_08035230, 0x08029B5F)) return;
+            if (!abi.call(turn.legacy_wrap.func_08035230, 0x08029B5F)) return;
             continue :blk 6;
         },
         6 => {
@@ -2532,7 +2532,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(map.refreshMapFogAndDisplay, 0x08029B77)) return;
+            if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x08029B77)) return;
             continue :blk 9;
         },
         8 => {
@@ -2540,7 +2540,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x08029BDC);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(facade.commitActiveUnitWaitAction, 0x08029BBF)) return;
+            if (!abi.call(facade.records.commitActiveUnitWaitAction, 0x08029BBF)) return;
             continue :blk 10;
         },
         9 => {
@@ -2575,7 +2575,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08029BE8);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             rt.r[2] = abi.read8(rt.r[2] +% 0x1);
-            if (!abi.call(facade.func_08034904, 0x08029BD7)) return;
+            if (!abi.call(facade.legacy_wrap.func_08034904, 0x08029BD7)) return;
             continue :blk 1;
         },
         13 => {
@@ -2586,7 +2586,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = abi.read16(rt.r[1] +% 0x2);
             abi.write16(rt.r[2] +% 0x2, @truncate(rt.r[0]));
-            if (!abi.call(battle.openUnitActionMenu, 0x08029B91)) return;
+            if (!abi.call(battle.preview.openUnitActionMenu, 0x08029B91)) return;
             continue :blk 14;
         },
         14 => {
@@ -2612,7 +2612,7 @@ pub fn initApcSupplyTargetsNative(proc_ptr: u32) void {
         const mask = mem.readU16(entry_addr);
         const dx: i32 = mem.readI16(entry_addr +% 2);
         const dy: i32 = mem.readI16(entry_addr +% 4);
-        if (facade.canSupplyUnitAtTileNative(@truncate(target_x +% dx), @truncate(target_y +% dy))) {
+        if (facade.records.canSupplyUnitAtTileNative(@truncate(target_x +% dx), @truncate(target_y +% dy))) {
             mem.writeU16(types.addr.unload_dir_idx, mem.readU16(types.addr.unload_dir_idx) | mask);
         }
     }
@@ -2666,7 +2666,7 @@ pub fn initApcSupplyTargets() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
-            if (!abi.call(facade.canSupplyUnitAtTile, 0x0802A0C7)) return;
+            if (!abi.call(facade.records.canSupplyUnitAtTile, 0x0802A0C7)) return;
             continue :blk 2;
         },
         2 => {
@@ -2736,14 +2736,14 @@ pub fn stepApcManualSupplyProcNative(proc_ptr: u32) void {
             const uy = mem.readU8(target_uptr +% @offsetOf(types.UnitRecord, "tile_y"));
             const ucell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, uy))) +% ux;
             const vis = mem.readU8(types.MapWorkspace.fogLayerAddr(ws, 1) +% ucell);
-            const in_viewport = vis != 0 and ui.isTileInViewportNative(ux, uy);
+            const in_viewport = vis != 0 and ui.hud.isTileInViewportNative(ux, uy);
             if (!in_viewport) {
-                _ = facade.resupplyUnitAmmoNative(target_uptr, 0);
-                _ = facade.resupplyUnitFuelNative(target_uptr, 0);
+                _ = facade.records.resupplyUnitAmmoNative(target_uptr, 0);
+                _ = facade.records.resupplyUnitFuelNative(target_uptr, 0);
             } else {
-                const resupplied = facade.resupplyUnitAmmoNative(target_uptr, 0) +% facade.resupplyUnitFuelNative(target_uptr, 0);
+                const resupplied = facade.records.resupplyUnitAmmoNative(target_uptr, 0) +% facade.records.resupplyUnitFuelNative(target_uptr, 0);
                 if (resupplied != 0) {
-                    ui.spawnFundsDeltaTickProcNative(@truncate(tx), @truncate(ty), resupplied, 0);
+                    ui.hud.spawnFundsDeltaTickProcNative(@truncate(tx), @truncate(ty), resupplied, 0);
                     mem.writeU16(proc_ptr +% types.ProcSlot.timer_1e_off, @as(u16, @bitCast(dir)) +% 1);
                     return;
                 }
@@ -2759,16 +2759,16 @@ pub fn stepApcManualSupplyProcNative(proc_ptr: u32) void {
     }
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     _ = shared.callAbiPreservingLr(low_peel_6.func_08013248, 0x0802A18B);
-    facade.commitActiveUnitWaitActionNative();
+    facade.records.commitActiveUnitWaitActionNative();
     if (param20 == 0 and mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = 5;
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.func_08034988, 0x0802A1AF);
+        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802A1AF);
     }
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(turn.func_08035230, 0x0802A1B9);
+    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802A1B9);
 }
 
 
@@ -2952,18 +2952,18 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
         13 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(ui.isTileInViewport, 0x0802A25F)) return;
+            if (!abi.call(ui.hud.isTileInViewport, 0x0802A25F)) return;
             continue :blk 16;
         },
         14 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(ui.func_0802A064, 0x0802A26B)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0802A064, 0x0802A26B)) return;
             continue :blk 17;
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(facade.commitActiveUnitWaitAction, 0x0802A18F)) return;
+            if (!abi.call(facade.records.commitActiveUnitWaitAction, 0x0802A18F)) return;
             continue :blk 18;
         },
         16 => {
@@ -2993,7 +2993,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[4] = abi.read32(0x0802A2F0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(ui.func_0802A064, 0x0802A291)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_0802A064, 0x0802A291)) return;
             continue :blk 22;
         },
         20 => {
@@ -3012,7 +3012,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802A1D8);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(turn.func_08035230, 0x0802A1B9)) return;
+            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802A1B9)) return;
             continue :blk 24;
         },
         22 => {
@@ -3031,7 +3031,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x5);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.func_08034988, 0x0802A1AF)) return;
+            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802A1AF)) return;
             continue :blk 21;
         },
         24 => {
@@ -3078,7 +3078,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             rt.r[0] = rt.r[13];
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ui.spawnFundsDeltaTickProc, 0x0802A2E7)) return;
+            if (!abi.call(ui.hud.spawnFundsDeltaTickProc, 0x0802A2E7)) return;
             continue :blk 26;
         },
         26 => {
@@ -3131,15 +3131,15 @@ pub fn stepTurnStartPropertyRepairProcNative() void {
         const pay_flag: u8 = @truncate(1 -% mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.neutral_hq_flag_off));
 
         if (mem.readU8(types.MapWorkspace.fogLayerAddr(ws, 1) +% cell) == 0) {
-            _ = facade.resupplyUnitAmmoNative(uptr, 0);
-            _ = facade.resupplyUnitFuelNative(uptr, 0);
-            _ = facade.repairUnitHpNative(uptr, heal_amount, pay_flag);
+            _ = facade.records.resupplyUnitAmmoNative(uptr, 0);
+            _ = facade.records.resupplyUnitFuelNative(uptr, 0);
+            _ = facade.records.repairUnitHpNative(uptr, heal_amount, pay_flag);
             continue;
         }
 
         const prev_gold = mem.readU32(ent +% @offsetOf(types.UnitEntity, "gold"));
-        const supply_cost = facade.resupplyUnitAmmoNative(uptr, 0) +% facade.resupplyUnitFuelNative(uptr, 0);
-        const repair_cost = facade.repairUnitHpNative(uptr, heal_amount, pay_flag);
+        const supply_cost = facade.records.resupplyUnitAmmoNative(uptr, 0) +% facade.records.resupplyUnitFuelNative(uptr, 0);
+        const repair_cost = facade.records.repairUnitHpNative(uptr, heal_amount, pay_flag);
         if (supply_cost == 0 and repair_cost == 0) continue;
 
         var apply_to_army: u8 = 0;
@@ -3149,7 +3149,7 @@ pub fn stepTurnStartPropertyRepairProcNative() void {
             mem.writeU32(ent +% @offsetOf(types.UnitEntity, "gold"), prev_gold);
             delta = repair_cost;
         }
-        ui.spawnFundsDeltaTickProcNative(tx, ty, delta, apply_to_army);
+        ui.hud.spawnFundsDeltaTickProcNative(tx, ty, delta, apply_to_army);
 
         const cur_idx = mem.readI16(types.addr.active_proc_idx);
         const cur_slot = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, cur_idx) *% @as(i32, types.proc_slot_stride)));
@@ -3391,7 +3391,7 @@ pub fn stepTurnStartPropertyRepairProc() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(facade.resupplyUnitAmmo, 0x0802A3F5)) return;
+            if (!abi.call(facade.records.resupplyUnitAmmo, 0x0802A3F5)) return;
             continue :blk 24;
         },
         23 => {
@@ -3408,14 +3408,14 @@ pub fn stepTurnStartPropertyRepairProc() callconv(.c) void {
             rt.r[9] = rt.r[0];
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(facade.resupplyUnitAmmo, 0x0802A507)) return;
+            if (!abi.call(facade.records.resupplyUnitAmmo, 0x0802A507)) return;
             continue :blk 25;
         },
         24 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(facade.resupplyUnitFuel, 0x0802A3FD)) return;
+            if (!abi.call(facade.records.resupplyUnitFuel, 0x0802A3FD)) return;
             continue :blk 26;
         },
         25 => {
@@ -3423,7 +3423,7 @@ pub fn stepTurnStartPropertyRepairProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(facade.resupplyUnitFuel, 0x0802A511)) return;
+            if (!abi.call(facade.records.resupplyUnitFuel, 0x0802A511)) return;
             continue :blk 27;
         },
         26 => {
@@ -3623,7 +3623,7 @@ pub fn stepTurnStartPropertyRepairProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 24);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.repairUnitHp, 0x0802A4E9)) return;
+            if (!abi.call(facade.records.repairUnitHp, 0x0802A4E9)) return;
             continue :blk 40;
         },
         39 => {
@@ -3644,7 +3644,7 @@ pub fn stepTurnStartPropertyRepairProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 24);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.repairUnitHp, 0x0802A5CB)) return;
+            if (!abi.call(facade.records.repairUnitHp, 0x0802A5CB)) return;
             continue :blk 41;
         },
         40 => {
@@ -3714,7 +3714,7 @@ pub fn stepTurnStartPropertyRepairProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[3], rt.r[5], true);
             rt.r[0] = rt.r[13];
             rt.r[3] = rt.r[12];
-            if (!abi.call(ui.spawnFundsDeltaTickProc, 0x0802A61D)) return;
+            if (!abi.call(ui.hud.spawnFundsDeltaTickProc, 0x0802A61D)) return;
             continue :blk 46;
         },
         46 => {
@@ -4141,7 +4141,7 @@ pub fn menuCanJoinAtTargetTileNative() u8 {
     if (target_id == 0) return 1;
     const target_unit = mem.unitRecordAddr(mem.unitListBase(), target_id);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
-    return if (facade.canJoinUnitsNative(active_unit, target_unit)) 0 else 1;
+    return if (facade.records.canJoinUnitsNative(active_unit, target_unit)) 0 else 1;
 }
 
 
@@ -4193,7 +4193,7 @@ pub fn menuCanJoinAtTargetTile() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read32(0x0802DAC0);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(facade.canJoinUnits, 0x0802DAA5)) return;
+            if (!abi.call(facade.records.canJoinUnits, 0x0802DAA5)) return;
             continue :blk 4;
         },
         3 => {
@@ -4227,12 +4227,12 @@ pub fn menuCanJoinAtTargetTile() callconv(.c) void {
 pub fn menuCanCaptureAtTargetTileNative() u8 {
     if (menuCanJoinAtTargetTileNative() == 0) return 1;
     if (menuCanLoadAtTargetTileNative() == 0) return 1;
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     const tx = mem.readU16(types.addr.unit_move_target);
     const ty = mem.readU16(types.addr.unit_move_target +% 2);
     const row_ptr = mem.readU32(types.addr.reachability_rows +% (@as(u32, ty) << 2));
     mem.writeU8(row_ptr +% tx, 0);
-    return if (facade.collectCaptureTargetsInRangeNative() != 0) 0 else 1;
+    return if (facade.records.collectCaptureTargetsInRangeNative() != 0) 0 else 1;
 }
 
 
@@ -4289,7 +4289,7 @@ pub fn menuCanCaptureAtTargetTile() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(map.fillReachabilityGrid, 0x0802DAE9)) return;
+            if (!abi.call(map.terrain.fillReachabilityGrid, 0x0802DAE9)) return;
             continue :blk 7;
         },
         7 => {
@@ -4304,7 +4304,7 @@ pub fn menuCanCaptureAtTargetTile() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(facade.collectCaptureTargetsInRange, 0x0802DB01)) return;
+            if (!abi.call(facade.records.collectCaptureTargetsInRange, 0x0802DB01)) return;
             continue :blk 8;
         },
         8 => {
@@ -4503,11 +4503,11 @@ pub fn menuCanDirectAttackFromTargetTileNative() u8 {
     }
     if (min_range == 0) return 1;
 
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     const tx = mem.readU16(types.addr.unit_move_target);
     const ty = mem.readU16(types.addr.unit_move_target +% 2);
     pathfinding.markUnitAttackRangeRingNative(tx, ty, active_unit);
-    return if (facade.collectAttackTargetsInRangeNative() == 0) 1 else 0;
+    return if (facade.records.collectAttackTargetsInRangeNative() == 0) 1 else 0;
 }
 
 
@@ -4614,7 +4614,7 @@ pub fn menuCanDirectAttackFromTargetTile() callconv(.c) void {
         7 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(map.fillReachabilityGrid, 0x0802DBFF)) return;
+            if (!abi.call(map.terrain.fillReachabilityGrid, 0x0802DBFF)) return;
             continue :blk 8;
         },
         8 => {
@@ -4628,7 +4628,7 @@ pub fn menuCanDirectAttackFromTargetTile() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(facade.collectAttackTargetsInRange, 0x0802DC0F)) return;
+            if (!abi.call(facade.records.collectAttackTargetsInRange, 0x0802DC0F)) return;
             continue :blk 10;
         },
         10 => {
@@ -4658,11 +4658,11 @@ pub fn menuCanIndirectAttackFromOriginNative() u8 {
     if (mem.readU32(types.addr.unit_move_target) != mem.readU32(types.addr.unit_move_origin)) return 1;
     if (min_range == 0) return 1;
 
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     const tx = mem.readU16(types.addr.unit_move_target);
     const ty = mem.readU16(types.addr.unit_move_target +% 2);
     pathfinding.markUnitAttackRangeRingNative(tx, ty, active_unit);
-    return if (facade.collectAttackTargetsInRangeNative() == 0) 2 else 1;
+    return if (facade.records.collectAttackTargetsInRangeNative() == 0) 2 else 1;
 }
 
 
@@ -4750,7 +4750,7 @@ pub fn menuCanIndirectAttackFromOrigin() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(map.fillReachabilityGrid, 0x0802DC89)) return;
+            if (!abi.call(map.terrain.fillReachabilityGrid, 0x0802DC89)) return;
             continue :blk 7;
         },
         7 => {
@@ -4763,7 +4763,7 @@ pub fn menuCanIndirectAttackFromOrigin() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(facade.collectAttackTargetsInRange, 0x0802DC97)) return;
+            if (!abi.call(facade.records.collectAttackTargetsInRange, 0x0802DC97)) return;
             continue :blk 9;
         },
         9 => {
@@ -4793,11 +4793,11 @@ pub fn menuCanIndirectAttackFogTargetNative() u8 {
     const min_range = mem.readU8(types.UnitStats.entryAddr(mem.readU8(active_unit)) +% types.UnitStats.min_range_off);
     if (min_range == 1) return 1;
 
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     const tx = mem.readU16(types.addr.unit_move_target);
     const ty = mem.readU16(types.addr.unit_move_target +% 2);
     pathfinding.markUnitAttackRangeRingNative(tx, ty, active_unit);
-    return if (facade.collectFogHiddenTargetsInRangeNative() == 0) 1 else 0;
+    return if (facade.records.collectFogHiddenTargetsInRangeNative() == 0) 1 else 0;
 }
 
 
@@ -4890,7 +4890,7 @@ pub fn menuCanIndirectAttackFogTarget() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(map.fillReachabilityGrid, 0x0802DD39)) return;
+            if (!abi.call(map.terrain.fillReachabilityGrid, 0x0802DD39)) return;
             continue :blk 7;
         },
         7 => {
@@ -4903,7 +4903,7 @@ pub fn menuCanIndirectAttackFogTarget() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(facade.collectFogHiddenTargetsInRange, 0x0802DD47)) return;
+            if (!abi.call(facade.records.collectFogHiddenTargetsInRange, 0x0802DD47)) return;
             continue :blk 9;
         },
         9 => {
@@ -4928,7 +4928,7 @@ pub fn menuCanIndirectAttackFogTarget() callconv(.c) void {
 pub fn menuCanLoadAtTargetTileNative() u8 {
     const tx = mem.readI16(types.addr.unit_move_target);
     const ty = mem.readI16(types.addr.unit_move_target +% 2);
-    return if (map.canActiveUnitLoadAtTileNative(tx, ty) == 1) 0 else 1;
+    return if (map.terrain.canActiveUnitLoadAtTileNative(tx, ty) == 1) 0 else 1;
 }
 
 
@@ -4949,7 +4949,7 @@ pub fn menuCanLoadAtTargetTile() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
             abi.setRegNz(&rt.r[2], 0x2);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(map.canActiveUnitLoadAtTile, 0x0802DD6D)) return;
+            if (!abi.call(map.terrain.canActiveUnitLoadAtTile, 0x0802DD6D)) return;
             continue :blk 1;
         },
         1 => {
@@ -4990,7 +4990,7 @@ pub fn menuCanUnloadCargoSlot0Native() u8 {
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     const tx = mem.readI16(types.addr.unit_move_target);
     const ty = mem.readI16(types.addr.unit_move_target +% 2);
-    return if (map.canTransportUnloadSlot0Native(active_unit, tx, ty) == 1) 0 else 1;
+    return if (map.terrain.canTransportUnloadSlot0Native(active_unit, tx, ty) == 1) 0 else 1;
 }
 
 
@@ -5032,7 +5032,7 @@ pub fn menuCanUnloadCargoSlot0() callconv(.c) void {
             rt.r[1] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
             abi.setRegNz(&rt.r[3], 0x2);
             rt.r[2] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
-            if (!abi.call(map.canTransportUnloadSlot0, 0x0802DDA3)) return;
+            if (!abi.call(map.terrain.canTransportUnloadSlot0, 0x0802DDA3)) return;
             continue :blk 5;
         },
         4 => {
@@ -5068,7 +5068,7 @@ pub fn menuCanUnloadCargoSlot1Native() u8 {
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     const tx = mem.readI16(types.addr.unit_move_target);
     const ty = mem.readI16(types.addr.unit_move_target +% 2);
-    return if (map.canTransportUnloadSlot1Native(active_unit, tx, ty) == 1) 0 else 1;
+    return if (map.terrain.canTransportUnloadSlot1Native(active_unit, tx, ty) == 1) 0 else 1;
 }
 
 
@@ -5110,7 +5110,7 @@ pub fn menuCanUnloadCargoSlot1() callconv(.c) void {
             rt.r[1] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
             abi.setRegNz(&rt.r[3], 0x2);
             rt.r[2] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
-            if (!abi.call(map.canTransportUnloadSlot1, 0x0802DDDF)) return;
+            if (!abi.call(map.terrain.canTransportUnloadSlot1, 0x0802DDDF)) return;
             continue :blk 5;
         },
         4 => {
@@ -5145,13 +5145,13 @@ pub fn menuCanSupplyFromTargetTileNative() u8 {
     if (menuCanJoinAtTargetTileNative() == 0) return 1;
     if (menuCanLoadAtTargetTileNative() == 0) return 1;
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
-    if (!facade.hasUnitCapabilityNative(active_unit)) return 1;
+    if (!facade.records.hasUnitCapabilityNative(active_unit)) return 1;
 
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     const tx = mem.readU16(types.addr.unit_move_target);
     const ty = mem.readU16(types.addr.unit_move_target +% 2);
     pathfinding.markOrthogonalNeighborsReachableNative(tx, ty);
-    return if (facade.collectSupplyTargetsInRangeNative() != 0) 0 else 1;
+    return if (facade.records.collectSupplyTargetsInRangeNative() != 0) 0 else 1;
 }
 
 
@@ -5209,7 +5209,7 @@ pub fn menuCanSupplyFromTargetTile() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802DE3C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(facade.hasUnitCapability, 0x0802DE1B)) return;
+            if (!abi.call(facade.records.hasUnitCapability, 0x0802DE1B)) return;
             continue :blk 7;
         },
         7 => {
@@ -5224,7 +5224,7 @@ pub fn menuCanSupplyFromTargetTile() callconv(.c) void {
         8 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(map.fillReachabilityGrid, 0x0802DE27)) return;
+            if (!abi.call(map.terrain.fillReachabilityGrid, 0x0802DE27)) return;
             continue :blk 9;
         },
         9 => {
@@ -5237,7 +5237,7 @@ pub fn menuCanSupplyFromTargetTile() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(facade.collectSupplyTargetsInRange, 0x0802DE35)) return;
+            if (!abi.call(facade.records.collectSupplyTargetsInRange, 0x0802DE35)) return;
             continue :blk 11;
         },
         11 => {
@@ -5434,10 +5434,10 @@ pub fn menuCanSurfaceSubmarine() callconv(.c) void {
 
 
 test "entity table stride matches unit palette offset math" {
-    try std.testing.expectEqual(@as(u32, 0x68), facade.entity_stride);
-    try std.testing.expectEqual(@as(u32, 5000), facade.clampArmyFunds(2000, 3000));
-    try std.testing.expectEqual(types.max_army_funds, facade.clampArmyFunds(999_000, 999));
-    try std.testing.expectEqual(types.max_army_funds, facade.clampArmyFunds(999_500, 1000));
+    try std.testing.expectEqual(@as(u32, 0x68), facade.records.entity_stride);
+    try std.testing.expectEqual(@as(u32, 5000), facade.records.clampArmyFunds(2000, 3000));
+    try std.testing.expectEqual(types.max_army_funds, facade.records.clampArmyFunds(999_000, 999));
+    try std.testing.expectEqual(types.max_army_funds, facade.records.clampArmyFunds(999_500, 1000));
     try std.testing.expectEqual(@as(usize, 256), types.unit_record_count);
     try std.testing.expectEqual(@as(u32, 0x0300_3570), types.addr.unit_active_count);
     try std.testing.expectEqual(@as(u32, 0x0300_4348), types.addr.army_alive_table);
@@ -5445,74 +5445,74 @@ test "entity table stride matches unit palette offset math" {
 
 
 test "unit native-signature helpers have typed non-register Zig signatures" {
-    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.addArmyFundsNative)).@"fn".param_types.len);
-    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.clearAllUnitSlotsNative)).@"fn".param_types.len);
-    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.countAliveArmiesNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.countAliveArmiesNative)).@"fn".return_type.? == u8);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.hasUnitCapabilityNative)).@"fn".return_type.? == bool);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.createAndRegisterUnitNative)).@"fn".return_type.? == u32);
-    try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(facade.createAndRegisterUnitNative)).@"fn".param_types.len);
-    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.canArmyTransportUnitNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.canArmyTransportUnitNative)).@"fn".return_type.? == bool);
-    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.canUnitLoadUnitNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.canUnitLoadUnitNative)).@"fn".return_type.? == bool);
-    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.canSupplyUnitAtTileNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.canSupplyUnitAtTileNative)).@"fn".return_type.? == bool);
-    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.canJoinUnitsNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.canJoinUnitsNative)).@"fn".return_type.? == bool);
-    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.canTransportCarryTypeNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.canTransportCarryTypeNative)).@"fn".return_type.? == bool);
-    try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(facade.countArmyUnitsNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.countArmyUnitsNative)).@"fn".return_type.? == u32);
-    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.resetActiveArmyUnitActedFlagsNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.resetActiveArmyUnitActedFlagsNative)).@"fn".return_type.? == void);
-    try std.testing.expectEqual(@as(u8, 10), facade.computeCaptureIncrement(100, 0));
-    try std.testing.expectEqual(@as(u8, 15), facade.computeCaptureIncrement(100, 7)); // Sami 1.5x
-    try std.testing.expectEqual(@as(u8, 7), facade.computeCaptureIncrement(50, 7));
-    try std.testing.expect(!facade.advanceCaptureProgress(10, 9).captured);
-    try std.testing.expectEqual(@as(u8, 19), facade.advanceCaptureProgress(10, 9).pts);
-    try std.testing.expect(facade.advanceCaptureProgress(10, 10).captured);
-    try std.testing.expectEqual(@as(u8, 0), facade.advanceCaptureProgress(10, 10).pts);
-    try std.testing.expect(@TypeOf(facade.spendArmyFundsNative) == fn (u16, u32) void);
-    try std.testing.expect(@TypeOf(facade.consumeUnitFuelNative) == fn (u32, u8) void);
-    try std.testing.expect(@TypeOf(facade.armyHasHqNative) == fn (u8) bool);
-    try std.testing.expect(@TypeOf(facade.areArmiesHostileNative) == fn (u16, u16) bool);
-    try std.testing.expect(@TypeOf(facade.isUnitAlliedWithActiveArmyNative) == fn (i16) bool);
-    try std.testing.expect(@TypeOf(facade.areUnitsSameTeamNative) == fn (i16, i16) bool);
-    try std.testing.expect(@TypeOf(facade.isUnitAlliedWithTileOwnerNative) == fn (u16, u8) bool);
-    try std.testing.expect(@TypeOf(facade.resupplyUnitAmmoNative) == fn (u32, u8) u32);
-    try std.testing.expect(@TypeOf(facade.resupplyUnitFuelNative) == fn (u32, u8) u32);
-    try std.testing.expect(@TypeOf(facade.repairUnitHpNative) == fn (u32, u16, u8) u32);
-    try std.testing.expect(@TypeOf(facade.resupplyTransportCargoNative) == fn (u32) u32);
-    try std.testing.expect(@TypeOf(facade.isArmyAliveNative) == fn (u8) u8);
-    try std.testing.expect(@TypeOf(facade.getArmyTeamRelationNative) == fn (u16, u16) u16);
-    try std.testing.expect(@TypeOf(facade.hasOtherHumanTeammateNative) == fn (u16) u8);
-    try std.testing.expect(@TypeOf(facade.hasMultipleHostileHumanTeamsNative) == fn (u32) u8);
-    try std.testing.expect(@TypeOf(facade.findFirstHumanArmyNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.reviveAlliedDefeatedArmiesNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.clearArmyProductionFlagsNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.unloadCargoSlotNative) == fn (i16) void);
-    try std.testing.expect(@TypeOf(facade.executeUnitJoinNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.rebuildArmyEnemyMasksNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.resetAllArmyEntitiesNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.hasAnyHumanArmyWithFlag40Native) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.noopUnitHookNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.consumeActiveUnitMoveFuelNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.spawnUnitAndRefreshMapNative) == fn (i16, i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.copyArmyUnitSliceNative) == fn (u32, u32) void);
-    try std.testing.expect(@TypeOf(facade.pickRandomAllowedCoIdNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.noopArmyScoreHookNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.beginActiveArmyTurnStateNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.initAllArmyEntitiesAndCountsNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.collectAttackTargetsInRangeNative) == fn () i32);
-    try std.testing.expect(@TypeOf(facade.collectFogHiddenTargetsInRangeNative) == fn () i32);
-    try std.testing.expect(@TypeOf(facade.collectCaptureTargetsInRangeNative) == fn () i32);
-    try std.testing.expect(@TypeOf(facade.collectLoadableTransportsInRangeNative) == fn () i32);
-    try std.testing.expect(@TypeOf(facade.collectSupplyTargetsInRangeNative) == fn () i32);
-    try std.testing.expect(@TypeOf(facade.commitActiveUnitWaitActionNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.commitActiveUnitPostMoveFlagsNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.commitActiveUnitLoadActionNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.advanceTurnWeatherAndResetUnitsNative) == fn () void);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.records.addArmyFundsNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.records.clearAllUnitSlotsNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.records.countAliveArmiesNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.countAliveArmiesNative)).@"fn".return_type.? == u8);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.hasUnitCapabilityNative)).@"fn".return_type.? == bool);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.createAndRegisterUnitNative)).@"fn".return_type.? == u32);
+    try std.testing.expectEqual(@as(usize, 3), @typeInfo(@TypeOf(facade.records.createAndRegisterUnitNative)).@"fn".param_types.len);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.records.canArmyTransportUnitNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.canArmyTransportUnitNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.records.canUnitLoadUnitNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.canUnitLoadUnitNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.records.canSupplyUnitAtTileNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.canSupplyUnitAtTileNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.records.canJoinUnitsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.canJoinUnitsNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 2), @typeInfo(@TypeOf(facade.records.canTransportCarryTypeNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.canTransportCarryTypeNative)).@"fn".return_type.? == bool);
+    try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(facade.records.countArmyUnitsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.countArmyUnitsNative)).@"fn".return_type.? == u32);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.records.resetActiveArmyUnitActedFlagsNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.records.resetActiveArmyUnitActedFlagsNative)).@"fn".return_type.? == void);
+    try std.testing.expectEqual(@as(u8, 10), facade.records.computeCaptureIncrement(100, 0));
+    try std.testing.expectEqual(@as(u8, 15), facade.records.computeCaptureIncrement(100, 7)); // Sami 1.5x
+    try std.testing.expectEqual(@as(u8, 7), facade.records.computeCaptureIncrement(50, 7));
+    try std.testing.expect(!facade.records.advanceCaptureProgress(10, 9).captured);
+    try std.testing.expectEqual(@as(u8, 19), facade.records.advanceCaptureProgress(10, 9).pts);
+    try std.testing.expect(facade.records.advanceCaptureProgress(10, 10).captured);
+    try std.testing.expectEqual(@as(u8, 0), facade.records.advanceCaptureProgress(10, 10).pts);
+    try std.testing.expect(@TypeOf(facade.records.spendArmyFundsNative) == fn (u16, u32) void);
+    try std.testing.expect(@TypeOf(facade.records.consumeUnitFuelNative) == fn (u32, u8) void);
+    try std.testing.expect(@TypeOf(facade.records.armyHasHqNative) == fn (u8) bool);
+    try std.testing.expect(@TypeOf(facade.records.areArmiesHostileNative) == fn (u16, u16) bool);
+    try std.testing.expect(@TypeOf(facade.records.isUnitAlliedWithActiveArmyNative) == fn (i16) bool);
+    try std.testing.expect(@TypeOf(facade.records.areUnitsSameTeamNative) == fn (i16, i16) bool);
+    try std.testing.expect(@TypeOf(facade.records.isUnitAlliedWithTileOwnerNative) == fn (u16, u8) bool);
+    try std.testing.expect(@TypeOf(facade.records.resupplyUnitAmmoNative) == fn (u32, u8) u32);
+    try std.testing.expect(@TypeOf(facade.records.resupplyUnitFuelNative) == fn (u32, u8) u32);
+    try std.testing.expect(@TypeOf(facade.records.repairUnitHpNative) == fn (u32, u16, u8) u32);
+    try std.testing.expect(@TypeOf(facade.records.resupplyTransportCargoNative) == fn (u32) u32);
+    try std.testing.expect(@TypeOf(facade.records.isArmyAliveNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(facade.records.getArmyTeamRelationNative) == fn (u16, u16) u16);
+    try std.testing.expect(@TypeOf(facade.records.hasOtherHumanTeammateNative) == fn (u16) u8);
+    try std.testing.expect(@TypeOf(facade.records.hasMultipleHostileHumanTeamsNative) == fn (u32) u8);
+    try std.testing.expect(@TypeOf(facade.records.findFirstHumanArmyNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.records.reviveAlliedDefeatedArmiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.clearArmyProductionFlagsNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.records.unloadCargoSlotNative) == fn (i16) void);
+    try std.testing.expect(@TypeOf(facade.records.executeUnitJoinNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.rebuildArmyEnemyMasksNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.resetAllArmyEntitiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.hasAnyHumanArmyWithFlag40Native) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.records.noopUnitHookNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.consumeActiveUnitMoveFuelNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.spawnUnitAndRefreshMapNative) == fn (i16, i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.records.copyArmyUnitSliceNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(facade.records.pickRandomAllowedCoIdNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.records.noopArmyScoreHookNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.beginActiveArmyTurnStateNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.initAllArmyEntitiesAndCountsNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.collectAttackTargetsInRangeNative) == fn () i32);
+    try std.testing.expect(@TypeOf(facade.records.collectFogHiddenTargetsInRangeNative) == fn () i32);
+    try std.testing.expect(@TypeOf(facade.records.collectCaptureTargetsInRangeNative) == fn () i32);
+    try std.testing.expect(@TypeOf(facade.records.collectLoadableTransportsInRangeNative) == fn () i32);
+    try std.testing.expect(@TypeOf(facade.records.collectSupplyTargetsInRangeNative) == fn () i32);
+    try std.testing.expect(@TypeOf(facade.records.commitActiveUnitWaitActionNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.commitActiveUnitPostMoveFlagsNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.commitActiveUnitLoadActionNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.records.advanceTurnWeatherAndResetUnitsNative) == fn () void);
     try std.testing.expect(@TypeOf(destroyUnitAndCargoNative) == fn (u8) void);
     try std.testing.expect(@TypeOf(purchaseAndSpawnUnitAtTileNative) == fn (i16, i16, i16) u32);
     try std.testing.expect(@TypeOf(reorderUnitsByArmyOrderNative) == fn (u8, u8, u8, u8) void);

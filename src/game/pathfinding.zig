@@ -1987,7 +1987,7 @@ pub fn computeReachableTilesNative(start_x: u8, start_y: u8, unit_type: u8, max_
     const enemy_mask = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")));
     mem.writeU8(pf +% types.PathfinderState.active_team_mask_off, enemy_mask);
 
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     loadCoTerrainMoveCostsNative(army_slot, unit_type);
 
     const tail0 = mem.readU32(types.addr.bfs_queue_tail_ptr);
@@ -2775,9 +2775,9 @@ pub fn markAttackableEnemiesInRangeNative(cx: i16, cy: i16, radius: i16, mark_va
             if (occ == 0) continue;
 
             const sel_idx: i16 = @intCast(mem.readU8(types.addr.selected_unit_idx));
-            if (unit.areUnitsSameTeamNative(sel_idx, @intCast(occ))) continue;
+            if (unit.records.areUnitsSameTeamNative(sel_idx, @intCast(occ))) continue;
 
-            battle.simulateCombatNative(sel_idx, @intCast(occ), types.addr.unit_move_target);
+            battle.damage.simulateCombatNative(sel_idx, @intCast(occ), types.addr.unit_move_target);
             const weapon_used: i16 = @bitCast(mem.readU16(types.addr.battle_ctx_attacker +% @offsetOf(types.BattleSideCtx, "weapon_used")));
             if (weapon_used != 0) {
                 const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, @intCast(cur_y)) << 2));
@@ -3015,7 +3015,7 @@ pub fn markAttackableEnemiesInRange() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x18, rt.r[3]);
-            if (!abi.call(unit.areUnitsSameTeam, 0x0801E557)) return;
+            if (!abi.call(unit.records.areUnitsSameTeam, 0x0801E557)) return;
             continue :blk 16;
         },
         16 => {
@@ -3034,7 +3034,7 @@ pub fn markAttackableEnemiesInRange() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = types.addr.unit_move_target;
-            if (!abi.call(battle.func_08023888, 0x0801E56B)) return;
+            if (!abi.call(battle.legacy_wrap.func_08023888, 0x0801E56B)) return;
             continue :blk 18;
         },
         18 => {

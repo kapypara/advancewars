@@ -166,14 +166,14 @@ pub fn func_0804F7FE() callconv(.c) void {
     if (!abi.enter(0x0804F7FE)) return;
     abi.fetches(3);
     abi.setRegNz(&rt.r[0], 0);
-    ui.func_0804F800();
+    ui.legacy_wrap_2.func_0804F800();
 }
 
 pub fn func_0806F426() callconv(.c) void {
     if (!abi.enter(0x0806F426)) return;
     abi.fetches(3);
     rt.updateNz(rt.r[0]);
-    ui.func_0806F428();
+    ui.legacy_wrap_2.func_0806F428();
 }
 
 pub fn func_080702FA() callconv(.c) void {

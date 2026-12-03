@@ -39,7 +39,7 @@ const shared = @import("shared.zig");
 
 /// Typed cross-module bridge looking up a unit stats/data record (`func_0801B8D4`).
 pub inline fn lookupUnitRecordCall(comptime ret_addr: u32) bool {
-    return abi.call(facade.func_0801B8D4, ret_addr);
+    return abi.call(facade.legacy_wrap.func_0801B8D4, ret_addr);
 }
 
 
@@ -95,7 +95,7 @@ pub fn addArmyFunds() callconv(.c) void {
 
 /// Compute property capture progress increment for unit `hp` and CO `capture_speed_shift`.
 pub fn computeCaptureIncrement(hp: u8, co_capture_shift: i8) u8 {
-    const vis: i32 = battle.visualHp(hp);
+    const vis: i32 = battle.damage.visualHp(hp);
     const shift: u5 = @intCast(@as(u32, @bitCast(@as(i32, 8) -% @as(i32, co_capture_shift))) & 0x1F);
     return @truncate(@as(u32, @bitCast(vis +% (vis >> shift))));
 }
@@ -186,7 +186,7 @@ pub fn resupplyUnitAmmoNative(unit_ptr: u32, paid: u8) u32 {
     const unit_cost: u32 = if (hp == 0)
         0
     else
-        @as(u16, @truncate(@as(u32, @intCast(battle.visualHp(hp))) *% mem.readU16(stats +% types.UnitStats.ammo_cost_off)));
+        @as(u16, @truncate(@as(u32, @intCast(battle.damage.visualHp(hp))) *% mem.readU16(stats +% types.UnitStats.ammo_cost_off)));
     const max_ammo = mem.readU8(stats +% types.UnitStats.max_ammo_off);
     var total: u32 = 0;
     while (types.UnitRecord.primaryAmmo(mem.readU16(hp_addr)) != max_ammo) {
@@ -208,7 +208,7 @@ pub fn resupplyUnitAmmoNative(unit_ptr: u32, paid: u8) u32 {
 /// Resupply fuel on `unit_ptr` up to max fuel (charging active army if `paid != 0`), returning total cost (`0x08029CEC`).
 pub fn resupplyUnitFuelNative(unit_ptr: u32, paid: u8) u32 {
     const hp = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F;
-    const unit_cost: u32 = if (hp == 0) 0 else @as(u16, @truncate(@as(u32, @intCast(battle.visualHp(hp)))));
+    const unit_cost: u32 = if (hp == 0) 0 else @as(u16, @truncate(@as(u32, @intCast(battle.damage.visualHp(hp)))));
     const max_fuel = mem.readU8(types.UnitStats.entryAddr(mem.readU8(unit_ptr)) +% types.UnitStats.max_fuel_off);
     var total: u32 = 0;
     const fuel_addr = unit_ptr +% @offsetOf(types.UnitRecord, "fuel");
@@ -260,7 +260,7 @@ pub fn repairUnitHpNative(unit_ptr: u32, max_steps: u16, paid: u8) u32 {
 
     const raw_end = mem.readU8(hp_addr);
     const hp_end = raw_end & 0x7F;
-    const final_hp: u8 = if (hp_end == 0) 0 else @truncate(@as(u32, @intCast(battle.visualHp(hp_end) * 10)));
+    const final_hp: u8 = if (hp_end == 0) 0 else @truncate(@as(u32, @intCast(battle.damage.visualHp(hp_end) * 10)));
     mem.writeU8(hp_addr, (raw_end & 0x80) | (final_hp & 0x7F));
     return total;
 }
@@ -1412,7 +1412,7 @@ pub fn spawnMapUnit() callconv(.c) void {
         rt.r[2] = flags;
         abi.setRegNz(&rt.r[0], flags & 0xFE);
         mem.writeU8(unit_ptr +% 1, @truncate(rt.r[0]));
-        if (!abi.call(map.refreshMapFogAndDisplay, 0x08024301)) return;
+        if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x08024301)) return;
         abi.fetches(4);
         abi.setRegNz(&rt.r[0], 1);
     }
@@ -3652,7 +3652,7 @@ pub fn consumeActiveUnitMoveFuel() callconv(.c) void {
 /// Create unit `(unit_type)` at `(x, y)` and refresh map fog/display on success (`0x080242B8`).
 pub fn spawnUnitAndRefreshMapNative(x: i16, y: i16, unit_type: i16) u8 {
     if (createAndRegisterUnitNative(@bitCast(x), @bitCast(y), unit_type) == 0) return 0;
-    map.refreshMapFogAndDisplayNative();
+    map.cursor_fog.refreshMapFogAndDisplayNative();
     return 1;
 }
 
@@ -3686,7 +3686,7 @@ pub fn spawnUnitAndRefreshMap() callconv(.c) void {
         abi.setRegNz(&rt.r[0], 0x0);
     } else {
         abi.fetches(4);
-        if (!abi.call(map.refreshMapFogAndDisplay, 0x080242D3)) return;
+        if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x080242D3)) return;
         abi.fetches(4);
         abi.setRegNz(&rt.r[0], 0x1);
     }
@@ -3845,19 +3845,19 @@ pub fn beginActiveArmyTurnStateNative() void {
     mem.writeU16(entity_addr +% @offsetOf(types.UnitEntity, "kill_count"), 0);
     mem.writeU8(entity_addr +% types.UnitEntity.co_power_used_off, 0);
 
-    map.updateArmyFogViewerMasksNative();
-    map.grantActiveArmyTurnIncomeNative();
+    map.terrain.updateArmyFogViewerMasksNative();
+    map.terrain.grantActiveArmyTurnIncomeNative();
 
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(low_peel_6.func_0801990C, 0x08024DE9);
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(facade.func_08019970, 0x08024DEF);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08019970, 0x08024DEF);
 
     if (mem.readU16(types.addr.day_counter) == 1) {
         const cur_slot = mem.readU16(types.addr.active_cursor_state);
         if (armyHasHqNative(@truncate(cur_slot))) {
             const ea = mem.entitySlotAddr(mem.entityTableBase(), mem.readU16(types.addr.active_cursor_state));
-            map.setMapCursorTileAndPixelNative(
+            map.terrain.setMapCursorTileAndPixelNative(
                 mem.readU8(ea +% types.UnitEntity.hq_x_off),
                 mem.readU8(ea +% types.UnitEntity.hq_y_off),
             );
@@ -3865,7 +3865,7 @@ pub fn beginActiveArmyTurnStateNative() void {
             const cam = mem.readCameraState();
             const cx: i32 = (@as(i32, cam.cam_px_x) + (if (cam.cam_px_x < 0) @as(i32, 0xF) else 0)) >> 4;
             const cy: i32 = (@as(i32, cam.cam_px_y) + (if (cam.cam_px_y < 0) @as(i32, 0xF) else 0)) >> 4;
-            map.setMapCursorTileAndPixelNative(
+            map.terrain.setMapCursorTileAndPixelNative(
                 @truncate(@as(u32, @bitCast(cx + 7))),
                 @truncate(@as(u32, @bitCast(cy + 4))),
             );
@@ -3878,7 +3878,7 @@ pub fn beginActiveArmyTurnStateNative() void {
 
     const end_slot = mem.readU16(types.addr.active_cursor_state);
     const end_ea = mem.entitySlotAddr(mem.entityTableBase(), end_slot);
-    map.setMapCursorTileAndPixelNative(
+    map.terrain.setMapCursorTileAndPixelNative(
         mem.readU8(end_ea +% types.UnitEntity.saved_cursor_x_off),
         mem.readU8(end_ea +% types.UnitEntity.saved_cursor_y_off),
     );
@@ -3927,12 +3927,12 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x24, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[3]));
-            if (!abi.call(map.updateArmyFogViewerMasks, 0x08024DDF)) return;
+            if (!abi.call(map.terrain.updateArmyFogViewerMasks, 0x08024DDF)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.grantActiveArmyTurnIncome, 0x08024DE3)) return;
+            if (!abi.call(map.terrain.grantActiveArmyTurnIncome, 0x08024DE3)) return;
             continue :blk 2;
         },
         2 => {
@@ -3944,7 +3944,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
-            if (!abi.call(facade.func_08019970, 0x08024DEF)) return;
+            if (!abi.call(facade.legacy_wrap.func_08019970, 0x08024DEF)) return;
             continue :blk 4;
         },
         4 => {
@@ -3969,7 +3969,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x2C, true);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(map.setMapCursorTileAndPixel, 0x08024EA3)) return;
+            if (!abi.call(map.terrain.setMapCursorTileAndPixel, 0x08024EA3)) return;
             continue :blk 7;
         },
         6 => {
@@ -4002,7 +4002,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x2A, true);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(map.setMapCursorTileAndPixel, 0x08024E1B)) return;
+            if (!abi.call(map.terrain.setMapCursorTileAndPixel, 0x08024E1B)) return;
             continue :blk 11;
         },
         10 => {
@@ -4068,7 +4068,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[0], 4));
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4, true);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(map.setMapCursorTileAndPixel, 0x08024E5F)) return;
+            if (!abi.call(map.terrain.setMapCursorTileAndPixel, 0x08024E5F)) return;
             continue :blk 14;
         },
         else => unreachable,
@@ -4078,7 +4078,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
 
 /// Initialize all 4 army entity slots from `battle_ui_state`, rebuild enemy masks, and count initial units (`0x08024EE8`).
 pub fn initAllArmyEntitiesAndCountsNative() void {
-    _ = shared.callAbiPreservingLr(map.func_08022800, 0x08024EEF);
+    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08022800, 0x08024EEF);
     const active_count: u8 = @truncate(rt.r[0]);
     var rem: i16 = 4 - @as(i16, active_count);
     while (rem > 0) : (rem -= 1) {
@@ -4129,7 +4129,7 @@ pub fn initAllArmyEntitiesAndCounts() callconv(.c) void {
         0 => {
             abi.fetches(5);
             shared.pushRegs(&.{ 4, 5, 6, 7, 14 });
-            if (!abi.call(map.func_08022800, 0x08024EEF)) return;
+            if (!abi.call(map.legacy_wrap.func_08022800, 0x08024EEF)) return;
             continue :blk 1;
         },
         1 => {
@@ -4332,7 +4332,7 @@ pub fn collectAttackTargetsInRangeNative() i32 {
             if (target_idx == 0) continue;
             const selected_idx: i16 = @intCast(mem.readU8(types.addr.selected_unit_idx));
             if (areUnitsSameTeamNative(selected_idx, @intCast(target_idx))) continue;
-            battle.simulateCombatNative(selected_idx, @intCast(target_idx), types.addr.unit_move_target);
+            battle.damage.simulateCombatNative(selected_idx, @intCast(target_idx), types.addr.unit_move_target);
             if (mem.readI16(types.addr.battle_ctx_attacker +% 0x18) == 0) continue;
             mem.writeU16(out_ptr, target_idx);
             out_ptr +%= 8;
@@ -4476,7 +4476,7 @@ pub fn collectAttackTargetsInRange() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = abi.read32(0x08025D38);
-            if (!abi.call(battle.func_08023888, 0x08025CEB)) return;
+            if (!abi.call(battle.legacy_wrap.func_08023888, 0x08025CEB)) return;
             continue :blk 12;
         },
         12 => {
@@ -4673,7 +4673,7 @@ pub fn collectCaptureTargetsInRangeNative() i32 {
         while (x < width) : (x += 1) {
             const reach = mem.readReachability(@intCast(x), @intCast(y));
             if (reach < 0) continue;
-            if (map.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) != 1) continue;
+            if (map.terrain.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) != 1) continue;
             count += 1;
             mem.writeU8(out_ptr, @truncate(@as(u32, @bitCast(x))));
             mem.writeU8(out_ptr +% 1, @truncate(@as(u32, @bitCast(y))));
@@ -4796,7 +4796,7 @@ pub fn collectCaptureTargetsInRange() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[2], 16));
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.write32(rt.r[13] +% 0x4, rt.r[3]);
-            if (!abi.call(map.canActiveUnitCaptureTile, 0x08025E6D)) return;
+            if (!abi.call(map.terrain.canActiveUnitCaptureTile, 0x08025E6D)) return;
             continue :blk 11;
         },
         10 => {
@@ -5164,7 +5164,7 @@ pub fn commitActiveUnitWaitActionNative() void {
     if ((st & types.UnitRecord.status_carried_mask) != 0) {
         mem.writeU8(active_ptr2 +% @offsetOf(types.UnitRecord, "status"), st | types.UnitRecord.status_hidden_mask);
     }
-    map.refreshMapFogAndDisplayNative();
+    map.cursor_fog.refreshMapFogAndDisplayNative();
     _ = shared.callAbiPreservingLr(low_peel_3.func_08018CC8, 0x080260B5);
 }
 
@@ -5242,7 +5242,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(map.refreshMapFogAndDisplay, 0x080260B1)) return;
+            if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x080260B1)) return;
             continue :blk 8;
         },
         8 => {
@@ -5471,7 +5471,7 @@ pub fn commitActiveUnitLoadAction() callconv(.c) void {
 
 /// Step random weather, store RNG seed, save cursor if `skip_fuel == 0`, set `turn_phase = 1`, and reset active units (`0x08026750`).
 pub fn advanceTurnWeatherAndResetUnitsNative() void {
-    const next_weather = turn.stepRandomWeatherNative();
+    const next_weather = turn.cycle.stepRandomWeatherNative();
     const ui_base = types.addr.battle_ui_state;
     mem.writeU8(ui_base +% types.BattleUiState.pending_weather_off, next_weather);
     mem.writeU32(types.addr.action_cmd_packet_buf +% 8, mem.readU32(types.addr.rng_seed));

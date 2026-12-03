@@ -286,7 +286,7 @@ pub fn markArmyDefeated() callconv(.c) void {
 
 /// Return `true` if `army_slot` is alive and not flagged as `defeat_vip_army_flag` (`0x0802877C`).
 pub fn isArmyEligibleForDefeatCheckNative(army_slot: u16) bool {
-    if (unit.isArmyAliveNative(@truncate(army_slot)) == 0) return false;
+    if (unit.records.isArmyAliveNative(@truncate(army_slot)) == 0) return false;
     return mem.readU8(types.addr.defeat_vip_army_flag) != army_slot;
 }
 
@@ -307,7 +307,7 @@ pub fn isArmyEligibleForDefeatCheck() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.isArmyAlive, 0x0802878B)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x0802878B)) return;
             continue :blk 1;
         },
         1 => {
@@ -354,7 +354,7 @@ pub fn isArmyEligibleForDefeatCheck() callconv(.c) void {
 
 /// Return `true` if `army_slot` is alive and has either `defeated_flag != 0` or `defeat_check_2d == 0` (`0x080287A8`).
 pub fn isArmyActiveNotDefeatedNative(army_slot: u16) bool {
-    if (unit.isArmyAliveNative(@truncate(army_slot)) == 0) return false;
+    if (unit.records.isArmyAliveNative(@truncate(army_slot)) == 0) return false;
     const ent = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
     if (mem.readU16(ent +% types.UnitEntity.defeated_flag_off) != 0) return true;
     return mem.readU8(ent +% types.UnitEntity.defeat_check_2d_off) == 0;
@@ -377,7 +377,7 @@ pub fn isArmyActiveNotDefeated() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.isArmyAlive, 0x080287B7)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x080287B7)) return;
             continue :blk 1;
         },
         1 => {
@@ -442,8 +442,8 @@ pub fn isArmyHqIntactNative(army_slot: u16) bool {
     const rules = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.victory_rules_mask_off);
     if ((rules & 2) == 0) return true;
     const slot_u8: u8 = @truncate(army_slot);
-    if (unit.isArmyAliveNative(slot_u8) == 0) return false;
-    if (!unit.armyHasHqNative(slot_u8)) return false;
+    if (unit.records.isArmyAliveNative(slot_u8) == 0) return false;
+    if (!unit.records.armyHasHqNative(slot_u8)) return false;
     const expected_owner: i16 = @bitCast(mem.readU16(types.addr.army_tile_owner_mask_table +% @as(u32, army_slot) *% 2));
     const ws = mem.cameraStateAddr();
     const ent = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
@@ -490,7 +490,7 @@ pub fn isArmyHqIntact() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[2] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.isArmyAlive, 0x08028807)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x08028807)) return;
             continue :blk 4;
         },
         3 => {
@@ -513,7 +513,7 @@ pub fn isArmyHqIntact() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.armyHasHq, 0x08028813)) return;
+            if (!abi.call(unit.records.armyHasHq, 0x08028813)) return;
             continue :blk 7;
         },
         6 => {
@@ -577,7 +577,7 @@ pub fn isArmyHqIntact() callconv(.c) void {
 pub fn hasArmyRemainingUnitsOrProductionNative(army_slot: u16) bool {
     const rules = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.victory_rules_mask_off);
     if ((rules & 1) == 0) return true;
-    if (unit.isArmyAliveNative(@truncate(army_slot)) == 0) return false;
+    if (unit.records.isArmyAliveNative(@truncate(army_slot)) == 0) return false;
     const ent = mem.entitySlotAddr(mem.entityTableBase(), army_slot);
     var has_built = false;
     var i: u32 = 1;
@@ -633,7 +633,7 @@ pub fn hasArmyRemainingUnitsOrProduction() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.isArmyAlive, 0x08028897)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x08028897)) return;
             continue :blk 4;
         },
         3 => {
@@ -789,14 +789,14 @@ pub fn hasArmyRemainingUnitsOrProduction() callconv(.c) void {
 /// Trigger army defeat presentation, mark defeat reason, and advance turn phase if active or HQ-captured (`0x08028734`).
 pub fn triggerArmyDefeatNative(army_slot: u16, reason: u16) void {
     rt.r[0] = army_slot;
-    _ = shared.callAbiPreservingLr(unit.func_080286F0, 0x08028749);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080286F0, 0x08028749);
     markArmyDefeatedNative(army_slot, @truncate(reason));
     if (mem.readU16(types.addr.active_cursor_state) == army_slot) {
         mem.writeU16(types.addr.turn_phase, 1);
-        unit.resetActiveArmyUnitActedFlagsNative();
+        unit.records.resetActiveArmyUnitActedFlagsNative();
     }
     if (reason == 2) {
-        turn.enterBattlePhase0xDNative();
+        turn.cycle.enterBattlePhase0xDNative();
     }
 }
 
@@ -820,7 +820,7 @@ pub fn triggerArmyDefeat() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.func_080286F0, 0x08028749)) return;
+            if (!abi.call(unit.legacy_wrap.func_080286F0, 0x08028749)) return;
             continue :blk 1;
         },
         1 => {
@@ -854,12 +854,12 @@ pub fn triggerArmyDefeat() callconv(.c) void {
             rt.r[1] = abi.read32(0x08028778);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(unit.resetActiveArmyUnitActedFlags, 0x08028765)) return;
+            if (!abi.call(unit.records.resetActiveArmyUnitActedFlags, 0x08028765)) return;
             continue :blk 3;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(turn.enterBattlePhase0xD, 0x0802876D)) return;
+            if (!abi.call(turn.cycle.enterBattlePhase0xD, 0x0802876D)) return;
             continue :blk 6;
         },
         6 => {
@@ -984,7 +984,7 @@ pub fn checkPropertyCountVictory() callconv(.c) void {
 pub fn evaluateAndTriggerArmyDefeatsNative() void {
     var slot: u16 = 1;
     while (slot <= 4) : (slot += 1) {
-        if (unit.isArmyAliveNative(@truncate(slot)) == 0) continue;
+        if (unit.records.isArmyAliveNative(@truncate(slot)) == 0) continue;
         if (!isArmyEligibleForDefeatCheckNative(slot)) {
             triggerArmyDefeatNative(slot, 0x20);
         } else if (!isArmyActiveNotDefeatedNative(slot)) {
@@ -1017,7 +1017,7 @@ pub fn evaluateAndTriggerArmyDefeats() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.isArmyAlive, 0x0802894D)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x0802894D)) return;
             continue :blk 2;
         },
         2 => {
@@ -1161,7 +1161,7 @@ pub fn evaluateAndTriggerArmyDefeats() callconv(.c) void {
 pub fn evaluateAndMarkArmyDefeatsSilentNative() void {
     var slot: u16 = 1;
     while (slot <= 4) : (slot += 1) {
-        if (unit.isArmyAliveNative(@truncate(slot)) == 0) continue;
+        if (unit.records.isArmyAliveNative(@truncate(slot)) == 0) continue;
         if (!isArmyEligibleForDefeatCheckNative(slot)) {
             markArmyDefeatedNative(slot, 0x20);
         } else if (!isArmyActiveNotDefeatedNative(slot)) {
@@ -1194,7 +1194,7 @@ pub fn evaluateAndMarkArmyDefeatsSilent() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.isArmyAlive, 0x080289CD)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x080289CD)) return;
             continue :blk 2;
         },
         2 => {
@@ -1339,7 +1339,7 @@ pub fn hasMultipleHostileSurvivingArmiesNative() bool {
     var surviving: [5]u8 = .{ 0, 0, 0, 0, 0 };
     var slot: u16 = 1;
     while (slot <= 4) : (slot += 1) {
-        if (unit.isArmyAliveNative(@truncate(slot)) == 0) continue;
+        if (unit.records.isArmyAliveNative(@truncate(slot)) == 0) continue;
         if (!isArmyEligibleForDefeatCheckNative(slot)) continue;
         if (!isArmyActiveNotDefeatedNative(slot)) continue;
         if (!hasArmyRemainingUnitsOrProductionNative(slot)) continue;
@@ -1393,7 +1393,7 @@ pub fn hasMultipleHostileSurvivingArmies() callconv(.c) void {
             abi.write8(rt.r[6] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], rt.r[5] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.isArmyAlive, 0x08028AAB)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x08028AAB)) return;
             continue :blk 2;
         },
         2 => {
@@ -1656,7 +1656,7 @@ pub fn getArmyDefeatReasonMaskNative(army_slot: u16) u8 {
     }
 
     if ((rules & 2) != 0) {
-        if (!unit.armyHasHqNative(@truncate(army_slot))) return 2;
+        if (!unit.records.armyHasHqNative(@truncate(army_slot))) return 2;
         const expected_owner: i16 = @bitCast(mem.readU16(types.addr.army_tile_owner_mask_table +% @as(u32, @bitCast(slot_s)) *% 2));
         const ws = mem.cameraStateAddr();
         const hq_x = mem.readU8(ent +% types.UnitEntity.hq_x_off);
@@ -1730,7 +1730,7 @@ pub fn getArmyDefeatReasonMask() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[6] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(unit.armyHasHq, 0x08028C77)) return;
+            if (!abi.call(unit.records.armyHasHq, 0x08028C77)) return;
             continue :blk 6;
         },
         4 => {
@@ -2145,10 +2145,10 @@ pub fn updateUnitDestroyDefeatFlag() callconv(.c) void {
 pub fn resolveBattleVictoryAndDefeatChecksNative() void {
     if (hasMultipleHostileSurvivingArmiesNative()) {
         evaluateAndMarkArmyDefeatsSilentNative();
-        unit.reviveAlliedDefeatedArmiesNative();
+        unit.records.reviveAlliedDefeatedArmiesNative();
         finishBattleAndAdvancePhaseNative();
     } else if (checkPropertyCountVictoryNative()) {
-        unit.reviveAlliedDefeatedArmiesNative();
+        unit.records.reviveAlliedDefeatedArmiesNative();
     } else {
         evaluateAndTriggerArmyDefeatsNative();
     }
@@ -2200,12 +2200,12 @@ pub fn resolveBattleVictoryAndDefeatChecks() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.reviveAlliedDefeatedArmies, 0x08028BB1)) return;
+            if (!abi.call(unit.records.reviveAlliedDefeatedArmies, 0x08028BB1)) return;
             continue :blk 8;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(unit.reviveAlliedDefeatedArmies, 0x08028BC5)) return;
+            if (!abi.call(unit.records.reviveAlliedDefeatedArmies, 0x08028BC5)) return;
             continue :blk 9;
         },
         7 => {
@@ -2248,7 +2248,7 @@ pub fn stepArmyDefeatProcNative(proc_ptr: u32) void {
     rt.r[0] = mem.readU32(0x0828_AA00 +% @as(u32, army_id -% 1) *% 4);
     rt.r[1] = 0;
     rt.r[2] = 0;
-    _ = shared.callAbiPreservingLr(ui.func_08018C1C, 0x0802846D);
+    _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_08018C1C, 0x0802846D);
 
     const reason = mem.readU16(proc_ptr +% 0x20);
     var old_hq_owner: u32 = 0;
@@ -2262,8 +2262,8 @@ pub fn stepArmyDefeatProcNative(proc_ptr: u32) void {
         old_hq_owner = mem.readU8(fog_addr) >> 5;
         const new_owner_byte = mem.readU8(types.addr.army_tile_owner_mask_table +% slot_u32 *% 2);
         mem.writeU8(fog_addr, 0x8 | new_owner_byte);
-        _ = map.toggleCapturedPropertyTileNative(@truncate(hq_x & 0x7F), @truncate(hq_y), new_owner_byte);
-        map.rebuildMapPropertyListsNative();
+        _ = map.cursor_fog.toggleCapturedPropertyTileNative(@truncate(hq_x & 0x7F), @truncate(hq_y), new_owner_byte);
+        map.terrain.rebuildMapPropertyListsNative();
     }
 
     const expected_mask: i16 = @bitCast(mem.readU16(types.addr.army_tile_owner_mask_table +% slot_u32 *% 2));
@@ -2297,17 +2297,17 @@ pub fn stepArmyDefeatProcNative(proc_ptr: u32) void {
         const fog_addr = types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell);
         if (prop_type == 8) {
             mem.writeU8(fog_addr, 0x6 | transfer_owner_byte);
-            _ = map.setCapturedPropertyTileIfHighGroupNative(px, py, 0);
-            _ = map.toggleCapturedPropertyTileNative(px, py, transfer_owner_byte);
+            _ = map.cursor_fog.setCapturedPropertyTileIfHighGroupNative(px, py, 0);
+            _ = map.cursor_fog.toggleCapturedPropertyTileNative(px, py, transfer_owner_byte);
         } else {
             mem.writeU8(fog_addr, prop_type | transfer_owner_byte);
-            _ = map.toggleCapturedPropertyTileNative(px, py, transfer_owner_byte);
+            _ = map.cursor_fog.toggleCapturedPropertyTileNative(px, py, transfer_owner_byte);
         }
     }
 
-    _ = shared.callAbiPreservingLr(unit.func_08021DF8, 0x0802863B);
-    map.rebuildMapPropertyListsNative();
-    map.recountAllArmyPropertiesNative();
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802863B);
+    map.terrain.rebuildMapPropertyListsNative();
+    map.terrain.recountAllArmyPropertiesNative();
     mem.writeU16(proc_ptr +% 0x22, 1);
 }
 
@@ -2345,7 +2345,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(ui.func_08018C1C, 0x0802846D)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_08018C1C, 0x0802846D)) return;
             continue :blk 1;
         },
         1 => {
@@ -2420,7 +2420,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 1);
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[6], true);
             rt.r[2] = abi.read8(rt.r[2] +% 0x0);
-            if (!abi.call(map.toggleCapturedPropertyTile, 0x080284E5)) return;
+            if (!abi.call(map.cursor_fog.toggleCapturedPropertyTile, 0x080284E5)) return;
             continue :blk 5;
         },
         4 => {
@@ -2437,7 +2437,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(map.rebuildMapPropertyLists, 0x080284E9)) return;
+            if (!abi.call(map.terrain.rebuildMapPropertyLists, 0x080284E9)) return;
             continue :blk 8;
         },
         6 => {
@@ -2458,7 +2458,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_08021DF8, 0x0802863B)) return;
+            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802863B)) return;
             continue :blk 11;
         },
         10 => {
@@ -2486,7 +2486,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(map.rebuildMapPropertyLists, 0x0802863F)) return;
+            if (!abi.call(map.terrain.rebuildMapPropertyLists, 0x0802863F)) return;
             continue :blk 14;
         },
         12 => {
@@ -2523,7 +2523,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(map.recountAllArmyProperties, 0x08028643)) return;
+            if (!abi.call(map.terrain.recountAllArmyProperties, 0x08028643)) return;
             continue :blk 18;
         },
         15 => {
@@ -2624,7 +2624,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x1);
             rt.r[1] = abi.read8(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(map.setCapturedPropertyTileIfHighGroup, 0x080285CB)) return;
+            if (!abi.call(map.cursor_fog.setCapturedPropertyTileIfHighGroup, 0x080285CB)) return;
             continue :blk 23;
         },
         21 => {
@@ -2647,7 +2647,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x1);
             rt.r[1] = abi.read8(rt.r[4] +% 0x2);
             rt.r[2] = abi.read8(rt.r[6] +% 0x0);
-            if (!abi.call(map.toggleCapturedPropertyTile, 0x0802861D)) return;
+            if (!abi.call(map.cursor_fog.toggleCapturedPropertyTile, 0x0802861D)) return;
             continue :blk 13;
         },
         22 => {
@@ -2659,7 +2659,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x1);
             rt.r[1] = abi.read8(rt.r[4] +% 0x2);
             rt.r[2] = abi.read8(rt.r[6] +% 0x0);
-            if (!abi.call(map.toggleCapturedPropertyTile, 0x080285D5)) return;
+            if (!abi.call(map.cursor_fog.toggleCapturedPropertyTile, 0x080285D5)) return;
             continue :blk 24;
         },
         24 => {
@@ -2689,10 +2689,10 @@ pub fn stepDailyFuelCrashProcNative() void {
         const base: i32 = @intCast(mem.readU16(types.addr.active_army_unit_base));
         const u_idx: u32 = @bitCast(base +% @as(i32, state38));
         const u_ptr = mem.unitRecordAddr(mem.unitListBase(), u_idx);
-        if (mem.readU8(u_ptr) != 0 and facade.consumeUnitDailyFuelAndCheckCrashNative(u_ptr) != 0) {
-            unit.noopUnitHookNative();
+        if (mem.readU8(u_ptr) != 0 and facade.damage.consumeUnitDailyFuelAndCheckCrashNative(u_ptr) != 0) {
+            unit.records.noopUnitHookNative();
             rt.r[0] = u_ptr;
-            _ = shared.callAbiPreservingLr(unit.func_0802AAF8, 0x0802ACBB);
+            _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802AAF8, 0x0802ACBB);
             return;
         }
         mem.writeU16(cur_slot +% @offsetOf(types.ProcSlot, "state38"), @as(u16, @bitCast(state38)) +% 1);
@@ -2802,7 +2802,7 @@ pub fn stepDailyFuelCrashProc() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.consumeUnitDailyFuelAndCheckCrash, 0x0802AC79)) return;
+            if (!abi.call(facade.damage.consumeUnitDailyFuelAndCheckCrash, 0x0802AC79)) return;
             continue :blk 9;
         },
         8 => {
@@ -2874,13 +2874,13 @@ pub fn stepDailyFuelCrashProc() callconv(.c) void {
         14 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.noopUnitHook, 0x0802ACB5)) return;
+            if (!abi.call(unit.records.noopUnitHook, 0x0802ACB5)) return;
             continue :blk 15;
         },
         15 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.func_0802AAF8, 0x0802ACBB)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x0802ACBB)) return;
             continue :blk 16;
         },
         16 => {
@@ -2902,7 +2902,7 @@ pub fn drawCornerBattlePreviewForCursorNative() void {
     const table_off: u32 = if (rel_y > 0x40 or rel_x > 0x7F) 0 else 2;
     const x_off = mem.readI16(types.addr.battle_preview_corner_x_table +% table_off);
     rt.r[0] = @bitCast(@as(i32, x_off));
-    _ = shared.callAbiPreservingLr(facade.func_0802BFB0, 0x0802C0A5);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802BFB0, 0x0802C0A5);
 }
 
 
@@ -2959,7 +2959,7 @@ pub fn drawCornerBattlePreviewForCursor() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
-            if (!abi.call(facade.func_0802BFB0, 0x0802C0A5)) return;
+            if (!abi.call(facade.legacy_wrap.func_0802BFB0, 0x0802C0A5)) return;
             continue :blk 5;
         },
         4 => {
@@ -3978,17 +3978,17 @@ pub fn finalizeCombatModeSummaryNative() void {
         0 => {
             const map_id = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
             mem.writeU8(types.addr.result_summary_buf +% 0x1F, map_id -% 0x74);
-            _ = shared.callAbiPreservingLr(ui.func_0803DB6C, 0x0802C4EF);
+            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
         },
         1 => {
             _ = shared.callAbiPreservingLr(low_peel_6.func_08016008, 0x0802C4F9);
-            _ = shared.callAbiPreservingLr(ui.func_0803DB6C, 0x0802C4EF);
+            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
         },
         2 => {
-            _ = shared.callAbiPreservingLr(ui.func_0803DB6C, 0x0802C4EF);
+            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
         },
         3 => {
-            _ = shared.callAbiPreservingLr(ui.func_0803DB6C, 0x0802C4FF);
+            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4FF);
         },
         else => {},
     }
@@ -4050,7 +4050,7 @@ pub fn finalizeCombatModeSummary() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803DB6C, 0x0802C4EF)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF)) return;
             continue :blk 10;
         },
         7 => {
@@ -4090,7 +4090,7 @@ pub fn finalizeCombatModeSummary() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803DB6C, 0x0802C4FF)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4FF)) return;
             continue :blk 11;
         },
         else => unreachable,
@@ -4107,7 +4107,7 @@ pub fn advanceAfterUnitActionNative() void {
         rt.r[1] = 0;
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.func_08034988, 0x0802C595);
+        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802C595);
     }
 }
 
@@ -4153,7 +4153,7 @@ pub fn advanceAfterUnitAction() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.func_08034988, 0x0802C595)) return;
+            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802C595)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -4345,9 +4345,9 @@ pub fn stepCombatUiBlendInProc() callconv(.c) void {
 
 /// Step camera pan & cursor input while waiting in combat preview (`0x0802C7AC`).
 pub fn waitCombatCameraPanAndInputProcNative() void {
-    _ = shared.callAbiPreservingLr(map.stepCameraTargetTowardsGoal, 0x0802C7B3);
-    _ = shared.callAbiPreservingLr(map.stepAiDpadCursorRepeat, 0x0802C7B7);
-    _ = shared.callAbiPreservingLr(map.updateCameraFollowCursor, 0x0802C7BB);
+    _ = shared.callAbiPreservingLr(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802C7B3);
+    _ = shared.callAbiPreservingLr(map.cursor_fog.stepAiDpadCursorRepeat, 0x0802C7B7);
+    _ = shared.callAbiPreservingLr(map.cursor_fog.updateCameraFollowCursor, 0x0802C7BB);
     const cam = mem.readU32(types.addr.camera_state_ptr);
     if ((mem.readU16(cam +% types.CameraState.flags_10_off) & 0xF) != 0) return;
     if ((mem.readU32(types.addr.cursor_x_px) & 0x0007_0007) != 0) return;
@@ -4372,17 +4372,17 @@ pub fn waitCombatCameraPanAndInputProc() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(map.stepCameraTargetTowardsGoal, 0x0802C7B3)) return;
+            if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802C7B3)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.stepAiDpadCursorRepeat, 0x0802C7B7)) return;
+            if (!abi.call(map.cursor_fog.stepAiDpadCursorRepeat, 0x0802C7B7)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(map.updateCameraFollowCursor, 0x0802C7BB)) return;
+            if (!abi.call(map.cursor_fog.updateCameraFollowCursor, 0x0802C7BB)) return;
             continue :blk 3;
         },
         3 => {
@@ -4594,9 +4594,9 @@ pub fn syncCursorAfterCombatPreviewProc() callconv(.c) void {
 
 /// Commit active unit wait action while preserving move origin, then notify replay/link if active (`0x0802C8F4`).
 pub fn finalizeMapBattleActionProcNative() void {
-    unit.saveUnitMoveOriginNative();
-    unit.commitActiveUnitWaitActionNative();
-    unit.restoreUnitMoveOriginNative();
+    unit.actions.saveUnitMoveOriginNative();
+    unit.records.commitActiveUnitWaitActionNative();
+    unit.actions.restoreUnitMoveOriginNative();
     const cur_idx = mem.readI16(types.addr.active_proc_idx);
     const cur_slot = shared.procSlotAddrSigned(cur_idx);
     if (mem.readI16(cur_slot +% types.ProcSlot.timer_1e_off) != 0 and
@@ -4606,7 +4606,7 @@ pub fn finalizeMapBattleActionProcNative() void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = mem.readU8(types.addr.unload_dir_idx);
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.func_08034988, 0x0802C935);
+        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802C935);
     }
 }
 
@@ -4623,17 +4623,17 @@ pub fn finalizeMapBattleActionProc() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(unit.saveUnitMoveOrigin, 0x0802C8FB)) return;
+            if (!abi.call(unit.actions.saveUnitMoveOrigin, 0x0802C8FB)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(unit.commitActiveUnitWaitAction, 0x0802C8FF)) return;
+            if (!abi.call(unit.records.commitActiveUnitWaitAction, 0x0802C8FF)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(unit.restoreUnitMoveOrigin, 0x0802C903)) return;
+            if (!abi.call(unit.actions.restoreUnitMoveOrigin, 0x0802C903)) return;
             continue :blk 3;
         },
         3 => {
@@ -4680,7 +4680,7 @@ pub fn finalizeMapBattleActionProc() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x4);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.func_08034988, 0x0802C935)) return;
+            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802C935)) return;
             continue :blk 4;
         },
         else => unreachable,
@@ -4846,7 +4846,7 @@ pub fn initMapBattleHpDrainProcNative() void {
     const anim_obj_idx: i16 = @truncate(@as(i32, @bitCast(rt.r[0])));
     mem.writeU32(cur_proc +% 0x28 +% ((@as(u32, right_slot) +% 2) << 2), @bitCast(@as(i32, anim_obj_idx)));
 
-    _ = shared.callAbiPreservingLr(map.refreshMapFogAndDisplay, 0x0802CB61);
+    _ = shared.callAbiPreservingLr(map.cursor_fog.refreshMapFogAndDisplay, 0x0802CB61);
 
     const left_anim_arg = mem.readI16(cur_proc +% 0x28 +% ((@as(u32, left_slot) +% 2) << 2));
     const left_anim_ptr = selectMapBattleAttackAnimPtrNative(left_unit, right_unit);
@@ -5128,7 +5128,7 @@ pub fn initMapBattleHpDrainProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
             abi.write32(rt.r[2] +% 0x0, rt.r[0]);
-            if (!abi.call(map.refreshMapFogAndDisplay, 0x0802CB61)) return;
+            if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x0802CB61)) return;
             continue :blk 19;
         },
         19 => {
@@ -5204,7 +5204,7 @@ pub fn initMapBattleHpDrainProc() callconv(.c) void {
 
 /// Step map-battle visual HP drain proc (`0x0802CD38`).
 pub fn stepMapBattleHpDrainProcNative() void {
-    _ = shared.callAbiPreservingLr(unit.func_0802CBDC, 0x0802CD3F);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802CBDC, 0x0802CD3F);
     const cur_idx = mem.readI16(types.addr.active_proc_idx);
     const cur_proc = shared.procSlotAddrSigned(cur_idx);
     const next_state: i16 = mem.readI16(cur_proc +% @offsetOf(types.ProcSlot, "state38")) -% 1;
@@ -5244,7 +5244,7 @@ pub fn stepMapBattleHpDrainProc() callconv(.c) void {
         0 => {
             abi.fetches(5);
             shared.pushRegs(&.{ 4, 5, 14 });
-            if (!abi.call(unit.func_0802CBDC, 0x0802CD3F)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802CBDC, 0x0802CD3F)) return;
             continue :blk 1;
         },
         1 => {
@@ -5371,7 +5371,7 @@ pub fn stepMapBattleHpDrainProc() callconv(.c) void {
 
 /// Finish map battle proc: release unit anim, reveal vision, commit wait/combat outcome, advance turn (`0x0802CDD4`).
 pub fn finishMapBattleProcNative() void {
-    _ = shared.callAbiPreservingLr(unit.func_0802CBDC, 0x0802CDDB);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802CBDC, 0x0802CDDB);
     const cur_idx = mem.readI16(types.addr.active_proc_idx);
     const cur_proc = shared.procSlotAddrSigned(cur_idx);
     const next_state: i16 = mem.readI16(cur_proc +% @offsetOf(types.ProcSlot, "state38")) -% 1;
@@ -5385,14 +5385,14 @@ pub fn finishMapBattleProcNative() void {
 
     const right_slot2 = mem.readU8(types.addr.combat_right_slot);
     rt.r[0] = mem.readU8(cur_proc +% 0x28 +% (@as(u32, right_slot2) << 2));
-    _ = shared.callAbiPreservingLr(map.revealUnitAndAddVision, 0x0802CE35);
+    _ = shared.callAbiPreservingLr(map.cursor_fog.revealUnitAndAddVision, 0x0802CE35);
 
-    _ = shared.callAbiPreservingLr(unit.commitActiveUnitWaitAction, 0x0802CE39);
-    _ = shared.callAbiPreservingLr(facade.commitCombatOutcome, 0x0802CE3D);
-    _ = shared.callAbiPreservingLr(map.refreshMapFogAndDisplay, 0x0802CE41);
+    _ = shared.callAbiPreservingLr(unit.records.commitActiveUnitWaitAction, 0x0802CE39);
+    _ = shared.callAbiPreservingLr(facade.damage.commitCombatOutcome, 0x0802CE3D);
+    _ = shared.callAbiPreservingLr(map.cursor_fog.refreshMapFogAndDisplay, 0x0802CE41);
 
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(turn.func_08035230, 0x0802CE4B);
+    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802CE4B);
 
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802CE51);
@@ -5411,7 +5411,7 @@ pub fn finishMapBattleProc() callconv(.c) void {
         0 => {
             abi.fetches(5);
             shared.pushRegs(&.{ 4, 5, 6, 14 });
-            if (!abi.call(unit.func_0802CBDC, 0x0802CDDB)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802CBDC, 0x0802CDDB)) return;
             continue :blk 1;
         },
         1 => {
@@ -5476,22 +5476,22 @@ pub fn finishMapBattleProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[4], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(map.revealUnitAndAddVision, 0x0802CE35)) return;
+            if (!abi.call(map.cursor_fog.revealUnitAndAddVision, 0x0802CE35)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.commitActiveUnitWaitAction, 0x0802CE39)) return;
+            if (!abi.call(unit.records.commitActiveUnitWaitAction, 0x0802CE39)) return;
             continue :blk 6;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(facade.commitCombatOutcome, 0x0802CE3D)) return;
+            if (!abi.call(facade.damage.commitCombatOutcome, 0x0802CE3D)) return;
             continue :blk 7;
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(map.refreshMapFogAndDisplay, 0x0802CE41)) return;
+            if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x0802CE41)) return;
             continue :blk 8;
         },
         8 => {
@@ -5499,7 +5499,7 @@ pub fn finishMapBattleProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802CE64);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(turn.func_08035230, 0x0802CE4B)) return;
+            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802CE4B)) return;
             continue :blk 9;
         },
         9 => {
@@ -5640,13 +5640,13 @@ pub fn launchCombatResolutionNative(target_unit_idx: u8, proc_timer: u8) void {
         const new_ammo = (types.UnitRecord.primaryAmmo(hp_state) -% 1) & 0xF;
         mem.writeU16(active_ptr +% @offsetOf(types.UnitRecord, "hp_flags"), (hp_state & 0xF87F) | (@as(u16, new_ammo) << 7));
         mem.writeU8(types.addr.action_menu_done_flag, 1);
-        unit.commitActiveUnitWaitActionNative();
+        unit.records.commitActiveUnitWaitActionNative();
         return;
     }
 
     mem.writeU32(types.addr.action_cmd_packet_buf +% 8, mem.readU32(types.addr.rng_seed));
     const sel_idx = mem.readU8(types.addr.selected_unit_idx);
-    facade.simulateCombatNative(@as(i16, sel_idx), @as(i16, target_unit_idx), types.addr.unit_move_target);
+    facade.damage.simulateCombatNative(@as(i16, sel_idx), @as(i16, target_unit_idx), types.addr.unit_move_target);
 
     const left_slot = isUnitOrderedBeforeInBattleSceneNative(mem.readU32(types.addr.active_unit_ptr), target_ptr);
     const right_slot: u8 = 1 -% left_slot;
@@ -5717,7 +5717,7 @@ pub fn launchCombatResolutionNative(target_unit_idx: u8, proc_timer: u8) void {
         anim_mode = if (ctrl == 1) 2 else 0;
     }
 
-    _ = shared.callAbiPreservingLr(facade.func_0802EFD8, if (anim_mode == 0) 0x0802D605 else 0x0802D5CF);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802EFD8, if (anim_mode == 0) 0x0802D605 else 0x0802D5CF);
     rt.r[0] = if (anim_mode == 0) types.addr.map_battle_proc_def else types.addr.anim_battle_proc_def;
     rt.r[1] = 0;
     _ = shared.callAbiPreservingLr(low_peel_3.func_080131E0, if (anim_mode == 0) 0x0802D60D else 0x0802D5D7);
@@ -5808,7 +5808,7 @@ pub fn launchCombatResolution() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(0x0802D190);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(facade.func_0802389C, 0x0802CFB9)) return;
+            if (!abi.call(facade.legacy_wrap.func_0802389C, 0x0802CFB9)) return;
             continue :blk 3;
         },
         2 => {
@@ -5827,7 +5827,7 @@ pub fn launchCombatResolution() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802CFA0);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(unit.commitActiveUnitWaitAction, 0x0802CF91)) return;
+            if (!abi.call(unit.records.commitActiveUnitWaitAction, 0x0802CF91)) return;
             continue :blk 4;
         },
         3 => {
@@ -6814,12 +6814,12 @@ pub fn launchCombatResolution() callconv(.c) void {
         },
         76 => {
             abi.fetches(4);
-            if (!abi.call(facade.func_0802EFD8, 0x0802D5CF)) return;
+            if (!abi.call(facade.legacy_wrap.func_0802EFD8, 0x0802D5CF)) return;
             continue :blk 78;
         },
         77 => {
             abi.fetches(4);
-            if (!abi.call(facade.func_0802EFD8, 0x0802D605)) return;
+            if (!abi.call(facade.legacy_wrap.func_0802EFD8, 0x0802D605)) return;
             continue :blk 79;
         },
         78 => {
@@ -6893,13 +6893,13 @@ pub fn waitCombatAndResumeActionProcNative() void {
 
     const dir = mem.readI16(types.addr.unload_dir_idx);
     if (dir < 0) {
-        _ = shared.callAbiPreservingLr(turn.func_08035230, 0x0802D67D);
+        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802D67D);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         _ = shared.callAbiPreservingLr(low_peel_6.func_08013248, 0x0802D687);
-        facade.openUnitActionMenuNative();
+        facade.preview.openUnitActionMenuNative();
     } else {
         rt.r[0] = @as(u8, @truncate(@as(u16, @bitCast(dir))));
-        _ = shared.callAbiPreservingLr(ui.func_08026140, 0x0802D6A9);
+        _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_08026140, 0x0802D6A9);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x0802D6B1);
     }
@@ -6988,14 +6988,14 @@ pub fn waitCombatAndResumeActionProc() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(turn.func_08035230, 0x0802D67D)) return;
+            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802D67D)) return;
             continue :blk 10;
         },
         9 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[1] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(ui.func_08026140, 0x0802D6A9)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_08026140, 0x0802D6A9)) return;
             continue :blk 11;
         },
         10 => {
@@ -7015,7 +7015,7 @@ pub fn waitCombatAndResumeActionProc() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(facade.openUnitActionMenu, 0x0802D68B)) return;
+            if (!abi.call(facade.preview.openUnitActionMenu, 0x0802D68B)) return;
             continue :blk 13;
         },
         13 => {

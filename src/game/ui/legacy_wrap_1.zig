@@ -1055,7 +1055,7 @@ pub fn func_0803385C() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(y_off));
     abi.setRegNz(&rt.r[0], 0x54);
     abi.setRegNz(&rt.r[2], 3);
-    if (!abi.call(facade.func_08020CDC, 0x08033873)) return;
+    if (!abi.call(facade.legacy_wrap_2.func_08020CDC, 0x08033873)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1406,7 +1406,7 @@ pub fn func_0803D570() callconv(.c) void {
     abi.write8(ptr, 0);
     rt.r[0] = ptr;
     abi.setRegNz(&rt.r[1], 6);
-    if (!abi.call(facade.func_08048AA4, 0x0803D57F)) return;
+    if (!abi.call(facade.legacy_wrap_2.func_08048AA4, 0x0803D57F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1693,7 +1693,7 @@ pub fn func_08045568() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 2);
-    if (!abi.call(map.func_08020D14, 0x08045571)) return;
+    if (!abi.call(map.legacy_wrap.func_08020D14, 0x08045571)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1718,7 +1718,7 @@ pub fn func_08045A0C() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0);
-    if (!unit.lookupUnitRecordCall(0x08045A15)) return;
+    if (!unit.records.lookupUnitRecordCall(0x08045A15)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1737,7 +1737,7 @@ pub fn func_08046DAC() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0);
-    if (!unit.lookupUnitRecordCall(0x08046DB5)) return;
+    if (!unit.records.lookupUnitRecordCall(0x08046DB5)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2200,7 +2200,7 @@ pub fn func_08051C1C() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0);
-    if (!unit.lookupUnitRecordCall(0x08051C25)) return;
+    if (!unit.records.lookupUnitRecordCall(0x08051C25)) return;
 
     abi.fetches(11);
     abi.write8(abi.read32(0x08051C38), 0);
@@ -2293,7 +2293,7 @@ pub fn func_0805739C() callconv(.c) void {
     rt.r[0] &= 0xFFFF;
     rt.r[1] &= 0xFFFF;
     rt.r[2] &= 0xFFFF;
-    if (!abi.call(unit.func_080573B4, 0x080573AF)) return;
+    if (!abi.call(unit.legacy_wrap.func_080573B4, 0x080573AF)) return;
     abi.fetches(4);
     abi.popReturn();
 }

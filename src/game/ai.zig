@@ -655,7 +655,7 @@ pub fn scoreReachableCapturablePropertiesNative() u32 {
             const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, map_row) +% x));
             const tid = tile_byte & 0x1F;
             if (mem.readU8(types.addr.ai_capture_terrain_table +% tid) == 0) continue;
-            if (unit.isUnitAlliedWithTileOwnerNative(sel_idx, tile_byte)) continue;
+            if (unit.records.isUnitAlliedWithTileOwnerNative(sel_idx, tile_byte)) continue;
             score +%= if (tid == 0x08) 0x1E else 1;
         }
     }
@@ -705,7 +705,7 @@ pub fn scoreReachableCapturableProperties() callconv(.c) void {
                         rt.r[1] = tile_byte;
                         abi.write32(rt.r[13] +% 0, tile_addr);
                         abi.write32(rt.r[13] +% 4, score);
-                        if (!abi.call(unit.isUnitAlliedWithTileOwner, 0x0805F633)) return;
+                        if (!abi.call(unit.records.isUnitAlliedWithTileOwner, 0x0805F633)) return;
                         abi.fetches(7);
                         if (@as(u8, @truncate(rt.r[0])) == 0) {
                             abi.fetches(15);
@@ -925,7 +925,7 @@ pub fn popLowestScoreTileIntoOut() callconv(.c) void {
 /// Restore weather backup scratch from `ai_scratch_50f0` and clear active-army acted flags (`0x08066B48`).
 pub fn restoreAiTurnScratchAndResetActedNative() void {
     mem.writeU16(types.addr.turn_phase, 1);
-    unit.resetActiveArmyUnitActedFlagsNative();
+    unit.records.resetActiveArmyUnitActedFlagsNative();
     mem.writeU16(types.addr.ai_state_51b0, 0);
     const scr = types.addr.ai_scratch_50f0;
     const wt = types.addr.weather_turn_state;
@@ -950,7 +950,7 @@ pub fn restoreAiTurnScratchAndResetActed() callconv(.c) void {
     abi.fetches(8);
     abi.pushLr();
     abi.write16(types.addr.turn_phase, 1);
-    if (!abi.call(unit.resetActiveArmyUnitActedFlags, 0x08066B55)) return;
+    if (!abi.call(unit.records.resetActiveArmyUnitActedFlags, 0x08066B55)) return;
     abi.fetches(20);
     abi.write16(types.addr.ai_state_51b0, 0);
     const scr = types.addr.ai_scratch_50f0;
@@ -1382,7 +1382,7 @@ fn computeAiCombatTradeScore() CombatTradeResult {
         if (mem.readI8(map_ws +% types.MapWorkspace.ai_zone_layer_off +% tile_off) != -1) {
             const occ = mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% tile_off);
             const terrain_byte = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% tile_off);
-            if (!unit.isUnitAlliedWithTileOwnerNative(occ, terrain_byte)) {
+            if (!unit.records.isUnitAlliedWithTileOwnerNative(occ, terrain_byte)) {
                 used_capture_weight = true;
                 const tid = terrain_byte & 0x1F;
                 if (tid == 0x08) w = 0x20;
@@ -1468,10 +1468,10 @@ pub fn collectAiAttackCandidatesNative(is_indirect: u32) i32 {
             if (mem.readI8(reach_row +% x) < 0) continue;
             const target_id = mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% row_off +% x);
             if (target_id == 0) continue;
-            if (unit.areUnitsSameTeamNative(@intCast(sel_id), @intCast(target_id))) continue;
+            if (unit.records.areUnitsSameTeamNative(@intCast(sel_id), @intCast(target_id))) continue;
             const target_type = mem.readU8(mem.unitRecordAddr(unit_list, target_id));
-            if (target_type == 0x18 and map.isSubmergedUnitVisibleNative(target_id) == 0) continue;
-            if (map.isTileVisibleInFogNative(active_army, @truncate(x), @truncate(y)) == 0) continue;
+            if (target_type == 0x18 and map.terrain.isSubmergedUnitVisibleNative(target_id) == 0) continue;
+            if (map.terrain.isTileVisibleInFogNative(active_army, @truncate(x), @truncate(y)) == 0) continue;
 
             var atk_x: u16 = 0;
             var atk_y: u16 = 0;
@@ -1485,7 +1485,7 @@ pub fn collectAiAttackCandidatesNative(is_indirect: u32) i32 {
                 atk_y = mem.readU8(u_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
             }
 
-            battle.simulateCombatAtNative(@intCast(sel_id), @intCast(target_id), atk_x, atk_y);
+            battle.damage.simulateCombatAtNative(@intCast(sel_id), @intCast(target_id), atk_x, atk_y);
             if (mem.readI16(types.addr.battle_ctx_attacker +% @offsetOf(types.BattleSideCtx, "weapon_used")) == 0) continue;
 
             const trade = computeAiCombatTradeScore();
@@ -1588,8 +1588,8 @@ pub fn findAdjacentPassableTile() callconv(.c) void {
 
 /// Check `army_id` HQ reachability and update `*best_dist_ptr` and `*out_pos_ptr` if closer (`0x0805FF00`).
 pub fn checkArmyHqDistanceNative(army_id: u8, best_dist_ptr: u32, out_pos_ptr: u32) void {
-    if (unit.isArmyAliveNative(army_id) == 0) return;
-    if (!unit.armyHasHqNative(army_id)) return;
+    if (unit.records.isArmyAliveNative(army_id) == 0) return;
+    if (!unit.records.armyHasHqNative(army_id)) return;
     const army_entry = mem.entitySlotAddr(mem.entityTableBase(), army_id);
     const hq_x = mem.readU8(army_entry +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")));
     const hq_y = mem.readU8(army_entry +% @as(u32, @offsetOf(types.UnitEntity, "hq_y")));
@@ -1624,8 +1624,8 @@ pub fn findNearestEnemyHqTileNative(out_pos_ptr: u32) i32 {
         const army_id: u8 = @intCast(army_idx);
         const bit: u8 = @as(u8, 1) << @intCast(army_idx - 1);
         if ((enemy_mask & bit) == 0) continue;
-        if (unit.isArmyAliveNative(army_id) == 0) continue;
-        if (!unit.armyHasHqNative(army_id)) continue;
+        if (unit.records.isArmyAliveNative(army_id) == 0) continue;
+        if (!unit.records.armyHasHqNative(army_id)) continue;
         const army_entry = mem.entitySlotAddr(mem.entityTableBase(), army_id);
         const hq_x = mem.readU8(army_entry +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")));
         const hq_y = mem.readU8(army_entry +% @as(u32, @offsetOf(types.UnitEntity, "hq_y")));
@@ -1671,7 +1671,7 @@ pub fn collectReachableCapturablePropertiesNative(out_nodes_ptr: u32) i32 {
             if (reach < 0) continue;
             const terrain_byte = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% row_off +% x);
             if (mem.readU8(types.addr.ai_capture_terrain_table +% (terrain_byte & 0x1F)) == 0) continue;
-            if (unit.isUnitAlliedWithTileOwnerNative(sel_id, terrain_byte)) continue;
+            if (unit.records.isUnitAlliedWithTileOwnerNative(sel_id, terrain_byte)) continue;
             mem.writeU8(out_ptr, @truncate(x));
             mem.writeU8(out_ptr +% 1, @truncate(y));
             mem.writeI16(out_ptr +% 2, @as(i16, reach));
@@ -2401,7 +2401,7 @@ pub fn buildAiProductionFacilityQueueNative() i32 {
     while (mem.readU8(zone_tbl +% off) != 0xFF) : (off +%= 8) {
         const fx = mem.readU8(zone_tbl +% off +% 1);
         const fy = mem.readU8(zone_tbl +% off +% 2);
-        if (map.isOwnedProductionFacilityAtTileNative(@intCast(fx), @intCast(fy)) != 1) continue;
+        if (map.terrain.isOwnedProductionFacilityAtTileNative(@intCast(fx), @intCast(fy)) != 1) continue;
         const tile_off = @as(u32, mem.readU16(map_ws +% types.MapWorkspace.row_table_off +% (@as(u32, fy) << 1))) +% fx;
         if (mem.readU8(map_ws +% types.MapWorkspace.unit_layer_off +% tile_off) != 0) continue;
         const tid = mem.readU8(map_ws +% types.MapWorkspace.fog_overlay_layer_off +% tile_off) & 0x1F;
@@ -2618,7 +2618,7 @@ pub fn collectReachableSupplyUnitsNative(out_ptr_in: u32) void {
         const u_ptr = units_base +% idx *% @as(u32, types.unit_record_stride);
         const u_type = mem.readU8(u_ptr);
         if (u_type == 0) continue;
-        if (unit.hasUnitCapabilityNative(u_ptr) and mem.readU8(types.addr.supply_eligible_table +% active_type) != 0) {
+        if (unit.records.hasUnitCapabilityNative(u_ptr) and mem.readU8(types.addr.supply_eligible_table +% active_type) != 0) {
             const ux = mem.readU8(u_ptr +% 2);
             const uy = mem.readU8(u_ptr +% 3);
             const reach: i8 = mem.readI8(mem.readU32(types.addr.reachability_rows +% (@as(u32, uy) << 2)) +% ux);
@@ -2691,7 +2691,7 @@ pub fn collectReachableFriendlyRepairOrCarrierTilesNative(out_ptr_in: u32) void 
                 if (@as(u32, occ & 0xC0) != army_base) continue;
                 const u_ptr = units_base +% @as(u32, occ) *% @as(u32, types.unit_record_stride);
                 if (!is_copter) {
-                    if (unit.hasUnitCapabilityNative(u_ptr) and mem.readU8(types.addr.supply_eligible_table +% active_type) != 0) {
+                    if (unit.records.hasUnitCapabilityNative(u_ptr) and mem.readU8(types.addr.supply_eligible_table +% active_type) != 0) {
                         mem.writeU8(out_ptr, @intCast(x));
                         mem.writeU8(out_ptr +% 1, @intCast(y));
                         mem.writeU16(out_ptr +% 2, @bitCast(@as(i16, reach)));
@@ -2742,7 +2742,7 @@ fn findUnalliedTerrain8InRouteCoords(group_idx: u32) ?RouteTileCoords {
         const ey = mem.readU8(base +% (i << 3) +% 1);
         const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ey))) +% ex;
         const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
-        if ((tile_byte & 0x1F) == 0x08 and !unit.isUnitAlliedWithTileOwnerNative(selected_idx, tile_byte)) {
+        if ((tile_byte & 0x1F) == 0x08 and !unit.records.isUnitAlliedWithTileOwnerNative(selected_idx, tile_byte)) {
             return .{ .x = ex, .y = ey };
         }
     }
@@ -2798,7 +2798,7 @@ pub fn findNextUnalliedStrategicRouteTargetNative(group_ptr: u32, slot_ptr: u32,
             const ey = mem.readU8(entry_addr +% 1);
             const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, ey))) +% ex;
             const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
-            if (!unit.isUnitAlliedWithTileOwnerNative(selected_idx, tile_byte)) {
+            if (!unit.records.isUnitAlliedWithTileOwnerNative(selected_idx, tile_byte)) {
                 mem.writeU32(out_x_ptr, ex);
                 mem.writeU32(out_y_ptr, ey);
                 return 1;
@@ -3152,7 +3152,7 @@ fn findBestMeteorTarget(army_id: u16, comptime mode: MeteorScoreMode) u32 {
             const u_ptr = units_base +% u_idx *% @as(u32, types.unit_record_stride);
             if (mem.readU8(u_ptr) == 0) continue;
 
-            map.fillReachabilityGridNative(0xFF);
+            map.terrain.fillReachabilityGridNative(0xFF);
             pathfinding.fillReachabilityDiamondNative(mem.readU8(u_ptr +% 2), mem.readU8(u_ptr +% 3), 2, 0);
 
             var score: i32 = 0;
@@ -3186,7 +3186,7 @@ fn findBestMeteorTarget(army_id: u16, comptime mode: MeteorScoreMode) u32 {
                             break :blk (@as(u32, @as(u16, @truncate(cost_1hp / 10))) *% hp) *% mult;
                         },
                     };
-                    if (unit.areArmiesHostileNative(army_id, t_army)) {
+                    if (unit.records.areArmiesHostileNative(army_id, t_army)) {
                         score -%= @bitCast(term);
                     } else {
                         score +%= @bitCast(term);
@@ -3604,8 +3604,8 @@ pub fn collectReachableHighDamageTargetsNative(out_ptr_in: u32) void {
             const reach: i8 = mem.readI8(mem.readU32(types.addr.reachability_rows +% @as(u32, uy) *% 4) +% ux);
             if (reach <= 0) continue;
 
-            if (def_type == 0x18 and map.isSubmergedUnitVisibleNative(@truncate(u_idx)) == 0) continue;
-            if (map.isTileVisibleInFogNative(@truncate(cur_army), ux, uy) == 0) continue;
+            if (def_type == 0x18 and map.terrain.isSubmergedUnitVisibleNative(@truncate(u_idx)) == 0) continue;
+            if (map.terrain.isTileVisibleInFogNative(@truncate(cur_army), ux, uy) == 0) continue;
 
             const p_dmg = calcCoScaledWeaponDamage(types.addr.primary_damage_table, atk_type, def_type, active_army);
             const s_dmg = calcCoScaledWeaponDamage(types.addr.secondary_damage_table, atk_type, def_type, active_army);
@@ -4220,7 +4220,7 @@ pub fn findNearestInfantryPickupTileForTransportNative(mode_idx: u32, out_tile_p
                     const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
                     const tid = tile_byte & 0x1F;
                     if (mem.readU8(transport_tbl +% 0x1A +% tid) == 0) continue;
-                    if (unit.isUnitAlliedWithTileOwnerNative(sel_idx, tile_byte) and mem.readU8(types.addr.ai_production_terrain_table +% tid) != 0) continue;
+                    if (unit.records.isUnitAlliedWithTileOwnerNative(sel_idx, tile_byte) and mem.readU8(types.addr.ai_production_terrain_table +% tid) != 0) continue;
 
                     best_tile_x = @truncate(x);
                     best_tile_y = @truncate(y);
@@ -4732,11 +4732,11 @@ pub fn stampArmyEnemyThreatOnDangerLayerNative(enemy_army_id: u16, target_threat
         if ((atk_mask & target_threat_mask) == 0) continue;
         if ((mem.readU8(u_ptr +% 1) & 0x08) != 0) continue;
         if (isUnitWithinEnemyThreatDistanceNative(active_unit, u_ptr) == 0) continue;
-        if (u_type == 0x18 and map.isSubmergedUnitVisibleNative(@truncate(u_idx)) == 0) continue;
+        if (u_type == 0x18 and map.terrain.isSubmergedUnitVisibleNative(@truncate(u_idx)) == 0) continue;
 
         const ux = mem.readU8(u_ptr +% 2);
         const uy = mem.readU8(u_ptr +% 3);
-        if (map.isTileVisibleInFogNative(mem.readU8(types.addr.active_army_slot_4870), ux, uy) == 0) continue;
+        if (map.terrain.isTileVisibleInFogNative(mem.readU8(types.addr.active_army_slot_4870), ux, uy) == 0) continue;
 
         const max_range = mem.readU8(stats +% types.UnitStats.max_range_off);
         if (max_range == 1) {
@@ -4831,10 +4831,10 @@ pub fn buildAiUnalliedPropertyInfluenceLayerNative() void {
         const cell = @as(u32, mem.readU16(types.MapWorkspace.rowEntryAddr(ws, py))) +% px;
         const tile_byte = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell));
         if ((tile_byte & 0x1F) == 0x13) continue;
-        if (unit.isUnitAlliedWithTileOwnerNative(active_unit_base_u16, tile_byte)) continue;
+        if (unit.records.isUnitAlliedWithTileOwnerNative(active_unit_base_u16, tile_byte)) continue;
 
         const u_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell));
-        if (u_id != 0 and unit.areUnitsSameTeamNative(active_unit_base, @intCast(u_id))) {
+        if (u_id != 0 and unit.records.areUnitsSameTeamNative(active_unit_base, @intCast(u_id))) {
             const u_type = mem.readU8(unit_list +% @as(u32, u_id) *% @as(u32, types.unit_record_stride));
             if (u_type <= 2) continue;
         }
@@ -5390,7 +5390,7 @@ pub fn rebuildAllArmiesAiStrategicRoutesNative() void {
     for (1..5) |army| {
         mem.writeU16(types.addr.active_cursor_state, @intCast(army));
         mem.writeU16(types.addr.active_army_slot_4870, @intCast(army));
-        if (unit.isArmyAliveNative(@intCast(army)) != 0 and unit.armyHasHqNative(@intCast(army))) {
+        if (unit.records.isArmyAliveNative(@intCast(army)) != 0 and unit.records.armyHasHqNative(@intCast(army))) {
             buildAiStrategicRoutesForActiveArmyNative();
         }
     }
@@ -5539,7 +5539,7 @@ pub fn scoreAiBattleSectorPropertiesNative() void {
                     if (mem.readU8(types.addr.ai_capture_terrain_table +% @as(u32, tile_byte & 0x1F)) == 0) continue;
 
                     mem.writeU16(sector_addr +% 0x2A, mem.readU16(sector_addr +% 0x2A) +% 1);
-                    if (unit.isUnitAlliedWithTileOwnerNative(active_unit_base, tile_byte)) {
+                    if (unit.records.isUnitAlliedWithTileOwnerNative(active_unit_base, tile_byte)) {
                         allied_cnt +%= 1;
                     } else if ((tile_byte & 0xE0) != 0) {
                         enemy_cnt +%= 1;
@@ -5606,7 +5606,7 @@ pub fn buildActiveUnitAttackableGridNative() u8 {
         pathfinding.expandReachableFrontierNative(0x79);
         return 0;
     }
-    map.fillReachabilityGridNative(0xFF);
+    map.terrain.fillReachabilityGridNative(0xFF);
     pathfinding.markUnitAttackRangeRingNative(mem.readU8(active_unit +% 2), mem.readU8(active_unit +% 3), active_unit);
     return 1;
 }
@@ -5645,7 +5645,7 @@ pub fn commitAiUnitActionNative(dest_x: u16, dest_y: u16, action_id: u8, param_a
     var action: u8 = action_id;
     if (mem.readU8(active_unit) == 0x18 and action == 2) {
         const ws = mem.cameraStateAddr();
-        map.fillReachabilityGridNative(0xFF);
+        map.terrain.fillReachabilityGridNative(0xFF);
         pathfinding.fillReachabilityDiamondNative(dest_x, dest_y, 6, 0);
         const map_w: usize = @intCast(mem.readU16(ws));
         const map_h: usize = @intCast(mem.readU16(ws +% 2));
@@ -5657,7 +5657,7 @@ pub fn commitAiUnitActionNative(dest_x: u16, dest_y: u16, action_id: u8, param_a
             for (0..map_w) |x| {
                 if (mem.readI8(reach_row +% @as(u32, @intCast(x))) < 0) continue;
                 const u_id = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, row_off +% @as(u32, @intCast(x))));
-                if (u_id != 0 and !unit.areUnitsSameTeamNative(sel_idx, @intCast(u_id))) {
+                if (u_id != 0 and !unit.records.areUnitsSameTeamNative(sel_idx, @intCast(u_id))) {
                     enemy_near +%= 1;
                 }
             }

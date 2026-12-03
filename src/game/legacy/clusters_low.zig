@@ -575,7 +575,7 @@ fn run080501DC(start_block: u32) void {
         },
         3 => {
             abi.fetches(3);
-            if (!battle.resolveCombatStateCall(0x08050203)) return;
+            if (!battle.damage.resolveCombatStateCall(0x08050203)) return;
             continue :blk 4;
         },
         4 => {
@@ -798,7 +798,7 @@ fn run08052368(start_block: u32) void {
         rt.r[1] = abi.read32(0x08052378);
         abi.setRegNz(&rt.r[0], 0x0);
         abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-        if (!abi.call(ui.func_08073CA8, 0x08052375)) return;
+        if (!abi.call(ui.legacy_wrap_2.func_08073CA8, 0x08052375)) return;
         abi.fetches(4);
         popReturnTo(0);
         return;

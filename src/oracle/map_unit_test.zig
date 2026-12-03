@@ -278,7 +278,7 @@ test "oracle 9I.1b2: lower map terrain LUT, property lists, count, and unit meta
     var int_lut: [1024]u8 = undefined;
     const zeros: [1024]u8 = @splat(0);
     oracle.writeBytes(lut_ptr, &zeros);
-    map.initDefaultTerrainLookupTableNative();
+    map.terrain.initDefaultTerrainLookupTableNative();
     oracle.readBytes(lut_ptr, &nat_lut);
 
     oracle.writeBytes(lut_ptr, &zeros);
@@ -330,7 +330,7 @@ test "oracle 9I.1b2: lower map terrain LUT, property lists, count, and unit meta
         var int_ents: [5 * types.entity_stride]u8 = undefined;
 
         seedProps(ws, with_prod);
-        map.rebuildMapPropertyListsNative();
+        map.terrain.rebuildMapPropertyListsNative();
         oracle.readBytes(zone_tbl, &nat_zones);
         oracle.readBytes(types.addr.map_effect_overlay_list, &nat_overlays);
         oracle.readBytes(ws +% types.MapWorkspace.ai_zone_layer_off, &nat_layer);
@@ -364,7 +364,7 @@ test "oracle 9I.1b2: lower map terrain LUT, property lists, count, and unit meta
 
         rt.bus_write8(scratch_out_cities, 0xFF);
         rt.bus_write8(scratch_out_factories, 0xFF);
-        map.countMapFactoriesAndCitiesNative(scratch_out_cities, scratch_out_factories);
+        map.terrain.countMapFactoriesAndCitiesNative(scratch_out_cities, scratch_out_factories);
         const nc = rt.bus_read8(scratch_out_cities);
         const nf = rt.bus_read8(scratch_out_factories);
 
@@ -381,7 +381,7 @@ test "oracle 9I.1b2: lower map terrain LUT, property lists, count, and unit meta
     // 3b. Standard ROM map (map_id = 0, Field Training 1)
     rt.bus_write32(types.addr.tile_info_proc_ptr, 0x0203_0000);
     rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.map_id_off, 0);
-    map.countMapFactoriesAndCitiesNative(scratch_out_cities, scratch_out_factories);
+    map.terrain.countMapFactoriesAndCitiesNative(scratch_out_cities, scratch_out_factories);
     const std_nc = rt.bus_read8(scratch_out_cities);
     const std_nf = rt.bus_read8(scratch_out_factories);
 
@@ -441,7 +441,7 @@ test "oracle 9I.1b2: lower map terrain LUT, property lists, count, and unit meta
         }.r;
 
         clearTile(bg_dst);
-        map.drawUnitMapMetaTileNative(bg_dst, mc.utype, mc.army_or_acted, mc.has_cargo, mc.facing_or_flag, mc.hp_disp, mc.submerged, mc.show_hp);
+        map.terrain.drawUnitMapMetaTileNative(bg_dst, mc.utype, mc.army_or_acted, mc.has_cargo, mc.facing_or_flag, mc.hp_disp, mc.submerged, mc.show_hp);
         const nat_t = readTile(bg_dst);
 
         clearTile(bg_dst);
@@ -462,7 +462,7 @@ test "oracle 9I.1b2: battle hooks, daily fuel crash, next unacted unit, submerge
     for ([_]u8{ 0, 1, 2, 3 }) |dflag| {
         rt.bus_write8(types.addr.battle_ui_state +% 0x3E, dflag);
         rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.map_id_off, 10);
-        battle.applyTrainingDay2BonusStateNative();
+        battle.damage.applyTrainingDay2BonusStateNative();
         const nat_id = rt.bus_read8(types.addr.battle_ui_state +% types.BattleUiState.map_id_off);
 
         rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.map_id_off, 10);
@@ -472,7 +472,7 @@ test "oracle 9I.1b2: battle hooks, daily fuel crash, next unacted unit, submerge
     }
 
     // 2. noopBattleHookNative (0x080238B0)
-    battle.noopBattleHookNative();
+    battle.damage.noopBattleHookNative();
     _ = oracle.runInterp(0x080238B0, .{ 0x1234, 0x5678, 0, 0 });
 
     // 3. consumeUnitDailyFuelAndCheckCrashNative (0x08023978)
@@ -524,7 +524,7 @@ test "oracle 9I.1b2: battle hooks, daily fuel crash, next unacted unit, submerge
         }.s;
 
         seedFuel(ws, uptr, fc);
-        const nat_crash = battle.consumeUnitDailyFuelAndCheckCrashNative(uptr);
+        const nat_crash = battle.damage.consumeUnitDailyFuelAndCheckCrashNative(uptr);
         const nat_fuel = rt.bus_read8(uptr +% 6);
 
         seedFuel(ws, uptr, fc);
@@ -571,7 +571,7 @@ test "oracle 9I.1b2: battle hooks, daily fuel crash, next unacted unit, submerge
         }.s;
 
         seedUnits(unit_list, nc);
-        const nat_ptr = battle.findNextUnactedActiveArmyUnitNative();
+        const nat_ptr = battle.damage.findNextUnactedActiveArmyUnitNative();
         const nat_cnt = rt.bus_read16(types.addr.unit_active_count);
 
         seedUnits(unit_list, nc);
@@ -636,7 +636,7 @@ test "oracle 9I.1b2: battle hooks, daily fuel crash, next unacted unit, submerge
             rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, @as(u32, row) +% sx), vc.spot_occ);
         }
 
-        const nat_v = battle.isUnitVisibleWithAlliesNative(vc.uptr, vc.x, vc.y);
+        const nat_v = battle.damage.isUnitVisibleWithAlliesNative(vc.uptr, vc.x, vc.y);
         const int_v: u8 = @truncate(oracle.runInterp(0x08023BFC, .{ vc.uptr, vc.x, @bitCast(@as(i32, vc.y)), 0 }));
         try std.testing.expectEqual(int_v, nat_v);
 
@@ -680,7 +680,7 @@ test "oracle 9I.1b3: drawOverlayTerrainRowStrip and drawOverlayTerrainColStrip (
     };
     for (cases) |c| {
         oracle.writeBytes(types.addr.ai_map_overlay_buf, &zeros);
-        map.drawOverlayTerrainRowStripNative(c[0], c[1], c[2], c[3]);
+        map.cursor_fog.drawOverlayTerrainRowStripNative(c[0], c[1], c[2], c[3]);
         oracle.readBytes(types.addr.ai_map_overlay_buf, &nat_buf);
 
         oracle.writeBytes(types.addr.ai_map_overlay_buf, &zeros);
@@ -690,7 +690,7 @@ test "oracle 9I.1b3: drawOverlayTerrainRowStrip and drawOverlayTerrainColStrip (
         try std.testing.expectEqualSlices(u8, &int_buf, &nat_buf);
 
         oracle.writeBytes(types.addr.ai_map_overlay_buf, &zeros);
-        map.drawOverlayTerrainColStripNative(c[0], c[1], c[2], c[3]);
+        map.cursor_fog.drawOverlayTerrainColStripNative(c[0], c[1], c[2], c[3]);
         oracle.readBytes(types.addr.ai_map_overlay_buf, &nat_buf);
 
         oracle.writeBytes(types.addr.ai_map_overlay_buf, &zeros);
@@ -720,7 +720,7 @@ test "oracle 9I.1b3: easeCursorPxTowards and stepCursorPxTowards (5th stack arg)
         rt.bus_write16(types.addr.cursor_y_px, @bitCast(c.iy));
         rt.bus_write16(out_x_ptr, 0xDEAD);
         rt.bus_write16(out_y_ptr, 0xDEAD);
-        map.easeCursorPxTowardsNative(c.tx, c.ty, 0, out_x_ptr, out_y_ptr);
+        map.cursor_fog.easeCursorPxTowardsNative(c.tx, c.ty, 0, out_x_ptr, out_y_ptr);
         const ease_nat = [4]i16{
             @bitCast(rt.bus_read16(out_x_ptr)),
             @bitCast(rt.bus_read16(out_y_ptr)),
@@ -751,7 +751,7 @@ test "oracle 9I.1b3: easeCursorPxTowards and stepCursorPxTowards (5th stack arg)
         rt.bus_write16(types.addr.cursor_y_px, @bitCast(c.iy));
         rt.bus_write16(out_x_ptr, 0xDEAD);
         rt.bus_write16(out_y_ptr, 0xDEAD);
-        map.stepCursorPxTowardsNative(c.tx, c.ty, 0, out_x_ptr, out_y_ptr);
+        map.cursor_fog.stepCursorPxTowardsNative(c.tx, c.ty, 0, out_x_ptr, out_y_ptr);
         const step_nat = [4]i16{
             @bitCast(rt.bus_read16(out_x_ptr)),
             @bitCast(rt.bus_read16(out_y_ptr)),
@@ -810,7 +810,7 @@ test "oracle 9I.1b3: stepAiDpadCursorRepeat, stepPlayerDpadCursor, and stepPathD
         rt.bus_write16(types.addr.cursor_tile_y, c.ty);
         rt.bus_write16(types.addr.cursor_snap_tile_pos, c.sx);
         rt.bus_write16(types.addr.cursor_snap_tile_pos +% 2, c.sy);
-        map.stepAiDpadCursorRepeatNative();
+        map.cursor_fog.stepAiDpadCursorRepeatNative();
         const nat = [4]u16{
             rt.bus_read16(types.addr.cursor_tile_x),
             rt.bus_read16(types.addr.cursor_tile_y),
@@ -862,7 +862,7 @@ test "oracle 9I.1b3: stepAiDpadCursorRepeat, stepPlayerDpadCursor, and stepPathD
         rt.bus_write16(types.addr.cursor_tile_y, c.ty);
         rt.bus_write16(types.addr.cursor_snap_tile_pos, c.tx *% 4);
         rt.bus_write16(types.addr.cursor_snap_tile_pos +% 2, c.ty *% 4);
-        map.stepPlayerDpadCursorNative();
+        map.cursor_fog.stepPlayerDpadCursorNative();
         const p_nat = [4]u16{
             rt.bus_read16(types.addr.cursor_tile_x),
             rt.bus_read16(types.addr.cursor_tile_y),
@@ -894,7 +894,7 @@ test "oracle 9I.1b3: stepAiDpadCursorRepeat, stepPlayerDpadCursor, and stepPathD
         rt.bus_write16(types.addr.cursor_tile_y, c.ty);
         rt.bus_write16(types.addr.cursor_snap_tile_pos, c.tx *% 4);
         rt.bus_write16(types.addr.cursor_snap_tile_pos +% 2, c.ty *% 4);
-        map.stepPathDpadCursorNative();
+        map.cursor_fog.stepPathDpadCursorNative();
         const k_nat = [4]u16{
             rt.bus_read16(types.addr.cursor_tile_x),
             rt.bus_read16(types.addr.cursor_tile_y),
@@ -934,7 +934,7 @@ test "oracle 9I.1b3: stepCameraTargetTowardsGoal and updateCameraFollowCursor" {
         rt.bus_write16(types.addr.camera_step_pos +% 2, sc[1]);
         rt.bus_write16(types.addr.cursor_snap_tile_pos, sc[2]);
         rt.bus_write16(types.addr.cursor_snap_tile_pos +% 2, sc[3]);
-        map.stepCameraTargetTowardsGoalNative();
+        map.cursor_fog.stepCameraTargetTowardsGoalNative();
         const nx = rt.bus_read16(types.addr.camera_step_pos);
         const ny = rt.bus_read16(types.addr.camera_step_pos +% 2);
 
@@ -965,7 +965,7 @@ test "oracle 9I.1b3: stepCameraTargetTowardsGoal and updateCameraFollowCursor" {
         rt.bus_write16(ws +% types.CameraState.flags_10_off, cc.flags);
         rt.bus_write16(types.addr.cursor_tile_x, cc.cur_x);
         rt.bus_write16(types.addr.cursor_tile_y, cc.cur_y);
-        map.updateCameraFollowCursorNative();
+        map.cursor_fog.updateCameraFollowCursorNative();
         const nat = [11]u16{
             rt.bus_read16(ws +% types.CameraState.cam_px_x_off),
             rt.bus_read16(ws +% types.CameraState.cam_px_y_off),
@@ -1026,7 +1026,7 @@ test "oracle 9I.1b3: property capture tile toggles (toggle, low-group, high-grou
         for ([_]u8{ 0, 1, 2, 3, 4 }) |owner_bits| {
             // toggleCapturedPropertyTile (0x08021B38)
             rt.bus_write16(t_addr, tile);
-            const nat_tog = map.toggleCapturedPropertyTileNative(tx, ty, owner_bits);
+            const nat_tog = map.cursor_fog.toggleCapturedPropertyTileNative(tx, ty, owner_bits);
             const nat_tog_tile = rt.bus_read16(t_addr);
 
             rt.bus_write16(t_addr, tile);
@@ -1038,7 +1038,7 @@ test "oracle 9I.1b3: property capture tile toggles (toggle, low-group, high-grou
 
             // setCapturedPropertyTileIfLowGroup (0x08021C20)
             rt.bus_write16(t_addr, tile);
-            const nat_low = map.setCapturedPropertyTileIfLowGroupNative(tx, ty, owner_bits);
+            const nat_low = map.cursor_fog.setCapturedPropertyTileIfLowGroupNative(tx, ty, owner_bits);
             const nat_low_tile = rt.bus_read16(t_addr);
 
             rt.bus_write16(t_addr, tile);
@@ -1050,7 +1050,7 @@ test "oracle 9I.1b3: property capture tile toggles (toggle, low-group, high-grou
 
             // setCapturedPropertyTileIfHighGroup (0x08021D0C)
             rt.bus_write16(t_addr, tile);
-            const nat_high = map.setCapturedPropertyTileIfHighGroupNative(tx, ty, owner_bits);
+            const nat_high = map.cursor_fog.setCapturedPropertyTileIfHighGroupNative(tx, ty, owner_bits);
             const nat_high_tile = rt.bus_read16(t_addr);
 
             rt.bus_write16(t_addr, tile);
@@ -1085,7 +1085,7 @@ test "oracle 9I.1b4: isTileOwnedBaseOrAirportOrPort, getTileInfoCategoryByte, ge
         rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell), c.unit);
         rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell), c.fog_ov);
 
-        const nat = map.isTileOwnedBaseOrAirportOrPortNative(c.x, c.y);
+        const nat = map.cursor_fog.isTileOwnedBaseOrAirportOrPortNative(c.x, c.y);
         const int: u8 = @truncate(oracle.runInterp(0x08021E40, .{ @bitCast(@as(i32, c.x)), @bitCast(@as(i32, c.y)), 0, 0 }));
         try std.testing.expectEqual(int, nat);
     }
@@ -1096,11 +1096,11 @@ test "oracle 9I.1b4: isTileOwnedBaseOrAirportOrPort, getTileInfoCategoryByte, ge
     rt.bus_write8(types.addr.save_records +% (1 << 5) +% 0x15, 0xFF);
     rt.bus_write8(types.addr.save_records +% (11 << 5) +% 0x15, 0x07);
     for ([_]u16{ 0, 1, 5, 12, 0xA3, 0xA4, 0xA5, 0xAF, 0xB0 }) |tid| {
-        const nat_cat = map.getTileInfoCategoryByteNative(tid);
+        const nat_cat = map.cursor_fog.getTileInfoCategoryByteNative(tid);
         const int_cat: u8 = @truncate(oracle.runInterp(0x08022814, .{ tid, 0, 0, 0 }));
         try std.testing.expectEqual(int_cat, nat_cat);
 
-        const nat_param = map.getTileInfoParamWordNative(tid);
+        const nat_param = map.cursor_fog.getTileInfoParamWordNative(tid);
         const int_param = oracle.runInterp(0x08022850, .{ tid, 0, 0, 0 });
         try std.testing.expectEqual(int_param, nat_param);
     }
@@ -1136,7 +1136,7 @@ test "oracle 9I.1b4: pushMapEffectOamSprite and drawActiveMapEffectOverlays" {
 
         oracle.writeBytes(types.addr.oam_attr_table, &zero_oam);
         rt.bus_write16(types.addr.oam_debug_count_2f60, tc.init_cnt);
-        map.pushMapEffectOamSpriteNative(tc.x, tc.y, city_desc);
+        map.cursor_fog.pushMapEffectOamSpriteNative(tc.x, tc.y, city_desc);
         const nat_cnt = rt.bus_read16(types.addr.oam_debug_count_2f60);
         var nat_oam: [128 * 8]u8 = undefined;
         oracle.readBytes(types.addr.oam_attr_table, &nat_oam);
@@ -1173,7 +1173,7 @@ test "oracle 9I.1b4: pushMapEffectOamSprite and drawActiveMapEffectOverlays" {
 
     oracle.writeBytes(types.addr.oam_attr_table, &zero_oam);
     rt.bus_write16(types.addr.oam_debug_count_2f60, 0);
-    map.drawActiveMapEffectOverlaysNative();
+    map.cursor_fog.drawActiveMapEffectOverlaysNative();
     const nat_ov_cnt = rt.bus_read16(types.addr.oam_debug_count_2f60);
     var nat_ov_oam: [128 * 8]u8 = undefined;
     oracle.readBytes(types.addr.oam_attr_table, &nat_ov_oam);
@@ -1213,7 +1213,7 @@ test "oracle 9I.1b4: configWeatherFogBlendRegs, hide/reveal unit vision, hasAlli
         }.s;
 
         setupBlend(w);
-        map.configWeatherFogBlendRegsNative();
+        map.cursor_fog.configWeatherFogBlendRegsNative();
         const nat = [10]u16{
             rt.bus_read8(types.addr.bg0_cnt_shadow),
             rt.bus_read8(types.addr.bg1_cnt_shadow),
@@ -1280,7 +1280,7 @@ test "oracle 9I.1b4: configWeatherFogBlendRegs, hide/reveal unit vision, hasAlli
         rt.bus_write8(u_slot1 +% @offsetOf(types.UnitRecord, "status"), 0);
         @memset(&nat_fog, 2);
         oracle.writeBytes(types.MapWorkspace.fogLayerAddr(ws, 0), &nat_fog);
-        map.hideUnitAndRemoveVisionNative(1);
+        map.cursor_fog.hideUnitAndRemoveVisionNative(1);
         const nat_h_st = rt.bus_read8(u_slot1 +% @offsetOf(types.UnitRecord, "status"));
         oracle.readBytes(types.MapWorkspace.fogLayerAddr(ws, 0), &nat_fog);
 
@@ -1297,7 +1297,7 @@ test "oracle 9I.1b4: configWeatherFogBlendRegs, hide/reveal unit vision, hasAlli
         rt.bus_write8(u_slot1 +% @offsetOf(types.UnitRecord, "status"), types.UnitRecord.status_hidden_mask);
         @memset(&nat_fog, 1);
         oracle.writeBytes(types.MapWorkspace.fogLayerAddr(ws, 0), &nat_fog);
-        map.revealUnitAndAddVisionNative(1);
+        map.cursor_fog.revealUnitAndAddVisionNative(1);
         const nat_r_st = rt.bus_read8(u_slot1 +% @offsetOf(types.UnitRecord, "status"));
         oracle.readBytes(types.MapWorkspace.fogLayerAddr(ws, 0), &nat_fog);
 
@@ -1320,7 +1320,7 @@ test "oracle 9I.1b4: configWeatherFogBlendRegs, hide/reveal unit vision, hasAlli
     rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, @as(u32, r4) +% 5), 129); // Army 3 (flags_1c=2)
 
     for ([_][2]i16{ .{ 4, 4 }, .{ 4, 5 }, .{ 5, 5 }, .{ 5, 4 } }) |pt| {
-        const nat = map.hasAlliedUnitAtTileNative(pt[0], pt[1]);
+        const nat = map.cursor_fog.hasAlliedUnitAtTileNative(pt[0], pt[1]);
         const int: u8 = @truncate(oracle.runInterp(0x08023BA0, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }));
         try std.testing.expectEqual(int, nat);
     }
@@ -1330,7 +1330,7 @@ test "oracle 9I.1b4: configWeatherFogBlendRegs, hide/reveal unit vision, hasAlli
     rt.bus_write8(enemy_sub +% @offsetOf(types.UnitRecord, "unit_type"), 24);
     rt.bus_write8(enemy_sub +% @offsetOf(types.UnitRecord, "status"), types.UnitRecord.status_submerged_mask);
     for ([_][2]i16{ .{ 5, 5 }, .{ 6, 5 }, .{ 3, 5 }, .{ 9, 9 }, .{ 0, 0 } }) |pt| {
-        const nat_vis = battle.isUnitVisibleWithAlliesNative(enemy_sub, @bitCast(pt[0]), pt[1]);
+        const nat_vis = battle.damage.isUnitVisibleWithAlliesNative(enemy_sub, @bitCast(pt[0]), pt[1]);
         const int_vis: u8 = @truncate(oracle.runInterp(0x08023BFC, .{ enemy_sub, @as(u16, @bitCast(pt[0])), @bitCast(@as(i32, pt[1])), 0 }));
         try std.testing.expectEqual(int_vis, nat_vis);
     }
@@ -1360,7 +1360,7 @@ test "oracle 9I.2-b1: copyArmyUnitSlice, pickRandomAllowedCoId, fillEmptyArmySlo
         var int_slice: [0x300]u8 = undefined;
 
         for (0..0x300) |k| rt.bus_write8(dst_slice +% @as(u32, @intCast(k)), 0xAA);
-        unit.copyArmyUnitSliceNative(src_buf, army_slot);
+        unit.records.copyArmyUnitSliceNative(src_buf, army_slot);
         oracle.readBytes(dst_slice, &nat_slice);
 
         for (0..0x300) |k| rt.bus_write8(dst_slice +% @as(u32, @intCast(k)), 0xAA);
@@ -1376,7 +1376,7 @@ test "oracle 9I.2-b1: copyArmyUnitSlice, pickRandomAllowedCoId, fillEmptyArmySlo
     oracle.writeBytes(types.addr.allowed_co_list_buf, &allowed);
     for ([_]u32{ 0x1234_5678, 0xCAFE_BABE, 0x0000_0007 }) |seed| {
         rt.bus_write32(types.addr.rng_seed, seed);
-        const nat_co = unit.pickRandomAllowedCoIdNative();
+        const nat_co = unit.records.pickRandomAllowedCoIdNative();
         const nat_rng = rt.bus_read32(types.addr.rng_seed);
 
         rt.bus_write32(types.addr.rng_seed, seed);
@@ -1406,7 +1406,7 @@ test "oracle 9I.2-b1: copyArmyUnitSlice, pickRandomAllowedCoId, fillEmptyArmySlo
         }.s;
 
         seedUi(mid);
-        unit.fillEmptyArmySlotsWithRandomAiCosNative();
+        unit.actions.fillEmptyArmySlotsWithRandomAiCosNative();
         var nat_ui: [16]u8 = undefined;
         oracle.readBytes(types.addr.battle_ui_state +% types.BattleUiState.controllers_base_off, &nat_ui);
         const nat_rng2 = rt.bus_read32(types.addr.rng_seed);
@@ -1452,7 +1452,7 @@ test "oracle 9I.2-b1: copyArmyUnitSlice, pickRandomAllowedCoId, fillEmptyArmySlo
         }.s;
 
         seedInit(ws, unit_list, entity_tbl, cfg.active_armies, cfg.co_on);
-        unit.initAllArmyEntitiesAndCountsNative();
+        unit.records.initAllArmyEntitiesAndCountsNative();
         var nat_ent: [5 * types.entity_stride]u8 = undefined;
         oracle.readBytes(entity_tbl, &nat_ent);
         var nat_alive: [5]u8 = undefined;
@@ -1501,7 +1501,7 @@ test "oracle 9I.2-b1: purchaseAndSpawnUnitAtTile, destroyUnitAndCargo, awardArmy
         }.s;
 
         seedPurchase(ws, unit_list, entity_tbl, gold);
-        const nat_cost = unit.purchaseAndSpawnUnitAtTileNative(4, 5, 6); // Tank (7000)
+        const nat_cost = unit.actions.purchaseAndSpawnUnitAtTileNative(4, 5, 6); // Tank (7000)
         const ea = entity_tbl +% 1 *% @as(u32, types.entity_stride);
         const nat_gold = rt.bus_read32(ea +% @offsetOf(types.UnitEntity, "gold"));
         const nat_spent = rt.bus_read32(ea +% @offsetOf(types.UnitEntity, "total_spent"));
@@ -1543,7 +1543,7 @@ test "oracle 9I.2-b1: purchaseAndSpawnUnitAtTile, destroyUnitAndCargo, awardArmy
     }.s;
 
     seedDestroy(unit_list, entity_tbl);
-    unit.destroyUnitAndCargoNative(2);
+    unit.actions.destroyUnitAndCargoNative(2);
     var nat_ul: [6 * types.unit_record_stride]u8 = undefined;
     oracle.readBytes(unit_list, &nat_ul);
     const ea1 = entity_tbl +% 1 *% @as(u32, types.entity_stride);
@@ -1569,7 +1569,7 @@ test "oracle 9I.2-b1: purchaseAndSpawnUnitAtTile, destroyUnitAndCargo, awardArmy
     const par1 = rt.bus_read16(types.addr.tile_info_table +% 1 *% types.tile_info_stride +% types.tile_info_par_days_off);
     for ([_]u16{ 1, par1, par1 + 3, par1 + 5 }) |day| {
         rt.bus_write16(types.addr.day_counter, day);
-        unit.awardArmyParDaysBonusNative(1, 1);
+        unit.actions.awardArmyParDaysBonusNative(1, 1);
         _ = oracle.runInterp(0x08024BD0, .{ 1, 1, 0, 0 });
     }
 }
@@ -1659,7 +1659,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
     rt.bus_write16(types.addr.unit_move_target, 2);
     rt.bus_write16(types.addr.unit_move_target +% 2, 2);
     for (0..32) |k| rt.bus_write8(cand_buf +% @as(u32, @intCast(k)), 0xCC);
-    const n_atk = unit.collectAttackTargetsInRangeNative();
+    const n_atk = unit.records.collectAttackTargetsInRangeNative();
     var nat_atk: [32]u8 = undefined;
     oracle.readBytes(cand_buf, &nat_atk);
 
@@ -1673,7 +1673,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
 
     // 2. collectFogHiddenTargetsInRangeNative (0x08025D48)
     for (0..32) |k| rt.bus_write8(cand_buf +% @as(u32, @intCast(k)), 0xCC);
-    const n_fog = unit.collectFogHiddenTargetsInRangeNative();
+    const n_fog = unit.records.collectFogHiddenTargetsInRangeNative();
     var nat_fog: [32]u8 = undefined;
     oracle.readBytes(cand_buf, &nat_fog);
 
@@ -1688,7 +1688,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
     for ([_]u32{ unit1, unit2 }) |au| {
         rt.bus_write32(types.addr.active_unit_ptr, au);
         for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
-        const n_cap = unit.collectCaptureTargetsInRangeNative();
+        const n_cap = unit.records.collectCaptureTargetsInRangeNative();
         var nat_cap: [24]u8 = undefined;
         oracle.readBytes(node_buf, &nat_cap);
 
@@ -1705,7 +1705,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
     rt.bus_write8(types.addr.selected_unit_idx, 2);
     rt.bus_write32(types.addr.active_unit_ptr, unit2);
     for (0..32) |k| rt.bus_write8(cand_buf +% @as(u32, @intCast(k)), 0xCC);
-    const n_load = unit.collectLoadableTransportsInRangeNative();
+    const n_load = unit.records.collectLoadableTransportsInRangeNative();
     var nat_load: [32]u8 = undefined;
     oracle.readBytes(cand_buf, &nat_load);
 
@@ -1723,7 +1723,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
     rt.bus_write8(types.addr.selected_unit_idx, 3);
     rt.bus_write32(types.addr.active_unit_ptr, unit3);
     for (0..32) |k| rt.bus_write8(cand_buf +% @as(u32, @intCast(k)), 0xCC);
-    const n_sup = unit.collectSupplyTargetsInRangeNative();
+    const n_sup = unit.records.collectSupplyTargetsInRangeNative();
     const n_sup_term = rt.bus_read16(cand_buf +% @as(u32, @intCast(n_sup * 8)));
 
     for (0..32) |k| rt.bus_write8(cand_buf +% @as(u32, @intCast(k)), 0xCC);
@@ -1750,7 +1750,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
             }
         }.s;
         seedLoad(unit1, unit3, 1, pre_cargo_a);
-        unit.commitActiveUnitLoadActionNative();
+        unit.records.commitActiveUnitLoadActionNative();
         const nat_st = [4]u8{ rt.bus_read8(unit1 +% 1), rt.bus_read8(unit3 +% 1), rt.bus_read8(unit3 +% 7), rt.bus_read8(unit3 +% 8) };
 
         seedLoad(unit1, unit3, 1, pre_cargo_a);
@@ -1789,7 +1789,7 @@ test "oracle 9I.2-b1: range target collectors, load action, and turn weather/res
         }.s;
 
         seedAdv(entity_tbl, unit1, unit2, skip_f);
-        unit.advanceTurnWeatherAndResetUnitsNative();
+        unit.records.advanceTurnWeatherAndResetUnitsNative();
         const ea1 = entity_tbl +% 1 *% @as(u32, types.entity_stride);
         const nat_adv = [8]u32{
             rt.bus_read8(types.addr.battle_ui_state +% types.BattleUiState.pending_weather_off),
@@ -1828,7 +1828,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
         for ([_]u8{ 0, 1 }) |start_side| {
             rt.bus_write8(types.addr.battle_preview_slide_state, start_side);
             rt.bus_write32(types.addr.battle_preview_slide_state +% 4, @bitCast(start_x));
-            battle.slideBattlePreviewRightNative();
+            battle.damage.slideBattlePreviewRightNative();
             const nr_side = rt.bus_read8(types.addr.battle_preview_slide_state);
             const nr_x: i32 = @bitCast(rt.bus_read32(types.addr.battle_preview_slide_state +% 4));
 
@@ -1842,7 +1842,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
 
             rt.bus_write8(types.addr.battle_preview_slide_state, start_side);
             rt.bus_write32(types.addr.battle_preview_slide_state +% 4, @bitCast(start_x));
-            battle.slideBattlePreviewLeftNative();
+            battle.damage.slideBattlePreviewLeftNative();
             const nl_side = rt.bus_read8(types.addr.battle_preview_slide_state);
             const nl_x: i32 = @bitCast(rt.bus_read32(types.addr.battle_preview_slide_state +% 4));
 
@@ -1870,7 +1870,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
         }.s;
 
         seedFade(proc_slot_2, timer_val);
-        ui.stepCoFadeOutProcNative();
+        ui.hud.stepCoFadeOutProcNative();
         const no = [4]u16{
             rt.bus_read16(types.addr.co_fade_level_1e60),
             rt.bus_read16(types.addr.co_fade_inv_2f30),
@@ -1888,7 +1888,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
         try std.testing.expectEqualSlices(u16, &io, &no);
 
         seedFade(proc_slot_2, timer_val);
-        ui.stepCoFadeInProcNative();
+        ui.hud.stepCoFadeInProcNative();
         const ni = [4]u16{
             rt.bus_read16(types.addr.co_fade_level_1e60),
             rt.bus_read16(types.addr.co_fade_inv_2f30),
@@ -1918,7 +1918,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
     }) |cc| {
         @memset(@as([*]u8, @ptrCast(&rt.iwram.?[0x0E10]))[0 .. types.proc_slot_count * types.proc_slot_stride], 0);
         for (0..32) |k| rt.bus_write8(cap_buf +% @as(u32, @intCast(k)), 0xAA);
-        battle.spawnPropertyCaptureAnimProcNative(4, 3, cc.prev, cc.new, cc.owner);
+        battle.combat_flow.spawnPropertyCaptureAnimProcNative(4, 3, cc.prev, cc.new, cc.owner);
         var nat_cap: [32]u8 = undefined;
         oracle.readBytes(cap_buf, &nat_cap);
 
@@ -1944,7 +1944,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
             }
         }.s;
         seedHold(proc_slot_2, cap_buf, hold_t);
-        battle.stepCaptureHoldTimerProcNative(proc_slot_2);
+        battle.damage.stepCaptureHoldTimerProcNative(proc_slot_2);
         const nh = [2]u32{ rt.bus_read16(cap_buf), rt.bus_read32(proc_slot_2 +% 8) };
 
         seedHold(proc_slot_2, cap_buf, hold_t);
@@ -1961,12 +1961,12 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
     rt.bus_write32(anim_base, 0);
     try std.testing.expectEqual(
         @as(i8, @truncate(@as(i32, @bitCast(oracle.runInterp(0x08027480, .{ 2, 0, 0, 0 }))))),
-        battle.fadeCaptureSpriteStepNative(2),
+        battle.damage.fadeCaptureSpriteStepNative(2),
     );
     // Test stepCaptureClearSpritesProcNative with all -1 slots clearing proc_ptr+8
     for ([_]u32{ 8, 9, 0xA, 0xB }) |off| rt.bus_write8(cap_buf +% off, 0xFF);
     rt.bus_write32(proc_slot_2 +% 8, 0x0802_74F9);
-    battle.stepCaptureClearSpritesProcNative(proc_slot_2);
+    battle.damage.stepCaptureClearSpritesProcNative(proc_slot_2);
     const nat_clr_cb = rt.bus_read32(proc_slot_2 +% 8);
     for ([_]u32{ 8, 9, 0xA, 0xB }) |off| rt.bus_write8(cap_buf +% off, 0xFF);
     rt.bus_write32(proc_slot_2 +% 8, 0x0802_74F9);
@@ -1978,20 +1978,20 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
     @memset(@as([*]u8, @ptrCast(&rt.iwram.?[0x0E10]))[0 .. types.proc_slot_count * types.proc_slot_stride], 0);
     try std.testing.expectEqual(
         @as(u8, @truncate(oracle.runInterp(0x08027F7C, .{ 0, 0, 0, 0 }))),
-        ui.isCoStatusProcActiveNative(),
+        ui.hud.isCoStatusProcActiveNative(),
     );
     rt.bus_write16(types.addr.proc_table +% @as(u32, @offsetOf(types.ProcSlot, "flags")), 1);
     rt.bus_write32(types.addr.proc_table +% @as(u32, @offsetOf(types.ProcSlot, "script_start")), types.addr.co_status_proc_def);
     try std.testing.expectEqual(
         @as(u8, @truncate(oracle.runInterp(0x08027F7C, .{ 0, 0, 0, 0 }))),
-        ui.isCoStatusProcActiveNative(),
+        ui.hud.isCoStatusProcActiveNative(),
     );
-    try std.testing.expectEqual(@as(u8, 1), ui.isCoStatusProcActiveNative());
+    try std.testing.expectEqual(@as(u8, 1), ui.hud.isCoStatusProcActiveNative());
 
     rt.bus_write16(types.addr.active_cursor_state, 2);
     rt.bus_write16(types.addr.active_army_unit_base, 0xDEAD);
     rt.bus_write32(proc_slot_2 +% types.ProcSlot.data_18_off, 0);
-    ui.destroyProcChild18IfSetNative(proc_slot_2);
+    ui.hud.destroyProcChild18IfSetNative(proc_slot_2);
     const nat_d0 = rt.bus_read16(types.addr.active_army_unit_base);
     rt.bus_write16(types.addr.active_army_unit_base, 0xDEAD);
     _ = oracle.runInterp(0x08027F6C, .{ proc_slot_2, 0, 0, 0 });
@@ -2002,7 +2002,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
     rt.bus_write32(proc_slot_2 +% types.ProcSlot.data_18_off, 0x0203_FFF0);
     rt.bus_write16(types.addr.active_cursor_state, 2);
     rt.bus_write16(types.addr.active_army_unit_base, 0xDEAD);
-    ui.destroyProcChild18IfSetNative(proc_slot_2);
+    ui.hud.destroyProcChild18IfSetNative(proc_slot_2);
     const nat_d1_cur = rt.bus_read16(types.addr.active_cursor_state);
     const nat_d1_base = rt.bus_read16(types.addr.active_army_unit_base);
     rt.bus_write16(types.addr.active_cursor_state, 2);
@@ -2024,7 +2024,7 @@ test "oracle 9I.2-b2: battle preview slide, CO fades, capture anim, gauge palett
     for ([_]u32{ 0, 60_000 }) |meter| {
         rt.bus_write32(ea1 +% @offsetOf(types.UnitEntity, "funds"), meter);
         rt.bus_write16(types.addr.palette_shadow_buf +% (0xBF << 2), 0x5555);
-        battle.animateCoPowerReadyGaugePaletteNative();
+        battle.damage.animateCoPowerReadyGaugePaletteNative();
         const npal = rt.bus_read16(types.addr.palette_shadow_buf +% (0xBF << 2));
 
         rt.bus_write16(types.addr.palette_shadow_buf +% (0xBF << 2), 0x5555);
@@ -2061,7 +2061,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
             rt.bus_write16(types.addr.day_counter, 17);
             rt.bus_write16(entityPtr(entity_tbl, slot) +% types.UnitEntity.defeated_flag_off, 0);
             rt.bus_write8(entityPtr(entity_tbl, slot) +% types.UnitEntity.flag12_off, 0);
-            battle.markArmyDefeatedNative(slot, reason);
+            battle.combat_flow.markArmyDefeatedNative(slot, reason);
             const n_d = rt.bus_read16(entityPtr(entity_tbl, slot) +% types.UnitEntity.defeated_flag_off);
             const n_r = rt.bus_read8(entityPtr(entity_tbl, slot) +% types.UnitEntity.flag12_off);
 
@@ -2078,7 +2078,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
     for ([_]u8{ 0, 1, 2 }) |vip| {
         rt.bus_write8(types.addr.defeat_vip_army_flag, vip);
         for ([_]u16{ 1, 2 }) |slot| {
-            const ne = @intFromBool(battle.isArmyEligibleForDefeatCheckNative(slot));
+            const ne = @intFromBool(battle.combat_flow.isArmyEligibleForDefeatCheckNative(slot));
             const ie: u8 = @truncate(oracle.runInterp(0x0802877C, .{ slot, 0, 0, 0 }));
             try std.testing.expectEqual(ie, ne);
         }
@@ -2092,7 +2092,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
             rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.defeated_flag_off, def_day);
             for ([_]u8{ 0, 1 }) |dc2d| {
                 rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.defeat_check_2d_off, dc2d);
-                const na = @intFromBool(battle.isArmyActiveNotDefeatedNative(1));
+                const na = @intFromBool(battle.combat_flow.isArmyActiveNotDefeatedNative(1));
                 const ia: u8 = @truncate(oracle.runInterp(0x080287A8, .{ 1, 0, 0, 0 }));
                 try std.testing.expectEqual(ia, na);
             }
@@ -2111,7 +2111,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
                 rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.co_id_off, co_id);
                 for ([_]u8{ 0x08, 0x28, 0x48 }) |hq_tile| {
                     setTileB3(ws, 2, 3, 0, hq_tile, 0, 0);
-                    const nh = @intFromBool(battle.isArmyHqIntactNative(1));
+                    const nh = @intFromBool(battle.combat_flow.isArmyHqIntactNative(1));
                     const ih: u8 = @truncate(oracle.runInterp(0x080287E8, .{ 1, 0, 0, 0 }));
                     try std.testing.expectEqual(ih, nh);
                 }
@@ -2132,11 +2132,11 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
                     rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.units_lost_base_off +% 2, lost);
                     for ([_]u8{ 0x28, 0x48 }) |hq_tile| {
                         setTileB3(ws, 2, 3, 0, hq_tile, 0, 0);
-                        const nr = @intFromBool(battle.hasArmyRemainingUnitsOrProductionNative(1));
+                        const nr = @intFromBool(battle.combat_flow.hasArmyRemainingUnitsOrProductionNative(1));
                         const ir: u8 = @truncate(oracle.runInterp(0x0802887C, .{ 1, 0, 0, 0 }));
                         try std.testing.expectEqual(ir, nr);
 
-                        const nm = battle.getArmyDefeatReasonMaskNative(1);
+                        const nm = battle.combat_flow.getArmyDefeatReasonMaskNative(1);
                         const im: u8 = @truncate(oracle.runInterp(0x08028BD0, .{ 1, 0, 0, 0 }));
                         try std.testing.expectEqual(im, nm);
                     }
@@ -2187,7 +2187,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
         .{ 0, 1, 2, 0 },  // 3 hostile surviving -> false
     }) |cfg| {
         setupArmiesB3(entity_tbl, unit_list, ws, setTileB3, cfg[0], cfg[1], cfg[2], cfg[3]);
-        const nh = @intFromBool(battle.hasMultipleHostileSurvivingArmiesNative());
+        const nh = @intFromBool(battle.combat_flow.hasMultipleHostileSurvivingArmiesNative());
         const ih: u8 = @truncate(oracle.runInterp(0x08028A8C, .{ 0, 0, 0, 0 }));
         try std.testing.expectEqual(ih, nh);
 
@@ -2195,7 +2195,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
         setupArmiesB3(entity_tbl, unit_list, ws, setTileB3, cfg[0], cfg[1], cfg[2], cfg[3]);
         rt.bus_write8(entityPtr(entity_tbl, 2) +% types.UnitEntity.defeat_check_2d_off, 1);
         setTileB3(ws, 3, 1, 0, (1 << 5) | 0x08, 0, 0);
-        battle.evaluateAndMarkArmyDefeatsSilentNative();
+        battle.combat_flow.evaluateAndMarkArmyDefeatsSilentNative();
         var nat_ent: [5 * types.entity_stride]u8 = undefined;
         oracle.readBytes(entity_tbl, &nat_ent);
 
@@ -2230,7 +2230,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
             }
         }.s;
         seedUdf(rec1, rec2, rec65, uc.st1, uc.st2, uc.u2t, uc.st65);
-        battle.updateUnitDestroyDefeatFlagNative(rec1);
+        battle.combat_flow.updateUnitDestroyDefeatFlagNative(rec1);
         const nf = rt.bus_read8(types.addr.defeat_vip_army_flag);
 
         seedUdf(rec1, rec2, rec65, uc.st1, uc.st2, uc.u2t, uc.st65);
@@ -2252,7 +2252,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
         .{ .reach = 1, .vis = 1, .occ = 65 },
     }) |ft| {
         setTileB3(ws, 4, 4, ft.occ, 0, ft.vis, ft.reach);
-        const nft = @intFromBool(unit.canSelectFreeTargetTileNative());
+        const nft = @intFromBool(unit.actions.canSelectFreeTargetTileNative());
         const ift: u8 = @truncate(oracle.runInterp(0x08029654, .{ 0, 0, 0, 0 }));
         try std.testing.expectEqual(ift, nft);
     }
@@ -2262,7 +2262,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
         const pslot = types.addr.proc_table +% @as(u32, @intCast(pidx)) *% @as(u32, types.proc_slot_stride);
         rt.bus_write16(types.addr.active_proc_idx, @bitCast(pidx));
         rt.bus_write16(pslot +% @offsetOf(types.ProcSlot, "state38"), 0);
-        unit.markActiveProcStateDoneNative();
+        unit.actions.markActiveProcStateDoneNative();
         const ns = rt.bus_read16(pslot +% @offsetOf(types.ProcSlot, "state38"));
 
         rt.bus_write16(pslot +% @offsetOf(types.ProcSlot, "state38"), 0);
@@ -2281,7 +2281,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
     setTileB3(ws, 4, 2, 65, 0, 1, 0);
     setTileB3(ws, 5, 2, 0, 0, 1, 0);
     for ([_]i16{ 2, 3, 4, 5 }) |tx| {
-        const nsup = @intFromBool(unit.hasActiveArmySupplierAtTileNative(tx, 2));
+        const nsup = @intFromBool(unit.actions.hasActiveArmySupplierAtTileNative(tx, 2));
         const isup: u8 = @truncate(oracle.runInterp(0x0802A688, .{ @bitCast(@as(i32, tx)), 2, 0, 0 }));
         try std.testing.expectEqual(isup, nsup);
     }
@@ -2300,7 +2300,7 @@ test "oracle 9I.2-b3: army defeat checks, VIP destroy flag, free target & suppli
         rt.bus_write8(rec3, adj.utype);
         rt.bus_write8(rec3 +% 2, adj.tx);
         rt.bus_write8(rec3 +% 3, adj.ty);
-        const nadj = @intFromBool(unit.hasAdjacentActiveArmySupplierNative(rec3));
+        const nadj = @intFromBool(unit.actions.hasAdjacentActiveArmySupplierNative(rec3));
         const iadj: u8 = @truncate(oracle.runInterp(0x0802A6FC, .{ rec3, 0, 0, 0 }));
         try std.testing.expectEqual(iadj, nadj);
     }
@@ -2337,7 +2337,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
     }) |vc| {
         rt.bus_write16(ws +% 4, @bitCast(vc.cam_x));
         rt.bus_write16(ws +% 6, @bitCast(vc.cam_y));
-        const n_in = @intFromBool(ui.isTileInViewportNative(vc.tx, vc.ty));
+        const n_in = @intFromBool(ui.hud.isTileInViewportNative(vc.tx, vc.ty));
         const i_in: u8 = @truncate(oracle.runInterp(0x0802A104, .{ @bitCast(vc.tx), @bitCast(vc.ty), 0, 0 }));
         try std.testing.expectEqual(i_in, n_in);
     }
@@ -2365,7 +2365,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
             }
         }.f;
         seedCam(ws, proc2, cp.sx, cp.sy, cp.tx, cp.ty);
-        ui.initCameraPanProcNative(proc2);
+        ui.hud.initCameraPanProcNative(proc2);
         var nat_p: [44]u8 = undefined;
         oracle.readBytes(proc2, &nat_p);
 
@@ -2403,7 +2403,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
     rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "flags_1c"), 0);
     rt.bus_write8(entityPtr(entity_tbl, 2) +% @offsetOf(types.UnitEntity, "flags_1c"), 2);
     for ([_]u8{ 1, 2, 3, 4, 5 }) |tx| {
-        const nmode = ui.getHudUnitPanelModeAtTileNative(tx, 1);
+        const nmode = ui.hud.getHudUnitPanelModeAtTileNative(tx, 1);
         const imode: u8 = @truncate(oracle.runInterp(0x0802BAA4, .{ tx, 1, 0, 0 }));
         try std.testing.expectEqual(imode, nmode);
     }
@@ -2420,7 +2420,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
         rt.bus_write16(types.addr.cursor_tile_x, hc.cx);
         rt.bus_write16(types.addr.cursor_tile_y, hc.cy);
         @memset(@as([*]u8, @ptrCast(&rt.iwram.?[0x33E0]))[0..20], 0x55);
-        ui.initHudPanelStateNative();
+        ui.hud.initHudPanelStateNative();
         var nat_hud: [20]u8 = undefined;
         oracle.readBytes(types.addr.hud_panel_state, &nat_hud);
 
@@ -2432,7 +2432,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
 
         rt.bus_write16(types.addr.cursor_tile_x, hc.cx +% 1);
         rt.bus_write16(types.addr.cursor_tile_y, hc.cy +% 1);
-        ui.syncHudCursorTileNative();
+        ui.hud.syncHudCursorTileNative();
         const nsx = rt.bus_read8(types.addr.hud_panel_state +% 0x10);
         const nsy = rt.bus_read8(types.addr.hud_panel_state +% 0x11);
         rt.bus_write8(types.addr.hud_panel_state +% 0x10, 0);
@@ -2456,7 +2456,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
                 }
             }.f;
             seedSlide(cur_x, dir_side);
-            ui.slideHudPanelLeftNative();
+            ui.hud.slideHudPanelLeftNative();
             var nl: [20]u8 = undefined;
             oracle.readBytes(types.addr.hud_panel_state, &nl);
             seedSlide(cur_x, dir_side);
@@ -2466,7 +2466,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
             try std.testing.expectEqualSlices(u8, &il, &nl);
 
             seedSlide(cur_x, dir_side);
-            ui.slideHudPanelRightNative();
+            ui.hud.slideHudPanelRightNative();
             var nr: [20]u8 = undefined;
             oracle.readBytes(types.addr.hud_panel_state, &nr);
             seedSlide(cur_x, dir_side);
@@ -2488,7 +2488,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
         rt.bus_write16(types.addr.cursor_tile_y, us.ty);
         rt.bus_write8(types.addr.hud_panel_state +% 8, us.side);
         rt.bus_write32(types.addr.hud_panel_state +% 0xC, 0x94);
-        ui.updateHudPanelSideNative();
+        ui.hud.updateHudPanelSideNative();
         var nu: [20]u8 = undefined;
         oracle.readBytes(types.addr.hud_panel_state, &nu);
 
@@ -2504,7 +2504,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
     rt.bus_write16(types.addr.active_proc_idx, 2);
     rt.bus_write16(proc2 +% 0x1E, 0x2); // Only dir 2 (bit 1 -> dir idx 2) valid -> returns without SFX
     rt.bus_write16(proc2 +% 0x20, 2);
-    ui.cycleUnloadDirNextNative();
+    ui.hud.cycleUnloadDirNextNative();
     const nd_same = rt.bus_read16(proc2 +% 0x20);
     rt.bus_write16(proc2 +% 0x20, 2);
     _ = oracle.runInterp(0x0802979C, .{ 0, 0, 0, 0 });
@@ -2512,7 +2512,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
 
     rt.bus_write16(proc2 +% 0x1E, 0xF); // All 4 dirs valid -> steps to 3 and plays SFX 0x6A
     rt.bus_write16(proc2 +% 0x20, 2);
-    ui.cycleUnloadDirNextNative();
+    ui.hud.cycleUnloadDirNextNative();
     const nd_next = rt.bus_read16(proc2 +% 0x20);
     rt.bus_write16(proc2 +% 0x20, 2);
     _ = oracle.runInterp(0x0802979C, .{ 0, 0, 0, 0 });
@@ -2520,7 +2520,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
 
     rt.bus_write16(proc2 +% 0x1E, 0xF);
     rt.bus_write16(proc2 +% 0x20, 0);
-    ui.cycleUnloadDirPrevNative();
+    ui.hud.cycleUnloadDirPrevNative();
     const nd_prev = rt.bus_read16(proc2 +% 0x20);
     rt.bus_write16(proc2 +% 0x20, 0);
     _ = oracle.runInterp(0x08029810, .{ 0, 0, 0, 0 });
@@ -2532,7 +2532,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
     for ([_]u8{ 0, 1 }) |ui_flag| {
         rt.bus_write8(types.addr.battle_ui_state +% 0x47, ui_flag);
         @memset(@as([*]u8, @ptrCast(&rt.iwram.?[0x0E10]))[0 .. types.proc_slot_count * types.proc_slot_stride], 0);
-        ui.spawnFundsDeltaTickProcNative(6, 7, 2500, 1);
+        ui.hud.spawnFundsDeltaTickProcNative(6, 7, 2500, 1);
         var nat_sp: [64]u8 = undefined;
         oracle.readBytes(types.addr.proc_table, &nat_sp);
 
@@ -2549,7 +2549,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
     for ([_]i16{ 0, 7, 10, 42, 99 }) |val| {
         rt.bus_write16(types.addr.oam_queue_used, 0);
         @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x11D24]))[0..64], 0);
-        ui.drawHudTwoDigitNumberNative(120, 48, val);
+        ui.hud.drawHudTwoDigitNumberNative(120, 48, val);
         const nu_cnt = rt.bus_read16(types.addr.oam_queue_used);
         var nat_oam: [64]u8 = undefined;
         oracle.readBytes(types.addr.oam_queue, &nat_oam);
@@ -2578,7 +2578,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
         rt.bus_write16(types.addr.oam_queue_used, 0);
         @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x10274]))[0..96], 0);
         @memset(@as([*]u8, @ptrCast(&rt.ewram.?[0x11D24]))[0..64], 0);
-        ui.drawHudUnitMiniCardNative(40, 110, mc.ut, mc.army, mc.cargo, mc.hp, mc.st, mc.slot);
+        ui.hud.drawHudUnitMiniCardNative(40, 110, mc.ut, mc.army, mc.cargo, mc.hp, mc.st, mc.slot);
         const ndma = rt.bus_read16(types.addr.dma_queue_count);
         const noam = rt.bus_read16(types.addr.oam_queue_used);
         var n_dbuf: [96]u8 = undefined;
@@ -2754,7 +2754,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
         }.f;
 
         seedHud(hc.tx, hc.ty, hc.hud_px_x, hc.side_flag);
-        ui.renderBattleInfoHudNative();
+        ui.menus.renderBattleInfoHudNative();
         const nh_dma = rt.bus_read16(types.addr.dma_queue_count);
         const nh_draws = rt.bus_read32(0x0203_F000);
         try std.testing.expect(nh_draws <= 32);
@@ -2881,7 +2881,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
         rt.bus_write16(types.addr.oam_queue_used, 0);
         rt.bus_write16(types.addr.battle_ctx_attacker +% 0x14, 0);
         rt.bus_write16(types.addr.battle_ctx_defender +% 0x14, 0);
-        ui.drawHudUnitPreviewTextNative(pc.px_x, 2, pc.side);
+        ui.hud.drawHudUnitPreviewTextNative(pc.px_x, 2, pc.side);
         const nat_att_dmg: i16 = @bitCast(rt.bus_read16(types.addr.battle_ctx_attacker +% 0x14));
         const nat_def_dmg: i16 = @bitCast(rt.bus_read16(types.addr.battle_ctx_defender +% 0x14));
         try std.testing.expect(nat_att_dmg != nat_def_dmg);
@@ -2943,7 +2943,7 @@ test "oracle 9I.2-b4: upper ui camera pan, viewport, hud panels, unload cycle, f
         }.f;
 
         seedAttackHud(pc.px_x, @intCast(pc.side));
-        ui.renderBattleInfoHudNative();
+        ui.menus.renderBattleInfoHudNative();
         const nha_dma = rt.bus_read16(types.addr.dma_queue_count);
         const nha_draws = rt.bus_read32(0x0203_F000);
         try std.testing.expect(nha_draws <= 32);

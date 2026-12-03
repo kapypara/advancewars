@@ -97,7 +97,7 @@ pub fn func_0803B3DC() callconv(.c) void {
     abi.pushReg(4);
 
     rt.r[4] = rt.r[0];
-    if (!abi.call(map.func_0803B3A8, 0x0803B3E5)) return;
+    if (!abi.call(map.legacy_wrap.func_0803B3A8, 0x0803B3E5)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[1], 0x1E);
@@ -138,7 +138,7 @@ pub fn func_0803B3F8() callconv(.c) void {
 
     abi.fetches(5);
     rt.cpuAdd(&rt.r[0], rt.r[1], 0, true);
-    if (!abi.call(map.func_0803B3A8, 0x0803B419)) return;
+    if (!abi.call(map.legacy_wrap.func_0803B3A8, 0x0803B419)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -325,7 +325,7 @@ fn querySaveFlagBit(comptime flag_id: u32, comptime returns_val: bool, comptime 
 /// Dispatch campaign banner/dialog lookup `0x080378D4` via `0x08018CA8` (`0x080378C8`).
 pub fn func_080378C8() callconv(.c) void {
     if (!abi.enter(0x080378C8)) return;
-    callPool1ArgReturnVal(ui.func_08018CA8, 0x080378D4, 0x080378D1);
+    callPool1ArgReturnVal(ui.legacy_wrap_2.func_08018CA8, 0x080378D4, 0x080378D1);
 }
 
 /// Look up campaign text resource `0x08037914` via `0x08018400` (`0x08037908`).
@@ -550,7 +550,7 @@ fn setCampaignModeAndUnlock(
     rt.r[4] = st_ptr;
     abi.write8(st_ptr +% 1, mode_val);
     abi.setRegNz(&rt.r[0], mode_val);
-    if (!abi.call(map.func_08038F9C, ret1)) return;
+    if (!abi.call(map.legacy_wrap.func_08038F9C, ret1)) return;
 
     abi.fetches(if (tbl_plus4_first) 13 else 14);
     const val = if (tbl_plus4_first)
@@ -697,7 +697,7 @@ pub fn func_0803CC90() callconv(.c) void {
     rt.r[1] = rt.r[0] & 0xFF;
     rt.r[0] = mission_tbl;
     rt.updateNz(rt.r[1]);
-    if (!abi.call(unit.initUnitRecordSupply, 0x0803CCA1)) return;
+    if (!abi.call(unit.records.initUnitRecordSupply, 0x0803CCA1)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803CCC4);
@@ -797,7 +797,7 @@ pub fn func_0803E484() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(proc.func_08019608, 0x0803E48B)) return;
     abi.fetches(4);
-    if (!abi.call(ui.func_080347A8, 0x0803E48F)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_080347A8, 0x0803E48F)) return;
     abi.fetches(7);
     rt.r[1] = abi.read32(0x0803E498);
     abi.setRegNz(&rt.r[0], 1);
@@ -1045,7 +1045,7 @@ fn syncCampaignPanelScreen(
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(arg0_ref) +% 1);
-    if (!abi.call(map.func_08038F9C, ret1)) return;
+    if (!abi.call(map.legacy_wrap.func_08038F9C, ret1)) return;
     abi.fetches(4);
     if (!abi.call(low_peel_11.func_08039814, ret2)) return;
     abi.fetches(5);
@@ -1154,7 +1154,7 @@ pub fn func_0803C6CC() callconv(.c) void {
     if (!abi.call(low_peel_1.func_080117EC, 0x0803C6E5)) return;
 
     abi.fetches(4);
-    if (!abi.call(ui.func_080221D0, 0x0803C6E9)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_080221D0, 0x0803C6E9)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1184,7 +1184,7 @@ pub fn func_0803CCD0() callconv(.c) void {
     const ctx = abi.read32(0x0803CD34);
     rt.r[0] = ctx;
     rt.r[1] = card_id;
-    if (!abi.call(unit.initUnitRecordSupply, 0x0803CCF5)) return;
+    if (!abi.call(unit.records.initUnitRecordSupply, 0x0803CCF5)) return;
 
     abi.fetches(18);
     const state_ref = abi.read32(0x0803CD38);
@@ -1235,7 +1235,7 @@ pub fn func_0803CD40() callconv(.c) void {
     const ctx = abi.read32(0x0803CD80);
     rt.r[0] = ctx;
     rt.r[1] = card_id;
-    if (!abi.call(unit.initUnitRecordSupply, 0x0803CD59)) return;
+    if (!abi.call(unit.records.initUnitRecordSupply, 0x0803CD59)) return;
 
     abi.fetches(9);
     const state_ref = abi.read32(0x0803CD84);
@@ -1328,10 +1328,10 @@ pub fn func_0803E514() callconv(.c) void {
     rt.r[0] = abi.read32(0x0803E534);
     if (!abi.call(low_peel_14.func_08010D00, 0x0803E51D)) return;
     abi.fetches(4);
-    if (!abi.call(map.func_080204B4, 0x0803E521)) return;
+    if (!abi.call(map.legacy_wrap.func_080204B4, 0x0803E521)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.func_080199A0, 0x0803E527)) return;
+    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803E527)) return;
     abi.fetches(4);
     if (!abi.call(state.func_080399CC, 0x0803E52B)) return;
     abi.fetches(5);
@@ -1367,7 +1367,7 @@ pub fn func_0803F244() callconv(.c) void {
     if (!abi.call(low_peel_2.func_080395A8, 0x0803F25F)) return;
 
     abi.fetches(4);
-    if (!abi.call(unit.snapshotArmyTeamIds, 0x0803F263)) return;
+    if (!abi.call(unit.records.snapshotArmyTeamIds, 0x0803F263)) return;
 
     abi.fetches(17);
     const char_bank = ((abi.read32(abi.read32(0x0803F290)) << 28) >> 30) << 14;
@@ -1417,10 +1417,10 @@ pub fn func_0803F2C8() callconv(.c) void {
     rt.r[1] = abi.read8(cfg +% 0x35);
     rt.r[2] = abi.read8(cfg +% 0x36);
     rt.r[3] = abi.read8(cfg +% 0x37);
-    if (!abi.call(unit.reorderUnitsByArmyOrder, 0x0803F303)) return;
+    if (!abi.call(unit.actions.reorderUnitsByArmyOrder, 0x0803F303)) return;
 
     abi.fetches(4);
-    if (!abi.call(unit.func_08021DF8, 0x0803F307)) return;
+    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0803F307)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1452,7 +1452,7 @@ pub fn func_080381C4() callconv(.c) void {
     if (!abi.enter(0x080381C4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(ui.func_080220F8, 0x080381CB)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_080220F8, 0x080381CB)) return;
     abi.fetches(4);
     if (!abi.call(clusters_low_2.func_0800FC58, 0x080381CF)) return;
 
@@ -1513,10 +1513,10 @@ pub fn func_08038864() callconv(.c) void {
     rt.r[0] = 0;
     if (!abi.call(sprite_anim.func_08012A14, 0x080388B1)) return;
     abi.fetches(4);
-    if (!abi.call(ui.func_080221D0, 0x080388B5)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_080221D0, 0x080388B5)) return;
     abi.fetches(5);
     rt.r[0] = 0;
-    if (!abi.call(map.func_080199A0, 0x080388BB)) return;
+    if (!abi.call(map.legacy_wrap.func_080199A0, 0x080388BB)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x0803890C);
@@ -1619,7 +1619,7 @@ pub fn func_08038A70() callconv(.c) void {
     abi.write32(panel_refs +% 0, panel);
     abi.write32(panel_refs +% 4, panel);
     abi.write16(abi.read32(0x08038BE8), @truncate(s68));
-    if (!abi.call(ui.func_0805B5AC, 0x08038B8D)) return;
+    if (!abi.call(ui.legacy_wrap_1.func_0805B5AC, 0x08038B8D)) return;
 
     abi.fetches(27);
     const disp_state = abi.read32(0x08038BEC);
@@ -1674,7 +1674,7 @@ pub fn func_08039948() callconv(.c) void {
     })) return;
 
     abi.fetches(4);
-    if (!abi.call(map.func_080204B4, 0x08039989)) return;
+    if (!abi.call(map.legacy_wrap.func_080204B4, 0x08039989)) return;
     abi.fetches(5);
     rt.r[0] = 0;
     if (!abi.call(sprite_anim.func_0801269C, 0x0803998F)) return;
@@ -1784,7 +1784,7 @@ fn initCampaignCardDisplay(comptime cfg: CampaignCardCfg) void {
         if (!abi.call(low_peel_1.func_080117EC, cfg.ret_tail0)) return;
 
         abi.fetches(4);
-        if (!abi.call(ui.func_080221D0, cfg.ret_tail1)) return;
+        if (!abi.call(ui.legacy_wrap_2.func_080221D0, cfg.ret_tail1)) return;
 
         abi.fetches(27);
         const cur_state = abi.read32(state_ptr_ref);
@@ -1851,7 +1851,7 @@ pub fn func_0803A480() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.func_080199A0, 0x0803A4AB)) return;
+    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803A4AB)) return;
 
     abi.fetches(8);
     rt.r[0] = 7;
@@ -2042,7 +2042,7 @@ pub fn func_0803DA20() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.func_080199A0, 0x0803DA63)) return;
+    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803DA63)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803DA98);

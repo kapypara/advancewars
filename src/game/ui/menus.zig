@@ -47,11 +47,11 @@ const shared = @import("shared.zig");
 
 /// Update and render the terrain/unit battle-info HUD panel overlay (`0x0802AD80`).
 pub fn renderBattleInfoHudNative() void {
-    facade.updateHudPanelSideNative();
+    facade.hud.updateHudPanelSideNative();
 
     const hud_tx = mem.readU8(types.addr.hud_panel_state +% 0x10);
     const hud_ty = mem.readU8(types.addr.hud_panel_state +% 0x11);
-    const mode = facade.getHudUnitPanelModeAtTileNative(hud_tx, hud_ty);
+    const mode = facade.hud.getHudUnitPanelModeAtTileNative(hud_tx, hud_ty);
 
     const cam = mem.readU32(types.addr.camera_state_ptr);
     const row_off = mem.readU16(cam +% 0x4682 +% (@as(u32, hud_ty) << 1));
@@ -128,7 +128,7 @@ pub fn renderBattleInfoHudNative() void {
     const def_stars: i16 = @truncate(math.divSigned32(@as(i8, @bitCast(mem.readU8(types.addr.ai_terrain_defense_bonus_table +% terrain_id))), 10));
     const def_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0x18)) +% @as(i32, side_x_off_main) +% @as(i32, hud_px_x))));
     const def_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 0x19)) +% panel_y);
-    facade.drawHudTwoDigitNumberNative(def_x, def_y, def_stars);
+    facade.hud.drawHudTwoDigitNumberNative(def_x, def_y, def_stars);
 
     var cap_pts: i16 = switch (terrain_id) {
         6, 8, 10, 11, 14, 17, 18 => 0x14,
@@ -159,7 +159,7 @@ pub fn renderBattleInfoHudNative() void {
         const mini0_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 1)) +% panel_y);
         const has_cargo = mem.readU8(urec +% 8) | mem.readU8(urec +% 7);
         const hp_raw = mem.readU8(urec +% 5) >> 3;
-        facade.drawHudUnitMiniCardNative(mini0_x, mini0_y, mem.readU8(urec), unit_army_1based, has_cargo, hp_raw, mem.readU8(urec +% 1), 0);
+        facade.hud.drawHudUnitMiniCardNative(mini0_x, mini0_y, mem.readU8(urec), unit_army_1based, has_cargo, hp_raw, mem.readU8(urec +% 1), 0);
 
         rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 4)) +% @as(i32, side_x_off_unit) +% @as(i32, hud_px_x))) & 0x1FF;
         rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast((mem.readU8(layout +% 5) +% panel_y) | 0x400))));
@@ -167,7 +167,7 @@ pub fn renderBattleInfoHudNative() void {
         rt.r[3] = 0x2000;
         _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802B23B);
 
-        const show_unit_stats: bool = if (!unit.areArmiesHostileNative(mem.readU16(types.addr.active_cursor_state), unit_army_1based)) blk: {
+        const show_unit_stats: bool = if (!unit.records.areArmiesHostileNative(mem.readU16(types.addr.active_cursor_state), unit_army_1based)) blk: {
             const army_next_ptr = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, unit_army_1based) *% 0x68);
             const fog_bit = mem.readU8(army_next_ptr +% 0x1E);
             const co_off: u32 = (@as(u32, fog_bit) << 7) +% if (mem.readU8(types.addr.battle_ui_state +% 8) != 0)
@@ -177,7 +177,7 @@ pub fn renderBattleInfoHudNative() void {
             if (mem.readU8(types.addr.co_data_table +% co_off +% 0x24) == 0) {
                 rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 6)) +% @as(i32, side_x_off_unit) +% @as(i32, hud_px_x))) & 0xFFFF;
                 rt.r[1] = (@as(u32, mem.readU8(layout +% 7)) +% panel_y) & 0xFFFF;
-                _ = shared.callAbiPreservingLr(battle.func_0802BF48, 0x0802B329);
+                _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802BF48, 0x0802B329);
                 break :blk false;
             }
             break :blk true;
@@ -191,37 +191,37 @@ pub fn renderBattleInfoHudNative() void {
                 @truncate(bios.div(@as(i32, raw_hp7) -% 1, 10) +% 1)
             else
                 0;
-            facade.drawHudTwoDigitNumberNative(hp_x, hp_y, disp_hp);
+            facade.hud.drawHudTwoDigitNumberNative(hp_x, hp_y, disp_hp);
         }
 
         const ammo_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 8)) +% @as(i32, side_x_off_unit) +% @as(i32, hud_px_x))));
         const ammo_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 9)) +% panel_y);
         const ammo_val: i16 = @intCast((mem.readU16(urec +% 4) & 0x0780) >> 7);
-        facade.drawHudTwoDigitNumberNative(ammo_x, ammo_y, ammo_val);
+        facade.hud.drawHudTwoDigitNumberNative(ammo_x, ammo_y, ammo_val);
 
         const fuel_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0xA)) +% @as(i32, side_x_off_unit) +% @as(i32, hud_px_x))));
         const fuel_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 0xB)) +% panel_y);
         const fuel_val: i16 = @intCast(mem.readU8(urec +% 6) & 0x7F);
-        facade.drawHudTwoDigitNumberNative(fuel_x, fuel_y, fuel_val);
+        facade.hud.drawHudTwoDigitNumberNative(fuel_x, fuel_y, fuel_val);
 
         const utype = mem.readU8(urec);
-        if (unit.canArmyTransportUnitNative(utype, unit_army_1based)) {
+        if (unit.records.canArmyTransportUnitNative(utype, unit_army_1based)) {
             const icon_ptr = mem.readU32(types.addr.unit_stats_table +% (@as(u32, utype) *% types.unit_stats_stride) +% 0x20);
             if (mem.readU8(icon_ptr) == 1) {
                 rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0xC)) +% @as(i32, side_x_off_cargo) +% @as(i32, hud_px_x))) & 0x1FF;
                 rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast(@as(u16, @truncate(@as(u32, mem.readU8(layout +% 0xD)) +% panel_y))))));
                 rt.r[2] = 1;
-                _ = shared.callAbiPreservingLr(facade.func_0802BCA8, 0x0802B4B7);
+                _ = shared.callAbiPreservingLr(facade.legacy_wrap_2.func_0802BCA8, 0x0802B4B7);
             } else {
                 rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0xE)) +% @as(i32, side_x_off_cargo) +% @as(i32, hud_px_x))) & 0x1FF;
                 rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast(@as(u16, @truncate(@as(u32, mem.readU8(layout +% 0xF)) +% panel_y))))));
                 rt.r[2] = 2;
-                _ = shared.callAbiPreservingLr(facade.func_0802BCA8, 0x0802B49D);
+                _ = shared.callAbiPreservingLr(facade.legacy_wrap_2.func_0802BCA8, 0x0802B49D);
 
                 rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0x10)) +% @as(i32, side_x_off_cargo) +% @as(i32, hud_px_x))) & 0x1FF;
                 rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast(@as(u16, @truncate(@as(u32, mem.readU8(layout +% 0x11)) +% panel_y))))));
                 rt.r[2] = 1;
-                _ = shared.callAbiPreservingLr(facade.func_0802BCA8, 0x0802B4B7);
+                _ = shared.callAbiPreservingLr(facade.legacy_wrap_2.func_0802BCA8, 0x0802B4B7);
             }
         } else {
             const cargo0_idx = mem.readU8(urec +% 7);
@@ -230,25 +230,25 @@ pub fn renderBattleInfoHudNative() void {
                 const c0 = mem.unitRecordAddr(unit_list_base, cargo0_idx);
                 const c0_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0xE)) +% @as(i32, side_x_off_cargo) +% @as(i32, hud_px_x))) & 0x1FF);
                 const c0_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 0xF)) +% panel_y);
-                facade.drawHudUnitMiniCardNative(c0_x, c0_y, mem.readU8(c0), unit_army_1based, mem.readU8(c0 +% 8) | mem.readU8(c0 +% 7), 0, 0, 1);
+                facade.hud.drawHudUnitMiniCardNative(c0_x, c0_y, mem.readU8(c0), unit_army_1based, mem.readU8(c0 +% 8) | mem.readU8(c0 +% 7), 0, 0, 1);
 
                 const c1 = mem.unitRecordAddr(unit_list_base, cargo1_idx);
                 const c1_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0x10)) +% @as(i32, side_x_off_cargo) +% @as(i32, hud_px_x))) & 0x1FF);
                 const c1_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 0x11)) +% panel_y);
-                facade.drawHudUnitMiniCardNative(c1_x, c1_y, mem.readU8(c1), unit_army_1based, mem.readU8(c1 +% 8) | mem.readU8(c1 +% 7), 0, 0, 2);
+                facade.hud.drawHudUnitMiniCardNative(c1_x, c1_y, mem.readU8(c1), unit_army_1based, mem.readU8(c1 +% 8) | mem.readU8(c1 +% 7), 0, 0, 2);
             } else if (cargo0_idx != 0) {
                 const c0 = mem.unitRecordAddr(unit_list_base, cargo0_idx);
                 const c0_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0xC)) +% @as(i32, side_x_off_cargo) +% @as(i32, hud_px_x))) & 0x1FF);
                 const c0_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 0xD)) +% panel_y);
-                facade.drawHudUnitMiniCardNative(c0_x, c0_y, mem.readU8(c0), unit_army_1based, mem.readU8(c0 +% 8) | mem.readU8(c0 +% 7), 0, 0, 1);
+                facade.hud.drawHudUnitMiniCardNative(c0_x, c0_y, mem.readU8(c0), unit_army_1based, mem.readU8(c0 +% 8) | mem.readU8(c0 +% 7), 0, 0, 1);
             }
         }
 
         cap_pts = @bitCast(@as(u16, @bitCast(cap_pts)) -% @as(u16, hp_raw));
     }
 
-    facade.drawHudArmySummaryNative(hud_px_x, @bitCast(panel_y), side);
-    facade.drawHudUnitPreviewTextNative(hud_px_x, @bitCast(panel_y), side);
+    facade.hud.drawHudArmySummaryNative(hud_px_x, @bitCast(panel_y), side);
+    facade.hud.drawHudUnitPreviewTextNative(hud_px_x, @bitCast(panel_y), side);
 
     mem.writeU8(types.addr.dispcnt_shadow +% 1, mem.readU8(types.addr.dispcnt_shadow +% 1) | 0x20);
     mem.writeU8(types.addr.hud_win_x_lo, 0);
@@ -296,7 +296,7 @@ pub fn renderBattleInfoHudNative() void {
         if (blink_show) {
             const num_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0x1A)) +% cap_x_base)));
             const num_y: u16 = @truncate(@as(u32, mem.readU8(layout +% 0x1B)) +% panel_y);
-            facade.drawHudTwoDigitNumberNative(num_x, num_y, cap_pts);
+            facade.hud.drawHudTwoDigitNumberNative(num_x, num_y, cap_pts);
         }
     }
 }
@@ -324,7 +324,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write32(rt.r[13] +% 0x10, rt.r[0]);
             abi.write32(rt.r[13] +% 0x14, rt.r[1]);
-            if (!abi.call(facade.updateHudPanelSide, 0x0802AD99)) return;
+            if (!abi.call(facade.hud.updateHudPanelSide, 0x0802AD99)) return;
             continue :blk 1;
         },
         1 => {
@@ -334,7 +334,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.r[7] = abi.read8(rt.r[4] +% 0x11);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(facade.getHudUnitPanelModeAtTile, 0x0802ADA7)) return;
+            if (!abi.call(facade.hud.getHudUnitPanelModeAtTile, 0x0802ADA7)) return;
             continue :blk 2;
         },
         2 => {
@@ -764,7 +764,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 24));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(facade.drawHudTwoDigitNumber, 0x0802B0BF)) return;
+            if (!abi.call(facade.hud.drawHudTwoDigitNumber, 0x0802B0BF)) return;
             continue :blk 26;
         },
         26 => {
@@ -853,7 +853,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(facade.drawHudArmySummary, 0x0802B5D9)) return;
+            if (!abi.call(facade.hud.drawHudArmySummary, 0x0802B5D9)) return;
             continue :blk 34;
         },
         33 => {
@@ -898,7 +898,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(facade.drawHudUnitPreviewText, 0x0802B5E3)) return;
+            if (!abi.call(facade.hud.drawHudUnitPreviewText, 0x0802B5E3)) return;
             continue :blk 36;
         },
         35 => {
@@ -986,7 +986,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.write32(rt.r[13] +% 0xC, rt.r[3]);
             rt.r[2] = abi.read32(rt.r[13] +% 0x40);
             rt.r[3] = abi.read32(rt.r[13] +% 0x28);
-            if (!abi.call(facade.drawHudUnitMiniCard, 0x0802B215)) return;
+            if (!abi.call(facade.hud.drawHudUnitMiniCard, 0x0802B215)) return;
             continue :blk 40;
         },
         38 => {
@@ -1081,7 +1081,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
-            if (!abi.call(unit.areArmiesHostile, 0x0802B265)) return;
+            if (!abi.call(unit.records.areArmiesHostile, 0x0802B265)) return;
             continue :blk 46;
         },
         44 => {
@@ -1366,7 +1366,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(facade.drawHudTwoDigitNumber, 0x0802B393)) return;
+            if (!abi.call(facade.hud.drawHudTwoDigitNumber, 0x0802B393)) return;
             continue :blk 66;
         },
         62 => {
@@ -1404,7 +1404,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
-            if (!abi.call(facade.drawHudTwoDigitNumber, 0x0802B7AF)) return;
+            if (!abi.call(facade.hud.drawHudTwoDigitNumber, 0x0802B7AF)) return;
             continue :blk 62;
         },
         65 => {
@@ -1431,7 +1431,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[4], true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
-            if (!abi.call(battle.func_0802BF48, 0x0802B329)) return;
+            if (!abi.call(battle.legacy_wrap.func_0802BF48, 0x0802B329)) return;
             continue :blk 68;
         },
         66 => {
@@ -1464,7 +1464,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.r[7] = abi.read16(rt.r[7] +% 0x4);
             abi.setRegNz(&rt.r[2], rt.r[7] << 21);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 28);
-            if (!abi.call(facade.drawHudTwoDigitNumber, 0x0802B3CF)) return;
+            if (!abi.call(facade.hud.drawHudTwoDigitNumber, 0x0802B3CF)) return;
             continue :blk 69;
         },
         67 => {
@@ -1496,7 +1496,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[4] +% 0x6);
             abi.setRegNz(&rt.r[2], rt.r[4] << 25);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 25);
-            if (!abi.call(facade.drawHudTwoDigitNumber, 0x0802B3F1)) return;
+            if (!abi.call(facade.hud.drawHudTwoDigitNumber, 0x0802B3F1)) return;
             continue :blk 70;
         },
         70 => {
@@ -1522,7 +1522,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
-            if (!abi.call(unit.canArmyTransportUnit, 0x0802B41F)) return;
+            if (!abi.call(unit.records.canArmyTransportUnit, 0x0802B41F)) return;
             continue :blk 71;
         },
         71 => {
@@ -1600,7 +1600,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(facade.func_0802BCA8, 0x0802B49D)) return;
+            if (!abi.call(facade.legacy_wrap_2.func_0802BCA8, 0x0802B49D)) return;
             continue :blk 79;
         },
         76 => {
@@ -1643,7 +1643,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.write32(rt.r[13] +% 0xC, rt.r[3]);
             rt.r[2] = rt.r[12];
             rt.r[3] = abi.read32(rt.r[13] +% 0x28);
-            if (!abi.call(facade.drawHudUnitMiniCard, 0x0802B515)) return;
+            if (!abi.call(facade.hud.drawHudUnitMiniCard, 0x0802B515)) return;
             continue :blk 80;
         },
         77 => {
@@ -1661,7 +1661,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(facade.func_0802BCA8, 0x0802B4B7)) return;
+            if (!abi.call(facade.legacy_wrap_2.func_0802BCA8, 0x0802B4B7)) return;
             continue :blk 83;
         },
         79 => {
@@ -1710,7 +1710,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x2);
             abi.write32(rt.r[13] +% 0xC, rt.r[3]);
             rt.r[3] = abi.read32(rt.r[13] +% 0x28);
-            if (!abi.call(facade.drawHudUnitMiniCard, 0x0802B559)) return;
+            if (!abi.call(facade.hud.drawHudUnitMiniCard, 0x0802B559)) return;
             continue :blk 84;
         },
         81 => {
@@ -1749,7 +1749,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x1);
             abi.write32(rt.r[13] +% 0xC, rt.r[3]);
             rt.r[3] = abi.read32(rt.r[13] +% 0x28);
-            if (!abi.call(facade.drawHudUnitMiniCard, 0x0802B5B1)) return;
+            if (!abi.call(facade.hud.drawHudUnitMiniCard, 0x0802B5B1)) return;
             continue :blk 82;
         },
         82 => {
@@ -1884,9 +1884,9 @@ pub fn drawLinkSyncDebugCountersNative() void {
     for (0..4) |i| {
         const y: u8 = @intCast((i +% 10) << 3);
         const val = mem.readU8(tm +% 0x16 +% @as(u32, @intCast(i)));
-        battle.drawHudAltDecimalDigitsNative(0xA0, y, val);
+        battle.combat_flow.drawHudAltDecimalDigitsNative(0xA0, y, val);
     }
-    battle.drawHudAltDecimalDigitsNative(0xA0, 0x78, mem.readU8(tm +% 0x1B));
+    battle.combat_flow.drawHudAltDecimalDigitsNative(0xA0, 0x78, mem.readU8(tm +% 0x1B));
 }
 
 
@@ -1919,7 +1919,7 @@ pub fn drawLinkSyncDebugCounters() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0xA0);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x08031E91)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x08031E91)) return;
             continue :blk 2;
         },
         2 => {
@@ -1940,7 +1940,7 @@ pub fn drawLinkSyncDebugCounters() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x1B);
             abi.setRegNz(&rt.r[0], 0xA0);
             abi.setRegNz(&rt.r[1], 0x78);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x08031EA9)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x08031EA9)) return;
             continue :blk 4;
         },
         4 => {
@@ -2142,7 +2142,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     rt.r[0] = 0x082E_21D8;
     _ = shared.callAbiPreservingLr(low_peel_14.func_08010D00, 0x080322FD);
     rt.r[0] = 0x70;
-    _ = shared.callAbiPreservingLr(unit.func_0801B8D4, 0x08032303);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x08032303);
     _ = shared.callAbiPreservingLr(low_peel_3.func_08011910, 0x08032307);
     _ = shared.callAbiPreservingLr(low_peel_3.func_0801193C, 0x0803230B);
     _ = shared.callAbiPreservingLr(low_peel_3.func_08011968, 0x0803230F);
@@ -2151,11 +2151,11 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(low_peel_1.func_08011824, 0x0803231B);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08011834, 0x0803231F);
     _ = shared.callAbiPreservingLr(dma.copyBgTilemapBlockA, 0x08032323);
-    _ = shared.callAbiPreservingLr(map.func_080204B4, 0x08032327);
+    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080204B4, 0x08032327);
 
     rt.r[0] = 0;
     rt.r[1] = 0x21A;
-    _ = shared.callAbiPreservingLr(facade.func_080402D4, 0x0803232F);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap_2.func_080402D4, 0x0803232F);
 
     rt.r[0] = 0;
     _ = shared.callAbiPreservingLr(co.func_0801BEE4, 0x08032335);
@@ -2189,7 +2189,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     for (0..4) |slot| {
         rt.r[0] = tile_idx;
         rt.r[1] = vram_slot;
-        _ = shared.callAbiPreservingLr(battle.func_0802FC70, 0x0803238B);
+        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, 0x0803238B);
         tile_idx +%= @truncate(rt.r[0]);
 
         const pal_idx = mem.readU8(types.addr.battle_menu_icon_gfx_table +% (0xD2 << 2) +% (@as(u32, @intCast(slot)) *% 8) +% 4);
@@ -2211,7 +2211,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     const local_slot_arg: u32 = @as(u32, @bitCast((@as(i32, local_slot) << 16) +% (0xD2 << 15))) >> 16;
     rt.r[0] = 0x14D;
     rt.r[1] = local_slot_arg;
-    _ = shared.callAbiPreservingLr(battle.func_0802FC70, 0x080323DF);
+    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, 0x080323DF);
 
     const local_gfx_off: u32 = @bitCast((@as(i32, local_slot) << 3) +% (0xD2 << 2));
     const local_pal_idx = mem.readU8(types.addr.battle_menu_icon_gfx_table +% local_gfx_off +% 4);
@@ -2224,7 +2224,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     inline for (.{ .{ @as(u32, 0x43), @as(u32, 0x08032409) }, .{ @as(u32, 0x44), @as(u32, 0x08032417) }, .{ @as(u32, 0x45), @as(u32, 0x08032425) } }) |step| {
         rt.r[0] = banner_tile;
         rt.r[1] = step[0];
-        _ = shared.callAbiPreservingLr(battle.func_0802FC70, step[1]);
+        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, step[1]);
         banner_tile +%= @truncate(rt.r[0]);
     }
 
@@ -2244,7 +2244,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitA, 0x08032451);
 
     rt.r[0] = 0x127;
-    _ = shared.callAbiPreservingLr(map.func_08038C70, 0x08032457);
+    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08038C70, 0x08032457);
 
     rt.r[0] = 0x0811_6AE8;
     rt.r[1] = 0x60;
@@ -2257,7 +2257,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitA, 0x0803246B);
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(map.func_080199A0, 0x08032471);
+    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080199A0, 0x08032471);
 
     rt.r[0] = types.addr.blink_pal_slot14_a;
     rt.r[1] = 0xC0 << 1;
@@ -2340,7 +2340,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x70);
-            if (!unit.lookupUnitRecordCall(0x08032303)) return;
+            if (!unit.records.lookupUnitRecordCall(0x08032303)) return;
             continue :blk 2;
         },
         2 => {
@@ -2385,14 +2385,14 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(map.func_080204B4, 0x08032327)) return;
+            if (!abi.call(map.legacy_wrap.func_080204B4, 0x08032327)) return;
             continue :blk 11;
         },
         11 => {
             abi.fetches(6);
             rt.r[1] = 0x21A;
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(facade.func_080402D4, 0x0803232F)) return;
+            if (!abi.call(facade.legacy_wrap_2.func_080402D4, 0x0803232F)) return;
             continue :blk 12;
         },
         12 => {
@@ -2463,7 +2463,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.r[4] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!battle.resolveCombatStateCall(0x0803238B)) return;
+            if (!battle.damage.resolveCombatStateCall(0x0803238B)) return;
             continue :blk 20;
         },
         20 => {
@@ -2520,7 +2520,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 15);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
-            if (!battle.resolveCombatStateCall(0x080323DF)) return;
+            if (!battle.damage.resolveCombatStateCall(0x080323DF)) return;
             continue :blk 24;
         },
         24 => {
@@ -2547,7 +2547,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
             rt.r[5] = 0x1B1;
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x43);
-            if (!battle.resolveCombatStateCall(0x08032409)) return;
+            if (!battle.damage.resolveCombatStateCall(0x08032409)) return;
             continue :blk 26;
         },
         26 => {
@@ -2557,7 +2557,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x44);
-            if (!battle.resolveCombatStateCall(0x08032417)) return;
+            if (!battle.damage.resolveCombatStateCall(0x08032417)) return;
             continue :blk 27;
         },
         27 => {
@@ -2567,7 +2567,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x45);
-            if (!battle.resolveCombatStateCall(0x08032425)) return;
+            if (!battle.damage.resolveCombatStateCall(0x08032425)) return;
             continue :blk 28;
         },
         28 => {
@@ -2604,7 +2604,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         31 => {
             abi.fetches(5);
             rt.r[0] = 0x127;
-            if (!abi.call(map.func_08038C70, 0x08032457)) return;
+            if (!abi.call(map.legacy_wrap.func_08038C70, 0x08032457)) return;
             continue :blk 32;
         },
         32 => {
@@ -2626,7 +2626,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         34 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.func_080199A0, 0x08032471)) return;
+            if (!abi.call(map.legacy_wrap.func_080199A0, 0x08032471)) return;
             continue :blk 35;
         },
         35 => {
@@ -3984,10 +3984,10 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     _ = shared.callAbiPreservingLr(low_peel_1.func_08011824, 0x08033997);
 
     rt.r[0] = 2;
-    _ = shared.callAbiPreservingLr(turn.func_08032240, 0x0803399D);
+    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08032240, 0x0803399D);
 
     const ov = mem.readU32(types.addr.map_overlay_ptr);
-    mem.writeU16(ov, turn.switchTurnOverlayStageNative(mem.readU16(ov), 8, 2));
+    mem.writeU16(ov, turn.cycle.switchTurnOverlayStageNative(mem.readU16(ov), 8, 2));
     mem.writeU8(types.addr.link_player_ack_mask, 0);
 
     const ov_slot: u32 = mem.readU8(ov +% 9);
@@ -4109,7 +4109,7 @@ pub fn openLinkMapSelectConfirmScreenProc() callconv(.c) void {
         9 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(turn.func_08032240, 0x0803399D)) return;
+            if (!abi.call(turn.legacy_wrap.func_08032240, 0x0803399D)) return;
             continue :blk 10;
         },
         10 => {
@@ -4119,7 +4119,7 @@ pub fn openLinkMapSelectConfirmScreenProc() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x8);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(turn.switchTurnOverlayStage, 0x080339AB)) return;
+            if (!abi.call(turn.cycle.switchTurnOverlayStage, 0x080339AB)) return;
             continue :blk 11;
         },
         11 => {
@@ -5142,7 +5142,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     _ = shared.callAbiPreservingLr(low_peel_10.func_080197D8, 0x08033F09);
 
     rt.r[0] = 1;
-    _ = shared.callAbiPreservingLr(turn.func_08032240, 0x08033F0F);
+    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08032240, 0x08033F0F);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x08033F13);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08011824, 0x08033F17);
 
@@ -5188,7 +5188,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     const ov = mem.readU32(ov_ptr);
     mem.writeU8(ov +% 0x10, 0);
     mem.writeU16(mem.readU32(ov_ptr) +% 0xE, 0);
-    _ = shared.callAbiPreservingLr(map.func_08033E28, 0x08033FC7);
+    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08033E28, 0x08033FC7);
     drawLinkPlayerNameHeaderNative();
     mem.writeU16(mem.readU32(ov_ptr) +% 0xA, 0);
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
@@ -5268,7 +5268,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(turn.func_08032240, 0x08033F0F)) return;
+            if (!abi.call(turn.legacy_wrap.func_08032240, 0x08033F0F)) return;
             continue :blk 6;
         },
         6 => {
@@ -5409,7 +5409,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x10, @truncate(rt.r[4]));
             rt.r[0] = abi.read32(rt.r[6] +% 0x0);
             abi.write16(rt.r[0] +% 0xE, @truncate(rt.r[4]));
-            if (!abi.call(map.func_08033E28, 0x08033FC7)) return;
+            if (!abi.call(map.legacy_wrap.func_08033E28, 0x08033FC7)) return;
             continue :blk 23;
         },
         23 => {
@@ -5459,7 +5459,7 @@ pub fn handleLinkSlotConfirmProcNative() void {
     const in_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (in_slot != out_slot) return;
 
-    _ = shared.callAbiPreservingLr(facade.func_0803401C, 0x08034077);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap_1.func_0803401C, 0x08034077);
     rt.r[0] = types.addr.link_slot_slide_out_proc_def;
     _ = shared.callAbiPreservingLr(low_peel_6.func_0801329C, 0x0803407D);
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
@@ -5554,7 +5554,7 @@ pub fn handleLinkSlotConfirmProc() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(facade.func_0803401C, 0x08034077)) return;
+            if (!abi.call(facade.legacy_wrap_1.func_0803401C, 0x08034077)) return;
             continue :blk 9;
         },
         9 => {
@@ -6374,7 +6374,7 @@ pub fn panCameraToPixelPosNative(px_x: i16, px_y: i16) void {
 
     mem.writeU16(cam +% types.CameraState.cam_px_x_off, @bitCast(out_x));
     mem.writeU16(cam +% types.CameraState.cam_px_y_off, @bitCast(out_y));
-    map.syncCameraScrollRegistersNative();
+    map.cursor_fog.syncCameraScrollRegistersNative();
 }
 
 
@@ -6547,7 +6547,7 @@ pub fn panCameraToPixelPos() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[3] +% 0x0);
             abi.write16(rt.r[0] +% 0x4, @truncate(rt.r[6]));
             abi.write16(rt.r[0] +% 0x6, @truncate(rt.r[5]));
-            if (!abi.call(map.syncCameraScrollRegisters, 0x0803598B)) return;
+            if (!abi.call(map.cursor_fog.syncCameraScrollRegisters, 0x0803598B)) return;
             continue :blk 12;
         },
         20 => {
@@ -6924,50 +6924,50 @@ pub fn spawnMapEffectMarker() callconv(.c) void {
 
 
 test "encodeScreenEntry packs tile, palette bank, and flip flags" {
-    try std.testing.expectEqual(@as(u16, 0x2015), facade.encodeScreenEntry(0x15, 2, 0));
-    try std.testing.expectEqual(@as(u16, 0x2415), facade.encodeScreenEntry(0x15, 2, 1));
+    try std.testing.expectEqual(@as(u16, 0x2015), facade.hud.encodeScreenEntry(0x15, 2, 0));
+    try std.testing.expectEqual(@as(u16, 0x2415), facade.hud.encodeScreenEntry(0x15, 2, 1));
     try std.testing.expectEqual(@as(u32, 0x0300_48D4), types.addr.ui_dialog_state_ptr);
-    try std.testing.expect(@TypeOf(facade.stepBannerBounceInProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepBannerBounceOutProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepDayBannerZoomProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepDayBannerFadeInProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepCoFadeOutProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepCoFadeInProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepDayBannerShrinkProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepDayBannerExpandProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepDayBannerSequenceProcNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.drawDayBannerDigitsNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.destroyProcChild18IfSetNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.isCoStatusProcActiveNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.stepDebugBattleSettingsProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.tickFogDebugMenuProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.tickUnitDebugStatusProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.initMoveRangeArrowOamProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepMoveRangeArrowOamProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.initCameraPanProcNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.stepCameraPanProcNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.focusCursorAndPanCameraNative) == fn (i16, i16) void);
-    try std.testing.expect(@TypeOf(facade.initAttackTargetCursorProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepAttackTargetSelectProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepFreeTargetSelectProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.isTileInViewportNative) == fn (i32, i32) bool);
-    try std.testing.expect(@TypeOf(facade.cycleUnloadDirNextNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.cycleUnloadDirPrevNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.initCargoUnloadDirProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepCargoUnloadDirProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.initFundsDeltaTickProcNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.stepFundsDeltaTickProcNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.spawnFundsDeltaTickProcNative) == fn (u16, u16, u32, u8) void);
-    try std.testing.expect(@TypeOf(facade.getHudUnitPanelModeAtTileNative) == fn (u8, u8) u8);
-    try std.testing.expect(@TypeOf(facade.syncHudCursorTileNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.slideHudPanelLeftNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.slideHudPanelRightNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.updateHudPanelSideNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.drawHudTwoDigitNumberNative) == fn (u16, u16, i16) void);
-    try std.testing.expect(@TypeOf(facade.drawHudUnitMiniCardNative) == fn (u16, u16, u16, u16, u8, u8, u8, u16) void);
-    try std.testing.expect(@TypeOf(facade.initHudPanelStateNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.drawHudUnitPreviewTextNative) == fn (i16, i16, i16) void);
-    try std.testing.expect(@TypeOf(facade.drawHudArmySummaryNative) == fn (i16, i16, i16) void);
+    try std.testing.expect(@TypeOf(facade.hud.stepBannerBounceInProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepBannerBounceOutProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepDayBannerZoomProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepDayBannerFadeInProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepCoFadeOutProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepCoFadeInProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepDayBannerShrinkProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepDayBannerExpandProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepDayBannerSequenceProcNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.drawDayBannerDigitsNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.destroyProcChild18IfSetNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.isCoStatusProcActiveNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.hud.stepDebugBattleSettingsProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.tickFogDebugMenuProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.tickUnitDebugStatusProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.initMoveRangeArrowOamProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepMoveRangeArrowOamProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.initCameraPanProcNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.stepCameraPanProcNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.focusCursorAndPanCameraNative) == fn (i16, i16) void);
+    try std.testing.expect(@TypeOf(facade.hud.initAttackTargetCursorProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepAttackTargetSelectProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepFreeTargetSelectProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.isTileInViewportNative) == fn (i32, i32) bool);
+    try std.testing.expect(@TypeOf(facade.hud.cycleUnloadDirNextNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.cycleUnloadDirPrevNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.initCargoUnloadDirProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.stepCargoUnloadDirProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.initFundsDeltaTickProcNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.stepFundsDeltaTickProcNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.hud.spawnFundsDeltaTickProcNative) == fn (u16, u16, u32, u8) void);
+    try std.testing.expect(@TypeOf(facade.hud.getHudUnitPanelModeAtTileNative) == fn (u8, u8) u8);
+    try std.testing.expect(@TypeOf(facade.hud.syncHudCursorTileNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.slideHudPanelLeftNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.slideHudPanelRightNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.updateHudPanelSideNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.drawHudTwoDigitNumberNative) == fn (u16, u16, i16) void);
+    try std.testing.expect(@TypeOf(facade.hud.drawHudUnitMiniCardNative) == fn (u16, u16, u16, u16, u8, u8, u8, u16) void);
+    try std.testing.expect(@TypeOf(facade.hud.initHudPanelStateNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.hud.drawHudUnitPreviewTextNative) == fn (i16, i16, i16) void);
+    try std.testing.expect(@TypeOf(facade.hud.drawHudArmySummaryNative) == fn (i16, i16, i16) void);
     try std.testing.expect(@TypeOf(renderBattleInfoHudNative) == fn () void);
     try std.testing.expect(@TypeOf(enableBattleInfoOverlayNative) == fn () void);
     try std.testing.expect(@TypeOf(drawLinkSyncDebugCountersNative) == fn () void);

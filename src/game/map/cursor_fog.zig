@@ -53,7 +53,7 @@ pub fn drawOverlayTerrainRowStripNative(dst_x: u16, dst_y: u16, map_x: u16, map_
         const terrain = mem.readU16(types.MapWorkspace.tileAddrU16(ws, types.MapWorkspace.terrain_layer_off, cell));
         const lut_entry = types.addr.terrain_tilemap_lut_rom +% (@as(u32, terrain) << 3);
         const dst = col_base +% (row_off_idx << 1);
-        facade.writeMetaTile2x2(
+        facade.terrain.writeMetaTile2x2(
             dst,
             mem.readU16(lut_entry +% 0) +% fog_bank,
             mem.readU16(lut_entry +% 4) +% fog_bank,
@@ -280,7 +280,7 @@ pub fn drawOverlayTerrainColStripNative(dst_x: u16, dst_y: u16, map_x: u16, map_
         const terrain = mem.readU16(types.MapWorkspace.tileAddrU16(ws, types.MapWorkspace.terrain_layer_off, cell));
         const lut_entry = types.addr.terrain_tilemap_lut_rom +% (@as(u32, terrain) << 3);
         const dst = row_base +% (col_half_idx << 1);
-        facade.writeMetaTile2x2(
+        facade.terrain.writeMetaTile2x2(
             dst,
             mem.readU16(lut_entry +% 0) +% fog_bank,
             mem.readU16(lut_entry +% 4) +% fog_bank,
@@ -506,8 +506,8 @@ pub fn redrawViewportRowStripNative(start_x: i16, tile_y: i16) void {
     var dx: u16 = 0;
     while (dx <= 15) : (dx += 1) {
         const tx = sx +% dx;
-        facade.drawMapUnitAtTileNative(tx, @bitCast(tile_y));
-        facade.drawViewportOverlayTileNative(@bitCast(tx), tile_y);
+        facade.terrain.drawMapUnitAtTileNative(tx, @bitCast(tile_y));
+        facade.terrain.drawViewportOverlayTileNative(@bitCast(tx), tile_y);
     }
 }
 
@@ -538,14 +538,14 @@ pub fn redrawViewportRowStrip() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(facade.drawMapUnitAtTile, 0x080217AF)) return;
+            if (!abi.call(facade.terrain.drawMapUnitAtTile, 0x080217AF)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(facade.drawViewportOverlayTile, 0x080217B7)) return;
+            if (!abi.call(facade.terrain.drawViewportOverlayTile, 0x080217B7)) return;
             continue :blk 3;
         },
         3 => {
@@ -578,8 +578,8 @@ pub fn redrawViewportColStripNative(tile_x: i16, start_y: i16) void {
     var dy: u16 = 0;
     while (dy <= 10) : (dy += 1) {
         const ty = sy +% dy;
-        facade.drawMapUnitAtTileNative(@bitCast(tile_x), ty);
-        facade.drawViewportOverlayTileNative(tile_x, @bitCast(ty));
+        facade.terrain.drawMapUnitAtTileNative(@bitCast(tile_x), ty);
+        facade.terrain.drawViewportOverlayTileNative(tile_x, @bitCast(ty));
     }
 }
 
@@ -610,14 +610,14 @@ pub fn redrawViewportColStrip() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(facade.drawMapUnitAtTile, 0x080217E3)) return;
+            if (!abi.call(facade.terrain.drawMapUnitAtTile, 0x080217E3)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(facade.drawViewportOverlayTile, 0x080217EB)) return;
+            if (!abi.call(facade.terrain.drawViewportOverlayTile, 0x080217EB)) return;
             continue :blk 3;
         },
         3 => {
@@ -649,7 +649,7 @@ pub fn updateReachabilityRowStripNative(start_x: i16, tile_y: i16) void {
     const sx: u16 = @bitCast(start_x);
     var dx: u16 = 0;
     while (dx <= 15) : (dx += 1) {
-        facade.updateReachabilityHighlightTileNative(sx +% dx, @bitCast(tile_y));
+        facade.terrain.updateReachabilityHighlightTileNative(sx +% dx, @bitCast(tile_y));
     }
 }
 
@@ -679,7 +679,7 @@ pub fn updateReachabilityRowStrip() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(facade.updateReachabilityHighlightTile, 0x08021815)) return;
+            if (!abi.call(facade.terrain.updateReachabilityHighlightTile, 0x08021815)) return;
             continue :blk 2;
         },
         2 => {
@@ -711,7 +711,7 @@ pub fn updateReachabilityColStripNative(tile_x: i16, start_y: i16) void {
     const sy: u16 = @bitCast(start_y);
     var dy: u16 = 0;
     while (dy <= 10) : (dy += 1) {
-        facade.updateReachabilityHighlightTileNative(@bitCast(tile_x), sy +% dy);
+        facade.terrain.updateReachabilityHighlightTileNative(@bitCast(tile_x), sy +% dy);
     }
 }
 
@@ -741,7 +741,7 @@ pub fn updateReachabilityColStrip() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(facade.updateReachabilityHighlightTile, 0x0802183D)) return;
+            if (!abi.call(facade.terrain.updateReachabilityHighlightTile, 0x0802183D)) return;
             continue :blk 2;
         },
         2 => {
@@ -1676,7 +1676,7 @@ pub fn showReachabilityOverlayNative(r0_unused: u32, r1_unused: u32, mode: u16) 
             const oy = types.MapWorkspace.viewportOriginTile(@bitCast(mem.readU16(ws +% types.CameraState.cam_px_y_off)));
             const map_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, x) +% ox)));
             const map_y: u16 = @truncate(@as(u32, @bitCast(@as(i32, y) +% oy)));
-            facade.updateReachabilityHighlightTileNative(map_x, map_y);
+            facade.terrain.updateReachabilityHighlightTileNative(map_x, map_y);
         }
     }
     _ = shared.callAbiPreservingLr(low_peel_1.func_08011804, 0x080203C7);
@@ -1728,7 +1728,7 @@ pub fn showReachabilityOverlay() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[5], rt.r[1], true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
-            if (!abi.call(facade.updateReachabilityHighlightTile, 0x080203B1)) return;
+            if (!abi.call(facade.terrain.updateReachabilityHighlightTile, 0x080203B1)) return;
             continue :blk 4;
         },4 => {
             abi.fetches(7);
@@ -2457,7 +2457,7 @@ pub fn drawContextMapCursorNative(x: i16, y: i16, cursor_kind: i16) void {
             const ty: i16 = @truncate((@as(i32, y) +% mem.readI16(ws +% types.CameraState.cam_px_y_off)) >> 4);
             const row_off = mem.readU16(types.MapWorkspace.rowEntryAddr(ws, @intCast(ty)));
             const u_val = mem.readU8(ws +% types.MapWorkspace.unit_layer_off +% @as(u32, @bitCast(@as(i32, row_off) +% tx)));
-            if (u_val == 0 and facade.isOwnedProductionFacilityAtTileNative(tx, ty) != 0) {
+            if (u_val == 0 and facade.terrain.isOwnedProductionFacilityAtTileNative(tx, ty) != 0) {
                 kind = 4;
                 icon_idx = if (f <= 4) 10 else if (f <= 8) 11 else if (f <= 0x1C) 12 else 11;
             } else {
@@ -2977,7 +2977,7 @@ pub fn drawContextMapCursor() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(facade.isOwnedProductionFacilityAtTile, 0x08020949)) return;
+            if (!abi.call(facade.terrain.isOwnedProductionFacilityAtTile, 0x08020949)) return;
             continue :blk 56;
         },46 => {
             abi.fetches(4);
@@ -6806,7 +6806,7 @@ pub fn hideUnitAndRemoveVisionNative(unit_idx: u8) void {
     const uptr = mem.unitRecordAddr(mem.unitListBase(), unit_idx);
     mem.writeU8(uptr +% @offsetOf(types.UnitRecord, "status"), mem.readU8(uptr +% @offsetOf(types.UnitRecord, "status")) | types.UnitRecord.status_hidden_mask);
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off) != 0) {
-        facade.applyUnitVisionNative(unit_idx, 0xFF);
+        facade.terrain.applyUnitVisionNative(unit_idx, 0xFF);
     }
 }
 
@@ -6852,7 +6852,7 @@ pub fn hideUnitAndRemoveVision() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x1);
             rt.cpuSub(&rt.r[1], 0, rt.r[1], true);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(facade.applyUnitVision, 0x08023935)) return;
+            if (!abi.call(facade.terrain.applyUnitVision, 0x08023935)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -6865,7 +6865,7 @@ pub fn revealUnitAndAddVisionNative(unit_idx: u8) void {
     const uptr = mem.unitRecordAddr(mem.unitListBase(), unit_idx);
     mem.writeU8(uptr +% @offsetOf(types.UnitRecord, "status"), mem.readU8(uptr +% @offsetOf(types.UnitRecord, "status")) & ~types.UnitRecord.status_hidden_mask);
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off) != 0) {
-        facade.applyUnitVisionNative(unit_idx, 1);
+        facade.terrain.applyUnitVisionNative(unit_idx, 1);
     }
 }
 
@@ -6910,7 +6910,7 @@ pub fn revealUnitAndAddVision() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(facade.applyUnitVision, 0x0802396B)) return;
+            if (!abi.call(facade.terrain.applyUnitVision, 0x0802396B)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -7013,7 +7013,7 @@ pub fn refreshMapFogAndDisplayNative() void {
     mem.writeU16(ws +% types.CameraState.prev_cam_px_y_off, @bitCast(@as(i16, @truncate(px_y))));
 
     syncCameraScrollRegistersNative();
-    facade.rebuildAllFogLayersNative();
+    facade.terrain.rebuildAllFogLayersNative();
 
     const ws_after = mem.cameraStateAddr();
     const width: i32 = @intCast(mem.readU16(ws_after +% types.CameraState.width_off));
@@ -7070,16 +7070,16 @@ pub fn refreshMapFogAndDisplayNative() void {
 
         const ux = mem.readU8(uptr +% @offsetOf(types.UnitRecord, "tile_x"));
         const uy = mem.readU8(uptr +% @offsetOf(types.UnitRecord, "tile_y"));
-        const vis = battle.isUnitVisibleWithAlliesNative(uptr, ux, uy);
+        const vis = battle.damage.isUnitVisibleWithAlliesNative(uptr, ux, uy);
         const row_off: i32 = @intCast(mem.readU16(types.MapWorkspace.rowEntryAddr(ws_after, uy)));
         const cell: u32 = @bitCast(row_off +% @as(i32, ux));
         if (vis != 0 and mem.readU8(types.MapWorkspace.fogLayerAddr(ws_after, 0) +% cell) != 0) continue;
         mem.writeU8(types.MapWorkspace.tileAddrU8(ws_after, types.MapWorkspace.unit_layer_off, cell), 0);
     }
 
-    facade.redrawFullViewportTerrainNative();
-    _ = shared.callAbiPreservingLr(facade.refreshViewportTerrainTiles, 0x080240BF);
-    _ = shared.callAbiPreservingLr(facade.refreshViewportOverlayTiles, 0x080240C3);
+    facade.terrain.redrawFullViewportTerrainNative();
+    _ = shared.callAbiPreservingLr(facade.terrain.refreshViewportTerrainTiles, 0x080240BF);
+    _ = shared.callAbiPreservingLr(facade.terrain.refreshViewportOverlayTiles, 0x080240C3);
 }
 
 
@@ -7137,7 +7137,7 @@ pub fn refreshMapFogAndDisplay() callconv(.c) void {
             continue :blk 5;
         },5 => {
             abi.fetches(4);
-            if (!abi.call(facade.rebuildAllFogLayers, 0x08023F15)) return;
+            if (!abi.call(facade.terrain.rebuildAllFogLayers, 0x08023F15)) return;
             continue :blk 6;
         },6 => {
             abi.fetches(7);
@@ -7403,17 +7403,17 @@ pub fn refreshMapFogAndDisplay() callconv(.c) void {
             continue :blk 28;
         },27 => {
             abi.fetches(4);
-            if (!abi.call(facade.redrawFullViewportTerrain, 0x080240BB)) return;
+            if (!abi.call(facade.terrain.redrawFullViewportTerrain, 0x080240BB)) return;
             continue :blk 29;
         },28 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[5] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(battle.func_08023D2C, 0x08024063)) return;
+            if (!abi.call(battle.legacy_wrap.func_08023D2C, 0x08024063)) return;
             continue :blk 30;
         },29 => {
             abi.fetches(4);
-            if (!abi.call(facade.refreshViewportTerrainTiles, 0x080240BF)) return;
+            if (!abi.call(facade.terrain.refreshViewportTerrainTiles, 0x080240BF)) return;
             continue :blk 31;
         },30 => {
             abi.fetches(5);
@@ -7425,7 +7425,7 @@ pub fn refreshMapFogAndDisplay() callconv(.c) void {
             continue :blk 32;
         },31 => {
             abi.fetches(4);
-            if (!abi.call(facade.refreshViewportOverlayTiles, 0x080240C3)) return;
+            if (!abi.call(facade.terrain.refreshViewportOverlayTiles, 0x080240C3)) return;
             continue :blk 34;
         },32 => {
             abi.fetches(21);
@@ -7487,60 +7487,60 @@ pub fn refreshMapFogAndDisplay() callconv(.c) void {
 
 
 test "wrapped 2x2 tilemap offset wraps inside 16x16 meta-grid" {
-    try std.testing.expectEqual(@as(u16, 0), facade.tileToPx(0));
-    try std.testing.expectEqual(@as(u16, 16), facade.tileToPx(1));
-    try std.testing.expectEqual(@as(u16, 240), facade.tileToPx(15));
-    try std.testing.expectEqual(@as(u32, 0), facade.wrappedTilemapByteOffset(4, 5, 4, 5));
-    try std.testing.expectEqual(@as(u32, (2 << 2) + (3 << 7)), facade.wrappedTilemapByteOffset(6, 8, 4, 5));
-    try std.testing.expectEqual(@as(u32, (15 << 2)), facade.wrappedTilemapByteOffset(3, 5, 4, 5));
+    try std.testing.expectEqual(@as(u16, 0), facade.terrain.tileToPx(0));
+    try std.testing.expectEqual(@as(u16, 16), facade.terrain.tileToPx(1));
+    try std.testing.expectEqual(@as(u16, 240), facade.terrain.tileToPx(15));
+    try std.testing.expectEqual(@as(u32, 0), facade.terrain.wrappedTilemapByteOffset(4, 5, 4, 5));
+    try std.testing.expectEqual(@as(u32, (2 << 2) + (3 << 7)), facade.terrain.wrappedTilemapByteOffset(6, 8, 4, 5));
+    try std.testing.expectEqual(@as(u32, (15 << 2)), facade.terrain.wrappedTilemapByteOffset(3, 5, 4, 5));
 }
 
 
 test "map typed call bridges have expected inline signatures" {
-    inline for (.{ facade.writeTileGridCall, facade.readTileGridCall, facade.queryTileAttrCall, facade.updateTileOverlayCall }) |bridge| {
+    inline for (.{ facade.terrain.writeTileGridCall, facade.terrain.readTileGridCall, facade.terrain.queryTileAttrCall, facade.terrain.updateTileOverlayCall }) |bridge| {
         const info = @typeInfo(@TypeOf(bridge)).@"fn";
         try std.testing.expectEqual(@as(usize, 1), info.param_types.len);
         try std.testing.expect(info.param_types[0].? == u32);
         try std.testing.expect(info.return_type.? == bool);
     }
-    try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(facade.initFogVisibilityLayerNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.initFogVisibilityLayerNative)).@"fn".return_type.? == void);
-    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.buildMapRowOffsetTableNative)).@"fn".param_types.len);
-    try std.testing.expect(@typeInfo(@TypeOf(facade.buildMapRowOffsetTableNative)).@"fn".return_type.? == void);
-    try std.testing.expect(@TypeOf(facade.getPropertyIncomeValueNative) == fn (u8) u32);
-    try std.testing.expect(@TypeOf(facade.recountAllArmyPropertiesNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.grantActiveArmyTurnIncomeNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.updateArmyFogViewerMasksNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.markFogShroudedDiamondOnReachGridNative) == fn (i16, i16, i16, u8) void);
-    try std.testing.expect(@TypeOf(facade.markUnitFogAttackRangeNative) == fn (i16, i16, u32) void);
-    try std.testing.expect(@TypeOf(facade.isAlliedSpotterAtTileNative) == fn (i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.isTileVisibleInFogNative) == fn (u8, u8, u8) u8);
-    try std.testing.expect(@TypeOf(facade.isSubmergedUnitVisibleNative) == fn (u16) u8);
-    try std.testing.expect(@TypeOf(facade.addVisionDiamondToFogLayerNative) == fn (i16, i16, i16, u32, u8, u8) void);
-    try std.testing.expect(@TypeOf(facade.applyArmyVisionDiamondNative) == fn (i16, i16, i16, i16, u8) void);
-    try std.testing.expect(@TypeOf(facade.applyUnitVisionNative) == fn (u8, u8) void);
-    try std.testing.expect(@TypeOf(facade.rebuildArmyFogVisionNative) == fn (u16) void);
-    try std.testing.expect(@TypeOf(facade.rebuildAllFogLayersNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.canUnloadCargoAtTileNative) == fn (i16, i16, u32) u8);
-    try std.testing.expect(@TypeOf(facade.getCargoUnloadDirectionMaskNative) == fn (i16, i16, u32) u8);
-    try std.testing.expect(@TypeOf(facade.canTransportUnloadAnyCargoNative) == fn (u32, i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.canTransportUnloadSlot0Native) == fn (u32, i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.canTransportUnloadSlot1Native) == fn (u32, i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.canActiveUnitLoadAtTileNative) == fn (i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.canActiveUnitCaptureTileNative) == fn (i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.isOwnedProductionFacilityAtTileNative) == fn (i16, i16) u8);
-    try std.testing.expect(@TypeOf(facade.initDefaultTerrainLookupTableNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.loadCustomMapLayoutNative) == fn (u16) void);
-    try std.testing.expect(@TypeOf(facade.loadMapLayoutNative) == fn (u16) void);
-    try std.testing.expect(@TypeOf(facade.countMapFactoriesAndCitiesNative) == fn (u32, u32) void);
-    try std.testing.expect(@TypeOf(facade.rebuildMapPropertyListsNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.redrawFullViewportTerrainNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.tickMapTerrainAndUnitAnimNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.tickMapShorelineTileAnimNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.drawUnitMapMetaTileNative) == fn (u32, u8, u16, u8, u8, u16, u16, u8) void);
-    try std.testing.expect(@TypeOf(facade.drawMapUnitAtTileNative) == fn (u16, u16) void);
-    try std.testing.expect(@TypeOf(facade.updateReachabilityHighlightTileNative) == fn (u16, u16) void);
-    try std.testing.expect(@TypeOf(facade.drawViewportOverlayTileNative) == fn (i16, i16) void);
+    try std.testing.expectEqual(@as(usize, 1), @typeInfo(@TypeOf(facade.terrain.initFogVisibilityLayerNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.terrain.initFogVisibilityLayerNative)).@"fn".return_type.? == void);
+    try std.testing.expectEqual(@as(usize, 0), @typeInfo(@TypeOf(facade.terrain.buildMapRowOffsetTableNative)).@"fn".param_types.len);
+    try std.testing.expect(@typeInfo(@TypeOf(facade.terrain.buildMapRowOffsetTableNative)).@"fn".return_type.? == void);
+    try std.testing.expect(@TypeOf(facade.terrain.getPropertyIncomeValueNative) == fn (u8) u32);
+    try std.testing.expect(@TypeOf(facade.terrain.recountAllArmyPropertiesNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.grantActiveArmyTurnIncomeNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.updateArmyFogViewerMasksNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.markFogShroudedDiamondOnReachGridNative) == fn (i16, i16, i16, u8) void);
+    try std.testing.expect(@TypeOf(facade.terrain.markUnitFogAttackRangeNative) == fn (i16, i16, u32) void);
+    try std.testing.expect(@TypeOf(facade.terrain.isAlliedSpotterAtTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.isTileVisibleInFogNative) == fn (u8, u8, u8) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.isSubmergedUnitVisibleNative) == fn (u16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.addVisionDiamondToFogLayerNative) == fn (i16, i16, i16, u32, u8, u8) void);
+    try std.testing.expect(@TypeOf(facade.terrain.applyArmyVisionDiamondNative) == fn (i16, i16, i16, i16, u8) void);
+    try std.testing.expect(@TypeOf(facade.terrain.applyUnitVisionNative) == fn (u8, u8) void);
+    try std.testing.expect(@TypeOf(facade.terrain.rebuildArmyFogVisionNative) == fn (u16) void);
+    try std.testing.expect(@TypeOf(facade.terrain.rebuildAllFogLayersNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.canUnloadCargoAtTileNative) == fn (i16, i16, u32) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.getCargoUnloadDirectionMaskNative) == fn (i16, i16, u32) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.canTransportUnloadAnyCargoNative) == fn (u32, i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.canTransportUnloadSlot0Native) == fn (u32, i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.canTransportUnloadSlot1Native) == fn (u32, i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.canActiveUnitLoadAtTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.canActiveUnitCaptureTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.isOwnedProductionFacilityAtTileNative) == fn (i16, i16) u8);
+    try std.testing.expect(@TypeOf(facade.terrain.initDefaultTerrainLookupTableNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.loadCustomMapLayoutNative) == fn (u16) void);
+    try std.testing.expect(@TypeOf(facade.terrain.loadMapLayoutNative) == fn (u16) void);
+    try std.testing.expect(@TypeOf(facade.terrain.countMapFactoriesAndCitiesNative) == fn (u32, u32) void);
+    try std.testing.expect(@TypeOf(facade.terrain.rebuildMapPropertyListsNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.redrawFullViewportTerrainNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.tickMapTerrainAndUnitAnimNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.tickMapShorelineTileAnimNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.terrain.drawUnitMapMetaTileNative) == fn (u32, u8, u16, u8, u8, u16, u16, u8) void);
+    try std.testing.expect(@TypeOf(facade.terrain.drawMapUnitAtTileNative) == fn (u16, u16) void);
+    try std.testing.expect(@TypeOf(facade.terrain.updateReachabilityHighlightTileNative) == fn (u16, u16) void);
+    try std.testing.expect(@TypeOf(facade.terrain.drawViewportOverlayTileNative) == fn (i16, i16) void);
     try std.testing.expect(@TypeOf(drawOverlayTerrainRowStripNative) == fn (u16, u16, u16, u16) void);
     try std.testing.expect(@TypeOf(drawOverlayTerrainColStripNative) == fn (u16, u16, u16, u16) void);
     try std.testing.expect(@TypeOf(redrawViewportRowStripNative) == fn (i16, i16) void);

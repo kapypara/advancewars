@@ -56,7 +56,7 @@ pub fn writeTilemapScreenEntry(comptime base_pool_ref: u32) void {
     const extra: u16 = @truncate(rt.r[3]);
     const base = abi.read32(base_pool_ref);
     const dst = base +% (@as(u32, cell_idx) << 1);
-    const entry = facade.encodeScreenEntry(tile, pal, extra);
+    const entry = facade.hud.encodeScreenEntry(tile, pal, extra);
     abi.write16(dst, entry);
 
     rt.r[1] = dst;
@@ -304,7 +304,7 @@ pub fn spawnBannerProc3291C(comptime id: u32, comptime x_ref: u32, comptime ret_
     rt.r[1] = abi.read32(x_ref);
     abi.setRegNz(&rt.r[0], id);
     abi.setRegNz(&rt.r[2], 0xE);
-    if (!abi.call(facade.func_0803291C, ret_addr)) return;
+    if (!abi.call(facade.legacy_wrap_1.func_0803291C, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -340,7 +340,7 @@ pub fn callMenuAction353A8(comptime mode: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], mode);
-    if (!abi.call(turn.func_080353A8, ret_addr)) return;
+    if (!abi.call(turn.legacy_wrap.func_080353A8, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -516,7 +516,7 @@ pub fn callMenuMetric54BA8(comptime tbl_ref: u32, comptime idx_ref: u32, comptim
     const off = ((idx << 1) +% idx) << 5;
     rt.r[0] = abi.read16(off +% rt.r[3] +% 0x30);
     rt.r[1] = abi.read16(off +% (rt.r[3] +% 0x34));
-    if (!abi.call(facade.func_08054BA8, ret_addr)) return;
+    if (!abi.call(facade.legacy_wrap_2.func_08054BA8, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -663,11 +663,11 @@ pub fn setActiveCursorModeAndNotify(comptime flag: u32, comptime ret1: u32, comp
     rt.updateNz(id);
     rt.r[4] = id;
     rt.r[0] = id;
-    if (!abi.call(facade.func_08026118, ret1)) return;
+    if (!abi.call(facade.legacy_wrap_2.func_08026118, ret1)) return;
     abi.fetches(6);
     rt.r[0] = id;
     abi.setRegNz(&rt.r[1], flag);
-    if (!abi.call(battle.launchCombatResolution, ret2)) return;
+    if (!abi.call(battle.combat_flow.launchCombatResolution, ret2)) return;
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
@@ -685,14 +685,14 @@ pub fn sumDualMapChecks(comptime ret1: u32, comptime ret2: u32) void {
     const saved_arg = rt.r[0];
     rt.r[5] = saved_arg;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(unit.resupplyUnitAmmo, ret1)) return;
+    if (!abi.call(unit.records.resupplyUnitAmmo, ret1)) return;
 
     abi.fetches(7);
     const first_res = rt.r[0];
     rt.r[4] = first_res;
     rt.r[0] = saved_arg;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(unit.resupplyUnitFuel, ret2)) return;
+    if (!abi.call(unit.records.resupplyUnitFuel, ret2)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], first_res +% rt.r[0]);
@@ -707,7 +707,7 @@ pub fn sumDualMapChecks(comptime ret1: u32, comptime ret2: u32) void {
 pub fn syncUi25C70AndSpawn(comptime proc_ref: u32, comptime ret1: u32, comptime ret2: u32) void {
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.collectAttackTargetsInRange, ret1)) return;
+    if (!abi.call(unit.records.collectAttackTargetsInRange, ret1)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(proc_ref);
     abi.setRegNz(&rt.r[1], 0);
@@ -927,7 +927,7 @@ pub fn openOverlayTilemap4C7C0(
     rt.r[1] = row_byte;
     rt.r[2] = abi.read32(tbl2_ref);
     rt.r[3] = abi.read8(sx +% abi.read32(off_ref));
-    if (!abi.call(facade.func_0804C7C0, r1)) return;
+    if (!abi.call(facade.legacy_wrap_2.func_0804C7C0, r1)) return;
 
     abi.fetches(4);
     if (!abi.call(low_peel_1.func_08011804, r2)) return;

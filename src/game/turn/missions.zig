@@ -67,7 +67,7 @@ pub fn tickLinkDataSendProcNative() void {
         sent +%= 1;
         mem.writeU16(proc_ptr +% 0x2C, sent);
     }
-    facade.enqueueExtendedActionCommandPacketNative(mem.readU32(proc_ptr +% 0x24));
+    facade.cycle.enqueueExtendedActionCommandPacketNative(mem.readU32(proc_ptr +% 0x24));
     const tm2 = mem.readU32(types.addr.turn_mode_ptr);
     _ = mem.readU8(tm2 +% 0x1D);
     mem.writeU8(tm2 +% 0x1D, flag48c4);
@@ -151,7 +151,7 @@ pub fn tickLinkDataSendProc() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[4] +% 0x24);
-            if (!abi.call(facade.enqueueExtendedActionCommandPacket, 0x080344E9)) return;
+            if (!abi.call(facade.cycle.enqueueExtendedActionCommandPacket, 0x080344E9)) return;
             continue :blk 8;
         },
         7 => {
@@ -191,7 +191,7 @@ pub fn initLinkDataRecvProcNative() u32 {
     const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
     const proc_ptr = types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride)));
     const staging = types.addr.link_recv_staging_buf;
-    if (@as(i16, @truncate(facade.dequeueRemoteActionCommandPacketNative(staging))) == -1) return 1;
+    if (@as(i16, @truncate(facade.cycle.dequeueRemoteActionCommandPacketNative(staging))) == -1) return 1;
     mem.writeU8(proc_ptr +% 0x28, mem.readU8(staging));
     mem.writeU16(proc_ptr +% 0x2A, (@as(u16, mem.readU8(staging +% 1)) << 8) | mem.readU8(staging +% 2));
     mem.writeU8(proc_ptr +% 0x2E, mem.readU8(staging +% 3));
@@ -221,7 +221,7 @@ pub fn initLinkDataRecvProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], rt.r[1], true);
             rt.r[5] = types.addr.link_recv_staging_buf;
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(facade.dequeueRemoteActionCommandPacket, 0x0803456F)) return;
+            if (!abi.call(facade.cycle.dequeueRemoteActionCommandPacket, 0x0803456F)) return;
             continue :blk 1;
         },
         1 => {
@@ -278,7 +278,7 @@ pub fn stepLinkDataRecvProcNative() void {
     const recvd: i32 = mem.readU16(proc_ptr +% 0x2C);
     if (recvd >= total - 1) {
         const staging = types.addr.link_recv_staging_buf;
-        if (@as(i16, @truncate(facade.dequeueExtendedRemoteActionCommandPacketNative(staging))) != -1) {
+        if (@as(i16, @truncate(facade.cycle.dequeueExtendedRemoteActionCommandPacketNative(staging))) != -1) {
             const tail_len: i32 = mem.readU8(proc_ptr +% 0x2E);
             var i: i32 = 0;
             while (i < tail_len) : (i += 1) {
@@ -291,7 +291,7 @@ pub fn stepLinkDataRecvProcNative() void {
             mem.writeU16(proc_ptr +% 0x2C, mem.readU16(proc_ptr +% 0x2C) +% 1);
         }
     } else {
-        if (@as(i16, @truncate(facade.dequeueExtendedRemoteActionCommandPacketNative(mem.readU32(proc_ptr +% 0x24)))) != -1) {
+        if (@as(i16, @truncate(facade.cycle.dequeueExtendedRemoteActionCommandPacketNative(mem.readU32(proc_ptr +% 0x24)))) != -1) {
             mem.writeU32(proc_ptr +% 0x24, mem.readU32(proc_ptr +% 0x24) +% 0x80);
             const pct: i32 = @divTrunc(@as(i32, mem.readU16(proc_ptr +% 0x2C)) *% 100, @as(i32, mem.readU16(proc_ptr +% 0x2A)));
             mem.writeU8(proc_ptr +% 0x2F, @truncate(@as(u32, @bitCast(pct))));
@@ -340,13 +340,13 @@ pub fn stepLinkDataRecvProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[5] = types.addr.link_recv_staging_buf;
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(facade.dequeueExtendedRemoteActionCommandPacket, 0x08034609)) return;
+            if (!abi.call(facade.cycle.dequeueExtendedRemoteActionCommandPacket, 0x08034609)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[4] +% 0x24);
-            if (!abi.call(facade.dequeueExtendedRemoteActionCommandPacket, 0x080345D3)) return;
+            if (!abi.call(facade.cycle.dequeueExtendedRemoteActionCommandPacket, 0x080345D3)) return;
             continue :blk 4;
         },
         3 => {
@@ -662,7 +662,7 @@ pub fn stepAiTurnUiDispatch() callconv(.c) void {
 /// Update AI camera/fast-forward and poll `ai_scratch_50f0`; when ready, enter `ai_state_51b0=3, substate=0, mode=4` (`0x080347EC`).
 pub fn pollAiActionCommandAndStartNative() void {
     updateAiTurnCameraAndFastForwardNative();
-    if (@as(i16, @truncate(facade.dequeueRemoteActionCommandPacketNative(types.addr.ai_scratch_50f0))) != -1) {
+    if (@as(i16, @truncate(facade.cycle.dequeueRemoteActionCommandPacketNative(types.addr.ai_scratch_50f0))) != -1) {
         mem.writeU16(types.addr.ai_state_51b0, 3);
         mem.writeU16(types.addr.ai_action_substate_5010, 0);
         mem.writeU16(types.addr.battle_ui_mode_4220, 4);
@@ -688,7 +688,7 @@ pub fn pollAiActionCommandAndStart() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = types.addr.ai_scratch_50f0;
-            if (!abi.call(facade.dequeueRemoteActionCommandPacket, 0x080347F9)) return;
+            if (!abi.call(facade.cycle.dequeueRemoteActionCommandPacket, 0x080347F9)) return;
             continue :blk 2;
         },
         2 => {
@@ -864,7 +864,7 @@ pub fn sendWeatherActionPacketNative(cmd_arg: u8) void {
         const off: u32 = @intCast(i);
         mem.writeU8(pkt +% 0xE +% off, mem.readU8(wts +% 4 +% off));
     }
-    facade.enqueueLocalActionCommandPacketNative(pkt);
+    facade.cycle.enqueueLocalActionCommandPacketNative(pkt);
 }
 
 
@@ -914,7 +914,7 @@ pub fn sendWeatherActionPacket() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(facade.enqueueLocalActionCommandPacket, 0x0803497B)) return;
+            if (!abi.call(facade.cycle.enqueueLocalActionCommandPacket, 0x0803497B)) return;
             continue :blk 3;
         },
         3 => {
@@ -932,14 +932,14 @@ pub fn sendWeatherActionPacket() callconv(.c) void {
 
 /// Step AI camera/cursor, handle B fast-forward (`ui.func_08030D90`), and attach battle preview mode `3` (`0x080349EC`).
 pub fn updateAiTurnCameraAndFastForwardNative() void {
-    map.stepCameraTargetTowardsGoalNative();
-    map.stepAiDpadCursorRepeatNative();
-    map.updateCameraFollowCursorNative();
+    map.cursor_fog.stepCameraTargetTowardsGoalNative();
+    map.cursor_fog.stepAiDpadCursorRepeatNative();
+    map.cursor_fog.updateCameraFollowCursorNative();
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
-        _ = shared.callAbiPreservingLr(ui.func_08030D90, 0x08034A0D);
+        _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08030D90, 0x08034A0D);
     }
-    battle.attachBattlePreviewModeProcNative(3);
+    battle.damage.attachBattlePreviewModeProcNative(3);
 }
 
 
@@ -955,17 +955,17 @@ pub fn updateAiTurnCameraAndFastForward() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(map.stepCameraTargetTowardsGoal, 0x080349F3)) return;
+            if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x080349F3)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.stepAiDpadCursorRepeat, 0x080349F7)) return;
+            if (!abi.call(map.cursor_fog.stepAiDpadCursorRepeat, 0x080349F7)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(map.updateCameraFollowCursor, 0x080349FB)) return;
+            if (!abi.call(map.cursor_fog.updateCameraFollowCursor, 0x080349FB)) return;
             continue :blk 3;
         },
         3 => {
@@ -982,12 +982,12 @@ pub fn updateAiTurnCameraAndFastForward() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(battle.attachBattlePreviewModeProc, 0x08034A13)) return;
+            if (!abi.call(battle.damage.attachBattlePreviewModeProc, 0x08034A13)) return;
             continue :blk 6;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_08030D90, 0x08034A0D)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08030D90, 0x08034A0D)) return;
             continue :blk 4;
         },
         6 => {
@@ -1013,23 +1013,23 @@ pub fn stepTurnPhaseStateMachineNative() void {
                 2 => beginTurnStartUiTransitionNative(),
                 3 => advanceTurnBannerAndActiveArmyNative(),
                 4 => waitTurnPhaseAudioAndAdvance11Native(),
-                5 => battle.dispatchBattleSubstateNative(),
+                5 => battle.preview.dispatchBattleSubstateNative(),
                 6 => {
                     if (mem.readI16(types.addr.battle_turn_counter) == 0) {
                         ai_actions.stepAiTurnStateMachineNative();
                     }
                 },
                 7 => {
-                    _ = shared.callAbiPreservingLr(facade.refreshFogAndAdvancePhase8, 0x08034AC5);
+                    _ = shared.callAbiPreservingLr(facade.cycle.refreshFogAndAdvancePhase8, 0x08034AC5);
                 },
                 8 => {
-                    _ = shared.callAbiPreservingLr(facade.func_08035018, 0x08034ACB);
+                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08035018, 0x08034ACB);
                 },
                 10 => dispatchTurnControllerPhaseNative(),
                 11 => beginActiveArmyTurnPhaseNative(),
                 12 => applyDailyTurnUpkeepAndAdvancePhaseNative(),
                 13 => {
-                    _ = shared.callAbiPreservingLr(facade.func_0803519C, 0x08034AF7);
+                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0803519C, 0x08034AF7);
                 },
                 14 => {
                     _ = shared.callAbiPreservingLr(state.func_080351BC, 0x08034AFD);
@@ -1054,7 +1054,7 @@ pub fn stepTurnPhaseStateMachineNative() void {
     if (wait_slot == -1 and mem.readI16(types.addr.battle_lock_a) != 0) {
         return;
     }
-    battle.attachBattlePreviewModeProcNative(3);
+    battle.damage.attachBattlePreviewModeProcNative(3);
 }
 
 
@@ -1174,7 +1174,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         10 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(battle.attachBattlePreviewModeProc, 0x08034B3D)) return;
+            if (!abi.call(battle.damage.attachBattlePreviewModeProc, 0x08034B3D)) return;
             continue :blk 6;
         },
         11 => {
@@ -1209,12 +1209,12 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(facade.refreshFogAndAdvancePhase8, 0x08034AC5)) return;
+            if (!abi.call(facade.cycle.refreshFogAndAdvancePhase8, 0x08034AC5)) return;
             continue :blk 33;
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(facade.func_08035018, 0x08034ACB)) return;
+            if (!abi.call(facade.legacy_wrap.func_08035018, 0x08034ACB)) return;
             continue :blk 34;
         },
         19 => {
@@ -1224,7 +1224,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(battle.dispatchBattleSubstate, 0x08034AD7)) return;
+            if (!abi.call(battle.preview.dispatchBattleSubstate, 0x08034AD7)) return;
             continue :blk 36;
         },
         21 => {
@@ -1243,7 +1243,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         23 => {
             abi.fetches(4);
-            if (!abi.call(facade.func_0803519C, 0x08034AF7)) return;
+            if (!abi.call(facade.legacy_wrap.func_0803519C, 0x08034AF7)) return;
             continue :blk 39;
         },
         24 => {
@@ -1546,7 +1546,7 @@ pub fn resetBattleUiStateDefaults() callconv(.c) void {
 pub fn checkDayLimitAndResolveVictoryNative() void {
     _ = shared.callAbiPreservingLr(low_peel_1.func_08016F0C, 0x08034D6F);
     const day_limit = mem.readU8(types.addr.battle_ui_state +% 0x30);
-    if (day_limit == 0 or facade.willNextTurnAdvanceDayNative() == 0 or day_limit != mem.readU8(types.addr.day_counter)) {
+    if (day_limit == 0 or facade.cycle.willNextTurnAdvanceDayNative() == 0 or day_limit != mem.readU8(types.addr.day_counter)) {
         mem.writeU16(types.addr.turn_phase, 2);
         return;
     }
@@ -1556,22 +1556,22 @@ pub fn checkDayLimitAndResolveVictoryNative() void {
     var max_props: u8 = 0;
     var army: u8 = 1;
     while (army <= 4) : (army += 1) {
-        if (unit.isArmyAliveNative(army) == 0) continue;
+        if (unit.records.isArmyAliveNative(army) == 0) continue;
         const prop_cnt = mem.readU8(entity_base +% (@as(u32, army) *% @as(u32, types.entity_stride)) +% types.UnitEntity.zone_prop_count_10_off);
         if (prop_cnt > max_props) max_props = prop_cnt;
     }
 
     army = 1;
     while (army <= 4) : (army += 1) {
-        if (unit.isArmyAliveNative(army) == 0) continue;
+        if (unit.records.isArmyAliveNative(army) == 0) continue;
         const prop_cnt = mem.readU8(entity_base +% (@as(u32, army) *% @as(u32, types.entity_stride)) +% types.UnitEntity.zone_prop_count_10_off);
         if (prop_cnt < max_props) {
-            battle.markArmyDefeatedNative(army, 0x40);
+            battle.combat_flow.markArmyDefeatedNative(army, 0x40);
         }
     }
 
-    unit.reviveAlliedDefeatedArmiesNative();
-    battle.finishBattleAndAdvancePhaseNative();
+    unit.records.reviveAlliedDefeatedArmiesNative();
+    battle.combat_flow.finishBattleAndAdvancePhaseNative();
     mem.writeU16(types.addr.turn_phase, 0xE);
 }
 
@@ -1609,7 +1609,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(facade.willNextTurnAdvanceDay, 0x08034D7F)) return;
+            if (!abi.call(facade.cycle.willNextTurnAdvanceDay, 0x08034D7F)) return;
             continue :blk 5;
         },
         4 => {
@@ -1651,7 +1651,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.isArmyAlive, 0x08034DAF)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x08034DAF)) return;
             continue :blk 10;
         },
         10 => {
@@ -1695,7 +1695,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
         15 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.isArmyAlive, 0x08034DD9)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x08034DD9)) return;
             continue :blk 16;
         },
         16 => {
@@ -1730,17 +1730,17 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x40);
-            if (!abi.call(battle.markArmyDefeated, 0x08034DF7)) return;
+            if (!abi.call(battle.combat_flow.markArmyDefeated, 0x08034DF7)) return;
             continue :blk 18;
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(unit.reviveAlliedDefeatedArmies, 0x08034E05)) return;
+            if (!abi.call(unit.records.reviveAlliedDefeatedArmies, 0x08034E05)) return;
             continue :blk 21;
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(battle.finishBattleAndAdvancePhase, 0x08034E09)) return;
+            if (!abi.call(battle.combat_flow.finishBattleAndAdvancePhase, 0x08034E09)) return;
             continue :blk 22;
         },
         22 => {
@@ -1756,10 +1756,10 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
 
 /// Begin turn-start UI transition and set `turn_phase = 3` (`0x08034E1C`).
 pub fn beginTurnStartUiTransitionNative() void {
-    if (facade.hasMultipleHumanTeamsAliveNative() != 0) {
-        _ = shared.callAbiPreservingLr(unit.func_0802C340, 0x08034E2D);
+    if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
+        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C340, 0x08034E2D);
     }
-    _ = shared.callAbiPreservingLr(ui.func_080220F8, 0x08034E31);
+    _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_080220F8, 0x08034E31);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08016F0C, 0x08034E35);
     mem.writeU16(types.addr.turn_phase, 3);
 }
@@ -1777,7 +1777,7 @@ pub fn beginTurnStartUiTransition() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(facade.hasMultipleHumanTeamsAlive, 0x08034E23)) return;
+            if (!abi.call(facade.cycle.hasMultipleHumanTeamsAlive, 0x08034E23)) return;
             continue :blk 1;
         },
         1 => {
@@ -1789,12 +1789,12 @@ pub fn beginTurnStartUiTransition() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_080220F8, 0x08034E31)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_080220F8, 0x08034E31)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_0802C340, 0x08034E2D)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802C340, 0x08034E2D)) return;
             continue :blk 2;
         },
         4 => {
@@ -1819,15 +1819,15 @@ pub fn beginTurnStartUiTransition() callconv(.c) void {
 
 /// Show pass-and-play turn banner if multi-human, else advance active army/day and set `turn_phase = 4` (`0x08034EE8`).
 pub fn advanceTurnBannerAndActiveArmyNative() void {
-    if (facade.hasMultipleHumanTeamsAliveNative() != 0) {
+    if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
         const entity_base = mem.readU32(types.addr.entity_table_ptr);
         const cur_army = mem.readU16(types.addr.active_cursor_state);
-        const next_army = facade.findNextAliveArmyNative(cur_army);
+        const next_army = facade.cycle.findNextAliveArmyNative(cur_army);
         const ent = entity_base +% (@as(u32, next_army) *% @as(u32, types.entity_stride));
         const co_m1: u32 = @as(u32, mem.readU8(ent +% 0x1A)) -% 1;
         rt.r[0] = 0x14D;
         rt.r[1] = @as(u16, @truncate(co_m1));
-        _ = shared.callAbiPreservingLr(battle.func_0802FC70, 0x08034F21);
+        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, 0x08034F21);
 
         const pal_idx = mem.readU8(types.addr.battle_menu_icon_gfx_table +% (co_m1 << 3) +% 4);
         rt.r[0] = types.addr.turn_banner_pal_rom +% (@as(u32, pal_idx) << 5);
@@ -1837,32 +1837,32 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
 
         rt.r[0] = 0x38;
         rt.r[1] = types.addr.turn_next_phase_str;
-        _ = shared.callAbiPreservingLr(facade.func_08034E58, 0x08034F41);
+        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034E58, 0x08034F41);
 
-        const next_army2 = facade.findNextAliveArmyNative(mem.readU16(types.addr.active_cursor_state));
+        const next_army2 = facade.cycle.findNextAliveArmyNative(mem.readU16(types.addr.active_cursor_state));
         const co_id2 = mem.readU8(mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, next_army2) *% @as(u32, types.entity_stride)) +% 0x1A);
         rt.r[0] = 0x4E;
         rt.r[1] = mem.readU32(types.addr.co_name_ptr_table +% (@as(u32, co_id2) << 2));
-        _ = shared.callAbiPreservingLr(facade.func_08034E7C, 0x08034F63);
+        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034E7C, 0x08034F63);
 
         const bob_idx = (mem.readU32(types.addr.frame_gate_mask) / 3) % 10;
         const bob_y = mem.readU16(types.addr.turn_prompt_bob_table +% (bob_idx << 1)) +% 0x68;
         rt.r[0] = bob_y;
         rt.r[1] = types.addr.turn_press_a_str;
-        _ = shared.callAbiPreservingLr(facade.func_08034E58, 0x08034F83);
+        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034E58, 0x08034F83);
 
         const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
         if ((keys & 1) == 0) return;
     }
 
-    facade.advanceActiveArmyAndDayNative();
-    _ = shared.callAbiPreservingLr(battle.func_08024EB8, 0x08034F99);
+    facade.cycle.advanceActiveArmyAndDayNative();
+    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08024EB8, 0x08034F99);
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(co.func_0801BFE8, 0x08034FA1);
-    _ = shared.callAbiPreservingLr(unit.func_08021DF8, 0x08034FA5);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x08034FA5);
     ai.rebuildAllArmiesAiStrategicRoutesNative();
-    if (facade.hasMultipleHumanTeamsAliveNative() != 0) {
-        _ = shared.callAbiPreservingLr(unit.func_0802C354, 0x08034FB7);
+    if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
+        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C354, 0x08034FB7);
     }
     noopTurnHookNative();
     _ = shared.callAbiPreservingLr(sound.func_0803D968, 0x08034FBF);
@@ -1884,7 +1884,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             shared.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = rt.r[8];
             shared.pushRegs(&.{6});
-            if (!abi.call(facade.hasMultipleHumanTeamsAlive, 0x08034EF3)) return;
+            if (!abi.call(facade.cycle.hasMultipleHumanTeamsAlive, 0x08034EF3)) return;
             continue :blk 1;
         },
         1 => {
@@ -1896,7 +1896,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(facade.advanceActiveArmyAndDay, 0x08034F95)) return;
+            if (!abi.call(facade.cycle.advanceActiveArmyAndDay, 0x08034F95)) return;
             continue :blk 4;
         },
         3 => {
@@ -1904,12 +1904,12 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.r[0] = types.addr.active_cursor_state;
             rt.r[8] = rt.r[0];
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            if (!abi.call(facade.findNextAliveArmy, 0x08034F03)) return;
+            if (!abi.call(facade.cycle.findNextAliveArmy, 0x08034F03)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(battle.func_08024EB8, 0x08034F99)) return;
+            if (!abi.call(battle.legacy_wrap.func_08024EB8, 0x08034F99)) return;
             continue :blk 6;
         },
         5 => {
@@ -1925,7 +1925,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[1] +% 0x1A);
             rt.cpuSub(&rt.r[4], rt.r[4], 0x1, true);
             abi.setRegNz(&rt.r[1], @as(u16, @truncate(rt.r[4])));
-            if (!battle.resolveCombatStateCall(0x08034F21)) return;
+            if (!battle.damage.resolveCombatStateCall(0x08034F21)) return;
             continue :blk 7;
         },
         6 => {
@@ -1952,14 +1952,14 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_08021DF8, 0x08034FA5)) return;
+            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08034FA5)) return;
             continue :blk 10;
         },
         9 => {
             abi.fetches(6);
             rt.r[1] = types.addr.turn_next_phase_str;
             abi.setRegNz(&rt.r[0], 0x38);
-            if (!abi.call(facade.func_08034E58, 0x08034F41)) return;
+            if (!abi.call(facade.legacy_wrap.func_08034E58, 0x08034F41)) return;
             continue :blk 11;
         },
         10 => {
@@ -1972,12 +1972,12 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.r[4] = types.addr.co_name_ptr_table;
             rt.r[1] = rt.r[8];
             rt.r[0] = abi.read16(rt.r[1] +% 0x0);
-            if (!abi.call(facade.findNextAliveArmy, 0x08034F4B)) return;
+            if (!abi.call(facade.cycle.findNextAliveArmy, 0x08034F4B)) return;
             continue :blk 13;
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(facade.hasMultipleHumanTeamsAlive, 0x08034FAD)) return;
+            if (!abi.call(facade.cycle.hasMultipleHumanTeamsAlive, 0x08034FAD)) return;
             continue :blk 14;
         },
         13 => {
@@ -1991,7 +1991,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x4E);
-            if (!abi.call(facade.func_08034E7C, 0x08034F63)) return;
+            if (!abi.call(facade.legacy_wrap.func_08034E7C, 0x08034F63)) return;
             continue :blk 15;
         },
         14 => {
@@ -2012,7 +2012,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_0802C354, 0x08034FB7)) return;
+            if (!abi.call(unit.legacy_wrap.func_0802C354, 0x08034FB7)) return;
             continue :blk 17;
         },
         17 => {
@@ -2038,7 +2038,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x68, true);
             rt.r[1] = types.addr.turn_press_a_str;
-            if (!abi.call(facade.func_08034E58, 0x08034F83)) return;
+            if (!abi.call(facade.legacy_wrap.func_08034E58, 0x08034F83)) return;
             continue :blk 22;
         },
         21 => {
@@ -2093,7 +2093,7 @@ pub fn noopTurnHook() callconv(.c) void {
 
 /// Dispatch turn phase according to active army controller type (`0x0803502C`).
 pub fn dispatchTurnControllerPhaseNative() void {
-    battle.attachBattlePreviewModeProcNative(0);
+    battle.damage.attachBattlePreviewModeProcNative(0);
     const army = mem.readU16(types.addr.active_cursor_state);
     const ent = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, army) *% @as(u32, types.entity_stride));
     const ctrl = mem.readU8(ent +% 0x1B);
@@ -2130,7 +2130,7 @@ pub fn dispatchTurnControllerPhase() callconv(.c) void {
             abi.fetches(5);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(battle.attachBattlePreviewModeProc, 0x08035035)) return;
+            if (!abi.call(battle.damage.attachBattlePreviewModeProc, 0x08035035)) return;
             continue :blk 1;
         },
         1 => {
@@ -2279,7 +2279,7 @@ pub fn beginActiveArmyTurnPhaseNative() void {
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(unit.func_0801B8D4, 0x080350F7);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x080350F7);
 
     const cur_army = mem.readU16(types.addr.active_cursor_state);
     const ent = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, cur_army) *% @as(u32, types.entity_stride));
@@ -2288,7 +2288,7 @@ pub fn beginActiveArmyTurnPhaseNative() void {
     {
         const sx = mem.readU8(ent +% types.UnitEntity.saved_cursor_x_off);
         const sy = mem.readU8(ent +% types.UnitEntity.saved_cursor_y_off);
-        ui.focusCursorAndPanCameraNative(sx, sy);
+        ui.hud.focusCursorAndPanCameraNative(sx, sy);
     }
 
     rt.r[0] = types.addr.co_power_wait_proc_def;
@@ -2297,7 +2297,7 @@ pub fn beginActiveArmyTurnPhaseNative() void {
 
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(co.func_0801BE88, 0x0803514B);
-    ui.initHudPanelStateNative();
+    ui.hud.initHudPanelStateNative();
     syncAndSpawnWeatherTransitionProcNative();
     mem.writeU16(types.addr.turn_phase, 0xC);
 }
@@ -2338,7 +2338,7 @@ pub fn beginActiveArmyTurnPhase() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!unit.lookupUnitRecordCall(0x080350F7)) return;
+            if (!unit.records.lookupUnitRecordCall(0x080350F7)) return;
             continue :blk 4;
         },
         4 => {
@@ -2378,7 +2378,7 @@ pub fn beginActiveArmyTurnPhase() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x2C, true);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(ui.focusCursorAndPanCamera, 0x08035131)) return;
+            if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x08035131)) return;
             continue :blk 7;
         },
         7 => {
@@ -2405,7 +2405,7 @@ pub fn beginActiveArmyTurnPhase() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(ui.initHudPanelState, 0x0803514F)) return;
+            if (!abi.call(ui.hud.initHudPanelState, 0x0803514F)) return;
             continue :blk 11;
         },
         11 => {
@@ -2427,7 +2427,7 @@ pub fn beginActiveArmyTurnPhase() callconv(.c) void {
 
 /// Apply daily upkeep and transition `turn_phase` to `8` on day 1 else `7` (`0x08035170`).
 pub fn applyDailyTurnUpkeepAndAdvancePhaseNative() void {
-    _ = shared.callAbiPreservingLr(unit.func_08027F58, 0x08035177);
+    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027F58, 0x08035177);
     const day = mem.readU16(types.addr.day_counter);
     mem.writeU16(types.addr.turn_phase, if (day == 1) 8 else 7);
 }
@@ -2445,7 +2445,7 @@ pub fn applyDailyTurnUpkeepAndAdvancePhase() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(unit.func_08027F58, 0x08035177)) return;
+            if (!abi.call(unit.legacy_wrap.func_08027F58, 0x08035177)) return;
             continue :blk 1;
         },
         1 => {
@@ -2485,7 +2485,7 @@ pub fn applyDailyTurnUpkeepAndAdvancePhase() callconv(.c) void {
 pub fn stepTurnPhase14EventCheckNative() void {
     _ = shared.callAbiPreservingLr(low_peel_3.func_0801833C, 0x080351CF);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
-        _ = shared.callAbiPreservingLr(ui.func_08039EEC, 0x080351DB);
+        _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08039EEC, 0x080351DB);
         mem.writeU16(types.addr.turn_phase, 0);
     }
 }
@@ -2524,7 +2524,7 @@ pub fn stepTurnPhase14EventCheck() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_08039EEC, 0x080351DB)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08039EEC, 0x080351DB)) return;
             continue :blk 4;
         },
         4 => {
@@ -2742,7 +2742,7 @@ pub fn loadWeatherTilesAndPalette() callconv(.c) void {
 /// Sync random weather and spawn weather transition proc if pending weather differs from active (`0x08035454`).
 pub fn syncAndSpawnWeatherTransitionProcNative() void {
     const pending_addr = types.addr.battle_ui_state +% types.BattleUiState.pending_weather_off;
-    facade.syncRandomWeatherStartNative(mem.readU8(pending_addr));
+    facade.cycle.syncRandomWeatherStartNative(mem.readU8(pending_addr));
     const cur_w = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.weather_off);
     const new_pending = mem.readU8(pending_addr);
     if (cur_w == new_pending) return;
@@ -2770,7 +2770,7 @@ pub fn syncAndSpawnWeatherTransitionProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[5], 0x2E, true);
             rt.r[0] = abi.read8(rt.r[5] +% 0x0);
-            if (!abi.call(facade.syncRandomWeatherStart, 0x08035463)) return;
+            if (!abi.call(facade.cycle.syncRandomWeatherStart, 0x08035463)) return;
             continue :blk 1;
         },
         1 => {
@@ -2831,7 +2831,7 @@ pub fn initWeatherOverlayForBattleNative() void {
         mem.writeU8(0x0300_4883 +% army, 0);
     }
 
-    _ = shared.callAbiPreservingLr(facade.func_080357C8, 0x080357B5);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_080357C8, 0x080357B5);
 }
 
 
@@ -2927,7 +2927,7 @@ pub fn initWeatherOverlayForBattle() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(facade.func_080357C8, 0x080357B5)) return;
+            if (!abi.call(facade.legacy_wrap.func_080357C8, 0x080357B5)) return;
             continue :blk 8;
         },
         7 => {
@@ -4047,7 +4047,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                     show_marker = fog_val != 0;
                 }
                 if (show_marker) {
-                    ui.spawnMapEffectMarkerNative(mem.readI16(slot_ptr +% 0x14), mem.readI16(slot_ptr +% 0x16), @truncate(@as(u32, @bitCast(op))));
+                    ui.menus.spawnMapEffectMarkerNative(mem.readI16(slot_ptr +% 0x14), mem.readI16(slot_ptr +% 0x16), @truncate(@as(u32, @bitCast(op))));
                 }
                 if (op != mem.readI8(slot_ptr +% 0xB)) {
                     _ = getAnimDescriptorScriptPtrNative(mem.readU8(slot_ptr +% 9));
@@ -4062,7 +4062,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
             5 => {
                 // 4 (End): conclude move script
                 rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-                _ = shared.callAbiPreservingLr(facade.func_080368A4, 0x080360B7);
+                _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_080368A4, 0x080360B7);
                 return;
             },
             6, 7, 8, 9 => {
@@ -4095,7 +4095,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                 mem.writeU8(slot_ptr +% 8, 5);
                 const tx: u8 = @truncate(@as(u32, @bitCast(@as(i32, mem.readI16(slot_ptr +% 0x14)) >> 4)));
                 const ty: u8 = @truncate(@as(u32, @bitCast(@as(i32, mem.readI16(slot_ptr +% 0x16)) >> 4)));
-                battle.spawnCaptureOrSupplyPopupNative(tx, ty);
+                battle.damage.spawnCaptureOrSupplyPopupNative(tx, ty);
                 rt.r[0] = 0x7D;
                 _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0803604B);
 
@@ -4109,7 +4109,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                     rt.r[1] = @as(u8, @truncate(unit_idx));
                     rt.r[2] = 0;
                     rt.r[3] = 0;
-                    _ = shared.callAbiPreservingLr(facade.func_08034988, 0x08036097);
+                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034988, 0x08036097);
                 }
                 return;
             },
@@ -4200,7 +4200,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             rt.r[0] = types.addr.active_proc_idx;
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[3]));
-            if (!abi.call(facade.func_080368A4, 0x080360B7)) return;
+            if (!abi.call(facade.legacy_wrap.func_080368A4, 0x080360B7)) return;
             continue :blk 11;
         },
         6 => {
@@ -4320,7 +4320,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 20));
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 24);
-            if (!abi.call(battle.spawnCaptureOrSupplyPopup, 0x08036045)) return;
+            if (!abi.call(battle.damage.spawnCaptureOrSupplyPopup, 0x08036045)) return;
             continue :blk 22;
         },
         18 => {
@@ -4347,7 +4347,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
             abi.setRegNz(&rt.r[4], rt.r[6] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[4], 16));
-            if (!abi.call(ui.spawnMapEffectMarker, 0x0803615B)) return;
+            if (!abi.call(ui.menus.spawnMapEffectMarker, 0x0803615B)) return;
             continue :blk 25;
         },
         21 => {
@@ -4501,7 +4501,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x2);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(facade.func_08034988, 0x08036097)) return;
+            if (!abi.call(facade.legacy_wrap.func_08034988, 0x08036097)) return;
             continue :blk 40;
         },
         40 => {
@@ -4514,70 +4514,70 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
 
 
 test "centerTileSpanX centers 8px tiles across 240px viewport" {
-    try std.testing.expectEqual(@as(u32, 120), facade.centerTileSpanX(0));
-    try std.testing.expectEqual(@as(u32, 80), facade.centerTileSpanX(10));
-    try std.testing.expectEqual(@as(u32, 0), facade.centerTileSpanX(30));
+    try std.testing.expectEqual(@as(u32, 120), facade.cycle.centerTileSpanX(0));
+    try std.testing.expectEqual(@as(u32, 80), facade.cycle.centerTileSpanX(10));
+    try std.testing.expectEqual(@as(u32, 0), facade.cycle.centerTileSpanX(30));
     try std.testing.expectEqual(@as(u32, 0x0828_BFFC), types.addr.turn_mode_ptr);
     try std.testing.expectEqual(@as(u32, 0x0828_C05C), types.addr.map_overlay_ptr);
-    try std.testing.expect(@TypeOf(facade.incrementDayCounterNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.findNextAliveArmyNative) == fn (u16) u16);
-    try std.testing.expect(@TypeOf(facade.willNextTurnAdvanceDayNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.advanceActiveArmyAndDayNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.hasMultipleHumanTeamsAliveNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.calcWeightedRankScoreNative) == fn (u8) u32);
-    try std.testing.expect(@TypeOf(facade.calcSpeedScoreNative) == fn (u8) u8);
-    try std.testing.expect(@TypeOf(facade.calcPowerScoreNative) == fn (u8) u8);
-    try std.testing.expect(@TypeOf(facade.calcTechniqueScoreNative) == fn (u8) u8);
-    try std.testing.expect(@TypeOf(facade.scoreToRankGradeNative) == fn (i16) u8);
-    try std.testing.expect(@TypeOf(facade.computeAllArmyScoresNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.addBonusScoreCappedNative) == fn (u8, u16) void);
-    try std.testing.expect(@TypeOf(facade.advanceWeatherTurnCounterNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.resetWeatherTurnStateNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.syncRandomWeatherStartNative) == fn (u8) void);
-    try std.testing.expect(@TypeOf(facade.stepRandomWeatherNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.checkMissionDayLe4Native) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.checkMissionDayLe10Native) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.checkMissionDayGt9Native) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.triggerMissionDayEq2Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.triggerMissionDayEq3Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.triggerMissionDayLe10Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.triggerMissionDayGt9Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.triggerMissionDayLe8Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.triggerCampaignDayLimit10or14Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.triggerCampaignDayLimit12or16Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.enterLinkBattleInputModeNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.enterLinkLobbyHostWaitModeNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.enterLinkLobbyClientWaitModeNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.enterLinkResumeSyncModeNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.exitLinkModeAndClearFlagsNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.popLocalActionCommandPacketNative) == fn (u32) u32);
-    try std.testing.expect(@TypeOf(facade.enqueueRemoteActionCommandPacketNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.enqueueLocalActionCommandPacketNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.enqueueExtendedActionCommandPacketNative) == fn (u32) void);
-    try std.testing.expect(@TypeOf(facade.dequeueRemoteActionCommandPacketNative) == fn (u32) i32);
-    try std.testing.expect(@TypeOf(facade.dequeueExtendedRemoteActionCommandPacketNative) == fn (u32) i32);
-    try std.testing.expect(@TypeOf(facade.stepLinkAbortCheckProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.pollLinkSlotValidityNative) == fn () bool);
-    try std.testing.expect(@TypeOf(facade.sendLinkResultSummaryPacketNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.populateArmyAliveTableFromLinkNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.snapshotConnectedArmiesForBattleNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepLinkCancelWaitProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.switchTurnOverlayStageNative) == fn (u16, u16, u16) u16);
-    try std.testing.expect(@TypeOf(facade.stepLinkLobbyHandshakeProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.packLocalSaveFlagsAndRecordsNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.resetLinkLobbyPlayersAndStage3Native) == fn () void);
-    try std.testing.expect(@TypeOf(facade.syncLinkLobbyStage2HostAckNative) == fn () bool);
-    try std.testing.expect(@TypeOf(facade.syncLinkLobbyClientAckNative) == fn () bool);
-    try std.testing.expect(@TypeOf(facade.commitLinkLobbySaveFlagsAndRecordsNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.tickLinkLobbyReadyProcNative) == fn () u8);
-    try std.testing.expect(@TypeOf(facade.countReadyLinkPlayersProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.resetLinkTurnSessionIfState7ProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.openLinkDisconnectPromptProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.handleLinkSelectInputProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepLinkLobbySlotCursorNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.initLinkLobbySlotSelectionProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.updateLinkConfirmStateProcNative) == fn () void);
-    try std.testing.expect(@TypeOf(facade.stepLinkTransferResultProcNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.cycle.incrementDayCounterNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.findNextAliveArmyNative) == fn (u16) u16);
+    try std.testing.expect(@TypeOf(facade.cycle.willNextTurnAdvanceDayNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.advanceActiveArmyAndDayNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.hasMultipleHumanTeamsAliveNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.calcWeightedRankScoreNative) == fn (u8) u32);
+    try std.testing.expect(@TypeOf(facade.cycle.calcSpeedScoreNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(facade.cycle.calcPowerScoreNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(facade.cycle.calcTechniqueScoreNative) == fn (u8) u8);
+    try std.testing.expect(@TypeOf(facade.cycle.scoreToRankGradeNative) == fn (i16) u8);
+    try std.testing.expect(@TypeOf(facade.cycle.computeAllArmyScoresNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.addBonusScoreCappedNative) == fn (u8, u16) void);
+    try std.testing.expect(@TypeOf(facade.cycle.advanceWeatherTurnCounterNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.resetWeatherTurnStateNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.syncRandomWeatherStartNative) == fn (u8) void);
+    try std.testing.expect(@TypeOf(facade.cycle.stepRandomWeatherNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.checkMissionDayLe4Native) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.checkMissionDayLe10Native) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.checkMissionDayGt9Native) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerMissionDayEq2Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerMissionDayEq3Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerMissionDayLe10Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerMissionDayGt9Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerMissionDayLe8Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerCampaignDayLimit10or14Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.triggerCampaignDayLimit12or16Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.enterLinkBattleInputModeNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.enterLinkLobbyHostWaitModeNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.enterLinkLobbyClientWaitModeNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.enterLinkResumeSyncModeNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.exitLinkModeAndClearFlagsNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.popLocalActionCommandPacketNative) == fn (u32) u32);
+    try std.testing.expect(@TypeOf(facade.cycle.enqueueRemoteActionCommandPacketNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.cycle.enqueueLocalActionCommandPacketNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.cycle.enqueueExtendedActionCommandPacketNative) == fn (u32) void);
+    try std.testing.expect(@TypeOf(facade.cycle.dequeueRemoteActionCommandPacketNative) == fn (u32) i32);
+    try std.testing.expect(@TypeOf(facade.cycle.dequeueExtendedRemoteActionCommandPacketNative) == fn (u32) i32);
+    try std.testing.expect(@TypeOf(facade.cycle.stepLinkAbortCheckProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.pollLinkSlotValidityNative) == fn () bool);
+    try std.testing.expect(@TypeOf(facade.cycle.sendLinkResultSummaryPacketNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.populateArmyAliveTableFromLinkNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.snapshotConnectedArmiesForBattleNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.stepLinkCancelWaitProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.switchTurnOverlayStageNative) == fn (u16, u16, u16) u16);
+    try std.testing.expect(@TypeOf(facade.cycle.stepLinkLobbyHandshakeProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.packLocalSaveFlagsAndRecordsNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.resetLinkLobbyPlayersAndStage3Native) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.syncLinkLobbyStage2HostAckNative) == fn () bool);
+    try std.testing.expect(@TypeOf(facade.cycle.syncLinkLobbyClientAckNative) == fn () bool);
+    try std.testing.expect(@TypeOf(facade.cycle.commitLinkLobbySaveFlagsAndRecordsNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.tickLinkLobbyReadyProcNative) == fn () u8);
+    try std.testing.expect(@TypeOf(facade.cycle.countReadyLinkPlayersProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.resetLinkTurnSessionIfState7ProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.openLinkDisconnectPromptProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.handleLinkSelectInputProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.stepLinkLobbySlotCursorNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.initLinkLobbySlotSelectionProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.updateLinkConfirmStateProcNative) == fn () void);
+    try std.testing.expect(@TypeOf(facade.cycle.stepLinkTransferResultProcNative) == fn (u32) void);
     try std.testing.expect(@TypeOf(tickLinkDataSendProcNative) == fn () void);
     try std.testing.expect(@TypeOf(initLinkDataRecvProcNative) == fn () u32);
     try std.testing.expect(@TypeOf(stepLinkDataRecvProcNative) == fn () void);

@@ -95,7 +95,7 @@ pub fn updateTurnPhaseVia32B34(
     rt.r[0] = abi.read16(abi.read32(rt.r[4]));
     abi.setRegNz(&rt.r[1], phase);
     abi.setRegNz(&rt.r[2], 2);
-    if (!abi.call(facade.switchTurnOverlayStage, ret_addr)) return;
+    if (!abi.call(facade.cycle.switchTurnOverlayStage, ret_addr)) return;
 
     abi.fetches(fetches_after);
     abi.write16(abi.read32(rt.r[4]), @truncate(rt.r[0]));
@@ -121,7 +121,7 @@ pub fn advanceTurnPhaseIfMode3(comptime phase: u32, comptime arg2: u32, comptime
         rt.r[0] = mem.readU16(mem.readU32(types.addr.map_overlay_ptr));
         abi.setRegNz(&rt.r[1], phase);
         abi.setRegNz(&rt.r[2], arg2);
-        if (!abi.call(facade.switchTurnOverlayStage, ret_addr)) return false;
+        if (!abi.call(facade.cycle.switchTurnOverlayStage, ret_addr)) return false;
         abi.fetches(4);
         const dst = mem.readU32(rt.r[4]);
         rt.r[1] = dst;
@@ -143,7 +143,7 @@ pub fn enterTurnDayPhase(
 ) void {
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(facade.func_08034C74, ret1)) return;
+    if (!abi.call(facade.legacy_wrap.func_08034C74, ret1)) return;
 
     abi.fetches(if (mode_byte != null) 33 else 32);
     const base = abi.read32(base_ref);
@@ -170,7 +170,7 @@ pub fn enterTurnDayPhase(
     if (!abi.call(sprite_anim.func_08012A30, ret2)) return;
 
     abi.fetches(4);
-    if (!abi.call(ui.initLinkLobbyUiScreen, ret3)) return;
+    if (!abi.call(ui.menus.initLinkLobbyUiScreen, ret3)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -207,7 +207,7 @@ pub fn updateTurnHudValue(
     rt.r[0] = abi.read16(abi.read32(dst_ptr_slot));
     abi.setRegNz(&rt.r[1], val1);
     abi.setRegNz(&rt.r[2], 2);
-    if (!abi.call(facade.switchTurnOverlayStage, r1)) return;
+    if (!abi.call(facade.cycle.switchTurnOverlayStage, r1)) return;
 
     abi.fetches(7);
     abi.write16(abi.read32(dst_ptr_slot), @truncate(rt.r[0]));

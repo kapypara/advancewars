@@ -76,7 +76,7 @@ pub fn func_080361D4() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x18, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[4] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(unit.func_08026A1C, 0x080361EF)) return;
+            if (!abi.call(unit.legacy_wrap.func_08026A1C, 0x080361EF)) return;
             continue :blk 1;
         },
         1 => {
@@ -220,7 +220,7 @@ pub fn func_08036844() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(turn.func_08036880, 0x0803686D)) return;
+            if (!abi.call(turn.legacy_wrap.func_08036880, 0x0803686D)) return;
             continue :blk 3;
         },
         2 => {
@@ -1005,7 +1005,7 @@ pub fn func_0803A244() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(turn.initBattleUiModeAndSettings, 0x0803A24B)) return;
+            if (!abi.call(turn.missions.initBattleUiModeAndSettings, 0x0803A24B)) return;
             continue :blk 1;
         },
         1 => {
@@ -1026,12 +1026,12 @@ pub fn func_0803A244() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803DB6C, 0x0803A259)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0803A259)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803DB6C, 0x0803A269)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0803A269)) return;
             continue :blk 6;
         },
         5 => {
@@ -1040,7 +1040,7 @@ pub fn func_0803A244() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(turn.func_080320E4, 0x0803A26D)) return;
+            if (!abi.call(turn.legacy_wrap.func_080320E4, 0x0803A26D)) return;
             continue :blk 7;
         },
         7 => {
@@ -1321,7 +1321,7 @@ pub fn func_0803D450() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803D2B0, 0x0803D46B)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803D2B0, 0x0803D46B)) return;
             continue :blk 4;
         },
         4 => {
@@ -1583,7 +1583,7 @@ pub fn func_0803DC6C() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803DC44, 0x0803DC8D)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803DC44, 0x0803DC8D)) return;
             continue :blk 3;
         },
         2 => {
@@ -1671,7 +1671,7 @@ pub fn func_0803DCF8() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_0803DE0C, 0x0803DD21)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_0803DE0C, 0x0803DD21)) return;
             continue :blk 3;
         },
         2 => {
@@ -2690,7 +2690,7 @@ pub fn func_0803F0A8() callconv(.c) void {
             abi.pushLr();
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(map.getTileInfoCategoryByte, 0x0803F0B3)) return;
+            if (!abi.call(map.cursor_fog.getTileInfoCategoryByte, 0x0803F0B3)) return;
             continue :blk 1;
         },
         1 => {
@@ -3196,7 +3196,7 @@ pub fn func_08040022() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(4);
-            if (!ui.drawUiPanelCall(0x08040027)) return;
+            if (!ui.hud.drawUiPanelCall(0x08040027)) return;
             continue :blk 1;
         },
         1 => {
@@ -3221,7 +3221,7 @@ pub fn func_08040022() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
+            if (!abi.call(unit.records.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 5;
         },
         4 => {
@@ -3250,7 +3250,7 @@ pub fn func_080400EC() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(4);
-            if (!ui.drawUiPanelCall(0x080400F1)) return;
+            if (!ui.hud.drawUiPanelCall(0x080400F1)) return;
             continue :blk 1;
         },
         1 => {
@@ -3279,7 +3279,7 @@ pub fn func_080400EC() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
+            if (!abi.call(unit.records.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 6;
         },
         5 => {
@@ -3326,7 +3326,7 @@ pub fn func_080400F4() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(unit.rebuildArmyEnemyMasks, 0x08040147)) return;
+            if (!abi.call(unit.records.rebuildArmyEnemyMasks, 0x08040147)) return;
             continue :blk 4;
         },
         3 => {
@@ -3413,7 +3413,7 @@ pub fn func_08040A74() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.func_08022800, 0x08040A8B)) return;
+            if (!abi.call(map.legacy_wrap.func_08022800, 0x08040A8B)) return;
             continue :blk 2;
         },
         2 => {
@@ -3615,7 +3615,7 @@ pub fn func_080438B0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(battle.func_080226A4, 0x080438C9)) return;
+            if (!abi.call(battle.legacy_wrap.func_080226A4, 0x080438C9)) return;
             continue :blk 3;
         },
         2 => {

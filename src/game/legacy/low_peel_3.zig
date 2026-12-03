@@ -868,7 +868,7 @@ pub fn func_08003602() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0xE);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x0800360D)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x0800360D)) return;
             continue :blk 1;
         },
         1 => {
@@ -879,7 +879,7 @@ pub fn func_08003602() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x18);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x0800361D)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x0800361D)) return;
             continue :blk 2;
         },
         2 => {
@@ -1050,7 +1050,7 @@ pub fn func_08005528() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x2);
             abi.setRegNz(&rt.r[2], 0x4);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ui.func_080193C0, 0x08005559)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_080193C0, 0x08005559)) return;
             continue :blk 4;
         },
         4 => {
@@ -1377,7 +1377,7 @@ pub fn func_08007AE8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.setMapTerrainTile, 0x08007B03)) return;
+            if (!abi.call(map.terrain.setMapTerrainTile, 0x08007B03)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -1702,7 +1702,7 @@ pub fn func_08008306() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(map.setMapFogOverlayByte, 0x08008535)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x08008535)) return;
             continue :blk 52;
         },
         42 => {
@@ -1727,7 +1727,7 @@ pub fn func_08008306() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(map.setMapFogOverlayByte, 0x080083F5)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x080083F5)) return;
             continue :blk 54;
         },
         46 => {
@@ -1742,7 +1742,7 @@ pub fn func_08008306() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(map.setMapFogOverlayByte, 0x0800843B)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x0800843B)) return;
             continue :blk 56;
         },
         48 => {
@@ -1758,7 +1758,7 @@ pub fn func_08008306() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(map.setMapFogOverlayByte, 0x080084A7)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x080084A7)) return;
             continue :blk 59;
         },
         50 => {
@@ -1843,7 +1843,7 @@ pub fn func_08008306() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(map.setMapFogOverlayByte, 0x080083C3)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x080083C3)) return;
             continue :blk 64;
         },
         62 => {
@@ -2198,7 +2198,7 @@ pub fn func_08009F28() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(map.setMapFogOverlayByte, 0x08009F43)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x08009F43)) return;
             continue :blk 4;
         },
         4 => {
@@ -2206,7 +2206,7 @@ pub fn func_08009F28() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(map.setMapTerrainTile, 0x08009F4D)) return;
+            if (!abi.call(map.terrain.setMapTerrainTile, 0x08009F4D)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -2456,7 +2456,7 @@ pub fn func_0800B9B0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!abi.call(map.setMapFogOverlayByte, 0x0800B9D7)) return;
+            if (!abi.call(map.terrain.setMapFogOverlayByte, 0x0800B9D7)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -2651,7 +2651,7 @@ pub fn func_0800C9B4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x87);
-            if (!abi.call(map.setMapTerrainTile, 0x0800C9CF)) return;
+            if (!abi.call(map.terrain.setMapTerrainTile, 0x0800C9CF)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -2694,7 +2694,7 @@ pub fn func_0800C9D4() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.setMapTerrainTile, 0x0800C9F9)) return;
+            if (!abi.call(map.terrain.setMapTerrainTile, 0x0800C9F9)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -2816,7 +2816,7 @@ pub fn func_0800EBFA() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x67);
-            if (!abi.call(map.setMapTerrainTile, 0x0800EC0D)) return;
+            if (!abi.call(map.terrain.setMapTerrainTile, 0x0800EC0D)) return;
             continue :blk 2;
         },
         2 => {
@@ -5664,12 +5664,12 @@ pub fn func_08013508() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
-            if (!abi.call(ui.func_08019F90, 0x08013527)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08019F90, 0x08013527)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_08019F04, 0x0801351B)) return;
+            if (!abi.call(ui.legacy_wrap_1.func_08019F04, 0x0801351B)) return;
             continue :blk 4;
         },
         3 => {
@@ -6399,7 +6399,7 @@ pub fn func_08017058() callconv(.c) void {
             abi.fetches(6);
             pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(ui.isCoStatusProcActive, 0x08017061)) return;
+            if (!abi.call(ui.hud.isCoStatusProcActive, 0x08017061)) return;
             continue :blk 1;
         },
         1 => {
@@ -6911,7 +6911,7 @@ pub fn func_0801820C() callconv(.c) void {
             pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
-            if (!abi.call(battle.isNoCombatAnimationProcActive, 0x08018217)) return;
+            if (!abi.call(battle.combat_flow.isNoCombatAnimationProcActive, 0x08018217)) return;
             continue :blk 1;
         },
         1 => {

@@ -991,7 +991,7 @@ pub fn func_08017254() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(script +% 8)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(script +% 0xA)));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(script +% 0xC)));
-    if (!abi.call(unit.spawnUnitAndRefreshMap, 0x08017279)) return;
+    if (!abi.call(unit.records.spawnUnitAndRefreshMap, 0x08017279)) return;
 
     abi.fetches(9);
     abi.write32(entry_ptr, abi.read32(entry_ptr) +% 0x10);
@@ -1016,19 +1016,19 @@ pub fn func_0801732C() callconv(.c) void {
 /// Cutscene script opcode: set flag `[state+5] = 1`, call `0x0802EFD8`, advance `+0x10` (`0x08017AB0`).
 pub fn func_08017AB0() callconv(.c) void {
     if (!abi.enter(0x08017AB0)) return;
-    runCutsceneStep10(.set_flag5_one_call, 0x08017AE0, 0, battle.func_0802EFD8, 0x08017AE4, 1, 0x08017AC3);
+    runCutsceneStep10(.set_flag5_one_call, 0x08017AE0, 0, battle.legacy_wrap.func_0802EFD8, 0x08017AE4, 1, 0x08017AC3);
 }
 
 /// Cutscene script opcode: clear `[state+5] = 0`, call `0x0802EFD8`, advance `+0x10` (`0x08017AE8`).
 pub fn func_08017AE8() callconv(.c) void {
     if (!abi.enter(0x08017AE8)) return;
-    runCutsceneStep10(.set_flag5_zero_call, 0x08017B18, 0, battle.func_0802EFD8, 0x08017B1C, 1, 0x08017AFB);
+    runCutsceneStep10(.set_flag5_zero_call, 0x08017B18, 0, battle.legacy_wrap.func_0802EFD8, 0x08017B1C, 1, 0x08017AFB);
 }
 
 /// Cutscene script opcode: mark byte `8`, focus cursor via `0x08019970`, advance `+0x10` (`0x08017B80`).
 pub fn func_08017B80() callconv(.c) void {
     if (!abi.enter(0x08017B80)) return;
-    runCutsceneStep10(.set_byte8_read_u16, 0x08017BB4, 0x08017BB8, unit.func_08019970, 0x08017BBC, 1, 0x08017B97);
+    runCutsceneStep10(.set_byte8_read_u16, 0x08017BB4, 0x08017BB8, unit.legacy_wrap.func_08019970, 0x08017BBC, 1, 0x08017B97);
 }
 
 /// Cutscene script opcode: focus cursor via `0x0801990C`, advance `+0x10` (`0x08017C3C`).
@@ -1085,7 +1085,7 @@ pub fn func_08018154() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(dx));
     rt.r[1] = @bitCast(abi.signExtend16(dy));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(s +% 0xC)));
-    if (!abi.call(map.drawContextMapCursor, 0x08018179)) return;
+    if (!abi.call(map.cursor_fog.drawContextMapCursor, 0x08018179)) return;
     abi.fetches(5);
     abi.popReturn();
 }
@@ -1099,7 +1099,7 @@ pub fn func_080181D8() callconv(.c) void {
 /// Cutscene script opcode: refresh tactical markers via `0x08026750`, advance `+0x10`, return `0` (`0x08018260`).
 pub fn func_08018260() callconv(.c) void {
     if (!abi.enter(0x08018260)) return;
-    runCutsceneStep10(.pass_slot_u16, 0, 0, unit.advanceTurnWeatherAndResetUnits, 0x0801828C, 0, 0x0801826D);
+    runCutsceneStep10(.pass_slot_u16, 0, 0, unit.actions.advanceTurnWeatherAndResetUnits, 0x0801828C, 0, 0x0801826D);
 }
 
 /// Spawn `0x0801108C` proc, init I/O state via `0x0807B460`, and store `(r1, r2)` into `+0x20/+0x24` (`0x08011060`).
@@ -1236,7 +1236,7 @@ pub fn func_080170A4() callconv(.c) void {
     rt.r[0] = abi.read8(abi.read32(0x080170E8) +% 2);
     const ptr_field = pool +% 4 +% slot_off;
     rt.r[1] = abi.read32(abi.read32(ptr_field) +% 4);
-    if (!abi.call(unit.func_08027FB4, 0x080170D1)) return;
+    if (!abi.call(unit.legacy_wrap.func_08027FB4, 0x080170D1)) return;
 
     abi.fetches(9);
     abi.write32(ptr_field, abi.read32(ptr_field) +% 0x10);
@@ -1270,7 +1270,7 @@ pub fn func_08017214() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(s +% 8)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(s +% 0xA)));
     abi.setRegNz(&rt.r[2], 0xA);
-    if (!abi.call(ui.focusCursorAndPanCamera, 0x08017235)) return;
+    if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x08017235)) return;
 
     abi.fetches(13);
     abi.write32(pool +% 8 +% slot_off, abi.read32(0x08017250));

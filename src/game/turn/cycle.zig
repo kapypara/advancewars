@@ -170,7 +170,7 @@ pub fn refreshFogAndAdvancePhase8() callconv(.c) void {
     if (!abi.enter(0x08035004)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.func_0802ACF8, 0x0803500B)) return;
+    if (!abi.call(unit.legacy_wrap.func_0802ACF8, 0x0803500B)) return;
     abi.fetches(7);
     abi.write16(abi.read32(0x08035014), 8);
     abi.popReturn();
@@ -229,7 +229,7 @@ pub fn focusAiUnitCursor() callconv(.c) void {
         rt.r[2] = types.addr.unit_list_ptr;
         rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
         rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
-        if (!abi.call(ui.focusCursorAndPanCamera, 0x08046DDF)) return;
+        if (!abi.call(ui.hud.focusCursorAndPanCamera, 0x08046DDF)) return;
     }
     abi.fetches(4);
     const lr_val = abi.popReg();
@@ -278,7 +278,7 @@ pub fn findNextAliveArmyNative(start_army: u16) u16 {
     while (steps < 4) : (steps += 1) {
         cur +%= 1;
         if (cur == 5) cur = 1;
-        if (unit.isArmyAliveNative(@truncate(cur)) != 0) return cur;
+        if (unit.records.isArmyAliveNative(@truncate(cur)) != 0) return cur;
     }
     return cur;
 }
@@ -305,7 +305,7 @@ pub fn findNextAliveArmy() callconv(.c) void {
         }
         abi.fetches(6);
         rt.r[0] = @as(u8, @truncate(cur));
-        if (!abi.call(unit.isArmyAlive, 0x08024D13)) return;
+        if (!abi.call(unit.records.isArmyAlive, 0x08024D13)) return;
         abi.fetches(5);
         if (@as(u8, @truncate(rt.r[0])) != 0) break;
     }
@@ -345,7 +345,7 @@ pub fn willNextTurnAdvanceDay() callconv(.c) void {
         }
         abi.fetches(6);
         rt.r[0] = @as(u8, @truncate(cur));
-        if (!abi.call(unit.isArmyAlive, 0x08024D3B)) return;
+        if (!abi.call(unit.records.isArmyAlive, 0x08024D3B)) return;
         abi.fetches(5);
         if (@as(u8, @truncate(rt.r[0])) != 0) break;
     }
@@ -373,7 +373,7 @@ pub fn advanceActiveArmyAndDayNative() void {
             cur = 1;
             mem.writeU16(types.addr.active_cursor_state, 1);
         }
-        if (unit.isArmyAliveNative(@truncate(cur)) != 0) break;
+        if (unit.records.isArmyAliveNative(@truncate(cur)) != 0) break;
     }
 }
 
@@ -402,7 +402,7 @@ pub fn advanceActiveArmyAndDay() callconv(.c) void {
         }
         abi.fetches(5);
         rt.r[0] = @as(u8, @truncate(cur));
-        if (!abi.call(unit.isArmyAlive, 0x08024D79)) return;
+        if (!abi.call(unit.records.isArmyAlive, 0x08024D79)) return;
         abi.fetches(5);
         if (@as(u8, @truncate(rt.r[0])) != 0) break;
     }
@@ -421,7 +421,7 @@ pub fn hasMultipleHumanTeamsAliveNative() u8 {
     var first_team: u8 = 0;
     var has_first = false;
     for (1..5) |slot| {
-        if (unit.isArmyAliveNative(@intCast(slot)) == 0) continue;
+        if (unit.records.isArmyAliveNative(@intCast(slot)) == 0) continue;
         const ea = mem.entitySlotAddr(base, slot);
         if (mem.readU8(ea +% @offsetOf(types.UnitEntity, "controller_type")) != 1) continue;
         const team = mem.readU8(ea +% @offsetOf(types.UnitEntity, "team_id"));
@@ -469,7 +469,7 @@ pub fn hasMultipleHumanTeamsAlive() callconv(.c) void {
                     abi.fetches(6);
                     rt.r[0] = slot;
                     abi.write32(rt.r[13], types.addr.entity_table_ptr);
-                    if (!abi.call(unit.isArmyAlive, 0x08034D11)) return;
+                    if (!abi.call(unit.records.isArmyAlive, 0x08034D11)) return;
                     abi.fetches(6);
                     const alive = @as(u8, @truncate(rt.r[0]));
                     if (alive != 0) {
@@ -553,7 +553,7 @@ pub fn calcSpeedScoreNative(army_slot: u8) u8 {
     const map_id: u32 = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
     const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
     const par = shared.resolveSpeedParDays(map_id, mode).par;
-    if (unit.isArmyAliveNative(army_slot) == 0) return 0;
+    if (unit.records.isArmyAliveNative(army_slot) == 0) return 0;
     const day: i32 = @intCast(mem.readU16(types.addr.day_counter));
     const par_i: i32 = @intCast(par);
     if (day <= par_i) return 100;
@@ -585,7 +585,7 @@ pub fn calcSpeedScore() callconv(.c) void {
     const par_i: i32 = @intCast(par_res.par);
     abi.fetches(5);
     rt.r[0] = army;
-    if (!abi.call(unit.isArmyAlive, 0x0802491F)) return;
+    if (!abi.call(unit.records.isArmyAlive, 0x0802491F)) return;
     abi.fetches(5);
     var res: u32 = 0;
     if (@as(u8, @truncate(rt.r[0])) == 0) {
@@ -621,7 +621,7 @@ pub fn calcSpeedScore() callconv(.c) void {
 
 /// Compute `0..100` Power score for `army_slot` from `max_kill_count * 1000 / total_enemy_built` (`0x08024970`).
 pub fn calcPowerScoreNative(army_slot: u8) u8 {
-    if (unit.isArmyAliveNative(army_slot) == 0) return 0;
+    if (unit.records.isArmyAliveNative(army_slot) == 0) return 0;
     const ui_base = types.addr.battle_ui_state;
     if (mem.readU8(ui_base +% types.BattleUiState.map_id_off) == 0x81) return 100;
     if (mem.readU8(ui_base +% types.BattleUiState.game_mode_off) == 1 and
@@ -666,7 +666,7 @@ pub fn calcPowerScore() callconv(.c) void {
     const saved_r8 = rt.r[8];
     const army: u8 = @truncate(rt.r[0]);
     rt.r[0] = army;
-    if (!abi.call(unit.isArmyAlive, 0x08024983)) return;
+    if (!abi.call(unit.records.isArmyAlive, 0x08024983)) return;
     abi.fetches(5);
     var res: u32 = 0;
     if (@as(u8, @truncate(rt.r[0])) == 0) {
@@ -750,7 +750,7 @@ pub fn calcPowerScore() callconv(.c) void {
 
 /// Compute `0..100` Technique score for `army_slot` from units built vs lost (`0x08024A48`).
 pub fn calcTechniqueScoreNative(army_slot: u8) u8 {
-    if (unit.isArmyAliveNative(army_slot) == 0) return 0;
+    if (unit.records.isArmyAliveNative(army_slot) == 0) return 0;
     const ui_base = types.addr.battle_ui_state;
     const mode = mem.readU8(ui_base +% types.BattleUiState.game_mode_off);
     const grace: i32 = if (mode == 1) blk: {
@@ -789,7 +789,7 @@ pub fn calcTechniqueScore() callconv(.c) void {
     abi.pushReg(4);
     const army: u8 = @truncate(rt.r[0]);
     rt.r[0] = army;
-    if (!abi.call(unit.isArmyAlive, 0x08024A55)) return;
+    if (!abi.call(unit.records.isArmyAlive, 0x08024A55)) return;
     abi.fetches(5);
     var res: u32 = 0;
     if (@as(u8, @truncate(rt.r[0])) == 0) {
@@ -1008,7 +1008,7 @@ pub fn advanceWeatherTurnCounterNative() u8 {
     for (1..5) |slot| {
         const s: u16 = @intCast(slot);
         if (s == active) continue;
-        if (unit.isArmyAliveNative(@truncate(s)) == 0) continue;
+        if (unit.records.isArmyAliveNative(@truncate(s)) == 0) continue;
         if (mem.readU8(types.addr.weather_turn_state +% 3 +% s) != new_val) return 0;
     }
     return 1;
@@ -1039,7 +1039,7 @@ pub fn advanceWeatherTurnCounter() callconv(.c) void {
         if (slot != active) {
             abi.fetches(11);
             rt.r[0] = slot;
-            if (!abi.call(unit.isArmyAlive, 0x08035329)) return;
+            if (!abi.call(unit.records.isArmyAlive, 0x08035329)) return;
             abi.fetches(5);
             if (@as(u8, @truncate(rt.r[0])) != 0) {
                 abi.fetches(6);
@@ -1088,7 +1088,7 @@ pub fn resetWeatherTurnState() callconv(.c) void {
     while (slot <= 4) : (slot += 1) {
         abi.fetches(5);
         rt.r[0] = slot;
-        if (!abi.call(unit.isArmyAlive, 0x08035357)) return;
+        if (!abi.call(unit.records.isArmyAlive, 0x08035357)) return;
         abi.fetches(5);
         if (@as(u8, @truncate(rt.r[0])) != 0) {
             abi.fetches(4);
@@ -1405,7 +1405,7 @@ pub fn enterLinkBattleInputModeNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU16(tm +% 4, 0);
     mem.writeU8(tm +% 1, 0);
-    _ = shared.callAbiPreservingLr(battle.func_080305E4, 0x08031897);
+    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x08031897);
 
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0xA);
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0);
@@ -1439,7 +1439,7 @@ pub fn enterLinkBattleInputMode() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x4, @truncate(rt.r[4]));
             rt.r[2] = abi.read8(rt.r[0] +% 0x1);
             abi.write8(rt.r[0] +% 0x1, @truncate(rt.r[1]));
-            if (!abi.call(battle.func_080305E4, 0x08031897)) return;
+            if (!abi.call(battle.legacy_wrap.func_080305E4, 0x08031897)) return;
             continue :blk 1;
         },
         1 => {
@@ -1689,7 +1689,7 @@ pub fn enterLinkLobbyClientWaitMode() callconv(.c) void {
 pub fn enterLinkResumeSyncModeNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU8(tm +% 1, 3);
-    _ = shared.callAbiPreservingLr(battle.func_080305E4, 0x080319EF);
+    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x080319EF);
 
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0xA);
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0);
@@ -1721,7 +1721,7 @@ pub fn enterLinkResumeSyncMode() callconv(.c) void {
             abi.setRegNz(&rt.r[4], 0x0);
             abi.setRegNz(&rt.r[0], 0x3);
             abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            if (!abi.call(battle.func_080305E4, 0x080319EF)) return;
+            if (!abi.call(battle.legacy_wrap.func_080305E4, 0x080319EF)) return;
             continue :blk 1;
         },
         1 => {
@@ -2389,7 +2389,7 @@ pub fn stepLinkAbortCheckProc() callconv(.c) void {
 
 /// Step SIO transfer, store slot into `turn_mode_ptr[+6]`, and return `true` if slot != `-1` (`0x08031F38`).
 pub fn pollLinkSlotValidityNative() bool {
-    const slot = battle.stepLinkSioTransferNative();
+    const slot = battle.preview.stepLinkSioTransferNative();
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU8(tm +% 6, @truncate(@as(u32, @bitCast(slot))));
     const signed_slot: i8 = @bitCast(mem.readU8(tm +% 6));
@@ -2407,7 +2407,7 @@ pub fn pollLinkSlotValidity() callconv(.c) void {
     }
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(battle.stepLinkSioTransfer, 0x08031F3F)) return;
+    if (!abi.call(battle.preview.stepLinkSioTransfer, 0x08031F3F)) return;
     abi.fetches(14);
     const tm = abi.read32(types.addr.turn_mode_ptr);
     _ = abi.read8(tm +% 6);
@@ -4112,7 +4112,7 @@ pub fn resetLinkTurnSessionIfState7ProcNative() void {
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1C, 0);
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1D, 0);
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1E, 0);
-    _ = shared.callAbiPreservingLr(battle.func_080305E4, 0x080336A5);
+    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x080336A5);
     state.resetLinkSessionStateNative();
     state.initLinkSessionAfterHandshakeNative();
     mem.writeU16(types.addr.reg_rcnt, 0x8000);
@@ -4176,7 +4176,7 @@ pub fn resetLinkTurnSessionIfState7Proc() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[3] +% 0x0);
             _ = abi.read8(rt.r[0] +% 0x1E);
             abi.write8(rt.r[0] +% 0x1E, @truncate(rt.r[2]));
-            if (!abi.call(battle.func_080305E4, 0x080336A5)) return;
+            if (!abi.call(battle.legacy_wrap.func_080305E4, 0x080336A5)) return;
             continue :blk 3;
         },
         3 => {
@@ -4228,7 +4228,7 @@ pub fn openLinkDisconnectPromptProcNative() void {
     _ = shared.callAbiPreservingLr(low_peel_10.func_080197D8, 0x08033701);
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(facade.func_08032240, 0x08033707);
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08032240, 0x08033707);
 
     const ov = mem.readU32(types.addr.map_overlay_ptr);
     mem.writeU16(ov, switchTurnOverlayStageNative(mem.readU16(ov), 4, 2));
@@ -4288,7 +4288,7 @@ pub fn openLinkDisconnectPromptProc() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(facade.func_08032240, 0x08033707)) return;
+            if (!abi.call(facade.legacy_wrap.func_08032240, 0x08033707)) return;
             continue :blk 3;
         },
         3 => {

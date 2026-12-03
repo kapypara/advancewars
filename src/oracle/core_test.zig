@@ -125,7 +125,7 @@ test "oracle 8E: army transport capability & unit loadability" {
         for ([_]u8{ 0, 2 }) |flags_1c| {
             _ = oracle.seedEntity(1, 0, 0, flags_1c);
             for ([_]u8{ 0, 4, 5, 13, 18 }) |utype| {
-                const nat = unit.canArmyTransportUnitNative(utype, 1);
+                const nat = unit.records.canArmyTransportUnitNative(utype, 1);
                 const interp = oracle.runInterp(0x080254BC, .{ utype, 0, 1, 0 }) != 0;
                 try std.testing.expectEqual(interp, nat);
             }
@@ -148,7 +148,7 @@ test "oracle 8E: army transport capability & unit loadability" {
                     rt.bus_write8(t_ptr +% @offsetOf(types.UnitRecord, "cargo_b"), cargo_b);
                     for (c_types) |c_type| {
                         rt.bus_write8(c_ptr, c_type);
-                        const nat = unit.canUnitLoadUnitNative(t_idx, 3);
+                        const nat = unit.records.canUnitLoadUnitNative(t_idx, 3);
                         const interp = oracle.runInterp(0x08024594, .{ t_idx, 3, 0, 0 }) != 0;
                         try std.testing.expectEqual(interp, nat);
                     }
@@ -207,7 +207,7 @@ test "oracle 8F: buildMapRowOffsetTable and initFogVisibilityLayer" {
 
     @memset(&nat_fog, 0xCC);
     oracle.writeBytes(dst_buf, &nat_fog);
-    map.initFogVisibilityLayerNative(dst_buf);
+    map.terrain.initFogVisibilityLayerNative(dst_buf);
     oracle.readBytes(dst_buf, &nat_fog);
 
     @memset(&int_fog, 0x33);
@@ -257,7 +257,7 @@ test "oracle 8F: canSupplyUnitAtTile, canJoinUnits, canTransportCarryType, count
         rt.bus_write16(ally_tank +% 4, (@as(u16, st.ammo) << 7) | 0x64);
         rt.bus_write8(ally_tank +% 6, st.fuel);
         for (supply_coords) |pt| {
-            const nat = unit.canSupplyUnitAtTileNative(pt[0], pt[1]);
+            const nat = unit.records.canSupplyUnitAtTileNative(pt[0], pt[1]);
             const interp = oracle.runInterp(0x0802588C, .{
                 @bitCast(@as(i32, pt[0])),
                 @bitCast(@as(i32, pt[1])),
@@ -278,14 +278,14 @@ test "oracle 8F: canSupplyUnitAtTile, canJoinUnits, canTransportCarryType, count
     for ([_]u8{ 0, 1, 50, 90, 91, 100 }) |hp_b| {
         rt.bus_write8(join_b +% 4, hp_b);
         for ([_]u32{ join_b, join_enemy }) |other| {
-            const nat = unit.canJoinUnitsNative(join_a, other);
+            const nat = unit.records.canJoinUnitsNative(join_a, other);
             const interp = oracle.runInterp(0x08024664, .{ join_a, other, 0, 0 }) != 0;
             try std.testing.expectEqual(interp, nat);
         }
     }
     rt.bus_write8(join_b +% 4, 50);
     rt.bus_write8(join_b +% 7, 1); // carried unit blocks join
-    try std.testing.expectEqual(oracle.runInterp(0x08024664, .{ join_a, join_b, 0, 0 }) != 0, unit.canJoinUnitsNative(join_a, join_b));
+    try std.testing.expectEqual(oracle.runInterp(0x08024664, .{ join_a, join_b, 0, 0 }) != 0, unit.records.canJoinUnitsNative(join_a, join_b));
 
     // 3. canTransportCarryType (0x08024614)
     for ([_]u8{ 5, 13, 6 }) |t_type| {
@@ -295,7 +295,7 @@ test "oracle 8F: canSupplyUnitAtTile, canJoinUnits, canTransportCarryType, count
                 rt.bus_write8(active_apc +% 7, ca);
                 rt.bus_write8(active_apc +% 8, cb);
                 for ([_]u8{ 0, 6, 16 }) |c_type| {
-                    const nat = unit.canTransportCarryTypeNative(active_apc, c_type);
+                    const nat = unit.records.canTransportCarryTypeNative(active_apc, c_type);
                     const interp = oracle.runInterp(0x08024614, .{ active_apc, c_type, 0, 0 }) != 0;
                     try std.testing.expectEqual(interp, nat);
                 }
@@ -309,7 +309,7 @@ test "oracle 8F: canSupplyUnitAtTile, canJoinUnits, canTransportCarryType, count
         for (0..army_slot * 5) |k| {
             rt.bus_write8(base +% @as(u32, @intCast(k)) *% 12, 1);
         }
-        try std.testing.expectEqual(oracle.runInterp(0x080238D0, .{ army_slot, 0, 0, 0 }), unit.countArmyUnitsNative(army_slot));
+        try std.testing.expectEqual(oracle.runInterp(0x080238D0, .{ army_slot, 0, 0, 0 }), unit.records.countArmyUnitsNative(army_slot));
     }
 
     // 5. resetActiveArmyUnitActedFlags (0x08024544)
@@ -325,7 +325,7 @@ test "oracle 8F: canSupplyUnitAtTile, canJoinUnits, canTransportCarryType, count
     var snap_int: [51 * 12]u8 = undefined;
     oracle.readBytes(slice_addr, &snap_init);
 
-    unit.resetActiveArmyUnitActedFlagsNative();
+    unit.records.resetActiveArmyUnitActedFlagsNative();
     oracle.readBytes(slice_addr, &snap_nat);
 
     oracle.writeBytes(slice_addr, &snap_init);
@@ -443,7 +443,7 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     // addArmyFunds clamping (0x08024154)
     const ebase = rt.bus_read32(types.addr.entity_table_ptr);
     rt.bus_write32(ebase, 990_000);
-    unit.addArmyFundsNative(0, 20_000);
+    unit.records.addArmyFundsNative(0, 20_000);
     const nat_funds = rt.bus_read32(ebase);
     rt.bus_write32(ebase, 990_000);
     _ = oracle.runInterp(0x08024154, .{ 0, 20_000, 0, 0 });
@@ -452,21 +452,21 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     // countAliveArmies (0x08024884)
     rt.bus_write8(types.addr.army_alive_table + 1, 1);
     rt.bus_write8(types.addr.army_alive_table + 3, 1);
-    try std.testing.expectEqual(@as(u32, unit.countAliveArmiesNative()), oracle.runInterp(0x08024884, .{ 0, 0, 0, 0 }));
+    try std.testing.expectEqual(@as(u32, unit.records.countAliveArmiesNative()), oracle.runInterp(0x08024884, .{ 0, 0, 0, 0 }));
 
     // getUnitDescriptorEntry (0x08024CC0) & hasUnitCapability (0x08025874)
-    try std.testing.expectEqual(oracle.runInterp(0x08024CC0, .{ 5, 0, 0, 0 }), unit.getUnitDescriptorEntryNative(5));
+    try std.testing.expectEqual(oracle.runInterp(0x08024CC0, .{ 5, 0, 0, 0 }), unit.records.getUnitDescriptorEntryNative(5));
     const u_base = rt.bus_read32(types.addr.unit_list_ptr);
     rt.bus_write8(u_base, 0);
-    try std.testing.expectEqual(oracle.runInterp(0x08025874, .{ u_base, 0, 0, 0 }) != 0, unit.hasUnitCapabilityNative(u_base));
+    try std.testing.expectEqual(oracle.runInterp(0x08025874, .{ u_base, 0, 0, 0 }) != 0, unit.records.hasUnitCapabilityNative(u_base));
     rt.bus_write8(u_base, 6);
-    try std.testing.expectEqual(oracle.runInterp(0x08025874, .{ u_base, 0, 0, 0 }) != 0, unit.hasUnitCapabilityNative(u_base));
+    try std.testing.expectEqual(oracle.runInterp(0x08025874, .{ u_base, 0, 0, 0 }) != 0, unit.records.hasUnitCapabilityNative(u_base));
 
     // initUnitRecordSupply (0x080241DC) & createAndRegisterUnit (0x0802425C) & clearAllUnitSlots (0x080244FC)
-    unit.clearAllUnitSlotsNative();
+    unit.records.clearAllUnitSlotsNative();
     rt.bus_write16(types.addr.active_army_unit_base, 0);
     rt.bus_write16(types.addr.active_cursor_state, 0);
-    const created_nat = unit.createAndRegisterUnitNative(4, 5, 6);
+    const created_nat = unit.records.createAndRegisterUnitNative(4, 5, 6);
     var rec_nat: [types.unit_record_stride]u8 = undefined;
     oracle.readBytes(created_nat, &rec_nat);
 
@@ -483,7 +483,7 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     }
     var snap_a: [5]u8 = undefined;
     var snap_b: [5]u8 = undefined;
-    unit.snapshotArmyTeamIdsNative();
+    unit.records.snapshotArmyTeamIdsNative();
     oracle.readBytes(types.addr.ai_army_team_snapshot, &snap_a);
     oracle.writeBytes(types.addr.ai_army_team_snapshot, &.{ 0, 0, 0, 0, 0 });
     _ = oracle.runInterp(0x0803FB18, .{ 0, 0, 0, 0 });
@@ -496,7 +496,7 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
         var r_int: [types.unit_record_stride]u8 = undefined;
         const slot_t = u_base +% 12 * 30;
         rt.bus_write8(slot_t +% @offsetOf(types.UnitRecord, "state_flags"), 0xFF);
-        unit.initUnitRecordSupplyNative(slot_t, utype);
+        unit.records.initUnitRecordSupplyNative(slot_t, utype);
         oracle.readBytes(slot_t, &r_nat);
         rt.bus_write8(slot_t +% @offsetOf(types.UnitRecord, "state_flags"), 0xFF);
         _ = oracle.runInterp(0x080241DC, .{ slot_t, @bitCast(@as(i32, utype)), 0, 0 });
@@ -509,13 +509,13 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     rt.bus_write32(types.addr.unit_move_target, 0x0004_0002);
     rt.bus_write32(types.addr.active_unit_ptr, u_base +% 12 * 5);
     rt.bus_write8(u_base +% 12 * 5 +% @offsetOf(types.UnitRecord, "state_flags"), 0xFF);
-    unit.clearUnitMovedFlagsNative();
+    unit.records.clearUnitMovedFlagsNative();
     const sf_nat = rt.bus_read8(u_base +% 12 * 5 +% @offsetOf(types.UnitRecord, "state_flags"));
     rt.bus_write8(u_base +% 12 * 5 +% @offsetOf(types.UnitRecord, "state_flags"), 0xFF);
     _ = oracle.runInterp(0x08026020, .{ 0, 0, 0, 0 });
     try std.testing.expectEqual(rt.bus_read8(u_base +% 12 * 5 +% @offsetOf(types.UnitRecord, "state_flags")), sf_nat);
 
-    unit.commitUnitMoveOriginNative();
+    unit.records.commitUnitMoveOriginNative();
     const orig_nat = rt.bus_read16(types.addr.unit_move_origin);
     rt.bus_write16(types.addr.unit_move_origin, 0);
     _ = oracle.runInterp(0x08026048, .{ 0, 0, 0, 0 });
@@ -537,7 +537,7 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
 
     var init_ctx: [0x60]u8 = undefined;
     oracle.readBytes(atk_ctx, &init_ctx);
-    battle.applyScaledDamageNative(def_ctx, atk_ctx);
+    battle.damage.applyScaledDamageNative(def_ctx, atk_ctx);
     var nat_dmg_ctx: [0x60]u8 = undefined;
     oracle.readBytes(atk_ctx, &nat_dmg_ctx);
     oracle.writeBytes(atk_ctx, &init_ctx);
@@ -547,8 +547,8 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     try std.testing.expectEqualSlices(u8, &int_dmg_ctx, &nat_dmg_ctx);
 
     oracle.writeBytes(atk_ctx, &init_ctx);
-    battle.resolveCombatExchangeNative(atk_ctx, def_ctx);
-    battle.normalizeCombatRemainingHpNative(atk_ctx, def_ctx);
+    battle.damage.resolveCombatExchangeNative(atk_ctx, def_ctx);
+    battle.damage.normalizeCombatRemainingHpNative(atk_ctx, def_ctx);
     var nat_ctx: [0x60]u8 = undefined;
     oracle.readBytes(atk_ctx, &nat_ctx);
 
@@ -560,19 +560,19 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     try std.testing.expectEqualSlices(u8, &int_ctx, &nat_ctx);
 
     // Map cursor, occupancy & tile helpers + turn phase
-    map.setMapCursorTileAndPixelNative(3, 4);
+    map.terrain.setMapCursorTileAndPixelNative(3, 4);
     try std.testing.expectEqual(@as(u16, 48), rt.bus_read16(types.addr.cursor_x_px));
     try std.testing.expectEqual(@as(u16, 64), rt.bus_read16(types.addr.cursor_y_px));
-    map.saveMapCursorTileNative();
-    map.setMapCursorPixelNative(99, 111);
+    map.terrain.saveMapCursorTileNative();
+    map.terrain.setMapCursorPixelNative(99, 111);
     const px_nat = rt.bus_read32(types.addr.cursor_x_px);
     _ = oracle.runInterp(0x0802055C, .{ 99, 111, 0, 0 });
     try std.testing.expectEqual(rt.bus_read32(types.addr.cursor_x_px), px_nat);
     _ = oracle.runInterp(0x08020538, .{ 7, 8, 0, 0 });
-    map.restoreMapCursorTileNative(types.addr.cursor_tile_x);
+    map.terrain.restoreMapCursorTileNative(types.addr.cursor_tile_x);
     try std.testing.expectEqual(@as(u16, 3), rt.bus_read16(types.addr.cursor_tile_x));
     try std.testing.expectEqual(@as(u16, 4), rt.bus_read16(types.addr.cursor_tile_y));
-    map.syncMapCursorPixelFromTileNative();
+    map.terrain.syncMapCursorPixelFromTileNative();
     const sync_px_nat = rt.bus_read32(types.addr.cursor_x_px);
     rt.bus_write32(types.addr.cursor_x_px, 0);
     _ = oracle.runInterp(0x08020568, .{ 0, 0, 0, 0 });
@@ -582,18 +582,18 @@ test "oracle 8B/8C: CO meters, funds, units, combat exchange, cursor, map tiles 
     rt.bus_write16(types.addr.unit_move_target +% 2, 3);
     const row3 = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, 3));
     rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, row3 + 2), 0);
-    try std.testing.expectEqual(oracle.runInterp(0x0802DA30, .{ 0, 0, 0, 0 }) != 0, map.isMoveTargetTileOccupiedNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0802DA30, .{ 0, 0, 0, 0 }) != 0, map.terrain.isMoveTargetTileOccupiedNative());
     rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, row3 + 2), 1);
-    try std.testing.expectEqual(oracle.runInterp(0x0802DA30, .{ 0, 0, 0, 0 }) != 0, map.isMoveTargetTileOccupiedNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0802DA30, .{ 0, 0, 0, 0 }) != 0, map.terrain.isMoveTargetTileOccupiedNative());
 
-    map.setMapTerrainTileNative(2, 3, 0x0207);
+    map.terrain.setMapTerrainTileNative(2, 3, 0x0207);
     const t_nat = rt.bus_read16(types.MapWorkspace.tileAddrU16(ws, types.MapWorkspace.terrain_layer_off, row3 + 2));
     _ = oracle.runInterp(0x08000D68, .{ 2, 3, 0x0207, 0 });
     const t_int = rt.bus_read16(types.MapWorkspace.tileAddrU16(ws, types.MapWorkspace.terrain_layer_off, row3 + 2));
     try std.testing.expectEqual(t_int, t_nat);
 
     rt.bus_write16(types.addr.turn_phase, 4);
-    turn.enterBattlePhase0xDNative();
+    turn.cycle.enterBattlePhase0xDNative();
     const pend_nat = rt.bus_read16(types.addr.pending_turn_phase);
     const cur_nat = rt.bus_read16(types.addr.turn_phase);
     rt.bus_write16(types.addr.turn_phase, 4);
@@ -853,7 +853,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
                 var int_ctx: [0x1A]u8 = undefined;
                 @memset(&nat_ctx, 0x5A);
                 oracle.writeBytes(atk_ctx, &nat_ctx);
-                battle.initBattleSideCtxNative(atk_ctx, 3);
+                battle.damage.initBattleSideCtxNative(atk_ctx, 3);
                 oracle.readBytes(atk_ctx, &nat_ctx);
 
                 @memset(&int_ctx, 0x5A);
@@ -890,7 +890,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
             var nat: [0x1A]u8 = undefined;
             var int: [0x1A]u8 = undefined;
             seed(a_ctx, d_ctx, a_uptr, d_uptr, init_ammo);
-            battle.computeWeaponBaseDamageNative(a_ctx, d_ctx, dist, is_atk);
+            battle.damage.computeWeaponBaseDamageNative(a_ctx, d_ctx, dist, is_atk);
             oracle.readBytes(a_ctx, &nat);
 
             seed(a_ctx, d_ctx, a_uptr, d_uptr, init_ammo);
@@ -981,7 +981,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
 
                         rt.bus_write32(types.addr.rng_seed, 0x1234_5678);
                         seed_ctx(atk_ctx, u_p, cpow);
-                        battle.computeSidePowerAndLuckNative(atk_ctx);
+                        battle.damage.computeSidePowerAndLuckNative(atk_ctx);
                         oracle.readBytes(atk_ctx, &nat);
                         const nat_rng = rt.bus_read32(types.addr.rng_seed);
 
@@ -1055,7 +1055,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
         var int_d: [0x1A]u8 = undefined;
 
         const pt_n = seed_sim(unit_list, sc, 0x00AB_CDEF);
-        battle.simulateCombatNative(2, 65, pos_ptr);
+        battle.damage.simulateCombatNative(2, 65, pos_ptr);
         oracle.readBytes(atk_ctx, &nat_a);
         oracle.readBytes(def_ctx, &nat_d);
         const nat_rng = rt.bus_read32(types.addr.rng_seed);
@@ -1090,7 +1090,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
                     rt.bus_write32(def_ctx, ub);
                     rt.bus_write16(atk_ctx +% 0x08, @bitCast(rem_a));
                     rt.bus_write16(def_ctx +% 0x08, @bitCast(rem_b));
-                    battle.updateCombatUnitBit7Native(atk_ctx, def_ctx);
+                    battle.damage.updateCombatUnitBit7Native(atk_ctx, def_ctx);
                     const n_fa = rt.bus_read8(ua +% 6);
                     const n_fb = rt.bus_read8(ub +% 6);
 
@@ -1116,7 +1116,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
         const ea: u32 = entity_tbl +% 1 *% @as(u32, types.entity_stride);
         rt.bus_write16(ea +% @as(u32, @offsetOf(types.UnitEntity, "kill_count")), kc.init_k);
         rt.bus_write16(ea +% @as(u32, @offsetOf(types.UnitEntity, "max_kill_count")), kc.init_m);
-        battle.recordArmyCombatKillNative(1);
+        battle.damage.recordArmyCombatKillNative(1);
         const nk = rt.bus_read16(ea +% @as(u32, @offsetOf(types.UnitEntity, "kill_count")));
         const nm = rt.bus_read16(ea +% @as(u32, @offsetOf(types.UnitEntity, "max_kill_count")));
 
@@ -1136,7 +1136,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
         rt.bus_write32(atk_ctx, u_surv);
         rt.bus_write16(atk_ctx +% 0x08, 43);
         rt.bus_write16(atk_ctx +% 0x0A, 4);
-        const dead_surv = battle.applyCombatHpAmmoNative(atk_ctx);
+        const dead_surv = battle.damage.applyCombatHpAmmoNative(atk_ctx);
         const n_word = rt.bus_read16(u_surv +% 4);
         try std.testing.expect(!dead_surv);
 
@@ -1150,7 +1150,7 @@ test "oracle 9C: full combat damage formula, luck, simulation, counterattack & o
     rt.bus_write32(atk_ctx, u_ko);
     rt.bus_write16(atk_ctx +% 0x08, 0);
     rt.bus_write16(atk_ctx +% 0x0A, 3);
-    const dead_ko = battle.applyCombatHpAmmoNative(atk_ctx);
+    const dead_ko = battle.damage.applyCombatHpAmmoNative(atk_ctx);
     try std.testing.expect(dead_ko);
     try std.testing.expectEqual(@as(u8, 0), rt.bus_read8(u_ko +% 4) & 0x7F);
     try std.testing.expectEqual(@as(u16, 3), types.UnitRecord.primaryAmmo(rt.bus_read16(u_ko +% 4)));
@@ -1198,7 +1198,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
         const ea = entityPtr(entity_tbl, 1);
         rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), sc.gold);
         rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), sc.spent);
-        unit.spendArmyFundsNative(1, sc.cost);
+        unit.records.spendArmyFundsNative(1, sc.cost);
         const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
         const ns = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")));
 
@@ -1217,7 +1217,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
         for ([_]u8{ 0, 5, 25, 70 }) |cur_fuel| {
             for ([_]u8{ 0, 5, 12, 99 }) |amt| {
                 const u = writeUnit(unit_list, 1, 5, 100, 9, cur_fuel | bit7, 0);
-                unit.consumeUnitFuelNative(u, amt);
+                unit.records.consumeUnitFuelNative(u, amt);
                 const nf = rt.bus_read8(u +% 6);
 
                 _ = writeUnit(unit_list, 1, 5, 100, 9, cur_fuel | bit7, 0);
@@ -1232,7 +1232,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
     for ([_]u8{ 0x00, 0x04, 0x7F, 0x80, 0xFF }) |hqx| {
         const ea = entityPtr(entity_tbl, 2);
         rt.bus_write8(ea +% @as(u32, @offsetOf(types.UnitEntity, "hq_x")), hqx);
-        const nh = @intFromBool(unit.armyHasHqNative(2));
+        const nh = @intFromBool(unit.records.armyHasHqNative(2));
         const ih = oracle.runInterp(0x08025194, .{ 2, 0, 0, 0 });
         try std.testing.expectEqual(ih, nh);
     }
@@ -1254,7 +1254,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
 
     for ([_]u16{ 1, 2, 3, 4 }) |a| {
         for ([_]u16{ 1, 2, 3, 4 }) |b| {
-            const n_h = @intFromBool(unit.areArmiesHostileNative(a, b));
+            const n_h = @intFromBool(unit.records.areArmiesHostileNative(a, b));
             const i_h = oracle.runInterp(0x080253D4, .{ a, b, 0, 0 });
             try std.testing.expectEqual(i_h, n_h);
         }
@@ -1264,19 +1264,19 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
     for (sample_units) |ua| {
         try std.testing.expectEqual(
             oracle.runInterp(0x08025410, .{ @bitCast(@as(i32, ua)), 0, 0, 0 }),
-            @intFromBool(unit.isUnitAlliedWithActiveArmyNative(ua)),
+            @intFromBool(unit.records.isUnitAlliedWithActiveArmyNative(ua)),
         );
         for (sample_units) |ub| {
             try std.testing.expectEqual(
                 oracle.runInterp(0x0802544C, .{ @bitCast(@as(i32, ua)), @bitCast(@as(i32, ub)), 0, 0 }),
-                @intFromBool(unit.areUnitsSameTeamNative(ua, ub)),
+                @intFromBool(unit.records.areUnitsSameTeamNative(ua, ub)),
             );
         }
         for ([_]u8{ 0, 1, 2, 3, 4 }) |owner| {
             const tb: u8 = (owner << 5) | 0x06;
             try std.testing.expectEqual(
                 oracle.runInterp(0x08025484, .{ @as(u16, @bitCast(ua)), tb, 0, 0 }),
-                @intFromBool(unit.isUnitAlliedWithTileOwnerNative(@bitCast(ua), tb)),
+                @intFromBool(unit.records.isUnitAlliedWithTileOwnerNative(@bitCast(ua), tb)),
             );
         }
     }
@@ -1288,7 +1288,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
         while (tid <= 25) : (tid += 1) {
             try std.testing.expectEqual(
                 oracle.runInterp(0x08025138, .{ tid, 0, 0, 0 }),
-                map.getPropertyIncomeValueNative(tid),
+                map.terrain.getPropertyIncomeValueNative(tid),
             );
         }
     }
@@ -1327,15 +1327,15 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
     var int_ents: [5 * types.entity_stride]u8 = undefined;
 
     clearAndSeedMap(ws, &prop_layout);
-    map.recountAllArmyPropertiesNative();
+    map.terrain.recountAllArmyPropertiesNative();
     oracle.readBytes(entity_tbl, &nat_ents);
 
     clearAndSeedMap(ws, &prop_layout);
     _ = oracle.runInterp(0x080251BC, .{ 0, 0, 0, 0 });
     oracle.readBytes(entity_tbl, &int_ents);
     try std.testing.expectEqualSlices(u8, &int_ents, &nat_ents);
-    try std.testing.expect(!unit.armyHasHqNative(2));
-    try std.testing.expect(unit.armyHasHqNative(1));
+    try std.testing.expect(!unit.records.armyHasHqNative(2));
+    try std.testing.expect(unit.records.armyHasHqNative(1));
 
     // 7. grantActiveArmyTurnIncomeNative (0x08025310)
     for ([_]u8{ 0, 1 }) |co_en| {
@@ -1353,7 +1353,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
                 rt.bus_write32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "daily_income")), ic.daily_inc);
 
                 rt.bus_write32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")), ic.init_gold);
-                map.grantActiveArmyTurnIncomeNative();
+                map.terrain.grantActiveArmyTurnIncomeNative();
                 const ng = rt.bus_read32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
 
                 rt.bus_write32(e1 +% @as(u32, @offsetOf(types.UnitEntity, "gold")), ic.init_gold);
@@ -1374,7 +1374,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
                     rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
                     rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
                     const u = writeUnit(unit_list, 1, 3, hp, cur_ammo, 20, 0xA800); // MdTank max_ammo=8
-                    const nc = unit.resupplyUnitAmmoNative(u, paid);
+                    const nc = unit.records.resupplyUnitAmmoNative(u, paid);
                     const nw = rt.bus_read16(u +% 4);
                     const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
                     const ns = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")));
@@ -1405,7 +1405,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
                     rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
                     rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
                     const u = writeUnit(unit_list, 1, 3, hp, 8, cur_fuel | 0x80, 0); // MdTank max_fuel=50
-                    const nc = unit.resupplyUnitFuelNative(u, paid);
+                    const nc = unit.records.resupplyUnitFuelNative(u, paid);
                     const nf = rt.bus_read8(u +% 6);
                     const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
 
@@ -1437,7 +1437,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
                             rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")), gold);
                             rt.bus_write32(ea +% @as(u32, @offsetOf(types.UnitEntity, "total_spent")), 0);
                             const u = writeUnit(unit_list, 1, 5, hp, 9, 40, 0x0080); // Tank
-                            const nc = unit.repairUnitHpNative(u, steps, paid);
+                            const nc = unit.records.repairUnitHpNative(u, steps, paid);
                             const nw = rt.bus_read8(u +% 4);
                             const ng = rt.bus_read32(ea +% @as(u32, @offsetOf(types.UnitEntity, "gold")));
 
@@ -1497,7 +1497,7 @@ test "oracle 9D: capture/property income, HQ status, team alliances & repair/res
         var int_c2: [types.unit_record_stride]u8 = undefined;
 
         const tr_n = setupCargo(unit_list, tc.t_type, tc.c0, tc.c1);
-        const nc = unit.resupplyTransportCargoNative(tr_n);
+        const nc = unit.records.resupplyTransportCargoNative(tr_n);
         oracle.readBytes(u1_addr, &nat_c1);
         oracle.readBytes(u2_addr, &nat_c2);
 
@@ -1568,11 +1568,11 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
     setupEntityFull(entity_tbl, 3, 2, 1, 2, 2, 0);
     setupEntityFull(entity_tbl, 4, 0, 0, 2, 3, 0);
     for ([_]u8{ 0, 1, 2, 3, 4 }) |a| {
-        const na = unit.isArmyAliveNative(a);
+        const na = unit.records.isArmyAliveNative(a);
         const ia: u8 = @truncate(oracle.runInterp(0x08024CD0, .{ a, 0, 0, 0 }));
         try std.testing.expectEqual(ia, na);
         for ([_]u16{ 1, 2, 3, 4 }) |b| {
-            const nr = unit.getArmyTeamRelationNative(a, b);
+            const nr = unit.records.getArmyTeamRelationNative(a, b);
             const ir: u16 = @truncate(oracle.runInterp(0x0801E038, .{ a, b, 0, 0 }));
             try std.testing.expectEqual(ir, nr);
         }
@@ -1596,17 +1596,17 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
         for ([_]u16{ 1, 2, 3, 4 }) |active| {
             rt.bus_write16(types.addr.active_cursor_state, active);
 
-            const nh = unit.hasOtherHumanTeammateNative(active);
+            const nh = unit.records.hasOtherHumanTeammateNative(active);
             const ih: u8 = @truncate(oracle.runInterp(0x0801E07C, .{ active, 0, 0, 0 }));
             try std.testing.expectEqual(ih, nh);
 
-            const nm = unit.hasMultipleHostileHumanTeamsNative(active);
+            const nm = unit.records.hasMultipleHostileHumanTeamsNative(active);
             const im: u8 = @truncate(oracle.runInterp(0x0801E0E4, .{ active, 0, 0, 0 }));
             try std.testing.expectEqual(im, nm);
 
             var nat_masks: [5]u8 = undefined;
             var int_masks: [5]u8 = undefined;
-            map.updateArmyFogViewerMasksNative();
+            map.terrain.updateArmyFogViewerMasksNative();
             for (0..5) |s| nat_masks[s] = rt.bus_read8(entityPtr(entity_tbl, @intCast(s)) +% @offsetOf(types.UnitEntity, "flags_1c"));
             const np = rt.bus_read16(types.addr.fog_layer_primary_idx);
             const ns = rt.bus_read16(types.addr.fog_layer_secondary_idx);
@@ -1636,7 +1636,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
     var nat_reach: [100]u8 = undefined;
     var int_reach: [100]u8 = undefined;
     pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
-    map.markFogShroudedDiamondOnReachGridNative(4, 4, 3, 2);
+    map.terrain.markFogShroudedDiamondOnReachGridNative(4, 4, 3, 2);
     oracle.readBytes(reach_buf, &nat_reach);
     pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
     _ = oracle.runInterp(0x0801E378, .{ 4, 4, 3, 2 });
@@ -1650,7 +1650,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
             setupEntityFull(entity_tbl, 1, 1, 0, 1, 2, pwr);
             const u = writeUnit(unit_list, 1, utype, 0, 1, 2);
             pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
-            map.markUnitFogAttackRangeNative(1, 2, u);
+            map.terrain.markUnitFogAttackRangeNative(1, 2, u);
             oracle.readBytes(reach_buf, &nat_reach);
 
             pathfinding.fillMapByteLayerNative(reach_buf, 0xFF);
@@ -1688,11 +1688,11 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
         for ([_]u8{ 0, 1 }) |pwr| { // Sonja power 1 pierces hiding!
             setupEntityFull(entity_tbl, 1, 1, 0, 1, 7, pwr);
             for ([_][2]i16{ .{ 4, 4 }, .{ 4, 5 }, .{ 4, 6 }, .{ 2, 2 }, .{ 5, 5 }, .{ 7, 7 }, .{ 8, 8 } }) |pt| {
-                const ns = map.isAlliedSpotterAtTileNative(pt[0], pt[1]);
+                const ns = map.terrain.isAlliedSpotterAtTileNative(pt[0], pt[1]);
                 const is: u8 = @truncate(oracle.runInterp(0x08023D54, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }));
                 try std.testing.expectEqual(is, ns);
 
-                const nv = map.isTileVisibleInFogNative(1, @intCast(pt[0]), @intCast(pt[1]));
+                const nv = map.terrain.isTileVisibleInFogNative(1, @intCast(pt[0]), @intCast(pt[1]));
                 const iv: u8 = @truncate(oracle.runInterp(0x0801E7D8, .{ 1, @intCast(pt[0]), @intCast(pt[1]), 0 }));
                 try std.testing.expectEqual(iv, nv);
             }
@@ -1704,7 +1704,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
     _ = writeUnit(unit_list, 69, 24, types.UnitRecord.status_submerged_mask, 6, 7);
     setTile(ws, 6, 7, 0x29, 1, 69, 69); // Army 1 (0x20) owned Port (0x09)
     for ([_]u16{ 0, 5, 66, 67, 68, 69 }) |uidx| {
-        const nsub = map.isSubmergedUnitVisibleNative(uidx);
+        const nsub = map.terrain.isSubmergedUnitVisibleNative(uidx);
         const isub: u8 = @truncate(oracle.runInterp(0x08023DD0, .{ uidx, 0, 0, 0 }));
         try std.testing.expectEqual(isub, nsub);
     }
@@ -1742,7 +1742,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
         for ([_]i16{ 0, 3 }) |rad| {
             for ([_]u8{ 1, 0xFF }) |delta| {
                 pathfinding.fillMapByteLayerNative(p_buf, 0);
-                map.addVisionDiamondToFogLayerNative(3, 3, rad, p_buf, delta, 1);
+                map.terrain.addVisionDiamondToFogLayerNative(3, 3, rad, p_buf, delta, 1);
                 oracle.readBytes(p_buf, nat_fog[0..100]);
 
                 pathfinding.fillMapByteLayerNative(p_buf, 0);
@@ -1762,7 +1762,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
         rt.bus_write8(entityPtr(entity_tbl, 1) +% @offsetOf(types.UnitEntity, "flags_1c"), vmask);
         pathfinding.fillMapByteLayerNative(p_buf, 0);
         pathfinding.fillMapByteLayerNative(s_buf, 0);
-        map.applyArmyVisionDiamondNative(4, 4, 2, 1, 1);
+        map.terrain.applyArmyVisionDiamondNative(4, 4, 2, 1, 1);
         oracle.readBytes(p_buf, nat_fog[0..100]);
         oracle.readBytes(s_buf, nat_fog[0x508 .. 0x508 + 100]);
 
@@ -1787,7 +1787,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
         for ([_]u8{ 1, 2, 3, 65 }) |uidx| {
             pathfinding.fillMapByteLayerNative(p_buf, 0);
             pathfinding.fillMapByteLayerNative(s_buf, 0);
-            map.applyUnitVisionNative(uidx, 1);
+            map.terrain.applyUnitVisionNative(uidx, 1);
             oracle.readBytes(p_buf, nat_fog[0..100]);
             oracle.readBytes(s_buf, nat_fog[0x508 .. 0x508 + 100]);
 
@@ -1813,7 +1813,7 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
 
     pathfinding.fillMapByteLayerNative(p_buf, 0);
     pathfinding.fillMapByteLayerNative(s_buf, 0);
-    map.rebuildArmyFogVisionNative(1);
+    map.terrain.rebuildArmyFogVisionNative(1);
     oracle.readBytes(p_buf, nat_fog[0..100]);
     pathfinding.fillMapByteLayerNative(p_buf, 0);
     pathfinding.fillMapByteLayerNative(s_buf, 0);
@@ -1826,9 +1826,9 @@ test "oracle 9E: Fog of War, vision propagation, forest/reef stealth & submarine
         rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_on);
         for ([_]u16{ 1, 2 }) |active| {
             rt.bus_write16(types.addr.active_cursor_state, active);
-            map.updateArmyFogViewerMasksNative();
+            map.terrain.updateArmyFogViewerMasksNative();
 
-            map.rebuildAllFogLayersNative();
+            map.terrain.rebuildAllFogLayersNative();
             oracle.readBytes(p_buf, nat_fog[0..100]);
             oracle.readBytes(s_buf, nat_fog[0x508 .. 0x508 + 100]);
 
@@ -1973,7 +1973,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
         }
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08025540, .{ 0, 0, 0, 0 }))),
-            unit.findFirstHumanArmyNative(),
+            unit.records.findFirstHumanArmyNative(),
         );
     }
 
@@ -2002,7 +2002,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
     rt.bus_write8(types.addr.army_alive_table +% 2, 0);
     rt.bus_write8(types.addr.army_alive_table +% 3, 0);
     rt.bus_write8(types.addr.army_alive_table +% 4, 0);
-    unit.reviveAlliedDefeatedArmiesNative();
+    unit.records.reviveAlliedDefeatedArmiesNative();
     var nat_rev: [4]u16 = undefined;
     for (0..4) |i| nat_rev[i] = rt.bus_read16(entityPtr(entity_tbl, @intCast(i + 1)) +% types.UnitEntity.defeated_flag_off);
 
@@ -2017,7 +2017,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
 
     // clearArmyProductionFlags (0x080255C4)
     for (0..0x20) |k| rt.bus_write8(entityPtr(entity_tbl, 1) +% types.UnitEntity.prod_flags_base_off +% @as(u32, @intCast(k)), 0xAA);
-    unit.clearArmyProductionFlagsNative(1);
+    unit.records.clearArmyProductionFlagsNative(1);
     var nat_pf: [0x20]u8 = undefined;
     oracle.readBytes(entityPtr(entity_tbl, 1) +% types.UnitEntity.prod_flags_base_off, &nat_pf);
 
@@ -2050,12 +2050,12 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
 
     // Test canUnloadCargoAtTileNative & getCargoUnloadDirectionMaskNative around bounds/occupied/sea/plains
     for ([_][3]i32{ .{ -1, 0, 1 }, .{ 0, -1, 1 }, .{ 10, 0, 1 }, .{ 0, 10, 1 }, .{ 0, 0, 1 }, .{ 1, 0, 1 }, .{ 2, 0, 1 }, .{ 1, 0, 20 } }) |c| {
-        const nu = map.canUnloadCargoAtTileNative(@intCast(c[0]), @intCast(c[1]), @intCast(c[2]));
+        const nu = map.terrain.canUnloadCargoAtTileNative(@intCast(c[0]), @intCast(c[1]), @intCast(c[2]));
         const iu: u8 = @truncate(oracle.runInterp(0x080255EC, .{ @bitCast(c[0]), @bitCast(c[1]), @intCast(c[2]), 0 }));
         try std.testing.expectEqual(iu, nu);
     }
     for ([_][3]i32{ .{ 0, 0, 0 }, .{ 0, 0, 2 }, .{ 2, 1, 2 }, .{ 1, 1, 2 }, .{ 9, 9, 3 } }) |m| {
-        const nm = map.getCargoUnloadDirectionMaskNative(@intCast(m[0]), @intCast(m[1]), @intCast(m[2]));
+        const nm = map.terrain.getCargoUnloadDirectionMaskNative(@intCast(m[0]), @intCast(m[1]), @intCast(m[2]));
         const im: u8 = @truncate(oracle.runInterp(0x0802566C, .{ @bitCast(m[0]), @bitCast(m[1]), @intCast(m[2]), 0 }));
         try std.testing.expectEqual(im, nm);
     }
@@ -2071,15 +2071,15 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
     }) |tc| {
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08025944, .{ tc.ptr, @bitCast(@as(i32, tc.x)), @bitCast(@as(i32, tc.y)), 0 }))),
-            map.canTransportUnloadAnyCargoNative(tc.ptr, tc.x, tc.y),
+            map.terrain.canTransportUnloadAnyCargoNative(tc.ptr, tc.x, tc.y),
         );
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x080259C4, .{ tc.ptr, @bitCast(@as(i32, tc.x)), @bitCast(@as(i32, tc.y)), 0 }))),
-            map.canTransportUnloadSlot0Native(tc.ptr, tc.x, tc.y),
+            map.terrain.canTransportUnloadSlot0Native(tc.ptr, tc.x, tc.y),
         );
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08025A34, .{ tc.ptr, @bitCast(@as(i32, tc.x)), @bitCast(@as(i32, tc.y)), 0 }))),
-            map.canTransportUnloadSlot1Native(tc.ptr, tc.x, tc.y),
+            map.terrain.canTransportUnloadSlot1Native(tc.ptr, tc.x, tc.y),
         );
     }
 
@@ -2093,7 +2093,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
     _ = enemy_apc;
     setTile(ws, 6, 6, 0x01, 65, 65);
     for ([_][2]i16{ .{ 0, 0 }, .{ 2, 2 }, .{ 4, 4 }, .{ 5, 5 }, .{ 6, 6 } }) |pt| {
-        const nl = map.canActiveUnitLoadAtTileNative(pt[0], pt[1]);
+        const nl = map.terrain.canActiveUnitLoadAtTileNative(pt[0], pt[1]);
         const il: u8 = @truncate(oracle.runInterp(0x08025AA4, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }));
         try std.testing.expectEqual(il, nl);
     }
@@ -2105,11 +2105,11 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
             setTile(ws, 7, 7, owner | tid, 0, 0);
             try std.testing.expectEqual(
                 @as(u8, @truncate(oracle.runInterp(0x08025B68, .{ 7, 7, 0, 0 }))),
-                map.canActiveUnitCaptureTileNative(7, 7),
+                map.terrain.canActiveUnitCaptureTileNative(7, 7),
             );
             try std.testing.expectEqual(
                 @as(u8, @truncate(oracle.runInterp(0x08025C18, .{ 7, 7, 0, 0 }))),
-                map.isOwnedProductionFacilityAtTileNative(7, 7),
+                map.terrain.isOwnedProductionFacilityAtTileNative(7, 7),
             );
         }
     }
@@ -2124,7 +2124,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
             _ = writeFullUnit(unit_list, 2, 1, 0x0A, 2, 2, 80, 9, 0, 99, 0, 0);
             _ = writeFullUnit(unit_list, 3, 2, 0x0A, 2, 2, 70, 3, 0, 70, 0, 0);
             _ = writeFullUnit(unit_list, 4, 12, 0x10, 3, 4, 100, 0, 0, 70, 2, 3);
-            unit.unloadCargoSlotNative(slot_i);
+            unit.records.unloadCargoSlotNative(slot_i);
             var n_units: [16 * types.unit_record_stride]u8 = undefined;
             oracle.readBytes(unit_list, &n_units);
 
@@ -2142,7 +2142,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
     rt.bus_write16(types.addr.unload_dir_idx, 1);
     _ = writeFullUnit(unit_list, 2, 1, 0x08, 2, 2, 80, 9, 0, 99, 0, 0);
     _ = writeFullUnit(unit_list, 4, 12, 0x10, 3, 4, 100, 0, 0, 70, 2, 0);
-    unit.unloadCargoSlotNative(0);
+    unit.records.unloadCargoSlotNative(0);
     try std.testing.expectEqual(@as(u8, 0), rt.bus_read8(apc4 +% 1) & 0x10);
     try std.testing.expectEqual(@as(u8, 4), rt.bus_read8(inf2 +% 2));
 
@@ -2185,7 +2185,7 @@ test "oracle 9F: CO powers, army status, unload/load/capture/prod predicates, un
         }.s;
 
         const pa_nat = setupJoin(entity_tbl, unit_list, ws, jc.skip_f, jc.hp_a, jc.hp_t, jc.fuel_a, jc.fuel_t);
-        unit.executeUnitJoinNative();
+        unit.records.executeUnitJoinNative();
         var n_act: [types.unit_record_stride]u8 = undefined;
         oracle.readBytes(pa_nat, &n_act);
         const n_t0 = rt.bus_read8(unit_list +% 6 *% @as(u32, types.unit_record_stride));
@@ -2249,7 +2249,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
         rt.bus_write8(ea +% types.UnitEntity.units_built_base_off +% 5, 9);
         rt.bus_write8(ea +% types.UnitEntity.units_lost_base_off +% 5, 4);
     }
-    unit.resetAllArmyEntitiesNative();
+    unit.records.resetAllArmyEntitiesNative();
     var nat_rst: [5 * types.entity_stride]u8 = undefined;
     oracle.readBytes(entity_tbl, &nat_rst);
 
@@ -2277,7 +2277,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
         }
     }.s;
     setupMasks(entity_tbl);
-    unit.rebuildArmyEnemyMasksNative();
+    unit.records.rebuildArmyEnemyMasksNative();
     var nat_tb: [4]u8 = undefined;
     for (0..4) |i| nat_tb[i] = rt.bus_read8(entityPtr(entity_tbl, @intCast(i + 1)) +% @offsetOf(types.UnitEntity, "team_bit"));
 
@@ -2297,14 +2297,14 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
         }
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08025508, .{ 0, 0, 0, 0 }))),
-            unit.hasAnyHumanArmyWithFlag40Native(),
+            unit.records.hasAnyHumanArmyWithFlag40Native(),
         );
     }
 
     // 3. Day counter & turn advancement (0x08016938, 0x08024CF8, 0x08024D20, 0x08024D58, 0x08034CE4)
     for ([_]u16{ 1, 998, 999 }) |d| {
         rt.bus_write16(types.addr.day_counter, d);
-        turn.incrementDayCounterNative();
+        turn.cycle.incrementDayCounterNative();
         const nd = rt.bus_read16(types.addr.day_counter);
 
         rt.bus_write16(types.addr.day_counter, d);
@@ -2320,17 +2320,17 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
     for ([_]u16{ 1, 2, 3, 4 }) |cur| {
         try std.testing.expectEqual(
             @as(u16, @truncate(oracle.runInterp(0x08024CF8, .{ cur, 0, 0, 0 }))),
-            turn.findNextAliveArmyNative(cur),
+            turn.cycle.findNextAliveArmyNative(cur),
         );
         rt.bus_write16(types.addr.active_cursor_state, cur);
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08024D20, .{ cur, 0, 0, 0 }))),
-            turn.willNextTurnAdvanceDayNative(),
+            turn.cycle.willNextTurnAdvanceDayNative(),
         );
 
         rt.bus_write16(types.addr.active_cursor_state, cur);
         rt.bus_write16(types.addr.day_counter, 5);
-        turn.advanceActiveArmyAndDayNative();
+        turn.cycle.advanceActiveArmyAndDayNative();
         const n_ac = rt.bus_read16(types.addr.active_cursor_state);
         const n_dc = rt.bus_read16(types.addr.day_counter);
 
@@ -2355,7 +2355,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
                     rt.bus_write8(entityPtr(entity_tbl, 3) +% @offsetOf(types.UnitEntity, "team_id"), t3);
                     try std.testing.expectEqual(
                         @as(u8, @truncate(oracle.runInterp(0x08034CE4, .{ 0, 0, 0, 0 }))),
-                        turn.hasMultipleHumanTeamsAliveNative(),
+                        turn.cycle.hasMultipleHumanTeamsAliveNative(),
                     );
                 }
             }
@@ -2387,9 +2387,9 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
                 for ([_]u16{ 1, 5, 14, 30, 80 }) |day| {
                     rt.bus_write16(types.addr.day_counter, day);
                     for ([_]u8{ 1, 2, 3 }) |army| {
-                        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080248E8, .{ army, 0, 0, 0 }))), turn.calcSpeedScoreNative(army));
-                        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08024970, .{ army, 0, 0, 0 }))), turn.calcPowerScoreNative(army));
-                        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08024A48, .{ army, 0, 0, 0 }))), turn.calcTechniqueScoreNative(army));
+                        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080248E8, .{ army, 0, 0, 0 }))), turn.cycle.calcSpeedScoreNative(army));
+                        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08024970, .{ army, 0, 0, 0 }))), turn.cycle.calcPowerScoreNative(army));
+                        try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08024A48, .{ army, 0, 0, 0 }))), turn.cycle.calcTechniqueScoreNative(army));
                     }
                 }
             }
@@ -2402,7 +2402,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
         for ([_]i16{ -10, 0, 249, 250, 449, 450, 649, 650, 849, 850, 949, 950, 999 }) |sc| {
             try std.testing.expectEqual(
                 @as(u8, @truncate(oracle.runInterp(0x080397B8, .{ @bitCast(@as(i32, sc)), 0, 0, 0 }))),
-                turn.scoreToRankGradeNative(sc),
+                turn.cycle.scoreToRankGradeNative(sc),
             );
         }
     }
@@ -2413,7 +2413,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
     rt.bus_write16(types.addr.day_counter, 6);
     rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.total_score_off, 50);
     rt.bus_write16(entityPtr(entity_tbl, 2) +% types.UnitEntity.total_score_off, 0);
-    turn.computeAllArmyScoresNative();
+    turn.cycle.computeAllArmyScoresNative();
     var n_sc: [4 * types.entity_stride]u8 = undefined;
     oracle.readBytes(entityPtr(entity_tbl, 1), &n_sc);
 
@@ -2425,12 +2425,12 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
     try std.testing.expectEqualSlices(u8, &i_sc, &n_sc);
     try std.testing.expectEqual(
         oracle.runInterp(0x080248AC, .{ 1, 0, 0, 0 }),
-        turn.calcWeightedRankScoreNative(1),
+        turn.cycle.calcWeightedRankScoreNative(1),
     );
 
     for ([_]struct { init: u16, add: u16 }{ .{ .init = 100, .add = 250 }, .{ .init = 900, .add = 200 } }) |bc| {
         rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off, bc.init);
-        turn.addBonusScoreCappedNative(1, bc.add);
+        turn.cycle.addBonusScoreCappedNative(1, bc.add);
         const nb = rt.bus_read16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off);
 
         rt.bus_write16(entityPtr(entity_tbl, 1) +% types.UnitEntity.bonus_score_off, bc.init);
@@ -2445,7 +2445,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
     rt.bus_write8(types.addr.army_alive_table +% 3, 1);
     rt.bus_write8(types.addr.army_alive_table +% 4, 0);
     for (0..8) |k| rt.bus_write8(types.addr.weather_turn_state +% @as(u32, @intCast(k)), @intCast(k + 1));
-    turn.resetWeatherTurnStateNative();
+    turn.cycle.resetWeatherTurnStateNative();
     var nat_wt: [8]u8 = undefined;
     oracle.readBytes(types.addr.weather_turn_state, &nat_wt);
     for (0..8) |k| rt.bus_write8(types.addr.weather_turn_state +% @as(u32, @intCast(k)), @intCast(k + 1));
@@ -2464,7 +2464,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
             rt.bus_write8(types.addr.weather_turn_state +% 4, 0);
             rt.bus_write8(types.addr.weather_turn_state +% 6, 1);
             rt.bus_write32(types.addr.rng_seed, 0x0042_1337);
-            const nw = turn.stepRandomWeatherNative();
+            const nw = turn.cycle.stepRandomWeatherNative();
             var ns_wt: [8]u8 = undefined;
             oracle.readBytes(types.addr.weather_turn_state, &ns_wt);
 
@@ -2482,7 +2482,7 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
     rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, 1);
     for ([_]u8{ 0, 1, 2 }) |nw_arg| {
         rt.bus_write8(types.addr.weather_turn_state +% 4, 5);
-        turn.syncRandomWeatherStartNative(nw_arg);
+        turn.cycle.syncRandomWeatherStartNative(nw_arg);
         const nt4 = rt.bus_read8(types.addr.weather_turn_state +% 4);
         rt.bus_write8(types.addr.weather_turn_state +% 4, 5);
         _ = oracle.runInterp(0x08035388, .{ nw_arg, 0, 0, 0 });
@@ -2519,16 +2519,16 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
                 }
             }.c;
 
-            try checkRet(0x08037254, &turn.checkMissionDayLe4Native);
-            try checkRet(0x08037270, &turn.checkMissionDayLe10Native);
-            try checkRet(0x0803728C, &turn.checkMissionDayGt9Native);
-            try checkFlag(0x080372A8, &turn.triggerMissionDayEq2Native);
-            try checkFlag(0x080372C0, &turn.triggerMissionDayEq3Native);
-            try checkFlag(0x080372D8, &turn.triggerMissionDayLe10Native);
-            try checkFlag(0x080372F0, &turn.triggerMissionDayGt9Native);
-            try checkFlag(0x08037A2C, &turn.triggerMissionDayLe8Native);
-            try checkFlag(0x08037A8C, &turn.triggerCampaignDayLimit10or14Native);
-            try checkFlag(0x08037B0C, &turn.triggerCampaignDayLimit12or16Native);
+            try checkRet(0x08037254, &turn.cycle.checkMissionDayLe4Native);
+            try checkRet(0x08037270, &turn.cycle.checkMissionDayLe10Native);
+            try checkRet(0x0803728C, &turn.cycle.checkMissionDayGt9Native);
+            try checkFlag(0x080372A8, &turn.cycle.triggerMissionDayEq2Native);
+            try checkFlag(0x080372C0, &turn.cycle.triggerMissionDayEq3Native);
+            try checkFlag(0x080372D8, &turn.cycle.triggerMissionDayLe10Native);
+            try checkFlag(0x080372F0, &turn.cycle.triggerMissionDayGt9Native);
+            try checkFlag(0x08037A2C, &turn.cycle.triggerMissionDayLe8Native);
+            try checkFlag(0x08037A8C, &turn.cycle.triggerCampaignDayLimit10or14Native);
+            try checkFlag(0x08037B0C, &turn.cycle.triggerCampaignDayLimit12or16Native);
         }
     }
 }

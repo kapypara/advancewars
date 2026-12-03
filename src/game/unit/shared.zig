@@ -141,7 +141,7 @@ pub fn adjustMapFocusMetric(
     const saved = abi.read32(slot_off +% tbl +% 0x18);
     rt.r[4] = saved;
     rt.r[0] = saved;
-    if (!abi.call(facade.func_08028D64, ret1)) return;
+    if (!abi.call(facade.legacy_wrap.func_08028D64, ret1)) return;
 
     abi.fetches(17);
     const diff = saved -% abi.read32(abi.read32(cam_ref));
@@ -153,10 +153,10 @@ pub fn adjustMapFocusMetric(
     const neg_scaled = 0 -% scaled;
     const res: u32 = @bitCast(@as(i32, @bitCast(neg_scaled)) >> 2);
     abi.setRegNz(&rt.r[0], res);
-    if (!abi.call(facade.destroyUnitAndCargo, ret2)) return;
+    if (!abi.call(facade.actions.destroyUnitAndCargo, ret2)) return;
 
     abi.fetches(4);
-    if (!abi.call(map.refreshMapFogAndDisplay, ret3)) return;
+    if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, ret3)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -418,14 +418,14 @@ pub fn drawUnitDetailRowPairs(comptime cfg: UnitDetailRowCfg) void {
         rt.r[1] = cur_x;
         rt.r[2] = pal;
         rt.r[3] = flag;
-        if (!abi.call(ui.func_0805E908, cfg.ret_addrs[iter * 2])) return;
+        if (!abi.call(ui.legacy_wrap_1.func_0805E908, cfg.ret_addrs[iter * 2])) return;
 
         abi.fetches(14);
         rt.r[0] = (abi.read16(tile_ptr) +% 0xE5) & 0xFFFF;
         rt.r[1] = (cur_x +% 0x20) & 0xFFFF;
         rt.r[2] = pal;
         rt.r[3] = flag;
-        if (!abi.call(ui.func_0805E908, cfg.ret_addrs[iter * 2 + 1])) return;
+        if (!abi.call(ui.legacy_wrap_1.func_0805E908, cfg.ret_addrs[iter * 2 + 1])) return;
     }
 
     abi.fetches(12);

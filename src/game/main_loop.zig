@@ -147,14 +147,14 @@ pub fn runGatedFrameTick() callconv(.c) void {
                 rt.cpuSub(null, submode, 1, true);
                 if (submode == 1) {
                     abi.fetches(4);
-                    if (!abi.call(turn.stepTurnPhaseStateMachine, 0x080384D5)) return;
+                    if (!abi.call(turn.missions.stepTurnPhaseStateMachine, 0x080384D5)) return;
                 }
             }
 
             const post_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
                 .{ .func = low_peel_6.func_080138F8, .ret = 0x080384D9 },
-                .{ .func = map.syncCameraScrollStrips, .ret = 0x080384DD },
-                .{ .func = battle.func_080224C8, .ret = 0x080384E1 },
+                .{ .func = map.cursor_fog.syncCameraScrollStrips, .ret = 0x080384DD },
+                .{ .func = battle.legacy_wrap.func_080224C8, .ret = 0x080384E1 },
                 .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },
                 .{ .func = low_peel_6.func_08015874, .ret = 0x080384E9 },
                 .{ .func = sound.func_0803D7A8, .ret = 0x080384ED },

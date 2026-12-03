@@ -1686,7 +1686,7 @@ pub fn func_08002006() callconv(.c) void {
             rt.r[3] = rt.sext8(abi.read8(rt.r[4] +% rt.r[3]));
             abi.setRegNz(&rt.r[2], 0x3C);
             rt.cpuSub(&rt.r[2], rt.r[2], rt.r[3], true);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x080020AD)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x080020AD)) return;
             continue :blk 12;
         },
         11 => {
@@ -1705,7 +1705,7 @@ pub fn func_08002006() callconv(.c) void {
             rt.r[3] = rt.sext8(abi.read8(rt.r[2] +% rt.r[3]));
             abi.setRegNz(&rt.r[2], 0x32);
             rt.cpuSub(&rt.r[2], rt.r[2], rt.r[3], true);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x080020E5)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x080020E5)) return;
             continue :blk 13;
         },
         12 => {
@@ -2595,7 +2595,7 @@ pub fn func_08002D04() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[3] = rt.r[9];
             abi.setRegNz(&rt.r[1], rt.r[3] >> 16);
-            if (!abi.call(battle.drawHudAltDecimalDigits, 0x08002D87)) return;
+            if (!abi.call(battle.combat_flow.drawHudAltDecimalDigits, 0x08002D87)) return;
             continue :blk 6;
         },
         6 => {
@@ -2802,7 +2802,7 @@ pub fn func_08003938() callconv(.c) void {
         0 => {
             abi.fetches(5);
             pushRegs(&.{ 4, 5, 6, 14 });
-            if (!abi.call(unit.clearAllUnitSlots, 0x0800393F)) return;
+            if (!abi.call(unit.records.clearAllUnitSlots, 0x0800393F)) return;
             continue :blk 1;
         },
         1 => {
@@ -2912,7 +2912,7 @@ pub fn func_08003938() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(map.rebuildMapPropertyLists, 0x080039DF)) return;
+            if (!abi.call(map.terrain.rebuildMapPropertyLists, 0x080039DF)) return;
             continue :blk 17;
         },
         14 => {
@@ -3789,7 +3789,7 @@ pub fn func_080043A6() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!map.readTileGridCall(0x08004465)) return;
+            if (!map.terrain.readTileGridCall(0x08004465)) return;
             continue :blk 21;
         },
         20 => {
@@ -4068,7 +4068,7 @@ pub fn func_080049EC() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_08021DF8, 0x08004A05)) return;
+            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08004A05)) return;
             continue :blk 10;
         },
         6 => {
@@ -4146,7 +4146,7 @@ pub fn func_080049EC() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x2);
             abi.setRegNz(&rt.r[2], 0x2);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(map.func_080195AC, 0x08004A11)) return;
+            if (!abi.call(map.legacy_wrap.func_080195AC, 0x08004A11)) return;
             continue :blk 1;
         },
         11 => {
@@ -6700,7 +6700,7 @@ pub fn func_080079D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x08007A1F)) return;
+            if (!map.terrain.writeTileGridCall(0x08007A1F)) return;
             continue :blk 16;
         },
         13 => {
@@ -6716,7 +6716,7 @@ pub fn func_080079D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x08007A43)) return;
+            if (!map.terrain.readTileGridCall(0x08007A43)) return;
             continue :blk 17;
         },
         15 => {
@@ -6735,7 +6735,7 @@ pub fn func_080079D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x08007A4D)) return;
+            if (!map.terrain.writeTileGridCall(0x08007A4D)) return;
             continue :blk 19;
         },
         18 => {
@@ -6755,7 +6755,7 @@ pub fn func_080079D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x08007A65)) return;
+            if (!map.terrain.readTileGridCall(0x08007A65)) return;
             continue :blk 22;
         },
         21 => {
@@ -6763,7 +6763,7 @@ pub fn func_080079D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x08007A79)) return;
+            if (!map.terrain.readTileGridCall(0x08007A79)) return;
             continue :blk 23;
         },
         22 => {
@@ -6932,7 +6932,7 @@ pub fn func_08007E10() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x08007E6D)) return;
+            if (!map.terrain.writeTileGridCall(0x08007E6D)) return;
             continue :blk 2;
         },
         13 => {
@@ -6940,7 +6940,7 @@ pub fn func_08007E10() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.writeTileGridCall(0x08007E5B)) return;
+            if (!map.terrain.writeTileGridCall(0x08007E5B)) return;
             continue :blk 9;
         },
         14 => {
@@ -6963,7 +6963,7 @@ pub fn func_08007E10() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x08007EA3)) return;
+            if (!map.terrain.writeTileGridCall(0x08007EA3)) return;
             continue :blk 18;
         },
         17 => {
@@ -6999,7 +6999,7 @@ pub fn func_08007E10() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x08007EB5)) return;
+            if (!map.terrain.writeTileGridCall(0x08007EB5)) return;
             continue :blk 15;
         },
         22 => {
@@ -7023,7 +7023,7 @@ pub fn func_08007E10() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x08007EF1)) return;
+            if (!map.terrain.writeTileGridCall(0x08007EF1)) return;
             continue :blk 20;
         },
         25 => {
@@ -7292,7 +7292,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x16);
-            if (!map.writeTileGridCall(0x08008A69)) return;
+            if (!map.terrain.writeTileGridCall(0x08008A69)) return;
             continue :blk 13;
         },
         10 => {
@@ -7345,7 +7345,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x16);
-            if (!map.writeTileGridCall(0x08008A73)) return;
+            if (!map.terrain.writeTileGridCall(0x08008A73)) return;
             continue :blk 7;
         },
         14 => {
@@ -7353,7 +7353,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x16);
-            if (!map.writeTileGridCall(0x08008AA5)) return;
+            if (!map.terrain.writeTileGridCall(0x08008AA5)) return;
             continue :blk 17;
         },
         15 => {
@@ -7361,7 +7361,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x13);
-            if (!map.writeTileGridCall(0x08008ADD)) return;
+            if (!map.terrain.writeTileGridCall(0x08008ADD)) return;
             continue :blk 18;
         },
         16 => {
@@ -7388,7 +7388,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x16);
-            if (!map.writeTileGridCall(0x08008AAF)) return;
+            if (!map.terrain.writeTileGridCall(0x08008AAF)) return;
             continue :blk 20;
         },
         18 => {
@@ -7396,7 +7396,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x13);
-            if (!map.writeTileGridCall(0x08008AE7)) return;
+            if (!map.terrain.writeTileGridCall(0x08008AE7)) return;
             continue :blk 12;
         },
         19 => {
@@ -7404,7 +7404,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x13);
-            if (!map.writeTileGridCall(0x08008B17)) return;
+            if (!map.terrain.writeTileGridCall(0x08008B17)) return;
             continue :blk 21;
         },
         20 => {
@@ -7416,7 +7416,7 @@ pub fn func_08008A18() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x13);
-            if (!map.writeTileGridCall(0x08008B21)) return;
+            if (!map.terrain.writeTileGridCall(0x08008B21)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -7534,7 +7534,7 @@ pub fn func_08008E28() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!map.readTileGridCall(0x08008EBD)) return;
+            if (!map.terrain.readTileGridCall(0x08008EBD)) return;
             continue :blk 15;
         },
         13 => {
@@ -7552,7 +7552,7 @@ pub fn func_08008E28() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!map.writeTileGridCall(0x08008EC7)) return;
+            if (!map.terrain.writeTileGridCall(0x08008EC7)) return;
             continue :blk 16;
         },
         16 => {
@@ -8558,7 +8558,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.readTileGridCall(0x08009E91)) return;
+            if (!map.terrain.readTileGridCall(0x08009E91)) return;
             continue :blk 14;
         },
         10 => {
@@ -8566,7 +8566,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.readTileGridCall(0x08009EBF)) return;
+            if (!map.terrain.readTileGridCall(0x08009EBF)) return;
             continue :blk 15;
         },
         11 => {
@@ -8596,7 +8596,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.writeTileGridCall(0x08009E9B)) return;
+            if (!map.terrain.writeTileGridCall(0x08009E9B)) return;
             continue :blk 1;
         },
         15 => {
@@ -8604,7 +8604,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.writeTileGridCall(0x08009EC9)) return;
+            if (!map.terrain.writeTileGridCall(0x08009EC9)) return;
             continue :blk 4;
         },
         16 => {
@@ -8612,7 +8612,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.readTileGridCall(0x08009EE5)) return;
+            if (!map.terrain.readTileGridCall(0x08009EE5)) return;
             continue :blk 18;
         },
         17 => {
@@ -8628,7 +8628,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.writeTileGridCall(0x08009EEF)) return;
+            if (!map.terrain.writeTileGridCall(0x08009EEF)) return;
             continue :blk 8;
         },
         19 => {
@@ -8636,7 +8636,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.readTileGridCall(0x08009F13)) return;
+            if (!map.terrain.readTileGridCall(0x08009F13)) return;
             continue :blk 20;
         },
         20 => {
@@ -8644,7 +8644,7 @@ pub fn func_08009E70() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.writeTileGridCall(0x08009F1D)) return;
+            if (!map.terrain.writeTileGridCall(0x08009F1D)) return;
             continue :blk 13;
         },
         else => unreachable,
@@ -8680,7 +8680,7 @@ pub fn func_0800A224() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A23B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A23B)) return;
             continue :blk 5;
         },
         4 => {
@@ -8727,21 +8727,21 @@ pub fn func_0800A224() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A259)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A259)) return;
             continue :blk 13;
         },
         10 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A263)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A263)) return;
             continue :blk 14;
         },
         11 => {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A28B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A28B)) return;
             continue :blk 15;
         },
         12 => {
@@ -8787,7 +8787,7 @@ pub fn func_0800A224() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A2A7)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A2A7)) return;
             continue :blk 19;
         },
         17 => {
@@ -8805,7 +8805,7 @@ pub fn func_0800A224() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A27B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A27B)) return;
             continue :blk 22;
         },
         19 => {
@@ -8842,14 +8842,14 @@ pub fn func_0800A224() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A2C3)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A2C3)) return;
             continue :blk 25;
         },
         24 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A2CF)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A2CF)) return;
             continue :blk 26;
         },
         25 => {
@@ -8875,7 +8875,7 @@ pub fn func_0800A224() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A2E5)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A2E5)) return;
             continue :blk 28;
         },
         28 => {
@@ -8948,21 +8948,21 @@ pub fn func_0800A300() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A329)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A329)) return;
             continue :blk 11;
         },
         8 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A333)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A333)) return;
             continue :blk 12;
         },
         9 => {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A35B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A35B)) return;
             continue :blk 13;
         },
         10 => {
@@ -9009,7 +9009,7 @@ pub fn func_0800A300() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A34B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A34B)) return;
             continue :blk 18;
         },
         16 => {
@@ -9040,7 +9040,7 @@ pub fn func_0800A300() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A383)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A383)) return;
             continue :blk 21;
         },
         20 => {
@@ -9082,14 +9082,14 @@ pub fn func_0800A300() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A39F)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A39F)) return;
             continue :blk 26;
         },
         25 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A3AB)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A3AB)) return;
             continue :blk 27;
         },
         26 => {
@@ -9115,7 +9115,7 @@ pub fn func_0800A300() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A3C1)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A3C1)) return;
             continue :blk 29;
         },
         29 => {
@@ -9165,7 +9165,7 @@ pub fn func_0800A3DC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A42D)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A42D)) return;
             continue :blk 7;
         },
         4 => {
@@ -9187,14 +9187,14 @@ pub fn func_0800A3DC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A3FB)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A3FB)) return;
             continue :blk 10;
         },
         6 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A405)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A405)) return;
             continue :blk 11;
         },
         7 => {
@@ -9207,7 +9207,7 @@ pub fn func_0800A3DC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A44B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A44B)) return;
             continue :blk 12;
         },
         9 => {
@@ -9273,21 +9273,21 @@ pub fn func_0800A3DC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A41D)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A41D)) return;
             continue :blk 18;
         },
         16 => {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A469)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A469)) return;
             continue :blk 19;
         },
         17 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A475)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A475)) return;
             continue :blk 20;
         },
         18 => {
@@ -9320,7 +9320,7 @@ pub fn func_0800A3DC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800A48D)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800A48D)) return;
             continue :blk 22;
         },
         22 => {
@@ -9542,7 +9542,7 @@ pub fn func_0800A8F4() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x0800A8FD)) return;
+            if (!map.terrain.writeTileGridCall(0x0800A8FD)) return;
             continue :blk 1;
         },
         1 => {
@@ -9644,7 +9644,7 @@ pub fn func_0800A8F4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x0800A945)) return;
+            if (!map.terrain.readTileGridCall(0x0800A945)) return;
             continue :blk 16;
         },
         14 => {
@@ -9668,7 +9668,7 @@ pub fn func_0800A8F4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x0800A94F)) return;
+            if (!map.terrain.writeTileGridCall(0x0800A94F)) return;
             continue :blk 20;
         },
         17 => {
@@ -9683,7 +9683,7 @@ pub fn func_0800A8F4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x0800A99F)) return;
+            if (!map.terrain.readTileGridCall(0x0800A99F)) return;
             continue :blk 22;
         },
         19 => {
@@ -9713,7 +9713,7 @@ pub fn func_0800A8F4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x0800A9A9)) return;
+            if (!map.terrain.writeTileGridCall(0x0800A9A9)) return;
             continue :blk 25;
         },
         23 => {
@@ -9977,7 +9977,7 @@ pub fn func_0800B038() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[1], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800B087)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800B087)) return;
             continue :blk 8;
         },
         7 => {
@@ -10000,7 +10000,7 @@ pub fn func_0800B038() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800B09B)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800B09B)) return;
             continue :blk 11;
         },
         10 => {
@@ -10020,7 +10020,7 @@ pub fn func_0800B038() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800B0A9)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800B0A9)) return;
             continue :blk 14;
         },
         13 => {
@@ -10043,7 +10043,7 @@ pub fn func_0800B038() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.queryTileAttrCall(0x0800B0BD)) return;
+            if (!map.terrain.queryTileAttrCall(0x0800B0BD)) return;
             continue :blk 17;
         },
         16 => {
@@ -10122,7 +10122,7 @@ pub fn func_0800B5B0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0xD);
-            if (!map.readTileGridCall(0x0800B5ED)) return;
+            if (!map.terrain.readTileGridCall(0x0800B5ED)) return;
             continue :blk 6;
         },
         5 => {
@@ -10153,14 +10153,14 @@ pub fn func_0800B5B0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!map.readTileGridCall(0x0800B607)) return;
+            if (!map.terrain.readTileGridCall(0x0800B607)) return;
             continue :blk 10;
         },
         9 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x0800B621)) return;
+            if (!map.terrain.writeTileGridCall(0x0800B621)) return;
             continue :blk 11;
         },
         10 => {
@@ -10516,7 +10516,7 @@ pub fn func_0800BBFC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x0800BCD7)) return;
+            if (!map.terrain.writeTileGridCall(0x0800BCD7)) return;
             continue :blk 17;
         },
         16 => {
@@ -10524,7 +10524,7 @@ pub fn func_0800BBFC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2A);
-            if (!map.writeTileGridCall(0x0800BC61)) return;
+            if (!map.terrain.writeTileGridCall(0x0800BC61)) return;
             continue :blk 18;
         },
         17 => {
@@ -10532,7 +10532,7 @@ pub fn func_0800BBFC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x0800BCE1)) return;
+            if (!map.terrain.readTileGridCall(0x0800BCE1)) return;
             continue :blk 5;
         },
         18 => {
@@ -10540,7 +10540,7 @@ pub fn func_0800BBFC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!map.readTileGridCall(0x0800BC6B)) return;
+            if (!map.terrain.readTileGridCall(0x0800BC6B)) return;
             continue :blk 19;
         },
         19 => {
@@ -10726,7 +10726,7 @@ pub fn func_0800BF62() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
             rt.r[1] = abi.read32(rt.r[13] +% 0x4);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.readTileGridCall(0x0800BF6D)) return;
+            if (!map.terrain.readTileGridCall(0x0800BF6D)) return;
             continue :blk 1;
         },
         1 => {
@@ -10817,7 +10817,7 @@ pub fn func_0800BF62() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!map.readTileGridCall(0x0800BFE3)) return;
+            if (!map.terrain.readTileGridCall(0x0800BFE3)) return;
             continue :blk 12;
         },
         10 => {
@@ -10852,7 +10852,7 @@ pub fn func_0800BF62() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(map.rebuildMapPropertyLists, 0x0800BFFB)) return;
+            if (!abi.call(map.terrain.rebuildMapPropertyLists, 0x0800BFFB)) return;
             continue :blk 15;
         },
         15 => {
@@ -11404,7 +11404,7 @@ pub fn func_0800C4C8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(unit.countArmyUnits, 0x0800C4E3)) return;
+            if (!abi.call(unit.records.countArmyUnits, 0x0800C4E3)) return;
             continue :blk 6;
         },
         4 => {
@@ -11444,7 +11444,7 @@ pub fn func_0800C4C8() callconv(.c) void {
         9 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(unit.countArmyUnits, 0x0800C507)) return;
+            if (!abi.call(unit.records.countArmyUnits, 0x0800C507)) return;
             continue :blk 11;
         },
         10 => {
@@ -11492,7 +11492,7 @@ pub fn func_0800C4C8() callconv(.c) void {
         16 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(unit.countArmyUnits, 0x0800C529)) return;
+            if (!abi.call(unit.records.countArmyUnits, 0x0800C529)) return;
             continue :blk 18;
         },
         17 => {
@@ -11540,7 +11540,7 @@ pub fn func_0800C4C8() callconv(.c) void {
         23 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(unit.countArmyUnits, 0x0800C54B)) return;
+            if (!abi.call(unit.records.countArmyUnits, 0x0800C54B)) return;
             continue :blk 25;
         },
         24 => {
@@ -11814,7 +11814,7 @@ pub fn func_0800CA04() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!map.readTileGridCall(0x0800CA25)) return;
+            if (!map.terrain.readTileGridCall(0x0800CA25)) return;
             continue :blk 2;
         },
         7 => {
@@ -11829,7 +11829,7 @@ pub fn func_0800CA04() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!map.readTileGridCall(0x0800CA67)) return;
+            if (!map.terrain.readTileGridCall(0x0800CA67)) return;
             continue :blk 10;
         },
         9 => {
@@ -12423,7 +12423,7 @@ pub fn func_0800E698() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x26);
-            if (!map.writeTileGridCall(0x0800E6EF)) return;
+            if (!map.terrain.writeTileGridCall(0x0800E6EF)) return;
             continue :blk 7;
         },
         7 => {
@@ -12432,7 +12432,7 @@ pub fn func_0800E698() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x27);
-            if (!map.writeTileGridCall(0x0800E6FB)) return;
+            if (!map.terrain.writeTileGridCall(0x0800E6FB)) return;
             continue :blk 8;
         },
         8 => {
@@ -12440,7 +12440,7 @@ pub fn func_0800E698() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x46);
-            if (!map.writeTileGridCall(0x0800E705)) return;
+            if (!map.terrain.writeTileGridCall(0x0800E705)) return;
             continue :blk 9;
         },
         9 => {
@@ -12448,7 +12448,7 @@ pub fn func_0800E698() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x47);
-            if (!map.writeTileGridCall(0x0800E70F)) return;
+            if (!map.terrain.writeTileGridCall(0x0800E70F)) return;
             continue :blk 10;
         },
         10 => {
@@ -12456,7 +12456,7 @@ pub fn func_0800E698() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[8];
             abi.setRegNz(&rt.r[2], 0x66);
-            if (!map.writeTileGridCall(0x0800E719)) return;
+            if (!map.terrain.writeTileGridCall(0x0800E719)) return;
             continue :blk 11;
         },
         11 => {
@@ -12464,7 +12464,7 @@ pub fn func_0800E698() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[8];
             abi.setRegNz(&rt.r[2], 0x67);
-            if (!map.writeTileGridCall(0x0800E723)) return;
+            if (!map.terrain.writeTileGridCall(0x0800E723)) return;
             continue :blk 3;
         },
         else => unreachable,
@@ -12710,7 +12710,7 @@ pub fn func_0800F00C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x5);
-            if (!map.readTileGridCall(0x0800F03F)) return;
+            if (!map.terrain.readTileGridCall(0x0800F03F)) return;
             continue :blk 9;
         },
         8 => {
@@ -12731,7 +12731,7 @@ pub fn func_0800F00C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x0800F051)) return;
+            if (!map.terrain.writeTileGridCall(0x0800F051)) return;
             continue :blk 11;
         },
         11 => {
@@ -12746,7 +12746,7 @@ pub fn func_0800F00C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!map.writeTileGridCall(0x0800F063)) return;
+            if (!map.terrain.writeTileGridCall(0x0800F063)) return;
             continue :blk 13;
         },
         13 => {
@@ -14098,7 +14098,7 @@ pub fn func_08012A68() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = rt.r[10];
-            if (!abi.call(unit.func_0801BAB4, 0x08012AF3)) return;
+            if (!abi.call(unit.legacy_wrap.func_0801BAB4, 0x08012AF3)) return;
             continue :blk 8;
         },
         7 => {
@@ -17350,7 +17350,7 @@ pub fn func_08016820() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.func_0801F0FC, 0x080168A3)) return;
+            if (!abi.call(map.legacy_wrap.func_0801F0FC, 0x080168A3)) return;
             continue :blk 3;
         },
         2 => {
@@ -17362,7 +17362,7 @@ pub fn func_08016820() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(map.func_08020D6C, 0x080168A7)) return;
+            if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080168A7)) return;
             continue :blk 5;
         },
         4 => {
@@ -17379,7 +17379,7 @@ pub fn func_08016820() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.func_08021DF8, 0x080168AB)) return;
+            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x080168AB)) return;
             continue :blk 8;
         },
         6 => {
@@ -18525,7 +18525,7 @@ pub fn func_08018984() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.refreshMapFogAndDisplay, 0x08018A7D)) return;
+            if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x08018A7D)) return;
             continue :blk 3;
         },
         2 => {
@@ -18580,7 +18580,7 @@ pub fn func_08018984() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
             rt.r[1] = abi.read8(rt.r[4] +% 0x1);
             rt.r[2] = abi.read8(rt.r[4] +% 0x2);
-            if (!abi.call(unit.createAndRegisterUnit, 0x080189D3)) return;
+            if (!abi.call(unit.records.createAndRegisterUnit, 0x080189D3)) return;
             continue :blk 8;
         },
         7 => {
@@ -19674,7 +19674,7 @@ pub fn func_080197D8() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(ui.func_080221D0, 0x08019855)) return;
+            if (!abi.call(ui.legacy_wrap_2.func_080221D0, 0x08019855)) return;
             continue :blk 8;
         },
         7 => {
@@ -21273,5 +21273,5 @@ pub fn func_0801BBE0() callconv(.c) void {
 
 test "low_peel_10 exports are callable" {
     try std.testing.expect(@TypeOf(func_0800070C) == fn () callconv(.c) void);
-    try std.testing.expect(@TypeOf(map.drawOverlayTerrainColStrip) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(map.cursor_fog.drawOverlayTerrainColStrip) == fn () callconv(.c) void);
 }

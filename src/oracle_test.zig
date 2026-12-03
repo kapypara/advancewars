@@ -110,7 +110,7 @@ pub fn seedMapDimensions(width: u16, height: u16) u32 {
     const ws = rt.bus_read32(types.addr.camera_state_ptr);
     rt.bus_write16(ws, width);
     rt.bus_write16(ws +% 2, height);
-    map.buildMapRowOffsetTableNative();
+    map.terrain.buildMapRowOffsetTableNative();
     return ws;
 }
 

@@ -806,15 +806,15 @@ test "oracle 9I.4-b2: action command queues (20-byte & 128-byte) & link mode tra
 
             seedEnq(tc, payload_addr, &payload);
             if (tc.extended) {
-                turn.enqueueExtendedActionCommandPacketNative(payload_addr);
+                turn.cycle.enqueueExtendedActionCommandPacketNative(payload_addr);
             } else {
-                turn.enqueueLocalActionCommandPacketNative(payload_addr);
+                turn.cycle.enqueueLocalActionCommandPacketNative(payload_addr);
             }
-            const nat_pop = turn.popLocalActionCommandPacketNative(out_len_addr);
+            const nat_pop = turn.cycle.popLocalActionCommandPacketNative(out_len_addr);
             const nat_len = rt.bus_read32(out_len_addr);
             const nat_pop_empty = blk: {
                 rt.bus_write8(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x1AAC, (tc.idx +% 1) & 0x1F);
-                break :blk turn.popLocalActionCommandPacketNative(out_len_addr);
+                break :blk turn.cycle.popLocalActionCommandPacketNative(out_len_addr);
             };
             var nat_entry: [136]u8 = undefined;
             oracle.readBytes(nat_pop, &nat_entry);
@@ -866,7 +866,7 @@ test "oracle 9I.4-b2: action command queues (20-byte & 128-byte) & link mode tra
             const tm = rt.bus_read32(types.addr.turn_mode_ptr);
             rt.bus_write8(tm +% 0x1AAF, tc.rx_idx);
             oracle.writeBytes(pkt_addr, &pkt);
-            turn.enqueueRemoteActionCommandPacketNative(pkt_addr);
+            turn.cycle.enqueueRemoteActionCommandPacketNative(pkt_addr);
             var nat_slot: [136]u8 = undefined;
             oracle.readBytes(tm +% 0x122C +% (@as(u32, tc.rx_idx) *% 136), &nat_slot);
             const nat_tail = rt.bus_read8(tm +% 0x1AAF);
@@ -905,31 +905,31 @@ test "oracle 9I.4-b2: action command queues (20-byte & 128-byte) & link mode tra
                     } else if (case_id == 1) {
                         p[1] = 0; // self sender
                         oracle.writeBytes(p_addr, &p);
-                        turn.enqueueRemoteActionCommandPacketNative(p_addr);
+                        turn.cycle.enqueueRemoteActionCommandPacketNative(p_addr);
                     } else if (case_id == 2 or case_id == 4) {
                         p[1] = 1;
                         p[2] = 7;
                         p[3] = 0;
                         oracle.writeBytes(p_addr, &p);
-                        turn.enqueueRemoteActionCommandPacketNative(p_addr);
+                        turn.cycle.enqueueRemoteActionCommandPacketNative(p_addr);
                     } else if (case_id == 3) {
                         // stale seq=5 at idx 14, valid seq=7 at idx 15 (wrap to 0)
                         p[1] = 1;
                         p[2] = 5;
                         p[3] = 0;
                         oracle.writeBytes(p_addr, &p);
-                        turn.enqueueRemoteActionCommandPacketNative(p_addr);
+                        turn.cycle.enqueueRemoteActionCommandPacketNative(p_addr);
                         p[2] = 7;
                         p[6] = 0xEE;
                         oracle.writeBytes(p_addr, &p);
-                        turn.enqueueRemoteActionCommandPacketNative(p_addr);
+                        turn.cycle.enqueueRemoteActionCommandPacketNative(p_addr);
                     }
                 }
             }.f;
 
             const is_ext = cid == 4;
             seedDeq(cid, pkt_addr);
-            const nat_ret = if (is_ext) turn.dequeueExtendedRemoteActionCommandPacketNative(out_addr) else turn.dequeueRemoteActionCommandPacketNative(out_addr);
+            const nat_ret = if (is_ext) turn.cycle.dequeueExtendedRemoteActionCommandPacketNative(out_addr) else turn.cycle.dequeueRemoteActionCommandPacketNative(out_addr);
             var nat_out: [128]u8 = undefined;
             oracle.readBytes(out_addr, &nat_out);
             const nat_tm_rx = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x1AAE);
@@ -977,11 +977,11 @@ test "oracle 9I.4-b2: action command queues (20-byte & 128-byte) & link mode tra
 
             seedMode();
             switch (fn_addr) {
-                0x08031880 => turn.enterLinkBattleInputModeNative(),
-                0x080318F8 => turn.enterLinkLobbyHostWaitModeNative(),
-                0x08031964 => turn.enterLinkLobbyClientWaitModeNative(),
-                0x080319D4 => turn.enterLinkResumeSyncModeNative(),
-                0x08031A58 => turn.exitLinkModeAndClearFlagsNative(),
+                0x08031880 => turn.cycle.enterLinkBattleInputModeNative(),
+                0x080318F8 => turn.cycle.enterLinkLobbyHostWaitModeNative(),
+                0x08031964 => turn.cycle.enterLinkLobbyClientWaitModeNative(),
+                0x080319D4 => turn.cycle.enterLinkResumeSyncModeNative(),
+                0x08031A58 => turn.cycle.exitLinkModeAndClearFlagsNative(),
                 else => unreachable,
             }
             var nat_tm: [0x20]u8 = undefined;
@@ -1047,7 +1047,7 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
             }.f;
 
             seedAbort(tc);
-            const nat_valid = turn.pollLinkSlotValidityNative();
+            const nat_valid = turn.cycle.pollLinkSlotValidityNative();
             const nat_slot = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% 6);
 
             seedAbort(tc);
@@ -1057,7 +1057,7 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
             try std.testing.expectEqual(int_slot, nat_slot);
 
             seedAbort(tc);
-            turn.stepLinkAbortCheckProcNative();
+            turn.cycle.stepLinkAbortCheckProcNative();
             const nat_p4 = rt.bus_read16(rt.bus_read32(types.addr.turn_mode_ptr) +% 4);
             const nat_32 = rt.bus_read8(types.addr.battle_ui_state +% 0x32);
             const nat_proc = rt.bus_read16(types.addr.proc_table +% types.proc_slot_stride +% 0x12);
@@ -1082,7 +1082,7 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
             rt.bus_write8(tm +% 6, 1);
             rt.bus_write8(tm +% 0x1E, tick);
             for (0..12) |i| rt.bus_write8(types.addr.result_summary_buf +% @as(u32, @intCast(i)), @truncate(0x50 + i));
-            turn.sendLinkResultSummaryPacketNative();
+            turn.cycle.sendLinkResultSummaryPacketNative();
             const nat_tick = rt.bus_read8(tm +% 0x1E);
             const nat_tail = rt.bus_read16(types.addr.link_send_tail_idx);
             var nat_ring: [64]u8 = undefined;
@@ -1113,8 +1113,8 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
             rt.bus_write8(tm +% 9, tc.mask);
             rt.bus_write8(tm +% 6, tc.slot);
             rt.bus_write32(types.addr.frame_gate_mask, 0x1234_5678);
-            turn.populateArmyAliveTableFromLinkNative();
-            turn.snapshotConnectedArmiesForBattleNative();
+            turn.cycle.populateArmyAliveTableFromLinkNative();
+            turn.cycle.snapshotConnectedArmiesForBattleNative();
             var nat_alive: [8]u8 = undefined;
             oracle.readBytes(types.addr.army_alive_table, &nat_alive);
             const nat_bui = rt.bus_read8(types.addr.battle_ui_state +% 0x39 +% tc.slot);
@@ -1158,7 +1158,7 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
         }.f;
 
         seedSave();
-        turn.packLocalSaveFlagsAndRecordsNative();
+        turn.cycle.packLocalSaveFlagsAndRecordsNative();
         var nat_buf: [0x100]u8 = undefined;
         oracle.readBytes(types.addr.link_lobby_save_buf, &nat_buf);
 
@@ -1178,7 +1178,7 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
             }.f;
 
             seedCommit(tm0);
-            turn.commitLinkLobbySaveFlagsAndRecordsNative();
+            turn.cycle.commitLinkLobbySaveFlagsAndRecordsNative();
             var nat_sf: [32]u8 = undefined;
             oracle.readBytes(types.addr.save_flags, &nat_sf);
             var nat_sr: [12 * 32]u8 = undefined;
@@ -1214,8 +1214,8 @@ test "oracle 9I.4-b2: link abort/validity, result summary, army snapshots & save
             }.f;
 
             seedSync(tc);
-            const nat_h = turn.syncLinkLobbyStage2HostAckNative();
-            const nat_c = turn.syncLinkLobbyClientAckNative();
+            const nat_h = turn.cycle.syncLinkLobbyStage2HostAckNative();
+            const nat_c = turn.cycle.syncLinkLobbyClientAckNative();
             const nat_tail = rt.bus_read16(types.addr.link_send_tail_idx);
             const nat_ov2 = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr) +% 2);
 
@@ -1238,7 +1238,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
     {
         oracle.resetWram();
         turn_init_bg: {
-            ui.initLinkLobbyCheckerboardBgNative(8);
+            ui.menus.initLinkLobbyCheckerboardBgNative(8);
             break :turn_init_bg;
         }
         var nat_bg: [2048]u8 = undefined;
@@ -1258,7 +1258,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
             .{ .cur = 0, .next = 1, .param = 2 },
         }) |tc| {
             oracle.resetWram();
-            const nat_ret = turn.switchTurnOverlayStageNative(tc.cur, tc.next, tc.param);
+            const nat_ret = turn.cycle.switchTurnOverlayStageNative(tc.cur, tc.next, tc.param);
             var nat_tile: [0x100]u8 = undefined;
             oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_tile);
             var nat_anim: [0x80]u8 = undefined;
@@ -1295,7 +1295,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
             }.f;
 
             seedReset();
-            turn.resetLinkLobbyPlayersAndStage3Native();
+            turn.cycle.resetLinkLobbyPlayersAndStage3Native();
             const nat_ov = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr));
             var nat_tm_a: [4]u8 = undefined;
             oracle.readBytes(rt.bus_read32(types.addr.turn_mode_ptr) +% 0xA, &nat_tm_a);
@@ -1325,7 +1325,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
             }.f;
 
             seedCancel(keys, ai_input_buf);
-            turn.stepLinkCancelWaitProcNative();
+            turn.cycle.stepLinkCancelWaitProcNative();
             const nat_flag = rt.bus_read16(types.addr.co_power_proc_flag_31f4);
             const nat_ov = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr));
 
@@ -1346,7 +1346,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
         const tm = rt.bus_read32(types.addr.turn_mode_ptr);
         for (0..4) |i| rt.bus_write8(tm +% 0x16 +% @as(u32, @intCast(i)), @truncate(10 + i * 7));
         rt.bus_write8(tm +% 0x1B, 42);
-        ui.drawLinkSyncDebugCountersNative();
+        ui.menus.drawLinkSyncDebugCountersNative();
         var nat_oam: [64]u8 = undefined;
         oracle.readBytes(types.addr.oam_queue, &nat_oam);
 
@@ -1379,7 +1379,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
             }.f;
 
             seedIcons();
-            ui.drawLinkLobbyPlayerStatusIconsNative(mode);
+            ui.menus.drawLinkLobbyPlayerStatusIconsNative(mode);
             var nat_tile: [0x200]u8 = undefined;
             oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_tile);
 
@@ -1418,7 +1418,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
             }.f;
 
             seedUiProc(tc, proc_addr);
-            ui.stepLinkLobbyStatusUiProcNative(proc_addr);
+            ui.menus.stepLinkLobbyStatusUiProcNative(proc_addr);
             const nat_y = rt.bus_read16(proc_addr +% 0x1C);
             var nat_pal: [512]u8 = undefined;
             oracle.readBytes(types.addr.palette_shadow_buf +% 0x200, &nat_pal);
@@ -1446,7 +1446,7 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
             }.f;
 
             seedUiScreen();
-            ui.initLinkLobbyUiScreenNative();
+            ui.menus.initLinkLobbyUiScreenNative();
             const nat_tm1e = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x1E);
             const nat_ov0 = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr));
             var nat_pal: [512]u8 = undefined;
@@ -1502,13 +1502,13 @@ test "oracle 9I.4-b2: lobby UI, checkerboard BG, status icons, overlay stage & h
                         rt.bus_write16(pkt_addr +% 2, 0);
                         rt.bus_write16(pkt_addr +% 4, 20);
                         rt.bus_write8(pkt_addr +% 6, 0xFF);
-                        turn.enqueueRemoteActionCommandPacketNative(pkt_addr);
+                        turn.cycle.enqueueRemoteActionCommandPacketNative(pkt_addr);
                     }
                 }
             }.f;
 
             seedHs(cid, ai_input_buf);
-            turn.stepLinkLobbyHandshakeProcNative();
+            turn.cycle.stepLinkLobbyHandshakeProcNative();
             const nat_ov = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr));
             const nat_p4 = rt.bus_read16(rt.bus_read32(types.addr.turn_mode_ptr) +% 4);
             const nat_proc = rt.bus_read16(types.addr.proc_table +% types.proc_slot_stride +% 0x12);
@@ -1554,7 +1554,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
             }.f;
 
             seed(src_addr, dst_addr, txt);
-            ui.copyFixed16NullTerminatedNative(dst_addr, src_addr);
+            ui.menus.copyFixed16NullTerminatedNative(dst_addr, src_addr);
             var nat_out: [16]u8 = undefined;
             for (0..16) |k| nat_out[k] = rt.bus_read8(dst_addr +% @as(u32, @intCast(k)));
 
@@ -1585,7 +1585,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
             }.f;
 
             seed(cid);
-            const nat_ret = turn.tickLinkLobbyReadyProcNative();
+            const nat_ret = turn.cycle.tickLinkLobbyReadyProcNative();
             const tm_n = rt.bus_read32(types.addr.turn_mode_ptr);
             var nat_tm: [0x28]u8 = undefined;
             for (0..0x28) |k| nat_tm[k] = rt.bus_read8(tm_n +% @as(u32, @intCast(k)));
@@ -1618,7 +1618,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
 
             const proc_ptr = types.addr.proc_table +% types.proc_slot_stride;
             seed(step);
-            ui.tickLinkPaletteFadeOutProcNative(proc_ptr);
+            ui.menus.tickLinkPaletteFadeOutProcNative(proc_ptr);
             const nat_s1c = rt.bus_read16(proc_ptr +% 0x1C);
             const nat_s12 = rt.bus_read16(proc_ptr +% 0x12);
             const nat_pal = rt.bus_read32(types.addr.palette_shadow_buf);
@@ -1648,7 +1648,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
 
             const proc_ptr = types.addr.proc_table +% types.proc_slot_stride;
             seed(step);
-            ui.tickLinkPaletteFadeStepProcNative(proc_ptr);
+            ui.menus.tickLinkPaletteFadeStepProcNative(proc_ptr);
             const nat_s1e = rt.bus_read16(proc_ptr +% 0x1E);
             const nat_s12 = rt.bus_read16(proc_ptr +% 0x12);
             const nat_pal = rt.bus_read32(types.addr.palette_shadow_buf);
@@ -1680,7 +1680,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
             }.f;
 
             seed(cid);
-            turn.countReadyLinkPlayersProcNative();
+            turn.cycle.countReadyLinkPlayersProcNative();
             const tm_n = rt.bus_read32(types.addr.turn_mode_ptr);
             var nat_tm: [0x28]u8 = undefined;
             for (0..0x28) |k| nat_tm[k] = rt.bus_read8(tm_n +% @as(u32, @intCast(k)));
@@ -1707,7 +1707,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
             }.f;
 
             seed(st);
-            turn.resetLinkTurnSessionIfState7ProcNative();
+            turn.cycle.resetLinkTurnSessionIfState7ProcNative();
             const tm_n = rt.bus_read32(types.addr.turn_mode_ptr);
             var nat_tm: [0x28]u8 = undefined;
             for (0..0x28) |k| nat_tm[k] = rt.bus_read8(tm_n +% @as(u32, @intCast(k)));
@@ -1748,7 +1748,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
             }.f;
 
             seed(btn, input_buf);
-            turn.stepLinkLobbySlotCursorNative();
+            turn.cycle.stepLinkLobbySlotCursorNative();
             const ov_n = rt.bus_read32(types.addr.map_overlay_ptr);
             const nat_slot = rt.bus_read16(ov_n +% 4);
             const nat_prev = rt.bus_read16(ov_n +% 6);
@@ -1765,7 +1765,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
             try std.testing.expectEqual(int_par, nat_par);
 
             seed(btn, input_buf);
-            turn.handleLinkSelectInputProcNative();
+            turn.cycle.handleLinkSelectInputProcNative();
             const nat_ov9 = rt.bus_read8(rt.bus_read32(types.addr.map_overlay_ptr) +% 9);
             const nat_tm4 = rt.bus_read16(rt.bus_read32(types.addr.turn_mode_ptr) +% 4);
 
@@ -1792,7 +1792,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
                 }
             }.f;
             seed();
-            turn.initLinkLobbySlotSelectionProcNative();
+            turn.cycle.initLinkLobbySlotSelectionProcNative();
             const ov_n = rt.bus_read32(types.addr.map_overlay_ptr);
             const nat_s4 = rt.bus_read16(ov_n +% 4);
             const nat_s6 = rt.bus_read16(ov_n +% 6);
@@ -1822,7 +1822,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
                 }
             }.f;
             seed(slot_match);
-            turn.updateLinkConfirmStateProcNative();
+            turn.cycle.updateLinkConfirmStateProcNative();
             const nat_ov0 = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr) +% 0);
 
             seed(slot_match);
@@ -1851,7 +1851,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
         }.f;
 
         seedSlide(5, 1);
-        ui.initLinkSlotSlideInProcNative();
+        ui.menus.initLinkSlotSlideInProcNative();
         const nat_in0 = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr) +% 0xE);
         seedSlide(5, 1);
         _ = oracle.runInterp(0x08033A60, .{ 0, 0, 0, 0 });
@@ -1860,7 +1860,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
 
         for ([_]u16{ 0, 4, 14 }) |t| {
             seedSlide(t, 1);
-            ui.stepLinkSlotSlideInProcNative();
+            ui.menus.stepLinkSlotSlideInProcNative();
             const nat_ov = rt.bus_read32(types.addr.map_overlay_ptr);
             const nat_t = rt.bus_read16(nat_ov +% 0xA);
             const nat_e = rt.bus_read16(nat_ov +% 0xE);
@@ -1882,7 +1882,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
         }
 
         seedSlide(5, 2);
-        ui.initLinkSlotSlideOutProcNative();
+        ui.menus.initLinkSlotSlideOutProcNative();
         const nat_out0 = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr) +% 0xE);
         seedSlide(5, 2);
         _ = oracle.runInterp(0x08033B30, .{ 0, 0, 0, 0 });
@@ -1891,7 +1891,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
 
         for ([_]u16{ 0, 4, 14 }) |t| {
             seedSlide(t, 2);
-            ui.stepLinkSlotSlideOutProcNative();
+            ui.menus.stepLinkSlotSlideOutProcNative();
             const nat_ov = rt.bus_read32(types.addr.map_overlay_ptr);
             const nat_t = rt.bus_read16(nat_ov +% 0xA);
             const nat_e = rt.bus_read16(nat_ov +% 0xE);
@@ -1933,7 +1933,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
         }.f;
 
         seedPanel(0);
-        ui.drawLinkPlayerNameHeaderNative();
+        ui.menus.drawLinkPlayerNameHeaderNative();
         var nat_hdr: [32]u8 = undefined;
         for (0..32) |k| nat_hdr[k] = rt.bus_read8(types.addr.bg_overlay_tilemap_buf +% @as(u32, @intCast(k)));
         seedPanel(0);
@@ -1944,7 +1944,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
 
         for ([_]u16{ 0x0010, 0x0020 }) |btn| {
             seedPanel(btn);
-            ui.stepLinkSlotPageSwitchNative();
+            ui.menus.stepLinkSlotPageSwitchNative();
             const ov_n = rt.bus_read32(types.addr.map_overlay_ptr);
             const nat_p = rt.bus_read16(ov_n +% 4);
             const nat_d = rt.bus_read8(ov_n +% 0x10);
@@ -1959,7 +1959,7 @@ test "oracle 9I.4-u1: link lobby UI, slide, fade, and cursor procs vs interprete
 
         for ([_]u16{ 0x0001, 0x0002 }) |btn| {
             seedPanel(btn);
-            ui.handleLinkSlotConfirmProcNative();
+            ui.menus.handleLinkSlotConfirmProcNative();
             const nat_ov8 = rt.bus_read8(rt.bus_read32(types.addr.map_overlay_ptr) +% 8);
             const nat_rm = rt.bus_read8(types.addr.link_player_ready_mask);
             const nat_am = rt.bus_read8(types.addr.link_player_ack_mask);
@@ -2047,7 +2047,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             }.f;
 
             seed(buf_addr);
-            const nat_pid = turn.spawnLinkTransferProcNative(buf_addr, 16, 0x01, 0);
+            const nat_pid = turn.missions.spawnLinkTransferProcNative(buf_addr, 16, 0x01, 0);
             const nat_tm12 = rt.bus_read32(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x10);
 
             seed(buf_addr);
@@ -2057,7 +2057,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqual(int_tm12, nat_tm12);
 
             seed(buf_addr);
-            turn.tickLinkDataSendProcNative();
+            turn.missions.tickLinkDataSendProcNative();
             var nat_send: [0x24]u8 = undefined;
             for (0..0x24) |k| nat_send[k] = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% @as(u32, @intCast(k)));
             seed(buf_addr);
@@ -2067,13 +2067,13 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqualSlices(u8, &int_send, &nat_send);
 
             seed(buf_addr);
-            const nat_rinit = turn.initLinkDataRecvProcNative();
+            const nat_rinit = turn.missions.initLinkDataRecvProcNative();
             seed(buf_addr);
             const int_rinit = oracle.runInterp(0x08034554, .{ 0, 0, 0, 0 });
             try std.testing.expectEqual(int_rinit, nat_rinit);
 
             seed(buf_addr);
-            turn.stepLinkDataRecvProcNative();
+            turn.missions.stepLinkDataRecvProcNative();
             const nat_recv_st = rt.bus_read8(types.addr.link_recv_staging_buf);
             seed(buf_addr);
             _ = oracle.runInterp(0x080345B0, .{ 0, 0, 0, 0 });
@@ -2098,7 +2098,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             const p_addr = types.addr.proc_table +% types.proc_slot_stride;
 
             seed(stage);
-            turn.stepLinkTransferResultProcNative(p_addr);
+            turn.cycle.stepLinkTransferResultProcNative(p_addr);
             const nat_s12 = rt.bus_read16(p_addr +% 0x12);
             const nat_s18 = rt.bus_read16(p_addr +% 0x18);
 
@@ -2138,7 +2138,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             }.f;
 
             seed(has_cmd);
-            turn.pollAiActionCommandAndStartNative();
+            turn.missions.pollAiActionCommandAndStartNative();
             const nat_tm = rt.bus_read32(rt.bus_read32(types.addr.turn_mode_ptr) +% 4);
             seed(has_cmd);
             _ = oracle.runInterp(0x080347EC, .{ 0, 0, 0, 0 });
@@ -2146,7 +2146,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqual(int_tm, nat_tm);
 
             seed(has_cmd);
-            turn.stepAiActionExecutionNative();
+            turn.missions.stepAiActionExecutionNative();
             const nat_ex = rt.bus_read32(rt.bus_read32(types.addr.turn_mode_ptr) +% 4);
             seed(has_cmd);
             _ = oracle.runInterp(0x0803482C, .{ 0, 0, 0, 0 });
@@ -2154,7 +2154,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqual(int_ex, nat_ex);
 
             seed(has_cmd);
-            turn.updateAiTurnCameraAndFastForwardNative();
+            turn.missions.updateAiTurnCameraAndFastForwardNative();
             const nat_ff = rt.bus_read8(types.addr.battle_ui_state +% 8);
             seed(has_cmd);
             _ = oracle.runInterp(0x080349EC, .{ 0, 0, 0, 0 });
@@ -2162,7 +2162,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqual(int_ff, nat_ff);
 
             seed(has_cmd);
-            turn.stepAiTurnUiDispatchNative();
+            turn.missions.stepAiTurnUiDispatchNative();
             const nat_ui_ov = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr));
             seed(has_cmd);
             _ = oracle.runInterp(0x080347BC, .{ 0, 0, 0, 0 });
@@ -2191,7 +2191,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             }.f;
 
             seed();
-            turn.commitUnitMoveActionPacketNative();
+            turn.missions.commitUnitMoveActionPacketNative();
             var nat_pkt: [0x14]u8 = undefined;
             for (0..0x14) |k| nat_pkt[k] = rt.bus_read8(types.addr.action_cmd_packet_buf +% @as(u32, @intCast(k)));
             const nat_flag = rt.bus_read8(types.addr.ai_turn_active_flag);
@@ -2204,7 +2204,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqual(int_flag, nat_flag);
 
             seed();
-            turn.sendWeatherActionPacketNative(warg);
+            turn.missions.sendWeatherActionPacketNative(warg);
             var nat_wpkt: [0x14]u8 = undefined;
             for (0..0x14) |k| nat_wpkt[k] = rt.bus_read8(types.addr.action_cmd_packet_buf +% @as(u32, @intCast(k)));
             seed();
@@ -2234,7 +2234,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
                 }.f;
 
                 seed(ph, locked);
-                turn.stepTurnPhaseStateMachineNative();
+                turn.missions.stepTurnPhaseStateMachineNative();
                 const nat_ph = rt.bus_read16(types.addr.turn_phase);
                 const nat_ov = rt.bus_read16(rt.bus_read32(types.addr.map_overlay_ptr));
 
@@ -2261,7 +2261,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             }.f;
 
             seed(gm);
-            turn.initBattleUiModeAndSettingsNative();
+            turn.missions.initBattleUiModeAndSettingsNative();
             var nat_bui: [0x40]u8 = undefined;
             for (0..0x40) |k| nat_bui[k] = rt.bus_read8(types.addr.battle_ui_state +% @as(u32, @intCast(k)));
 
@@ -2272,7 +2272,7 @@ test "oracle 9I.4-u2: link transfer, nibble path unpack, AI turn dispatch, and p
             try std.testing.expectEqualSlices(u8, &int_bui, &nat_bui);
 
             seed(gm);
-            turn.resetBattleUiStateDefaultsNative();
+            turn.missions.resetBattleUiStateDefaultsNative();
             var nat_def: [0x40]u8 = undefined;
             for (0..0x40) |k| nat_def[k] = rt.bus_read8(types.addr.battle_ui_state +% @as(u32, @intCast(k)));
 
@@ -2315,7 +2315,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seed(tc.limit, tc.day, tc.active);
-            turn.checkDayLimitAndResolveVictoryNative();
+            turn.missions.checkDayLimitAndResolveVictoryNative();
             const nat_phase = rt.bus_read16(types.addr.turn_phase);
             const nat_flag = rt.bus_read16(types.addr.script_flag_2f44);
             const nat_def2 = rt.bus_read16(rt.bus_read32(types.addr.entity_table_ptr) +% @as(u32, types.entity_stride) * 2 +% 0x14);
@@ -2366,7 +2366,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seed(tc.ctrl2, tc.keys);
-            turn.beginTurnStartUiTransitionNative();
+            turn.missions.beginTurnStartUiTransitionNative();
             const nat_tr_phase = rt.bus_read16(types.addr.turn_phase);
             const nat_tr_flag = rt.bus_read16(types.addr.script_flag_2f44);
             seed(tc.ctrl2, tc.keys);
@@ -2377,7 +2377,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             try std.testing.expectEqual(int_tr_flag, nat_tr_flag);
 
             seed(tc.ctrl2, tc.keys);
-            turn.advanceTurnBannerAndActiveArmyNative();
+            turn.missions.advanceTurnBannerAndActiveArmyNative();
             const nat_b_phase = rt.bus_read16(types.addr.turn_phase);
             const nat_b_army = rt.bus_read16(types.addr.active_cursor_state);
             const nat_b_day = rt.bus_read16(types.addr.day_counter);
@@ -2417,7 +2417,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seed(tc.ctrl, tc.skip, tc.slot);
-            turn.dispatchTurnControllerPhaseNative();
+            turn.missions.dispatchTurnControllerPhaseNative();
             const nat_ph = rt.bus_read16(types.addr.turn_phase);
             const nat_ai = rt.bus_read16(types.addr.ai_state_51b0);
 
@@ -2451,7 +2451,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seed(flag);
-            turn.waitTurnPhaseAudioAndAdvance11Native();
+            turn.missions.waitTurnPhaseAudioAndAdvance11Native();
             const nat_w = rt.bus_read16(types.addr.turn_phase);
             seed(flag);
             _ = oracle.runInterp(0x080350C0, .{ 0, 0, 0, 0 });
@@ -2459,7 +2459,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             try std.testing.expectEqual(int_w, nat_w);
 
             seed(flag);
-            turn.applyDailyTurnUpkeepAndAdvancePhaseNative();
+            turn.missions.applyDailyTurnUpkeepAndAdvancePhaseNative();
             const nat_d = rt.bus_read16(types.addr.turn_phase);
             seed(flag);
             _ = oracle.runInterp(0x08035170, .{ 0, 0, 0, 0 });
@@ -2467,7 +2467,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             try std.testing.expectEqual(int_d, nat_d);
 
             seed(flag);
-            turn.stepTurnPhase14EventCheckNative();
+            turn.missions.stepTurnPhase14EventCheckNative();
             const nat_e = rt.bus_read16(types.addr.turn_phase);
             seed(flag);
             _ = oracle.runInterp(0x080351C8, .{ 0, 0, 0, 0 });
@@ -2475,7 +2475,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             try std.testing.expectEqual(int_e, nat_e);
 
             seed(flag);
-            turn.enterTurnPhase17Native();
+            turn.missions.enterTurnPhase17Native();
             const nat_17 = rt.bus_read16(types.addr.turn_phase);
             seed(flag);
             _ = oracle.runInterp(0x080351E8, .{ 0, 0, 0, 0 });
@@ -2483,7 +2483,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             try std.testing.expectEqual(int_17, nat_17);
 
             seed(flag);
-            turn.finishCoPowerProcAndAdvancePhase5Native();
+            turn.missions.finishCoPowerProcAndAdvancePhase5Native();
             const nat_p5 = rt.bus_read16(types.addr.turn_phase);
             const nat_cf = rt.bus_read16(types.addr.co_power_proc_flag_31f4);
             seed(flag);
@@ -2494,7 +2494,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             try std.testing.expectEqual(int_cf, nat_cf);
 
             seed(flag);
-            turn.decrementBattleTurnCounterNative();
+            turn.missions.decrementBattleTurnCounterNative();
             const nat_tc = rt.bus_read16(types.addr.battle_turn_counter);
             seed(flag);
             _ = oracle.runInterp(0x0803525C, .{ 0, 0, 0, 0 });
@@ -2523,7 +2523,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seedBegin(wait_busy);
-            turn.beginActiveArmyTurnPhaseNative();
+            turn.missions.beginActiveArmyTurnPhaseNative();
             const nat_ph = rt.bus_read16(types.addr.turn_phase);
             const nat_cx = rt.bus_read16(types.addr.cursor_tile_x);
 
@@ -2550,7 +2550,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seedW();
-            turn.loadWeatherTilesAndPaletteNative(wid);
+            turn.missions.loadWeatherTilesAndPaletteNative(wid);
             var nat_vram: [0xE00]u8 = undefined;
             var nat_pal: [0x200]u8 = undefined;
             oracle.readBytes(types.addr.vram_weather_tiles_dst, &nat_vram);
@@ -2582,7 +2582,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seedT(tc.cur, tc.pend);
-            turn.syncAndSpawnWeatherTransitionProcNative();
+            turn.missions.syncAndSpawnWeatherTransitionProcNative();
             var nat_procs: [0x120]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
 
@@ -2610,7 +2610,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
             }.f;
 
             seedOv(co_en);
-            turn.initWeatherOverlayForBattleNative();
+            turn.missions.initWeatherOverlayForBattleNative();
             var nat_wts: [8]u8 = undefined;
             oracle.readBytes(types.addr.weather_turn_state, &nat_wts);
             var nat_rain: [32 * 12]u8 = undefined;
@@ -2649,7 +2649,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
 
         // Rain init + step
         seedP(1, 0);
-        ui.initRainWeatherParticlesNative();
+        ui.menus.initRainWeatherParticlesNative();
         var nat_rvram: [0x60]u8 = undefined;
         var nat_rbuf: [32 * 12]u8 = undefined;
         oracle.readBytes(types.addr.vram_rain_dst, &nat_rvram);
@@ -2665,8 +2665,8 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
 
         for ([_]u32{ 0, 1 }) |fg| {
             seedP(1, fg);
-            ui.initRainWeatherParticlesNative();
-            ui.stepActiveWeatherParticlesNative();
+            ui.menus.initRainWeatherParticlesNative();
+            ui.menus.stepActiveWeatherParticlesNative();
             var nat_oam: [0x80]u8 = undefined;
             oracle.readBytes(types.addr.oam_attr_table, &nat_oam);
             const nat_cnt = rt.bus_read16(0x0300_1D38);
@@ -2684,7 +2684,7 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
 
         // Snow init + step
         seedP(2, 0);
-        ui.initSnowWeatherParticlesNative();
+        ui.menus.initSnowWeatherParticlesNative();
         var nat_svram: [0x60]u8 = undefined;
         var nat_sbuf: [32 * 12]u8 = undefined;
         oracle.readBytes(types.addr.vram_snow_dst, &nat_svram);
@@ -2700,8 +2700,8 @@ test "oracle 9I.4-u3: turn phases, day limit victory, weather tiles, and rain/sn
 
         for ([_]u32{ 0, 1 }) |fg| {
             seedP(2, fg);
-            ui.initSnowWeatherParticlesNative();
-            ui.stepActiveWeatherParticlesNative();
+            ui.menus.initSnowWeatherParticlesNative();
+            ui.menus.stepActiveWeatherParticlesNative();
             var nat_oam: [0x80]u8 = undefined;
             oracle.readBytes(types.addr.oam_attr_table, &nat_oam);
             const nat_cnt = rt.bus_read16(0x0300_1D38);
@@ -2736,7 +2736,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             seedS(busy_cnt);
-            ui.spawnMapAnimSlotProcNative(5, 7, 3);
+            ui.menus.spawnMapAnimSlotProcNative(5, 7, 3);
             var nat_pool: [0x60]u8 = undefined;
             oracle.readBytes(types.addr.map_anim_slot_pool, &nat_pool);
             var nat_procs: [0xC0]u8 = undefined;
@@ -2774,7 +2774,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             seedC(tc.cur_x, tc.cur_y);
-            ui.panCameraToPixelPosNative(tc.px_x, tc.px_y);
+            ui.menus.panCameraToPixelPosNative(tc.px_x, tc.px_y);
             const cam = rt.bus_read32(types.addr.camera_state_ptr);
             const nat_cx = rt.bus_read16(cam +% 4);
             const nat_cy = rt.bus_read16(cam +% 6);
@@ -2812,7 +2812,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             seedV(vc.px_x, vc.px_y, vc.st8);
-            ui.updateUnitAnimSlotVisibilityNative(1);
+            ui.menus.updateUnitAnimSlotVisibilityNative(1);
             const cam = rt.bus_read32(types.addr.camera_state_ptr);
             const nat_vx = rt.bus_read16(cam +% 4);
             const nat_vy = rt.bus_read16(cam +% 6);
@@ -2838,7 +2838,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
     {
         for ([_]i16{ 0, 1, -1, 2 }) |idx| {
             oracle.resetWram();
-            const nat_f = turn.getUnitAnimSlotFlagNative(idx);
+            const nat_f = turn.missions.getUnitAnimSlotFlagNative(idx);
             const int_f: i16 = @bitCast(@as(u16, @truncate(oracle.runInterp(0x08035A3C, .{ @bitCast(@as(i32, idx)), 0, 0, 0 }))));
             try std.testing.expectEqual(int_f, nat_f);
         }
@@ -2846,21 +2846,21 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             for ([_]u16{ 0, 1, 26, 28, 29 }) |aid| {
                 oracle.resetWram();
                 rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.mode_flag_09_off, m9);
-                const nat_hw = turn.getAnimDescriptorHalfwordNative(aid);
+                const nat_hw = turn.missions.getAnimDescriptorHalfwordNative(aid);
                 const int_hw: i16 = @bitCast(@as(u16, @truncate(oracle.runInterp(0x08035A54, .{ aid, 0, 0, 0 }))));
                 try std.testing.expectEqual(int_hw, nat_hw);
             }
         }
         for ([_]u16{ 0, 1, 3, 19 }) |aid| {
             oracle.resetWram();
-            const nat_sp = turn.getAnimDescriptorScriptPtrNative(aid);
+            const nat_sp = turn.missions.getAnimDescriptorScriptPtrNative(aid);
             const int_sp = oracle.runInterp(0x08035ABC, .{ aid, 0, 0, 0 });
             try std.testing.expectEqual(int_sp, nat_sp);
         }
         for ([_]u8{ 0, 1, 2 }) |w| {
             oracle.resetWram();
             rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, w);
-            const nat_r = turn.isRainWeatherActiveNative();
+            const nat_r = turn.missions.isRainWeatherActiveNative();
             const int_r: u8 = @truncate(oracle.runInterp(0x08035C3C, .{ 0, 0, 0, 0 }));
             try std.testing.expectEqual(int_r, nat_r);
         }
@@ -2881,7 +2881,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             seedM();
-            ui.spawnMapEffectMarkerNative(tc.px, tc.py, 2);
+            ui.menus.spawnMapEffectMarkerNative(tc.px, tc.py, 2);
             var nat_procs: [types.proc_slot_stride * 2]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
             var nat_anim: [types.anim_slot_stride]u8 = undefined;
@@ -2919,8 +2919,8 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
                 }.f;
 
                 seedT(slot_ptr, tid, rain);
-                const nat_sea = turn.isUnitAnimSlotOnSeaTileNative(slot_ptr);
-                const nat_sfx = turn.selectUnitMoveSfxIdNative(slot_ptr);
+                const nat_sea = turn.missions.isUnitAnimSlotOnSeaTileNative(slot_ptr);
+                const nat_sfx = turn.missions.selectUnitMoveSfxIdNative(slot_ptr);
 
                 seedT(slot_ptr, tid, rain);
                 const int_sea: u8 = @truncate(oracle.runInterp(0x08035BE0, .{ slot_ptr, 0, 0, 0 }));
@@ -2951,7 +2951,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             seedF(p, tmr);
-            turn.fadeUnitLoopSfxProcNative(p);
+            turn.missions.fadeUnitLoopSfxProcNative(p);
             const nat_idle = rt.bus_read32(p +% 8);
             const nat_t1e = rt.bus_read16(p +% 0x1E);
             const nat_vol = rt.bus_read8(0x0300_6500 +% 0xB);
@@ -2985,11 +2985,11 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             inline for (.{
-                .{ .nat = turn.playUnitAnimSlotSfxNative, .addr = 0x08035DD0 },
-                .{ .nat = turn.stopUnitAnimSlotSfxNative, .addr = 0x08035E38 },
-                .{ .nat = turn.startUnitAnimSlotLoopSfxNative, .addr = 0x08035E74 },
-                .{ .nat = turn.startUnitAnimSlotSfxOrStepNative, .addr = 0x08035EE4 },
-                .{ .nat = turn.stepUnitAnimSlotStepSfxNative, .addr = 0x08035F58 },
+                .{ .nat = turn.missions.playUnitAnimSlotSfxNative, .addr = 0x08035DD0 },
+                .{ .nat = turn.missions.stopUnitAnimSlotSfxNative, .addr = 0x08035E38 },
+                .{ .nat = turn.missions.startUnitAnimSlotLoopSfxNative, .addr = 0x08035E74 },
+                .{ .nat = turn.missions.startUnitAnimSlotSfxOrStepNative, .addr = 0x08035EE4 },
+                .{ .nat = turn.missions.stepUnitAnimSlotStepSfxNative, .addr = 0x08035F58 },
             }) |pair| {
                 seedSfx(slot_ptr, stype);
                 pair.nat(slot_ptr);
@@ -3063,7 +3063,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
             }.f;
 
             seedVm(script_addr, tc.script, tc.prev_dir);
-            turn.stepUnitMoveAnimScriptNative();
+            turn.missions.stepUnitMoveAnimScriptNative();
             var nat_slot: [types.map_anim_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.map_anim_slot_pool, &nat_slot);
             var nat_anim: [types.anim_slot_stride]u8 = undefined;
@@ -3324,7 +3324,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedConfirm(ov_slot);
-            ui.openLinkMapSelectConfirmScreenProcNative();
+            ui.menus.openLinkMapSelectConfirmScreenProcNative();
             var nat_bg1: [0x800]u8 = undefined;
             var nat_bg2: [0x800]u8 = undefined;
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
@@ -3368,7 +3368,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 }.f;
 
                 seedRender(cnt, slot);
-                ui.renderLinkSlotPanelNative();
+                ui.menus.renderLinkSlotPanelNative();
                 var nat_bg2: [0x800]u8 = undefined;
                 var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
                 oracle.readBytes(types.addr.bg2_reach_tilemap_buf, &nat_bg2);
@@ -3409,7 +3409,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedHdr(ov_slot);
-            ui.drawLinkPlayerNameHeaderNative();
+            ui.menus.drawLinkPlayerNameHeaderNative();
             var nat_bg1: [0x800]u8 = undefined;
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.bg_tilemap_buffer, &nat_bg1);
@@ -3446,7 +3446,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedList(ov_slot);
-            ui.openLinkPlayerListScreenProcNative();
+            ui.menus.openLinkPlayerListScreenProcNative();
             var nat_bg1: [0x800]u8 = undefined;
             var nat_bg2: [0x800]u8 = undefined;
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
@@ -3485,7 +3485,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedBar(pct);
-            ui.drawMapLoadingProgressBarProcNative();
+            ui.menus.drawMapLoadingProgressBarProcNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
 
@@ -3512,7 +3512,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
 
             const proc_ptr = types.addr.proc_table +% types.proc_slot_stride;
             seedSaveBar(fmask);
-            ui.tickSaveProgressBarProcNative(proc_ptr);
+            ui.menus.tickSaveProgressBarProcNative(proc_ptr);
             const nat_x = rt.bus_read16(proc_ptr +% 0x1E);
             const nat_tgt = rt.bus_read16(proc_ptr +% 0x22);
 
@@ -3551,7 +3551,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedCur(btn, input_buf);
-            turn.stepLinkLobbySlotCursorNative();
+            turn.cycle.stepLinkLobbySlotCursorNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
 
@@ -3605,7 +3605,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedVm10(script_addr);
-            turn.stepUnitMoveAnimScriptNative();
+            turn.missions.stepUnitMoveAnimScriptNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
 
@@ -3631,7 +3631,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 }
             }.f;
             seedReady(input_buf);
-            _ = turn.tickLinkLobbyReadyProcNative();
+            _ = turn.cycle.tickLinkLobbyReadyProcNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
             seedReady(input_buf);
@@ -3653,7 +3653,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 }
             }.f;
             seedSel(btn, input_buf);
-            turn.handleLinkSelectInputProcNative();
+            turn.cycle.handleLinkSelectInputProcNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
             seedSel(btn, input_buf);
@@ -3675,7 +3675,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 }
             }.f;
             seedSlideSfx();
-            ui.stepLinkSlotSlideInProcNative();
+            ui.menus.stepLinkSlotSlideInProcNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
             seedSlideSfx();
@@ -3697,7 +3697,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 }
             }.f;
             seedPageSfx(input_buf);
-            ui.stepLinkSlotPageSwitchNative();
+            ui.menus.stepLinkSlotPageSwitchNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
             seedPageSfx(input_buf);
@@ -3718,7 +3718,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 }
             }.f;
             seedConfirmSfx(btn, input_buf);
-            ui.handleLinkSlotConfirmProcNative();
+            ui.menus.handleLinkSlotConfirmProcNative();
             var nat_procs: [40 * types.proc_slot_stride]u8 = undefined;
             oracle.readBytes(types.addr.proc_table, &nat_procs);
             seedConfirmSfx(btn, input_buf);
@@ -3755,7 +3755,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seedDay(tc.active, tc.p1, tc.p2);
-            turn.checkDayLimitAndResolveVictoryNative();
+            turn.missions.checkDayLimitAndResolveVictoryNative();
             const nat_phase = rt.bus_read16(types.addr.turn_phase);
             const nat_flag = rt.bus_read16(types.addr.script_flag_2f44);
             const ent_n = rt.bus_read32(types.addr.entity_table_ptr);

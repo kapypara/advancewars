@@ -891,7 +891,7 @@ pub fn unloadCargoUnitNative() bool {
         while (x < map_w) : (x += 1) {
             const reach: i32 = @as(i8, @bitCast(mem.readU8(row_ptr +% @as(u32, @intCast(x)))));
             if (reach < 0) continue;
-            if (map.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) != 1) continue;
+            if (map.terrain.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) != 1) continue;
             const tile_idx = @as(u32, row_off) +% @as(u32, @intCast(x));
             if (mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% tile_idx) != 0) continue;
             if (reach <= best_cost) continue;
@@ -974,7 +974,7 @@ pub fn mergeDamagedUnitNative() bool {
             const u_idx = mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% @as(u32, row_off) +% @as(u32, @intCast(x)));
             if (u_idx == 0) continue;
             if ((u_idx & 0xC0) != army_base) continue;
-            if (map.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) == 0) continue;
+            if (map.terrain.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) == 0) continue;
 
             const cur_active = mem.readU32(types.addr.active_unit_ptr);
             const other = unit_list +% (@as(u32, u_idx) *% 12);
@@ -1026,7 +1026,7 @@ pub fn guardEmptyFriendlyPropertyNative() bool {
             if (reach < 0) continue;
             const u_idx = mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% @as(u32, r_off) +% @as(u32, @intCast(x)));
             if (u_idx == 0) continue;
-            if (unit.areUnitsSameTeamNative(sel_idx, @intCast(u_idx))) continue;
+            if (unit.records.areUnitsSameTeamNative(sel_idx, @intCast(u_idx))) continue;
             const other = unit_list +% (@as(u32, u_idx) *% 12);
             if (mem.readU8(other +% 0x0) == 1) {
                 const cur_active = mem.readU32(types.addr.active_unit_ptr);
@@ -1057,7 +1057,7 @@ pub fn captureBestPropertyOrWaitNative() bool {
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     const ux: i16 = mem.readU8(active_unit +% 0x2);
     const uy: i16 = mem.readU8(active_unit +% 0x3);
-    if (map.canActiveUnitCaptureTileNative(ux, uy) == 1) {
+    if (map.terrain.canActiveUnitCaptureTileNative(ux, uy) == 1) {
         return commitAiActionRunsLongjmp(@intCast(ux), @intCast(uy), 3, 0, 0);
     }
 
@@ -1079,7 +1079,7 @@ pub fn captureBestPropertyOrWaitNative() bool {
         while (x < map_w) : (x += 1) {
             const reach: i32 = @as(i8, @bitCast(mem.readU8(row_ptr +% @as(u32, @intCast(x)))));
             if (reach < 0) continue;
-            if (map.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) != 1) continue;
+            if (map.terrain.canActiveUnitCaptureTileNative(@intCast(x), @intCast(y)) != 1) continue;
             const tile_idx = @as(u32, row_off) +% @as(u32, @intCast(x));
             if (mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% tile_idx) != 0) continue;
 
@@ -1143,7 +1143,7 @@ pub fn approachNearestEnemyTransportOrPropertyNative() bool {
             if (mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% tile_idx) != 0) continue;
 
             const tile = mem.readU8(cam +% types.MapWorkspace.fog_overlay_layer_off +% tile_idx);
-            if (unit.isUnitAlliedWithTileOwnerNative(sel_idx, tile)) continue;
+            if (unit.records.isUnitAlliedWithTileOwnerNative(sel_idx, tile)) continue;
 
             const cur_active = mem.readU32(types.addr.active_unit_ptr);
             const u_type: u32 = mem.readU8(cur_active +% 0x0);
@@ -1413,7 +1413,7 @@ pub fn advanceUnitRole7HqNative() bool {
     var best_hq_dist: i32 = 0xFF;
 
     const target_army = mem.readU16(types.addr.active_cursor_state);
-    if (unit.isArmyAliveNative(@truncate(target_army)) == 0 or !unit.armyHasHqNative(@truncate(target_army))) {
+    if (unit.records.isArmyAliveNative(@truncate(target_army)) == 0 or !unit.records.armyHasHqNative(@truncate(target_army))) {
         return pickBestCoverAlwaysLongjmp();
     }
 
@@ -1829,11 +1829,11 @@ fn tryActivateAiCoPowerImpl() bool {
         rt.r[1] = 0;
         rt.r[2] = mem.readU8(types.addr.active_cursor_state);
         rt.r[3] = 0;
-        if (!callAbiPreservingLr(turn.func_08034988, 0x0806_4963)) return false;
+        if (!callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0806_4963)) return false;
     }
 
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
-    return callAbiPreservingLr(unit.func_0801C120, 0x0806_4969);
+    return callAbiPreservingLr(unit.legacy_wrap.func_0801C120, 0x0806_4969);
 }
 
 pub fn tryActivateAiCoPowerNative() void {
@@ -2146,7 +2146,7 @@ fn panCameraToAiTargetUnitImpl() bool {
     mem.writeU16(types.addr.cursor_tile_x, mem.readU8(u +% 2));
     mem.writeU16(types.addr.cursor_tile_y, mem.readU8(u +% 3));
     rt.r[0] = 2;
-    if (!callAbiPreservingLr(map.func_08020D14, 0x0806_6C4B)) return false;
+    if (!callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x0806_6C4B)) return false;
 
     const denom: i32 = @bitCast(mem.readU32(types.addr.ai_prod_denom_5104) +% 1);
     mem.writeU32(types.addr.ai_prod_denom_5104, @bitCast(denom));
@@ -2248,7 +2248,7 @@ fn spawnCargoSlotUnloadAnimImpl(slot: u8) bool {
     };
 
     mem.writeU16(proc_slot_addr, proc_idx);
-    unit.unloadCargoSlotNative(@intCast(slot));
+    unit.records.unloadCargoSlotNative(@intCast(slot));
     mem.writeU32(types.addr.ai_cargo_unload_count_51a4, mem.readU32(types.addr.ai_cargo_unload_count_51a4) +% 1);
     rt.r[0] = cargo_type;
     return callExternalVoidAbi(0x0802_9B09, 0x0806_6E59);
@@ -2360,7 +2360,7 @@ fn executeAiScratchActionPhaseImpl() bool {
 
     switch (action) {
         1 => {
-            if (!callAbiPreservingLr(battle.func_08066AC8, 0x0806_6A4D)) return false;
+            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066AC8, 0x0806_6A4D)) return false;
         },
         2 => {
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
@@ -2371,7 +2371,7 @@ fn executeAiScratchActionPhaseImpl() bool {
         },
         4 => return focusAiActionTargetOrAdvanceSubstateImpl(),
         5 => {
-            if (!callAbiPreservingLr(unit.func_08026738, 0x0806_6A97)) return false;
+            if (!callAbiPreservingLr(unit.legacy_wrap.func_08026738, 0x0806_6A97)) return false;
         },
         6 => {
             if (!callExternalVoidAbi(0x0802_6375, 0x0806_6A75)) return false;
@@ -2385,30 +2385,30 @@ fn executeAiScratchActionPhaseImpl() bool {
         },
         8 => {},
         9 => {
-            unit.executeUnitJoinNative();
+            unit.records.executeUnitJoinNative();
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
         0xA => {
-            if (!callAbiPreservingLr(battle.func_08066E7C, 0x0806_6A9D)) return false;
+            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066E7C, 0x0806_6A9D)) return false;
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
         0xB => {
-            if (!callAbiPreservingLr(battle.func_08066E98, 0x0806_6AA3)) return false;
+            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066E98, 0x0806_6AA3)) return false;
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
         0xC => ai.restoreAiTurnScratchAndResetActedNative(),
         0xD => {
-            if (!callAbiPreservingLr(battle.func_08066AE8, 0x0806_6A53)) return false;
+            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066AE8, 0x0806_6A53)) return false;
         },
         0xE => {
-            if (!callAbiPreservingLr(battle.func_08066BA0, 0x0806_6A5F)) return false;
+            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066BA0, 0x0806_6A5F)) return false;
         },
         0xF => {},
         0x10 => {
-            if (!callAbiPreservingLr(battle.func_08066EB4, 0x0806_6AA9)) return false;
+            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066EB4, 0x0806_6AA9)) return false;
         },
         0x11 => {
-            if (!callAbiPreservingLr(unit.func_0802C55C, 0x0806_6AAF)) return false;
+            if (!callAbiPreservingLr(unit.legacy_wrap.func_0802C55C, 0x0806_6AAF)) return false;
         },
         else => unreachable,
     }
@@ -2436,9 +2436,9 @@ fn dispatchAiUnitActionSubstateImpl() bool {
     if (@as(u32, @bitCast(@as(i32, substate))) > 6) return true;
     return switch (substate) {
         0 => startAiUnitActionExecutionImpl(),
-        1 => callAbiPreservingLr(battle.func_08066964, 0x0806_67F7),
+        1 => callAbiPreservingLr(battle.legacy_wrap.func_08066964, 0x0806_67F7),
         2 => executeAiScratchActionPhaseImpl(),
-        3 => callAbiPreservingLr(battle.func_08066C88, 0x0806_6803),
+        3 => callAbiPreservingLr(battle.legacy_wrap.func_08066C88, 0x0806_6803),
         4 => panCameraToAiTargetUnitImpl(),
         5 => finalizeAiUnitMoveSubstateImpl(),
         6 => blk: {
@@ -2511,7 +2511,7 @@ fn purchaseAndDeployAiUnitImpl() bool {
         rt.r[1] = mem.readU8(scratch +% 6);
         rt.r[2] = mem.readU8(scratch +% 7);
         rt.r[3] = 0;
-        return callAbiPreservingLr(turn.func_08034988, 0x0806_7BA7);
+        return callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0806_7BA7);
     }
     return true;
 }
