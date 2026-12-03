@@ -8,6 +8,7 @@ const low_peel_12 = @import("legacy/low_peel_12.zig");
 const campaign = @import("campaign.zig");
 const clusters_low = @import("legacy/clusters_low.zig");
 const clusters_low_2 = @import("legacy/clusters_low_2.zig");
+const battle = @import("battle.zig");
 const abi = @import("abi.zig");
 const ai = @import("ai.zig");
 const bios = @import("bios.zig");
@@ -6229,7 +6230,7 @@ pub fn func_0801BA08() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_12.func_08052230, 0x0801BA4D)) return;
+            if (!abi.call(battle.scene.func_08052230, 0x0801BA4D)) return;
             continue :blk 7;
         },
         6 => {

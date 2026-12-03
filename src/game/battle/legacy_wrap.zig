@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const state = @import("../state.zig");
+const scene = @import("scene.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
@@ -1475,13 +1476,13 @@ pub fn func_080539B4() callconv(.c) void {
 
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_16.func_08053A08, 0x080539DB)) return;
+    if (!abi.call(scene.func_08053A08, 0x080539DB)) return;
 
     abi.fetches(8);
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(rt.r[6])));
-    if (!abi.call(low_peel_12.func_08052E2C, 0x080539E7)) return;
+    if (!abi.call(scene.func_08052E2C, 0x080539E7)) return;
 
     abi.fetches(8);
     rt.r[0] = rt.r[5];
@@ -1492,7 +1493,7 @@ pub fn func_080539B4() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_5.func_0805DD00, 0x080539FB)) return;
+    if (!abi.call(scene.func_0805DD00, 0x080539FB)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1512,9 +1513,9 @@ pub fn func_08059E50() callconv(.c) void {
     abi.pushLr();
     const steps = .{
         .{ sound.func_0803D920, @as(u32, 0x08059E57) },
-        .{ low_peel_18.func_0805B5E0, @as(u32, 0x08059E5B) },
-        .{ low_peel_8.func_0805B9CC, @as(u32, 0x08059E5F) },
-        .{ low_peel_16.func_0805EA78, @as(u32, 0x08059E63) },
+        .{ scene.func_0805B5E0, @as(u32, 0x08059E5B) },
+        .{ scene.func_0805B9CC, @as(u32, 0x08059E5F) },
+        .{ scene.func_0805EA78, @as(u32, 0x08059E63) },
         .{ dma.copyBgTilemapBlockA, @as(u32, 0x08059E67) },
     };
     inline for (steps) |s| {
@@ -1531,10 +1532,10 @@ pub fn func_0805AEC8() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     const steps = .{
-        .{ low_peel_8.func_0805B1A0, @as(u32, 0), @as(u32, 0x0805AED1) },
-        .{ low_peel_8.func_0805B1A0, @as(u32, 1), @as(u32, 0x0805AED7) },
-        .{ low_peel_8.func_0805B388, @as(u32, 0), @as(u32, 0x0805AEDD) },
-        .{ low_peel_8.func_0805B388, @as(u32, 1), @as(u32, 0x0805AEE3) },
+        .{ scene.func_0805B1A0, @as(u32, 0), @as(u32, 0x0805AED1) },
+        .{ scene.func_0805B1A0, @as(u32, 1), @as(u32, 0x0805AED7) },
+        .{ scene.func_0805B388, @as(u32, 0), @as(u32, 0x0805AEDD) },
+        .{ scene.func_0805B388, @as(u32, 1), @as(u32, 0x0805AEE3) },
         .{ ui.legacy_wrap_1.func_0805A5B4, @as(u32, 0), @as(u32, 0x0805AEE9) },
         .{ ui.legacy_wrap_1.func_0805A5B4, @as(u32, 1), @as(u32, 0x0805AEEF) },
     };
@@ -2219,7 +2220,7 @@ pub fn func_08053420() callconv(.c) void {
     const aux_id = abi.read16(arr_base +% 8);
 
     rt.r[0] = a0;
-    if (!abi.call(low_peel_8.func_08053368, 0x08053457)) return;
+    if (!abi.call(scene.func_08053368, 0x08053457)) return;
 
     abi.fetches(18);
     const gfx_tbl = abi.read32(0x080534D8);
@@ -2455,7 +2456,7 @@ pub fn func_08054A5C() callconv(.c) void {
     const aux_id = abi.read16(arr +% 8);
 
     rt.r[0] = a0;
-    if (!abi.call(low_peel_8.func_08053368, 0x08054A95)) return;
+    if (!abi.call(scene.func_08053368, 0x08054A95)) return;
 
     abi.fetches(44);
     const tile_dst_off = ((a0 << 13) +% 0x800) & 0xFFFF;
@@ -2710,7 +2711,7 @@ pub fn func_08056048() callconv(.c) void {
     const other = abi.read16(anim_base +% a_off +% 0x34);
     rt.r[0] = side;
     rt.r[1] = other;
-    if (!abi.call(low_peel_12.func_08052E2C, 0x08056077)) return;
+    if (!abi.call(scene.func_08052E2C, 0x08056077)) return;
 
     abi.fetches(49);
     const off_y_ptr = abi.read32(abi.read32(0x080560E8) +% (@as(u32, side) << 2));
@@ -2822,7 +2823,7 @@ pub fn func_08056994() callconv(.c) void {
     rt.r[1] = o_idx;
     abi.setRegNz(&rt.r[2], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(low_peel_8.func_08052C3C, 0x08056B91)) return;
+    if (!abi.call(scene.func_08052C3C, 0x08056B91)) return;
 
     abi.fetches(23);
     const p_entry2 = pos_tbl +% (abi.read16(other_ref) *% 0x24) +% (abi.read16(side_ref) *% 0xB4);
@@ -3008,7 +3009,7 @@ pub fn func_08058970() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(p_entry +% 8)));
     rt.r[3] = @bitCast(abi.signExtend16(abi.read16(p_entry +% 0xA)));
-    if (!abi.call(low_peel_8.func_080574BC, 0x08058A33)) return;
+    if (!abi.call(scene.func_080574BC, 0x08058A33)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -3102,7 +3103,7 @@ pub fn func_0805906C() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[2] = @bitCast(abi.signExtend16(@truncate(hud_x)));
     rt.r[3] = @bitCast(abi.signExtend16(hud_y));
-    if (!abi.call(low_peel_8.func_080574BC, 0x0805915D)) return;
+    if (!abi.call(scene.func_080574BC, 0x0805915D)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -3315,17 +3316,17 @@ pub fn func_0805AE88() callconv(.c) void {
     const side_ptr = abi.read32(0x0805AEC4);
     rt.r[4] = side_ptr;
     rt.r[0] = abi.read16(side_ptr);
-    if (!abi.call(low_peel_16.func_0805AEF4, 0x0805AE93)) return;
+    if (!abi.call(scene.func_0805AEF4, 0x0805AE93)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read16(side_ptr);
-    if (!abi.call(low_peel_12.func_0805B064, 0x0805AE99)) return;
+    if (!abi.call(scene.func_0805B064, 0x0805AE99)) return;
 
     const steps = [_]struct { f: *const fn () callconv(.c) void, a0: u32, ret: u32 }{
-        .{ .f = low_peel_8.func_0805B1A0, .a0 = 0, .ret = 0x0805AE9F },
-        .{ .f = low_peel_8.func_0805B1A0, .a0 = 1, .ret = 0x0805AEA5 },
-        .{ .f = low_peel_8.func_0805B388, .a0 = 0, .ret = 0x0805AEAB },
-        .{ .f = low_peel_8.func_0805B388, .a0 = 1, .ret = 0x0805AEB1 },
+        .{ .f = scene.func_0805B1A0, .a0 = 0, .ret = 0x0805AE9F },
+        .{ .f = scene.func_0805B1A0, .a0 = 1, .ret = 0x0805AEA5 },
+        .{ .f = scene.func_0805B388, .a0 = 0, .ret = 0x0805AEAB },
+        .{ .f = scene.func_0805B388, .a0 = 1, .ret = 0x0805AEB1 },
         .{ .f = ui.legacy_wrap_1.func_0805A5B4, .a0 = 0, .ret = 0x0805AEB7 },
         .{ .f = ui.legacy_wrap_1.func_0805A5B4, .a0 = 1, .ret = 0x0805AEBD },
     };

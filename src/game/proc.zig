@@ -6190,7 +6190,7 @@ pub fn func_08012078() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[5] +% 0x0);
             rt.r[3] = abi.read16(rt.r[4] +% 0x2E);
-            if (!abi.call(low_peel_12.func_08052230, 0x080121D1)) return;
+            if (!abi.call(battle.scene.func_08052230, 0x080121D1)) return;
             continue :blk 42;
         },
         39 => {

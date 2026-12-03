@@ -285,7 +285,7 @@ pub fn func_080386B4() callconv(.c) void {
     rt.r[0] = abi.read32(0x080386D4);
     if (!abi.call(func_08038260, 0x080386C7)) return;
     abi.fetches(4);
-    if (!abi.call(clusters_low.func_08052368, 0x080386CB)) return;
+    if (!abi.call(battle.scene.func_08052368, 0x080386CB)) return;
     abi.fetches(4);
     abi.popReturn();
 }

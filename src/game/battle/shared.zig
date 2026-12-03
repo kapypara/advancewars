@@ -1,6 +1,7 @@
 //! Lifted Advance Wars battle damage computation, combat overlays & turn phase helpers (`0x08022220..0x0802C4B4`).
 
 const std = @import("std");
+const scene = @import("scene.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
@@ -629,7 +630,7 @@ pub fn initCombatUnitPanelSprites(comptime cfg: CombatUnitPanelCfg) void {
     abi.setRegNz(&rt.r[1], 0);
     abi.setRegNz(&rt.r[2], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(low_peel_8.func_08052C3C, cfg.ret_set_anim)) return;
+    if (!abi.call(scene.func_08052C3C, cfg.ret_set_anim)) return;
 
     abi.fetches(9);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
@@ -785,7 +786,7 @@ pub fn initCombatGaugeHud(comptime cfg: CombatGaugeHudCfg) void {
         rt.r[0] = hud_x;
         rt.r[1] = hud_y;
         abi.setRegNz(&rt.r[2], 0);
-        if (!abi.call(low_peel_8.func_08059D30, cfg.ret_hook)) return;
+        if (!abi.call(scene.func_08059D30, cfg.ret_hook)) return;
         abi.fetches(9);
     }
 
@@ -799,7 +800,7 @@ pub fn initCombatGaugeHud(comptime cfg: CombatGaugeHudCfg) void {
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[2] = @bitCast(abi.signExtend16(@truncate(hud_x)));
     rt.r[3] = @bitCast(abi.signExtend16(@truncate(hud_y)));
-    if (!abi.call(low_peel_8.func_080574BC, cfg.ret_hud)) return;
+    if (!abi.call(scene.func_080574BC, cfg.ret_hud)) return;
 
     abi.fetches(10);
     rt.r[13] +%= 8;
@@ -892,7 +893,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
         abi.fetches(6);
         rt.r[0] = a0;
         abi.setRegNz(&rt.r[1], 0x23);
-        if (!abi.call(low_peel_8.func_0805743C, cfg.ret_mid0)) return;
+        if (!abi.call(scene.func_0805743C, cfg.ret_mid0)) return;
         abi.fetches(10);
     }
 
@@ -920,7 +921,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
     }
     rt.r[0] = a0;
     rt.r[1] = a1;
-    if (!abi.call(low_peel_16.func_08059748, cfg.ret_end)) return;
+    if (!abi.call(scene.func_08059748, cfg.ret_end)) return;
 
     abi.fetches(if (cfg.write_flag) 10 else 9);
     rt.r[13] +%= 4;
@@ -1004,7 +1005,7 @@ pub fn uploadCombatUiTileBank(comptime cfg: CombatTileBankCfg) void {
         const src_base = abi.read32(banks[bank_idx]);
         rt.r[0] = @bitCast(abi.signExtend16(abi.read16(src_base +% offsets[k])));
         rt.r[1] = abi.read16(lut_base +% (@as(u32, eff_side) << 1));
-        if (!abi.call(low_peel_8.func_0805A568, cfg.ret_items[k])) return;
+        if (!abi.call(scene.func_0805A568, cfg.ret_items[k])) return;
     }
 
     abi.fetches(7);

@@ -2015,7 +2015,7 @@ pub fn func_08051B00() callconv(.c) void {
 /// Run `0x0805266C` for indices `0` and `1` (`0x08052658`).
 pub fn func_08052658() callconv(.c) void {
     if (!abi.enter(0x08052658)) return;
-    shared.callFn0And1(low_peel_8.func_0805266C, 0x08052661, 0x08052667);
+    shared.callFn0And1(battle.scene.func_0805266C, 0x08052661, 0x08052667);
 }
 
 
@@ -2043,7 +2043,7 @@ pub fn func_08052C98() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = abi.read32(entry);
     rt.r[1] = aux;
-    if (!abi.call(low_peel_8.func_08052CD0, 0x08052CC5)) return;
+    if (!abi.call(battle.scene.func_08052CD0, 0x08052CC5)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2057,7 +2057,7 @@ pub fn func_08052C98() callconv(.c) void {
 /// Run `0x08056ED8` for indices `0` and `1` (`0x08053054`).
 pub fn func_08053054() callconv(.c) void {
     if (!abi.enter(0x08053054)) return;
-    shared.callFn0And1(low_peel_12.func_08056ED8, 0x0805305D, 0x08053063);
+    shared.callFn0And1(battle.scene.func_08056ED8, 0x0805305D, 0x08053063);
 }
 
 
@@ -2197,9 +2197,9 @@ pub fn func_0805A008() callconv(.c) void {
     if (!abi.enter(0x0805A008)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_18.func_0805C284, 0x0805A00F)) return;
+    if (!abi.call(battle.scene.func_0805C284, 0x0805A00F)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_12.func_0805BAC0, 0x0805A013)) return;
+    if (!abi.call(battle.scene.func_0805BAC0, 0x0805A013)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2212,7 +2212,7 @@ pub fn func_0805DD50() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(func_0805DD64, 0x0805DD57)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_16.func_0805E414, 0x0805DD5B)) return;
+    if (!abi.call(battle.scene.func_0805E414, 0x0805DD5B)) return;
     abi.fetches(4);
     if (!abi.call(unit.legacy_wrap.func_0805E808, 0x0805DD5F)) return;
     abi.fetches(4);
@@ -2223,7 +2223,7 @@ pub fn func_0805DD50() callconv(.c) void {
 /// Run `0x0805E7B4` for indices `0` and `1` (`0x0805E7A0`).
 pub fn func_0805E7A0() callconv(.c) void {
     if (!abi.enter(0x0805E7A0)) return;
-    shared.callFn0And1(low_peel_12.func_0805E7B4, 0x0805E7A9, 0x0805E7AF);
+    shared.callFn0And1(battle.scene.func_0805E7B4, 0x0805E7A9, 0x0805E7AF);
 }
 
 
@@ -3801,7 +3801,7 @@ pub fn func_0805390C() callconv(.c) void {
     const entry_off = @as(u32, idx_val) *% 0xC;
     const tag = abi.read16(abi.read32(0x0805399C) +% (slot << 4));
     rt.r[0] = slot;
-    if (!abi.call(low_peel_8.func_08053368, 0x08053935)) return;
+    if (!abi.call(battle.scene.func_08053368, 0x08053935)) return;
 
     abi.fetches(15);
     const anim_tbl = abi.read32(0x080539A0);
@@ -5247,7 +5247,7 @@ pub fn func_0805E2DC() callconv(.c) void {
     abi.write16(rt.r[13] +% 0x8, aux_val);
     abi.write16(rt.r[13] +% 0xA, 0);
     abi.write32(rt.r[13] +% 0xC, aux_ptr);
-    if (!abi.call(low_peel_16.func_0805E5F0, 0x0805E345)) return;
+    if (!abi.call(battle.scene.func_0805E5F0, 0x0805E345)) return;
 
     abi.fetches(32);
     const grp1: u32 = abi.read16(tbl_grp +% (@as(u32, abi.read16(ent_ptr)) *% 20) +% 2);
@@ -5258,7 +5258,7 @@ pub fn func_0805E2DC() callconv(.c) void {
     abi.write16(rt.r[13] +% 0x6, @truncate(tile1));
     abi.write16(rt.r[13] +% 0x8, abi.read16(abi.read32(rt.r[13] +% 0xC)));
     abi.write16(rt.r[13] +% 0xA, 0);
-    if (!abi.call(low_peel_16.func_0805E5F0, 0x0805E381)) return;
+    if (!abi.call(battle.scene.func_0805E5F0, 0x0805E381)) return;
 
     abi.fetches(12);
     abi.write16(abi.read32(0x0805E3A4), 1);
@@ -25301,7 +25301,7 @@ pub fn func_0804912C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(low_peel_12.func_08052230, 0x08049175)) return;
+            if (!abi.call(battle.scene.func_08052230, 0x08049175)) return;
             continue :blk 4;
         },
         4 => {

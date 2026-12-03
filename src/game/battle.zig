@@ -13,3 +13,5 @@ test {
     _ = legacy_wrap;
     _ = shared;
 }
+
+pub const scene = @import("battle/scene.zig");

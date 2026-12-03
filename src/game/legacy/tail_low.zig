@@ -240,43 +240,6 @@ pub fn func_08077B34() callconv(.c) void {
     dispatch.awre_cpu_bx(rt.r[12]);
 }
 
-pub fn func_08059DD4() callconv(.c) void {
-    if (!abi.enter(0x08059DD4)) return;
-    abi.fetches(5);
-    abi.pushLr();
-    const init_seq = .{
-        .{ &math.func_0807B434, @as(u32, 0x08059DDB) },
-        .{ &hw.func_08010544, @as(u32, 0x08059DDF) },
-        .{ &proc.func_08010574, @as(u32, 0x08059DE3) },
-        .{ &hw.func_0800FD54, @as(u32, 0x08059DE7) },
-        .{ &proc.func_080130A0, @as(u32, 0x08059DEB) },
-    };
-    inline for (init_seq) |s| {
-        if (!abi.call(s[0].*, s[1])) return;
-        abi.fetches(if (s[1] == 0x08059DEB) @as(u32, 6) else 4);
-    }
-    rt.r[0] = abi.read32(0x08059E10);
-    abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_080131E0, 0x08059DF3)) return;
-    abi.fetches(4);
-
-    while (true) {
-        const frame_seq = .{
-            .{ &sprite_anim.func_08014B3C, @as(u32, 0x08059DF7) },
-            .{ &proc.func_080138F8, @as(u32, 0x08059DFB) },
-            .{ &state.legacy_wrap.func_0801A0A8, @as(u32, 0x08059DFF) },
-            .{ &math.func_0807AD88, @as(u32, 0x08059E03) },
-            .{ &proc.func_08010144, @as(u32, 0x08059E07) },
-            .{ &proc.func_08010574, @as(u32, 0x08059E0B) },
-            .{ &state.legacy_wrap.func_0801A06C, @as(u32, 0x08059E0F) },
-        };
-        inline for (frame_seq) |s| {
-            if (!abi.call(s[0].*, s[1])) return;
-            abi.fetches(if (s[1] == 0x08059E0F) @as(u32, 3) else 4);
-        }
-    }
-}
-
 test "tail_low trampoline exports are callable" {
     try std.testing.expect(@TypeOf(math.func_0807B44C) == fn () callconv(.c) void);
     try std.testing.expect(@TypeOf(save_flash.func_080796A4) == fn () callconv(.c) void);

@@ -2269,7 +2269,7 @@ pub fn func_080534F0() callconv(.c) void {
     rt.r[2] = abi.read32(0x08053518);
     rt.r[1] = abi.read16((id << 1) +% rt.r[2]);
     abi.write16(rt.r[3], @truncate(rt.r[1]));
-    if (!abi.call(low_peel_8.func_08053368, 0x0805350B)) return;
+    if (!abi.call(battle.scene.func_08053368, 0x0805350B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2306,14 +2306,14 @@ pub fn func_0805739C() callconv(.c) void {
 /// Trigger UI action `0x08059E6C` (`0x08059E44`).
 pub fn func_08059E44() callconv(.c) void {
     if (!abi.enter(0x08059E44)) return;
-    shared.callVoidForward(low_peel_8.func_08059E6C, 0x08059E4B);
+    shared.callVoidForward(battle.scene.func_08059E6C, 0x08059E4B);
 }
 
 
 /// Trigger UI action `0x0805A198` (`0x08059FFC`).
 pub fn func_08059FFC() callconv(.c) void {
     if (!abi.enter(0x08059FFC)) return;
-    shared.callVoidForward(low_peel_16.func_0805A198, 0x0805A003);
+    shared.callVoidForward(battle.scene.func_0805A198, 0x0805A003);
 }
 
 
@@ -2323,7 +2323,7 @@ pub fn func_0805A5B4() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] &= 0xFFFF;
-    if (!abi.call(low_peel_8.func_0805A5C4, 0x0805A5BF)) return;
+    if (!abi.call(battle.scene.func_0805A5C4, 0x0805A5BF)) return;
     abi.fetches(4);
     abi.popReturn();
 }

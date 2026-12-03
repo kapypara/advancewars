@@ -98,7 +98,6 @@ fn popReturnFetches4(addr: u32) void {
 }
 
 // --- Cluster 1 & 6 & 18 & 23 (tail) & 24 (tail): simple pop-return stubs ---
-pub fn func_0805220E() callconv(.c) void { popReturnFetches4(0x0805220E); }
 pub fn func_08050204() callconv(.c) void { popReturnFetches4(0x08050204); }
 // --- Cluster 2: enter_0800F8FC ---
 pub fn run0800F8FC(start_block: u32) void {
@@ -590,11 +589,6 @@ pub fn run08052368(start_block: u32) void {
     popReturnTo(1);
 }
 
-pub fn func_08052368() callconv(.c) void {
-    if (!abi.enter(0x08052368)) return;
-    run08052368(0);
-}
-
 // --- Cluster 30: enter_0801319C ---
 pub fn run0801319C(start_block: u32) void {
     if (start_block == 0) {
@@ -942,7 +936,7 @@ pub fn run08078934(start_block: u32) void {
 }
 
 // --- Cluster 39: enter_0805EC80 (blocks 31..39) ---
-fn run0805EC80(start_block: u32) void {
+pub fn run0805EC80(start_block: u32) void {
     if (start_block == 31) {
         abi.fetches(5);
         abi.setRegNz(&rt.r[1], 0x20);
@@ -981,17 +975,6 @@ fn run0805EC80(start_block: u32) void {
     popRegsSeq(&.{ 4, 5, 6, 7 });
     popReturnTo(0);
 }
-
-pub fn func_0805EDEC() callconv(.c) void {
-    if (!abi.enter(0x0805EDEC)) return;
-    run0805EC80(31);
-}
-
-pub fn func_0805EDF2() callconv(.c) void {
-    if (!abi.enter(0x0805EDF2)) return;
-    run0805EC80(32);
-}
-
 
 test "clusters_low ROM entry export is callable" {
     try std.testing.expect(@TypeOf(crt.func_080000C0) == fn () callconv(.c) void);

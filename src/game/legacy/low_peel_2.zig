@@ -61,36 +61,6 @@ fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {
 
 
 
-pub fn func_080529BC() callconv(.c) void {
-    if (!abi.enter(0x080529BC)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(4);
-            abi.setRegNz(&rt.r[0], 0x0);
-            rt.r[1] = abi.read32(0x080529D0);
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(7);
-            rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 16);
-            abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            rt.cpuSub(null, rt.r[0], 0x27, true);
-            if ((!rt.CPU_C or rt.CPU_Z)) {
-                continue :blk 1;
-            }
-            continue :blk 2;
-        },
-        2 => {
-            abi.fetches(5);
-            rt.r[0] = abi.read16(rt.r[1] +% 0x0);
-            abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            rt.recompReturn(rt.r[14]); return;
-        },
-        else => unreachable,
-    }
-}
-
 pub fn func_0806A078() callconv(.c) void {
     if (!abi.enter(0x0806A078)) return;
     blk: switch (@as(u32, 0)) {

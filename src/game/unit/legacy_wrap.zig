@@ -1177,7 +1177,7 @@ pub fn func_0805E3A8() callconv(.c) void {
     abi.write16(sp +% 0x8, 0xB);
     abi.write16(sp +% 0xA, 0);
     rt.r[0] = sp;
-    if (!abi.call(low_peel_16.func_0805E5F0, 0x0805E3F5)) return;
+    if (!abi.call(battle.scene.func_0805E5F0, 0x0805E3F5)) return;
 
     shared.finishStackWindow12AndSetFlag(0x0805E410);
 }
@@ -1209,7 +1209,7 @@ pub fn func_0805E558() callconv(.c) void {
     abi.write16(sp +% 0x8, abi.read16((a0 << 1) +% abi.read32(0x0805E5E4)));
     abi.write16(sp +% 0xA, abi.read16((a0 << 1) +% abi.read32(0x0805E5E8)));
     rt.r[0] = sp;
-    if (!abi.call(low_peel_16.func_0805E5F0, 0x0805E5C1)) return;
+    if (!abi.call(battle.scene.func_0805E5F0, 0x0805E5C1)) return;
 
     shared.finishStackWindow12AndSetFlag(0x0805E5EC);
 }
@@ -1277,7 +1277,7 @@ pub fn func_0805E848() callconv(.c) void {
     abi.write16(sp +% 0x8, 0);
     abi.write16(sp +% 0xA, 0);
     rt.r[0] = sp;
-    if (!abi.call(low_peel_12.func_0805E8BC, 0x0805E89B)) return;
+    if (!abi.call(battle.scene.func_0805E8BC, 0x0805E89B)) return;
 
     shared.finishStackWindow12AndSetFlag(0x0805E8B8);
 }
@@ -1289,13 +1289,13 @@ pub fn func_0805E930() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = 0;
-    if (!abi.call(low_peel_18.func_0805D580, 0x0805E939)) return;
+    if (!abi.call(battle.scene.func_0805D580, 0x0805E939)) return;
     abi.fetches(5);
     rt.r[0] = 0;
-    if (!abi.call(low_peel_16.func_08053068, 0x0805E93F)) return;
+    if (!abi.call(battle.scene.func_08053068, 0x0805E93F)) return;
     abi.fetches(5);
     rt.r[0] = 1;
-    if (!abi.call(low_peel_16.func_08053068, 0x0805E945)) return;
+    if (!abi.call(battle.scene.func_08053068, 0x0805E945)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x0805E954);
     rt.r[1] = abi.read32(0x0805E958);
