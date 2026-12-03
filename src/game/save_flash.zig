@@ -3,6 +3,7 @@
 const rt = @import("runtime");
 const math = @import("math.zig");
 const dispatch = @import("dispatch.zig");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const hal = @import("hal.zig");
@@ -10,14 +11,6 @@ const hw = @import("hw.zig");
 const mem = @import("mem.zig");
 const sound = @import("sound.zig");
 const types = @import("types.zig");
-const low_peel_5 = @import("legacy/low_peel_5.zig");
-const low_peel_9 = @import("legacy/low_peel_9.zig");
-const low_peel_13 = @import("legacy/low_peel_13.zig");
-const low_peel_17 = @import("legacy/low_peel_17.zig");
-const low_peel_18 = @import("legacy/low_peel_18.zig");
-const low_peel_19 = @import("legacy/low_peel_19.zig");
-const tail_low = @import("legacy/tail_low.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
@@ -84,9 +77,9 @@ pub fn func_080796A8() callconv(.c) void {
             while (true) {
                 abi.fetches(2); // extra 2 fetches for r4 -= 3 vs r1/r2 channel blocks (14 total)
                 rt.r[4] = rt.r[4] -% 0x3;
-                clusters_low.clampChannel(0, rt.r[4], 0x0);
-                clusters_low.clampChannel(1, rt.r[4], 0x1);
-                clusters_low.clampChannel(2, rt.r[4], 0x2);
+                legacy_clusters.clampChannel(0, rt.r[4], 0x0);
+                legacy_clusters.clampChannel(1, rt.r[4], 0x1);
+                legacy_clusters.clampChannel(2, rt.r[4], 0x2);
                 abi.fetches(16);
                 rt.r[0] = rt.r[0] +% (rt.r[1] << 5);
                 rt.r[0] = rt.r[0] +% (rt.r[2] << 10);
@@ -890,7 +883,7 @@ pub fn func_08079BE8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
-            if (!tail_low.callViaR4Call(0x08079CD7)) return;
+            if (!legacy_clusters.callViaR4Call(0x08079CD7)) return;
             continue :blk 5;
         },
         5 => {
@@ -1047,7 +1040,7 @@ pub fn func_08079D48() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
-            if (!tail_low.callViaR4Call(0x08079E53)) return;
+            if (!legacy_clusters.callViaR4Call(0x08079E53)) return;
             continue :blk 5;
         },
         5 => {

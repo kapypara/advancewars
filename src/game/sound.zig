@@ -5,22 +5,14 @@ const rt = @import("runtime");
 const save_flash = @import("save_flash.zig");
 const dispatch = @import("dispatch.zig");
 const math = @import("math.zig");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
 const campaign = @import("campaign.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
-const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const dma = @import("dma.zig");
 const hal = @import("hal.zig");
 const hw = @import("hw.zig");
-const low_peel_13 = @import("legacy/low_peel_13.zig");
-const low_peel_2 = @import("legacy/low_peel_2.zig");
-const low_peel_4 = @import("legacy/low_peel_4.zig");
-const low_peel_6 = @import("legacy/low_peel_6.zig");
-const low_peel_8 = @import("legacy/low_peel_8.zig");
-const low_peel_9 = @import("legacy/low_peel_9.zig");
 const proc = @import("proc.zig");
 const sprite_anim = @import("sprite_anim.zig");
-const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 
 /// Byte offset of the current bytecode sequence cursor inside `MusicPlayerTrack`.
@@ -429,7 +421,7 @@ pub fn func_080782E4() callconv(.c) void {
     if (!abi.enter(0x080782E4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_2.func_080775B0, 0x080782EB)) return;
+    if (!abi.call(hw.func_080775B0, 0x080782EB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -748,7 +740,7 @@ pub fn func_08077A80() callconv(.c) void {
     rt.r[3] = b1;
     rt.r[0] = val;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(low_peel_2.func_08077A58, 0x08077A99)) return;
+    if (!abi.call(hw.func_08077A58, 0x08077A99)) return;
     abi.fetches(6);
     rt.r[0] |= rt.r[3];
     rt.updateNz(rt.r[0]);
@@ -1093,12 +1085,12 @@ pub fn func_080781B4() callconv(.c) void {
     abi.setRegNz(&rt.r[6], rt.r[1] >> 24);
     abi.setRegNz(&rt.r[7], rt.r[2] << 24);
     rt.cpuSub(null, rt.r[6], 0xB2, true);
-    clusters_low.run08052368(if (!rt.CPU_C or rt.CPU_Z) 3 else 2);
+    legacy_clusters.run08052368(if (!rt.CPU_C or rt.CPU_Z) 3 else 2);
 }
 
 pub fn func_08078728() callconv(.c) void {
     if (!abi.enter(0x08078728)) return;
-    clusters_low.run08078728(0);
+    legacy_clusters.run08078728(0);
 }
 
 pub fn func_080788B8() callconv(.c) void {
@@ -1112,12 +1104,12 @@ pub fn func_080788B8() callconv(.c) void {
     rt.r[3] = abi.read32(0x0807891C);
     rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[3], true);
     rt.cpuSub(null, rt.r[0], 0x1, true);
-    clusters_low.run08078728(if (rt.CPU_C and !rt.CPU_Z) 15 else 10);
+    legacy_clusters.run08078728(if (rt.CPU_C and !rt.CPU_Z) 15 else 10);
 }
 
 pub fn func_08078934() callconv(.c) void {
     if (!abi.enter(0x08078934)) return;
-    clusters_low.run08078934(0);
+    legacy_clusters.run08078934(0);
 }
 
 pub fn func_08078970() callconv(.c) void {
@@ -1129,7 +1121,7 @@ pub fn func_08078970() callconv(.c) void {
     abi.setRegNz(&rt.r[2], rt.r[2] << 24);
     abi.setRegNz(&rt.r[4], rt.r[2] >> 24);
     rt.cpuSub(null, rt.r[4], 0x0, true);
-    clusters_low.run08078728(if (rt.CPU_Z) 24 else 16);
+    legacy_clusters.run08078728(if (rt.CPU_Z) 24 else 16);
 }
 
 pub fn func_08077EB0() callconv(.c) void {
@@ -1141,9 +1133,9 @@ pub fn func_08077EB0() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 0x80);
     rt.updateNz(rt.r[0] & rt.r[1]);
     if (rt.CPU_Z) {
-        clusters_low_2.enter_0800FBC4(11); return;
+        legacy_clusters.enter_0800FBC4(11); return;
     }
-    clusters_low_2.enter_0800FBC4(10); return;
+    legacy_clusters.enter_0800FBC4(10); return;
 }
 
 pub fn func_08078424() callconv(.c) void {
@@ -1155,9 +1147,9 @@ pub fn func_08078424() callconv(.c) void {
     abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
     rt.cpuSub(null, rt.r[0], 0x0, true);
     if (rt.CPU_Z) {
-        clusters_low_2.enter_080139D4(6); return;
+        legacy_clusters.enter_080139D4(6); return;
     }
-    clusters_low_2.enter_080139D4(3); return;
+    legacy_clusters.enter_080139D4(3); return;
 }
 
 pub fn func_08078A9C() callconv(.c) void {
@@ -1169,24 +1161,24 @@ pub fn func_08078A9C() callconv(.c) void {
     rt.r[0] = abi.read32(0x08078AD8);
     rt.cpuSub(null, rt.r[1], rt.r[0], true);
     if (!rt.CPU_Z) {
-        clusters_low_2.enter_080134D4(9); return;
+        legacy_clusters.enter_080134D4(9); return;
     }
-    clusters_low_2.enter_080134D4(8); return;
+    legacy_clusters.enter_080134D4(8); return;
 }
 
 pub fn func_08078258() callconv(.c) void {
     if (!abi.enter(0x08078258)) return;
-    clusters_low_2.enter_08078258(0);
+    legacy_clusters.enter_08078258(0);
 }
 
 pub fn func_080784E0() callconv(.c) void {
     if (!abi.enter(0x080784E0)) return;
-    clusters_low_2.enter_080784E0(0);
+    legacy_clusters.enter_080784E0(0);
 }
 
 pub fn func_08078630() callconv(.c) void {
     if (!abi.enter(0x08078630)) return;
-    clusters_low_2.enter_08078630(0);
+    legacy_clusters.enter_08078630(0);
 }
 
 pub fn func_080787CC() callconv(.c) void {
@@ -1200,9 +1192,9 @@ pub fn func_080787CC() callconv(.c) void {
     rt.r[0] = abi.read32(0x0807885C);
     rt.cpuSub(null, rt.r[1], rt.r[0], true);
     if (!rt.CPU_Z) {
-        clusters_low_2.enter_08078258(6); return;
+        legacy_clusters.enter_08078258(6); return;
     }
-    clusters_low_2.enter_08078258(5); return;
+    legacy_clusters.enter_08078258(5); return;
 }
 
 pub fn func_080789E8() callconv(.c) void {
@@ -6597,7 +6589,7 @@ pub fn func_08077BEC() callconv(.c) void {
     rt.r[2] = p;
     abi.write32(rt.r[1] +% 0x40, p);
     rt.cpuAdd(&rt.r[0], abi.read32(0x08077C00), idx, true);
-    if (!abi.call(low_peel_2.func_08077A76, 0x08077BFD)) return;
+    if (!abi.call(hw.func_08077A76, 0x08077BFD)) return;
     abi.fetches(4);
     abi.write8(rt.r[0], @truncate(rt.r[3]));
     dispatch.awre_cpu_bx(rt.r[12]);

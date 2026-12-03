@@ -7,8 +7,6 @@ const hw = @import("hw.zig");
 const mem = @import("mem.zig");
 const types = @import("types.zig");
 const dispatch = @import("dispatch.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
-const low_peel_1 = @import("legacy/low_peel_1.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;

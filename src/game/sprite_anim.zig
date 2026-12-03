@@ -5,21 +5,14 @@ const rt = @import("runtime");
 const math = @import("math.zig");
 const sprite_anim = @import("sprite_anim.zig");
 const state = @import("state.zig");
-const clusters_low_2 = @import("legacy/clusters_low_2.zig");
-const low_peel_19 = @import("legacy/low_peel_19.zig");
 const campaign = @import("campaign.zig");
 const dispatch = @import("dispatch.zig");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
 const dma = @import("dma.zig");
 const hal = @import("hal.zig");
-const low_peel_1 = @import("legacy/low_peel_1.zig");
-const low_peel_10 = @import("legacy/low_peel_10.zig");
-const low_peel_3 = @import("legacy/low_peel_3.zig");
-const low_peel_6 = @import("legacy/low_peel_6.zig");
 const mem = @import("mem.zig");
 const proc = @import("proc.zig");
-const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 
 /// Typed cross-module bridge spawning a sprite animator (`proc.func_08012A68`).
@@ -1513,7 +1506,7 @@ pub fn func_08014BF8() callconv(.c) void {
 
 pub fn func_080149E0() callconv(.c) void {
     if (!abi.enter(0x080149E0)) return;
-    clusters_low_2.enter_080149E0(0);
+    legacy_clusters.enter_080149E0(0);
 }
 
 pub fn func_080157E4() callconv(.c) void {

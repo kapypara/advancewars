@@ -5,17 +5,9 @@ const state = @import("state.zig");
 const rt = @import("runtime");
 
 const proc = @import("proc.zig");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
 const dispatch = @import("dispatch.zig");
-const low_peel_3 = @import("legacy/low_peel_3.zig");
-const low_peel_2 = @import("legacy/low_peel_2.zig");
-const low_peel_5 = @import("legacy/low_peel_5.zig");
-const low_peel_9 = @import("legacy/low_peel_9.zig");
-const low_peel_13 = @import("legacy/low_peel_13.zig");
-const low_peel_17 = @import("legacy/low_peel_17.zig");
-const low_peel_19 = @import("legacy/low_peel_19.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
-const tail_low = @import("legacy/tail_low.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
@@ -58,7 +50,6 @@ fn tailCall0(comptime addr: u32, comptime target: fn () callconv(.c) void) void 
 const bios = @import("bios.zig");
 const hal = @import("hal.zig");
 const hw = @import("hw.zig");
-const low_peel_18 = @import("legacy/low_peel_18.zig");
 const mem = @import("mem.zig");
 const types = @import("types.zig");
 
@@ -9345,7 +9336,7 @@ pub fn func_0807AD88() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!tail_low.callViaR4Call(0x0807AD9D)) return;
+            if (!legacy_clusters.callViaR4Call(0x0807AD9D)) return;
             continue :blk 9;
         },
         8 => {
@@ -9381,7 +9372,7 @@ pub fn func_0807AD88() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!tail_low.callViaR4Call(0x0807ADD9)) return;
+            if (!legacy_clusters.callViaR4Call(0x0807ADD9)) return;
             continue :blk 14;
         },
         13 => {

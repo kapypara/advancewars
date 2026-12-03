@@ -14,14 +14,6 @@ const proc = @import("../proc.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const state = @import("../state.zig");
 const types = @import("../types.zig");
-const clusters_low = @import("../legacy/clusters_low.zig");
-const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
-const low_peel_1 = @import("../legacy/low_peel_1.zig");
-const low_peel_3 = @import("../legacy/low_peel_3.zig");
-const low_peel_6 = @import("../legacy/low_peel_6.zig");
-const low_peel_10 = @import("../legacy/low_peel_10.zig");
-const low_peel_14 = @import("../legacy/low_peel_14.zig");
-const low_peel_19 = @import("../legacy/low_peel_19.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;

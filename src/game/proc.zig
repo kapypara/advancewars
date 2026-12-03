@@ -11,24 +11,15 @@ const hw = @import("hw.zig");
 const dispatch = @import("dispatch.zig");
 const bios = @import("bios.zig");
 const campaign = @import("campaign.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
-const low_peel_12 = @import("legacy/low_peel_12.zig");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
-const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const dma = @import("dma.zig");
-const low_peel_1 = @import("legacy/low_peel_1.zig");
-const low_peel_10 = @import("legacy/low_peel_10.zig");
-const low_peel_19 = @import("legacy/low_peel_19.zig");
-const low_peel_3 = @import("legacy/low_peel_3.zig");
-const low_peel_6 = @import("legacy/low_peel_6.zig");
-const low_peel_8 = @import("legacy/low_peel_8.zig");
 const mem = @import("mem.zig");
 const menu = @import("menu.zig");
 const sound = @import("sound.zig");
 const sprite_anim = @import("sprite_anim.zig");
 const state = @import("state.zig");
-const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 const unit = @import("unit.zig");
 const pathfinding = @import("pathfinding.zig");
@@ -1716,37 +1707,37 @@ test "proc typed call bridges have expected inline signatures" {
 
 pub fn func_0801319C() callconv(.c) void {
     if (!abi.enter(0x0801319C)) return;
-    clusters_low.run0801319C(0);
+    legacy_clusters.run0801319C(0);
 }
 
 pub fn func_08010A00() callconv(.c) void {
     if (!abi.enter(0x08010A00)) return;
-    clusters_low_2.enter_08010A00(0);
+    legacy_clusters.enter_08010A00(0);
 }
 
 pub fn func_0801114C() callconv(.c) void {
     if (!abi.enter(0x0801114C)) return;
-    clusters_low_2.enter_0801114C(0);
+    legacy_clusters.enter_0801114C(0);
 }
 
 pub fn func_080130A0() callconv(.c) void {
     if (!abi.enter(0x080130A0)) return;
-    clusters_low_2.enter_080130A0(0);
+    legacy_clusters.enter_080130A0(0);
 }
 
 pub fn func_080130BE() callconv(.c) void {
     if (!abi.enter(0x080130BE)) return;
-    clusters_low_2.enter_080130A0(2);
+    legacy_clusters.enter_080130A0(2);
 }
 
 pub fn func_080134D4() callconv(.c) void {
     if (!abi.enter(0x080134D4)) return;
-    clusters_low_2.enter_080134D4(0);
+    legacy_clusters.enter_080134D4(0);
 }
 
 pub fn func_080139D4() callconv(.c) void {
     if (!abi.enter(0x080139D4)) return;
-    clusters_low_2.enter_080139D4(0);
+    legacy_clusters.enter_080139D4(0);
 }
 
 pub fn func_080103AC() callconv(.c) void {

@@ -3,6 +3,7 @@
 const rt = @import("runtime");
 const ai = @import("../ai.zig");
 const legacy_wrap = @import("legacy_wrap.zig");
+const legacy_clusters = @import("../legacy_clusters.zig");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -22,26 +23,6 @@ const turn = @import("../turn.zig");
 const types = @import("../types.zig");
 const ui = @import("../ui.zig");
 const unit = @import("../unit.zig");
-const clusters_low = @import("../legacy/clusters_low.zig");
-const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
-const low_peel_1 = @import("../legacy/low_peel_1.zig");
-const low_peel_2 = @import("../legacy/low_peel_2.zig");
-const low_peel_3 = @import("../legacy/low_peel_3.zig");
-const low_peel_4 = @import("../legacy/low_peel_4.zig");
-const low_peel_5 = @import("../legacy/low_peel_5.zig");
-const low_peel_6 = @import("../legacy/low_peel_6.zig");
-const low_peel_8 = @import("../legacy/low_peel_8.zig");
-const low_peel_9 = @import("../legacy/low_peel_9.zig");
-const low_peel_10 = @import("../legacy/low_peel_10.zig");
-const low_peel_11 = @import("../legacy/low_peel_11.zig");
-const low_peel_12 = @import("../legacy/low_peel_12.zig");
-const low_peel_13 = @import("../legacy/low_peel_13.zig");
-const low_peel_14 = @import("../legacy/low_peel_14.zig");
-const low_peel_15 = @import("../legacy/low_peel_15.zig");
-const low_peel_16 = @import("../legacy/low_peel_16.zig");
-const low_peel_17 = @import("../legacy/low_peel_17.zig");
-const low_peel_18 = @import("../legacy/low_peel_18.zig");
-const low_peel_19 = @import("../legacy/low_peel_19.zig");
 
 fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
     if (!abi.enter(addr)) return;
@@ -110,17 +91,17 @@ pub fn func_0805220E() callconv(.c) void { popReturnFetches4Legacy(0x0805220E); 
 
 pub fn func_08052368() callconv(.c) void {
     if (!abi.enter(0x08052368)) return;
-    clusters_low.run08052368(0);
+    legacy_clusters.run08052368(0);
 }
 
 pub fn func_0805EDEC() callconv(.c) void {
     if (!abi.enter(0x0805EDEC)) return;
-    clusters_low.run0805EC80(31);
+    legacy_clusters.run0805EC80(31);
 }
 
 pub fn func_0805EDF2() callconv(.c) void {
     if (!abi.enter(0x0805EDF2)) return;
-    clusters_low.run0805EC80(32);
+    legacy_clusters.run0805EC80(32);
 }
 
 pub fn func_08052230() callconv(.c) void {

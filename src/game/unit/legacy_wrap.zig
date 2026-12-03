@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const legacy_clusters = @import("../legacy_clusters.zig");
 const abi = @import("../abi.zig");
 const campaign = @import("../campaign.zig");
 const battle = @import("../battle.zig");
@@ -11,17 +12,6 @@ const dispatch = @import("../dispatch.zig");
 const dma = @import("../dma.zig");
 const hal = @import("../hal.zig");
 const hw = @import("../hw.zig");
-const low_peel_1 = @import("../legacy/low_peel_1.zig");
-const low_peel_10 = @import("../legacy/low_peel_10.zig");
-const low_peel_11 = @import("../legacy/low_peel_11.zig");
-const low_peel_12 = @import("../legacy/low_peel_12.zig");
-const low_peel_16 = @import("../legacy/low_peel_16.zig");
-const low_peel_18 = @import("../legacy/low_peel_18.zig");
-const low_peel_3 = @import("../legacy/low_peel_3.zig");
-const low_peel_4 = @import("../legacy/low_peel_4.zig");
-const low_peel_6 = @import("../legacy/low_peel_6.zig");
-const low_peel_8 = @import("../legacy/low_peel_8.zig");
-const low_peel_9 = @import("../legacy/low_peel_9.zig");
 const map = @import("../map.zig");
 const math = @import("../math.zig");
 const mem = @import("../mem.zig");
@@ -30,7 +20,6 @@ const proc = @import("../proc.zig");
 const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const state_mod = @import("../state.zig");
-const tail_low = @import("../legacy/tail_low.zig");
 const types = @import("../types.zig");
 const ui = @import("../ui.zig");
 const turn = @import("../turn.zig");
@@ -602,7 +591,7 @@ pub fn func_0801D930() callconv(.c) void {
     rt.r[1] = rt.r[2];
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!tail_low.callViaR4Call(0x0801D94F)) return;
+    if (!legacy_clusters.callViaR4Call(0x0801D94F)) return;
 
     abi.fetches(9);
     abi.write16(rt.r[5], abi.read16(abi.read32(0x0801D964)));

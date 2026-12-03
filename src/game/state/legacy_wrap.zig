@@ -4,31 +4,18 @@ const std = @import("std");
 const rt = @import("runtime");
 const link_mod = @import("../link.zig");
 const math = @import("../math.zig");
-const low_peel_5 = @import("../legacy/low_peel_5.zig");
 const menu = @import("../menu.zig");
 const save_flash = @import("../save_flash.zig");
 const dispatch = @import("../dispatch.zig");
+const legacy_clusters = @import("../legacy_clusters.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
-const clusters_low = @import("../legacy/clusters_low.zig");
-const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
 const co = @import("../co.zig");
 const dma = @import("../dma.zig");
 const hal = @import("../hal.zig");
 const hw = @import("../hw.zig");
-const low_peel_1 = @import("../legacy/low_peel_1.zig");
-const low_peel_10 = @import("../legacy/low_peel_10.zig");
-const low_peel_11 = @import("../legacy/low_peel_11.zig");
-const low_peel_14 = @import("../legacy/low_peel_14.zig");
-const low_peel_19 = @import("../legacy/low_peel_19.zig");
-const low_peel_2 = @import("../legacy/low_peel_2.zig");
-const low_peel_3 = @import("../legacy/low_peel_3.zig");
-const low_peel_4 = @import("../legacy/low_peel_4.zig");
-const low_peel_6 = @import("../legacy/low_peel_6.zig");
-const low_peel_8 = @import("../legacy/low_peel_8.zig");
-const low_peel_9 = @import("../legacy/low_peel_9.zig");
 const main_loop = @import("../main_loop.zig");
 const map = @import("../map.zig");
 const mem = @import("../mem.zig");
@@ -36,7 +23,6 @@ const pathfinding = @import("../pathfinding.zig");
 const proc = @import("../proc.zig");
 const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
-const tail_low = @import("../legacy/tail_low.zig");
 const turn = @import("../turn.zig");
 const types = @import("../types.zig");
 const ui = @import("../ui.zig");
@@ -1406,17 +1392,17 @@ pub fn func_0801A768() callconv(.c) void {
     rt.r[0] = abi.read32(0x0801A7A0);
     abi.write32(rt.r[0] +% 0x0, rt.r[5]);
     if (!abi.call(func_0801AFC8, 0x0801A785)) return;
-    clusters_low.run0801A784();
+    legacy_clusters.run0801A784();
 }
 
 pub fn func_0801A784() callconv(.c) void {
     if (!abi.enter(0x0801A784)) return;
-    clusters_low.run0801A784();
+    legacy_clusters.run0801A784();
 }
 
 pub fn func_0801A78A() callconv(.c) void {
     if (!abi.enter(0x0801A78A)) return;
-    clusters_low.run0801A78A();
+    legacy_clusters.run0801A78A();
 }
 
 pub fn func_0801A1FC() callconv(.c) void {
@@ -1468,7 +1454,7 @@ pub fn func_0801A03C() callconv(.c) void {
 
 pub fn func_08018290() callconv(.c) void {
     if (!abi.enter(0x08018290)) return;
-    clusters_low_2.enter_08018290(0);
+    legacy_clusters.enter_08018290(0);
 }
 
 pub fn func_0801A69C() callconv(.c) void {
@@ -1501,7 +1487,7 @@ pub fn func_0801A69C() callconv(.c) void {
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
                 continue :blk 1;
             }
-            clusters_low_2.enter_080134D4(4); return;
+            legacy_clusters.enter_080134D4(4); return;
         },
         else => unreachable,
     }
@@ -2248,7 +2234,7 @@ pub fn func_08018EA0() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!tail_low.callViaR4Call(0x08018EDB)) return;
+            if (!legacy_clusters.callViaR4Call(0x08018EDB)) return;
             continue :blk 9;
         },
         6 => {
@@ -2329,7 +2315,7 @@ pub fn func_08018EA0() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!tail_low.callViaR4Call(0x08018F83)) return;
+            if (!legacy_clusters.callViaR4Call(0x08018F83)) return;
             continue :blk 15;
         },
         15 => {
@@ -2362,7 +2348,7 @@ pub fn func_08018EA0() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!tail_low.callViaR4Call(0x08018F4B)) return;
+            if (!legacy_clusters.callViaR4Call(0x08018F4B)) return;
             continue :blk 19;
         },
         19 => {
@@ -8057,7 +8043,7 @@ pub fn func_08018D2C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!tail_low.callViaR4Call(0x08018D4D)) return;
+            if (!legacy_clusters.callViaR4Call(0x08018D4D)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -8135,7 +8121,7 @@ pub fn func_08018F94() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!tail_low.callViaR4Call(0x08018FBF)) return;
+            if (!legacy_clusters.callViaR4Call(0x08018FBF)) return;
             continue :blk 1;
         },
         else => unreachable,

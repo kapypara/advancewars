@@ -14,27 +14,14 @@ const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const bios = @import("bios.zig");
 const campaign = @import("campaign.zig");
-const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const co = @import("co.zig");
 const dma = @import("dma.zig");
 const hw = @import("hw.zig");
-const low_peel_1 = @import("legacy/low_peel_1.zig");
-const low_peel_10 = @import("legacy/low_peel_10.zig");
-const low_peel_13 = @import("legacy/low_peel_13.zig");
-const low_peel_14 = @import("legacy/low_peel_14.zig");
-const low_peel_19 = @import("legacy/low_peel_19.zig");
-const low_peel_2 = @import("legacy/low_peel_2.zig");
-const low_peel_3 = @import("legacy/low_peel_3.zig");
-const low_peel_5 = @import("legacy/low_peel_5.zig");
-const low_peel_6 = @import("legacy/low_peel_6.zig");
-const low_peel_8 = @import("legacy/low_peel_8.zig");
-const low_peel_9 = @import("legacy/low_peel_9.zig");
 const map = @import("map.zig");
 const mem = @import("mem.zig");
 const proc = @import("proc.zig");
 const sound = @import("sound.zig");
 const state = @import("state.zig");
-const tail_low = @import("legacy/tail_low.zig");
 const types = @import("types.zig");
 const ui = @import("ui.zig");
 const unit = @import("unit.zig");
@@ -2085,10 +2072,10 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
 
     abi.fetches(4);
     if (is_ending) {
-        if (!abi.call(low_peel_9.func_08076944, pools.ret_sub)) return;
+        if (!abi.call(ui.legacy_wrap_2.func_08076944, pools.ret_sub)) return;
         abi.fetches(10);
     } else {
-        if (!abi.call(low_peel_13.func_0806E994, pools.ret_sub)) return;
+        if (!abi.call(ui.text.func_0806E994, pools.ret_sub)) return;
         abi.fetches(6);
         rt.r[0] = abi.read32(0x0806EEA8);
         abi.setRegNz(&rt.r[1], 3);
@@ -2120,9 +2107,9 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         rt.updateNz(0xF);
         if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x08076CAF)) return;
         abi.fetches(4);
-        if (!abi.call(low_peel_9.func_08076778, 0x08076CB3)) return;
+        if (!abi.call(ui.legacy_wrap_2.func_08076778, 0x08076CB3)) return;
         abi.fetches(4);
-        if (!abi.call(low_peel_13.func_080762A0, 0x08076CB7)) return;
+        if (!abi.call(ui.legacy_wrap_2.func_080762A0, 0x08076CB7)) return;
         abi.fetches(12);
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 0);
     } else {
@@ -2130,7 +2117,7 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 0);
         const timer_ptr = abi.read32(0x0806EEB8);
         abi.write16(abi.read32(timer_ptr) +% 4, 0x80 << 2);
-        if (!abi.call(low_peel_13.func_0806E4B8, 0x0806EE37)) return;
+        if (!abi.call(ui.text.func_0806E4B8, 0x0806EE37)) return;
         abi.fetches(16);
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 1);
         rt.r[1] = 0;
@@ -2220,7 +2207,7 @@ fn initModeMenuSubscreen(comptime cfg: ModeMenuCfg) void {
     abi.write8(inc_ptr, old_idx +% 1);
     rt.r[0] = old_idx;
     rt.updateNz(old_idx);
-    if (!abi.call(low_peel_2.func_080702EC, cfg.ret_02ec)) return;
+    if (!abi.call(ui.text.func_080702EC, cfg.ret_02ec)) return;
 
     abi.fetches(if (cfg.pool_clear8 != 0) @as(u32, 9) else 8);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -2452,7 +2439,7 @@ pub fn func_08071B54() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(low_peel_2.func_080702EC, 0x08071B6B)) return;
+    if (!abi.call(ui.text.func_080702EC, 0x08071B6B)) return;
 
     abi.fetches(13);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -2568,7 +2555,7 @@ pub fn func_08071B54() callconv(.c) void {
     if (!abi.call(link.func_0806CD78, 0x08071CA1)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(low_peel_13.func_08071878, 0x08071CA7)) return;
+    if (!abi.call(ui.text.func_08071878, 0x08071CA7)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -2598,7 +2585,7 @@ pub fn func_0807217C() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(low_peel_2.func_080702EC, 0x0807219B)) return;
+    if (!abi.call(ui.text.func_080702EC, 0x0807219B)) return;
 
     abi.fetches(19);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -2853,7 +2840,7 @@ pub fn func_08073364() callconv(.c) void {
     abi.write8(inc_ptr, old_idx +% 1);
     rt.r[0] = old_idx;
     rt.updateNz(old_idx);
-    if (!abi.call(low_peel_2.func_080702EC, 0x08073455)) return;
+    if (!abi.call(ui.text.func_080702EC, 0x08073455)) return;
 
     abi.fetches(13);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -2890,7 +2877,7 @@ pub fn func_08073364() callconv(.c) void {
     abi.write8(p3c, abi.read8(p3c) | 0x20);
     const p40 = abi.read32(0x08073540);
     abi.write8(p40, abi.read8(p40) | 0x20);
-    if (!abi.call(low_peel_5.func_08073C68, 0x080734E5)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_08073C68, 0x080734E5)) return;
 
     abi.fetches(10);
     rt.r[13] +%= 8;

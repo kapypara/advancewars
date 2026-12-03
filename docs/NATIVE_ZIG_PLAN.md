@@ -9,8 +9,8 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
-- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.14a`):** In progress (`2,690 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`272` legacy entries** in `src/game/legacy/` (`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
+- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.14b`):** Legacy lifting complete (`2,962 / 2,962` legacy functions removed; `src/game/legacy/` deleted; `100%` of Tactical AI lifted).
+- **Remaining in Phase 9:** **`0` legacy entries** + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
 
 ---
 
@@ -41,7 +41,7 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
   - [x] **9I.12b — Dialogs, Windows, World Map, Design Maps & Credits (`0x08048000..0x08051FFF`, `198` entries):** Lift into `src/game/ui/` and `src/game/menu.zig`.
   - [x] **9I.13 — Animated Battle Scene & Pre-AI Combat UI (`0x08052000..0x0805EE9B`, `155` entries):** Lift into `src/game/battle/scene.zig` and `src/game/battle/`.
   - [x] **9I.14a — Link Cable, CO Cutscenes & Post-AI UI (`0x08069749..0x0806DFFF`, `104` entries):** Lift into `src/game/link.zig`, `src/game/battle/scene.zig`, and `src/game/ui/`.
-  - [ ] **9I.14b — Text/Font Renderer, UI Panels, LZ77/VRAM & Legacy Deletion (`0x0806E000..0x08077BEB`, `272` entries):** Lift into `src/game/ui/text.zig`, `src/game/ui/`, `src/game/menu.zig`, and `src/game/hw.zig`; verify `0` legacy functions remain and delete `src/game/legacy/`.
+  - [x] **9I.14b — Text/Font Renderer, UI Panels, LZ77/VRAM & Legacy Deletion (`0x0806E000..0x08077BEB`, `272` entries):** Lift into `src/game/ui/text.zig`, `src/game/ui/`, `src/game/menu.zig`, and `src/game/hw.zig`; verify `0` legacy functions remain and delete `src/game/legacy/`.
 
 ---
 

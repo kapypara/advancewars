@@ -4,11 +4,9 @@ const std = @import("std");
 const rt = @import("runtime");
 const math = @import("math.zig");
 const save_flash = @import("save_flash.zig");
-const low_peel_12 = @import("legacy/low_peel_12.zig");
 const campaign = @import("campaign.zig");
-const clusters_low = @import("legacy/clusters_low.zig");
-const clusters_low_2 = @import("legacy/clusters_low_2.zig");
 const battle = @import("battle.zig");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
 const ai = @import("ai.zig");
 const bios = @import("bios.zig");
@@ -16,15 +14,11 @@ const dispatch = @import("dispatch.zig");
 const dma = @import("dma.zig");
 const hal = @import("hal.zig");
 const hw = @import("hw.zig");
-const low_peel_2 = @import("legacy/low_peel_2.zig");
-const low_peel_3 = @import("legacy/low_peel_3.zig");
-const low_peel_6 = @import("legacy/low_peel_6.zig");
 const map = @import("map.zig");
 const mem = @import("mem.zig");
 const proc = @import("proc.zig");
 const sound = @import("sound.zig");
 const state = @import("state.zig");
-const tail_low = @import("legacy/tail_low.zig");
 const turn = @import("turn.zig");
 const types = @import("types.zig");
 const ui = @import("ui.zig");
@@ -3168,12 +3162,12 @@ pub fn func_0801B820() callconv(.c) void {
     rt.r[0] = abi.read32(0x0801B84C);
     rt.cpuSub(&rt.r[0], rt.r[0], rt.r[1], true);
     rt.cpuSub(null, rt.r[0], 0x0, true);
-    clusters_low.run0801319C(if (rt.CPU_N == rt.CPU_V) 4 else 3);
+    legacy_clusters.run0801319C(if (rt.CPU_N == rt.CPU_V) 4 else 3);
 }
 
 pub fn func_0801B700() callconv(.c) void {
     if (!abi.enter(0x0801B700)) return;
-    clusters_low_2.enter_0801B700(0);
+    legacy_clusters.enter_0801B700(0);
 }
 
 pub fn func_0801B7F4() callconv(.c) void {

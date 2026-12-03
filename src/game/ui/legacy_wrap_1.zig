@@ -7,33 +7,17 @@ const link = @import("../link.zig");
 const proc = @import("../proc.zig");
 const legacy_wrap_2 = @import("legacy_wrap_2.zig");
 const hud = @import("hud.zig");
-const clusters_low = @import("../legacy/clusters_low.zig");
+const legacy_clusters = @import("../legacy_clusters.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
-const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
 const co = @import("../co.zig");
 const dispatch = @import("../dispatch.zig");
 const dma = @import("../dma.zig");
 const hal = @import("../hal.zig");
 const hw = @import("../hw.zig");
-const low_peel_1 = @import("../legacy/low_peel_1.zig");
-const low_peel_10 = @import("../legacy/low_peel_10.zig");
-const low_peel_12 = @import("../legacy/low_peel_12.zig");
-const low_peel_13 = @import("../legacy/low_peel_13.zig");
-const low_peel_14 = @import("../legacy/low_peel_14.zig");
-const low_peel_15 = @import("../legacy/low_peel_15.zig");
-const low_peel_16 = @import("../legacy/low_peel_16.zig");
-const low_peel_18 = @import("../legacy/low_peel_18.zig");
-const low_peel_2 = @import("../legacy/low_peel_2.zig");
-const low_peel_3 = @import("../legacy/low_peel_3.zig");
-const low_peel_4 = @import("../legacy/low_peel_4.zig");
-const low_peel_5 = @import("../legacy/low_peel_5.zig");
-const low_peel_6 = @import("../legacy/low_peel_6.zig");
-const low_peel_8 = @import("../legacy/low_peel_8.zig");
-const low_peel_9 = @import("../legacy/low_peel_9.zig");
 const map = @import("../map.zig");
 const math = @import("../math.zig");
 const mem = @import("../mem.zig");
@@ -41,7 +25,6 @@ const proc_mod = @import("../proc.zig");
 const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const state_mod = @import("../state.zig");
-const tail_low = @import("../legacy/tail_low.zig");
 const turn = @import("../turn.zig");
 const types = @import("../types.zig");
 const unit = @import("../unit.zig");
@@ -2556,12 +2539,12 @@ pub fn func_08040304() callconv(.c) void { popReturnFetches4Legacy(0x08040304); 
 
 pub fn func_08041F0C() callconv(.c) void {
     if (!abi.enter(0x08041F0C)) return;
-    clusters_low.run08041F0C(0);
+    legacy_clusters.run08041F0C(0);
 }
 
 pub fn func_08041F10() callconv(.c) void {
     if (!abi.enter(0x08041F10)) return;
-    clusters_low.run08041F0C(1);
+    legacy_clusters.run08041F0C(1);
 }
 
 pub fn func_08044374() callconv(.c) void {
@@ -2587,12 +2570,12 @@ pub fn func_08044374() callconv(.c) void {
 
 pub fn func_08041F50() callconv(.c) void {
     if (!abi.enter(0x08041F50)) return;
-    clusters_low.run08041F50(0);
+    legacy_clusters.run08041F50(0);
 }
 
 pub fn func_08041F54() callconv(.c) void {
     if (!abi.enter(0x08041F54)) return;
-    clusters_low.run08041F50(1);
+    legacy_clusters.run08041F50(1);
 }
 
 pub fn func_08040300() callconv(.c) void {
@@ -2606,7 +2589,7 @@ pub fn func_08040300() callconv(.c) void {
 
 pub fn func_08042E24() callconv(.c) void {
     if (!abi.enter(0x08042E24)) return;
-    clusters_low_2.enter_08042E24(0);
+    legacy_clusters.enter_08042E24(0);
 }
 
 pub fn func_08040506() callconv(.c) void {

@@ -13,3 +13,5 @@ test {
     _ = legacy_wrap_2;
     _ = shared;
 }
+
+pub const text = @import("ui/text.zig");
