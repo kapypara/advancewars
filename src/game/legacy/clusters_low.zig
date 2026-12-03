@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const campaign = @import("../campaign.zig");
 const state = @import("../state.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -416,11 +417,11 @@ fn run0800FB9C(start_block: u32) void {
         abi.copyRegFlags(&rt.r[2], rt.r[6]);
         if (!dma.copyOamOrTilesCall(0x0800FBBB)) return;
         abi.fetches(3);
-        if (!abi.call(low_peel_9.func_0807AD88, 0x0800FBBF)) return;
+        if (!abi.call(math.func_0807AD88, 0x0800FBBF)) return;
     }
     abi.fetches(3);
     abi.fetches(4);
-    if (!abi.call(low_peel_2.func_0807ADF0, 0x0800FBC3)) return;
+    if (!abi.call(math.func_0807ADF0, 0x0800FBC3)) return;
     while (true) {
         abi.fetches(3);
     }
@@ -1049,32 +1050,6 @@ pub fn func_0801A03C() callconv(.c) void {
 }
 
 // --- Cluster 37: enter_080000E4 (reset/IRQ setup + palette fade + context save/restore) ---
-pub fn func_080000C0() callconv(.c) void {
-    if (!abi.enter(0x080000C0)) return;
-    abi.fetches(20);
-    rt.r[0] = 0x12;
-    rt.cpu_set_cpsr(rt.r[0], 0x9);
-    rt.r[15] = 0x080000D0;
-    rt.r[13] = abi.read32(rt.r[15] +% 0x18);
-    rt.r[0] = 0x1F;
-    rt.cpu_set_cpsr(rt.r[0], 0x9);
-    rt.r[15] = 0x080000DC;
-    rt.r[13] = abi.read32(rt.r[15] +% 0x10);
-    rt.r[15] = 0x080000E0;
-    rt.r[1] = abi.read32(rt.r[15] +% 0x10);
-    rt.r[15] = 0x080000E4;
-    rt.r[14] = rt.r[15];
-    rt.g_ret = 0;
-    dispatch.awre_cpu_bx(rt.r[1]);
-    if (!rt.recompCalled(0x080000E4)) return;
-    abi.fetches(3);
-}
-
-pub fn func_080000E4() callconv(.c) void {
-    if (!abi.enter(0x080000E4)) return;
-    abi.fetches(3);
-}
-
 pub fn clampChannel(comptime reg: u5, addr: u32, off: u32) void {
     abi.fetches(12);
     rt.r[reg] = abi.read8(addr +% off);
@@ -1387,6 +1362,6 @@ pub fn func_0805EDF2() callconv(.c) void {
 
 
 test "clusters_low ROM entry export is callable" {
-    try std.testing.expect(@TypeOf(func_080000C0) == fn () callconv(.c) void);
-    try std.testing.expect(@TypeOf(func_080000E4) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(crt.func_080000C0) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(crt.func_080000E4) == fn () callconv(.c) void);
 }

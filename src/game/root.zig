@@ -9,6 +9,7 @@ pub const mem = @import("mem.zig");
 pub const main_loop = @import("main_loop.zig");
 pub const bios = @import("bios.zig");
 pub const math = @import("math.zig");
+pub const crt = @import("crt.zig");
 pub const dma = @import("dma.zig");
 pub const sound = @import("sound.zig");
 pub const save_flash = @import("save_flash.zig");

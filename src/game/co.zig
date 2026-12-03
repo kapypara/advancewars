@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const math = @import("math.zig");
 const abi = @import("abi.zig");
 const ai = @import("ai.zig");
 const bios = @import("bios.zig");
@@ -1781,7 +1782,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B450, 0x0801C447)) return;
+            if (!abi.call(math.func_0807B450, 0x0801C447)) return;
             continue :blk 13;
         },
         11 => {
@@ -1882,7 +1883,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B450, 0x0801C49B)) return;
+            if (!abi.call(math.func_0807B450, 0x0801C49B)) return;
             continue :blk 21;
         },
         20 => {
@@ -1938,7 +1939,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B450, 0x0801C4FD)) return;
+            if (!abi.call(math.func_0807B450, 0x0801C4FD)) return;
             continue :blk 26;
         },
         26 => {

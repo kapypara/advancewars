@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const campaign = @import("../campaign.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const dispatch = @import("../dispatch.zig");
 const dma = @import("../dma.zig");
@@ -43,17 +44,6 @@ fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {
         addr +%= 4;
     }
     rt.r[base] = addr;
-}
-
-pub fn func_080001FC() callconv(.c) void {
-    if (!abi.enter(0x080001FC)) return;
-    abi.fetches(8);
-    rt.r[1] = abi.read32(0x08000208);
-    rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-    abi.write16(rt.r[1] +% 0x4, @truncate(rt.r[0]));
-    abi.setRegNz(&rt.r[0], 0x1);
-    abi.write8(rt.r[1] +% 0x6, @truncate(rt.r[0]));
-    rt.recompReturn(rt.r[14]); return;
 }
 
 pub fn func_080002E0() callconv(.c) void {
@@ -1675,6 +1665,6 @@ pub fn func_0801BD20() callconv(.c) void {
 }
 
 test "low_peel_1 exports are callable" {
-    try std.testing.expect(@TypeOf(func_080001FC) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(crt.func_080001FC) == fn () callconv(.c) void);
     try std.testing.expect(@TypeOf(campaign.tutorials.func_08036DB4) == fn () callconv(.c) void);
 }

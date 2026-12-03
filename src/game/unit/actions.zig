@@ -1044,7 +1044,7 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_9.func_0807C384, 0x08024C15)) return;
+            if (!abi.call(math.func_0807C384, 0x08024C15)) return;
             continue :blk 11;
         },
         9 => {
@@ -1091,7 +1091,7 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
             abi.fetches(6);
             rt.r[2] = abi.read32(0x08024CB4);
             rt.r[3] = abi.read32(0x08024CB8);
-            if (!abi.call(low_peel_18.func_0807BC60, 0x08024C29)) return;
+            if (!abi.call(math.func_0807BC60, 0x08024C29)) return;
             continue :blk 16;
         },
         15 => {
@@ -1102,7 +1102,7 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_9.func_0807B520, 0x08024C2D)) return;
+            if (!abi.call(math.func_0807B520, 0x08024C2D)) return;
             continue :blk 18;
         },
         17 => {
@@ -2072,14 +2072,14 @@ pub fn applyResupplyFnAndNotify() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B458, 0x0802A89B)) return;
+            if (!abi.call(math.func_0807B458, 0x0802A89B)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(6);
             rt.r[5] = abi.read32(0x0802A890);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B458, 0x0802A865)) return;
+            if (!abi.call(math.func_0807B458, 0x0802A865)) return;
             continue :blk 4;
         },
         3 => {

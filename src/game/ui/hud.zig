@@ -2421,7 +2421,7 @@ pub fn tickUnitDebugStatusProcNative() void {
     rt.r[0] = stack_buf;
     rt.r[1] = 0x0808_1952;
     rt.r[2] = 0x12;
-    _ = shared.callAbiPreservingLr(low_peel_5.func_0807A8A0, 0x08028367);
+    _ = shared.callAbiPreservingLr(math.func_0807A8A0, 0x08028367);
 
     mem.writeU32(stack_buf +% 0x24, mem.readU32(0x0808_1984));
     mem.writeU32(stack_buf +% 0x28, mem.readU32(0x0808_1988));
@@ -2468,7 +2468,7 @@ pub fn tickUnitDebugStatusProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x080283E8);
             rt.r[0] = rt.r[13];
             abi.setRegNz(&rt.r[2], 0x12);
-            if (!abi.call(low_peel_5.func_0807A8A0, 0x08028367)) return;
+            if (!abi.call(math.func_0807A8A0, 0x08028367)) return;
             continue :blk 1;
         },
         1 => {

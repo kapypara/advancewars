@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const math = @import("../math.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -117,7 +118,7 @@ pub fn dispatchVBlankCallbackNative() void {
     const cb = mem.readU32(0x0300_4460);
     if (cb == 0) return;
     rt.r[0] = cb;
-    _ = abi.call(tail_low.func_0807B44C, 0x0803829F);
+    _ = abi.call(math.func_0807B44C, 0x0803829F);
 }
 /// Dispatch active VBlank callback `[0x0300_4460]` if non-zero (`0x08038290`).
 pub fn dispatchVBlankCallback() callconv(.c) void {
@@ -393,13 +394,13 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     }
     rt.r[0] = 2;
     rt.r[1] = 0x12001;
-    if (!abi.call(low_peel_9.func_0807AE60, 0x08038809)) return;
+    if (!abi.call(math.func_0807AE60, 0x08038809)) return;
     while (true) {
         abi.fetches(12);
         const cb = mem.readU32(0x0300_4478);
         if (cb != 0) {
             rt.r[0] = cb;
-            if (!abi.call(tail_low.func_0807B44C, 0x08038815)) return;
+            if (!abi.call(math.func_0807B44C, 0x08038815)) return;
         }
         if (!abi.call(main_loop.checkSoftResetCombo, 0x08038819)) return;
     }

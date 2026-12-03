@@ -51,7 +51,7 @@ pub fn tickLinkDataSendProcNative() void {
     const proc_ptr = types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride)));
     if (mem.readU32(proc_ptr +% 0x20) != 0) {
         rt.r[0] = proc_ptr;
-        _ = shared.callAbiPreservingLr(tail_low.func_0807B450, 0x080344AF);
+        _ = shared.callAbiPreservingLr(math.func_0807B450, 0x080344AF);
     }
     const flag48c4 = mem.readU8(types.addr.ai_turn_flag_48c4);
     if (flag48c4 != 0) return;
@@ -114,7 +114,7 @@ pub fn tickLinkDataSendProc() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B450, 0x080344AF)) return;
+            if (!abi.call(math.func_0807B450, 0x080344AF)) return;
             continue :blk 1;
         },
         3 => {
@@ -299,7 +299,7 @@ pub fn stepLinkDataRecvProcNative() void {
     }
     if (mem.readU32(proc_ptr +% 0x20) != 0) {
         rt.r[0] = proc_ptr;
-        _ = shared.callAbiPreservingLr(tail_low.func_0807B450, 0x0803465B);
+        _ = shared.callAbiPreservingLr(math.func_0807B450, 0x0803465B);
     }
     if (mem.readU16(proc_ptr +% 0x2C) >= mem.readU16(proc_ptr +% 0x2A)) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
@@ -426,7 +426,7 @@ pub fn stepLinkDataRecvProc() callconv(.c) void {
         10 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(tail_low.func_0807B450, 0x0803465B)) return;
+            if (!abi.call(math.func_0807B450, 0x0803465B)) return;
             continue :blk 11;
         },
         11 => {
@@ -4625,7 +4625,7 @@ pub fn tickUnitMapAnimSlotProcNative() void {
         const new_state = mem.readU8(slot +% 0x8);
         const handler = mem.readU32(0x0828CAEC +% (@as(u32, new_state) << 2));
         rt.r[0] = handler;
-        _ = shared.callAbiPreservingLr(tail_low.func_0807B44C, 0x08036357);
+        _ = shared.callAbiPreservingLr(math.func_0807B44C, 0x08036357);
         run_visibility = true;
     }
     if (run_visibility) {

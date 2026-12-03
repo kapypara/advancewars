@@ -609,7 +609,7 @@ pub fn func_0801862C() callconv(.c) void {
     abi.write16(base +% row +% 0x40, t1);
     rt.r[4] = abi.read32(0x08018670);
     rt.r[0] = abi.read32(obj +% 0x2C);
-    if (!abi.call(tail_low.func_0807B44C, 0x08018669)) return;
+    if (!abi.call(math.func_0807B44C, 0x08018669)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -930,7 +930,7 @@ pub fn func_080275EC() callconv(.c) void {
     rt.r[1] = abi.read32(0x0802761C);
     abi.write32(saved +% 8, rt.r[1]);
     rt.r[0] = saved;
-    if (!abi.call(tail_low.func_0807B450, 0x08027611)) return;
+    if (!abi.call(math.func_0807B450, 0x08027611)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -5307,7 +5307,7 @@ pub fn func_0806A484() callconv(.c) void {
     rt.r[0] = pal_base;
     rt.r[1] = pal_base +% 0x80;
     abi.setRegNz(&rt.r[2], 0xC0);
-    if (!abi.call(low_peel_5.func_0807A8A0, 0x0806A4E7)) return;
+    if (!abi.call(math.func_0807A8A0, 0x0806A4E7)) return;
 
     abi.fetches(9);
     const dst5 = abi.read32(0x0806A5C4);
@@ -5320,7 +5320,7 @@ pub fn func_0806A484() callconv(.c) void {
         rt.r[0] = pal_base +% @as(u32, @bitCast(d.off));
         rt.r[1] = dst5;
         abi.setRegNz(&rt.r[2], 0x20);
-        if (!abi.call(low_peel_5.func_0807A87C, d.ret)) return;
+        if (!abi.call(math.func_0807A87C, d.ret)) return;
     }
 
     inline for ([_]struct { f: fn () callconv(.c) void, r: u32 }{

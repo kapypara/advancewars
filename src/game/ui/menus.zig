@@ -5166,7 +5166,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
             if (ov_slot != local_slot) {
                 rt.r[0] = types.addr.link_player_name_buf +% name_off;
                 rt.r[1] = types.addr.link_empty_slot_name_str;
-                _ = shared.callAbiPreservingLr(low_peel_2.func_0807A830, 0x08033F81);
+                _ = shared.callAbiPreservingLr(math.func_0807A830, 0x08033F81);
                 const cnt_addr = types.addr.link_player_ready_counts +% s_u32;
                 mem.writeU8(cnt_addr, mem.readU8(cnt_addr) +% 1);
                 const ov2 = mem.readU32(ov_ptr);
@@ -5343,7 +5343,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
             rt.r[0] = types.addr.link_player_name_buf;
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[0], true);
             rt.r[1] = types.addr.link_empty_slot_name_str;
-            if (!abi.call(low_peel_2.func_0807A830, 0x08033F81)) return;
+            if (!abi.call(math.func_0807A830, 0x08033F81)) return;
             continue :blk 17;
         },
         15 => {

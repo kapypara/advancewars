@@ -1,6 +1,7 @@
 //! Lifted GBA Flash save driver (`0x08079600..0x0807A82F`).
 
 const rt = @import("runtime");
+const math = @import("math.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const hal = @import("hal.zig");
@@ -230,7 +231,7 @@ pub fn func_08079708() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[7], 0x0, true);
             rt.r[0] = abi.read32(0x080797C4);
             rt.r[1] = abi.read32(rt.r[7] +% 0x44);
-            if (!abi.call(tail_low.func_0807B450, 0x08079771)) return;
+            if (!abi.call(math.func_0807B450, 0x08079771)) return;
             continue :blk 6;
         },
         6 => {
@@ -245,7 +246,7 @@ pub fn func_08079708() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE0);
             abi.setRegNz(&rt.r[0], rt.r[0] << 20);
             rt.r[1] = abi.read32(rt.r[7] +% 0x44);
-            if (!abi.call(tail_low.func_0807B450, 0x08079789)) return;
+            if (!abi.call(math.func_0807B450, 0x08079789)) return;
             continue :blk 7;
         },
         7 => {
@@ -380,7 +381,7 @@ pub fn func_08079716() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[7], 0x0, true);
             rt.r[0] = abi.read32(0x080797C4);
             rt.r[1] = abi.read32(rt.r[7] +% 0x44);
-            if (!abi.call(tail_low.func_0807B450, 0x08079771)) return;
+            if (!abi.call(math.func_0807B450, 0x08079771)) return;
             continue :blk 5;
         },
         5 => {
@@ -395,7 +396,7 @@ pub fn func_08079716() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE0);
             abi.setRegNz(&rt.r[0], rt.r[0] << 20);
             rt.r[1] = abi.read32(rt.r[7] +% 0x44);
-            if (!abi.call(tail_low.func_0807B450, 0x08079789)) return;
+            if (!abi.call(math.func_0807B450, 0x08079789)) return;
             continue :blk 6;
         },
         6 => {
@@ -638,7 +639,7 @@ pub fn func_08079AE0() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[7] +% 0x4);
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(tail_low.func_0807B454, 0x08079B1B)) return;
+            if (!abi.call(math.func_0807B454, 0x08079B1B)) return;
             continue :blk 3;
         },
         3 => {
@@ -680,7 +681,7 @@ pub fn func_08079AE0() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[7] +% 0x4);
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(tail_low.func_0807B454, 0x08079B45)) return;
+            if (!abi.call(math.func_0807B454, 0x08079B45)) return;
             continue :blk 10;
         },
         8 => {
@@ -1614,7 +1615,7 @@ pub fn func_0807A460() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.setRegNz(&rt.r[2], 0xFF);
-            if (!abi.call(tail_low.func_0807B458, 0x0807A4F1)) return;
+            if (!abi.call(math.func_0807B458, 0x0807A4F1)) return;
             continue :blk 5;
         },
         5 => {
@@ -2634,7 +2635,7 @@ pub fn func_08079F92() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x2);
             abi.setRegNz(&rt.r[2], 0xFF);
-            if (!abi.call(tail_low.func_0807B458, 0x08079FA1)) return;
+            if (!abi.call(math.func_0807B458, 0x08079FA1)) return;
             continue :blk 1;
         },
         1 => {
@@ -2700,7 +2701,7 @@ pub fn func_08079FE8() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[3] +% 0x0);
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(tail_low.func_0807B458, 0x0807A01D)) return;
+            if (!abi.call(math.func_0807B458, 0x0807A01D)) return;
             continue :blk 1;
         },
         1 => {
@@ -2801,7 +2802,7 @@ pub fn func_0807A288() callconv(.c) void {
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
             rt.r[1] = abi.read32(rt.r[7] +% 0x4);
             rt.r[0] = abi.read32(rt.r[7] +% 0x0);
-            if (!abi.call(tail_low.func_0807B450, 0x0807A29B)) return;
+            if (!abi.call(math.func_0807B450, 0x0807A29B)) return;
             continue :blk 1;
         },
         1 => {
@@ -3179,7 +3180,7 @@ pub fn func_08079F1C() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x2);
             abi.setRegNz(&rt.r[2], 0xFF);
-            if (!abi.call(tail_low.func_0807B458, 0x08079FA1)) return;
+            if (!abi.call(math.func_0807B458, 0x08079FA1)) return;
             continue :blk 5;
         },
         4 => {
@@ -3308,7 +3309,7 @@ pub fn func_0807A638() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[3] +% 0x0);
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(tail_low.func_0807B458, 0x0807A6DD)) return;
+            if (!abi.call(math.func_0807B458, 0x0807A6DD)) return;
             continue :blk 5;
         },
         5 => {

@@ -4,6 +4,8 @@ const std = @import("std");
 const rt = @import("runtime");
 const ai = @import("ai.zig");
 const save_flash = @import("save_flash.zig");
+const math = @import("math.zig");
+const crt = @import("crt.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const bios = @import("bios.zig");
@@ -454,13 +456,13 @@ pub fn func_08003778() callconv(.c) void {
 /// Enter top-level game mode `1` via `0x080001FC` (`0x08004588`).
 pub fn func_08004588() callconv(.c) void {
     if (!abi.enter(0x08004588)) return;
-    callSingleU32(low_peel_1.func_080001FC, 1, 6, 0x08004591, false);
+    callSingleU32(crt.func_080001FC, 1, 6, 0x08004591, false);
 }
 
 /// Enter top-level game mode `4` via `0x080001FC` (`0x08004644`).
 pub fn func_08004644() callconv(.c) void {
     if (!abi.enter(0x08004644)) return;
-    callSingleU32(low_peel_1.func_080001FC, 4, 6, 0x0800464D, false);
+    callSingleU32(crt.func_080001FC, 4, 6, 0x0800464D, false);
 }
 
 /// Run title/boot transition `0x08002DEC` (`0x080046D4`).
@@ -555,7 +557,7 @@ pub fn func_08004B80() callconv(.c) void {
 /// Poll menu input / frame sync helper `0x0807A830` (`0x08004BE8`).
 pub fn func_08004BE8() callconv(.c) void {
     if (!abi.enter(0x08004BE8)) return;
-    callVoidFn(low_peel_2.func_0807A830, 0x08004BEF);
+    callVoidFn(math.func_0807A830, 0x08004BEF);
 }
 
 /// Play menu sound effect `0x85` via `0x0803D880` (`0x08004F8C`).
@@ -648,7 +650,7 @@ pub fn func_0800F098() callconv(.c) void {
     rt.r[0] = abi.read32(0x0800F0B0);
     rt.r[1] = abi.read32(0x0800F0B4);
     abi.setRegNz(&rt.r[2], 0x3D);
-    if (!abi.call(low_peel_5.func_0807A8A0, 0x0800F0A7)) return;
+    if (!abi.call(math.func_0807A8A0, 0x0800F0A7)) return;
 
     abi.fetches(7);
     abi.write32(abi.read32(0x0800F0B8), rt.r[4]);
@@ -714,7 +716,7 @@ pub fn func_0800F738() callconv(.c) void {
 /// Start top-level game state `1` via `0x080001FC` (`0x08000280`).
 pub fn func_08000280() callconv(.c) void {
     if (!abi.enter(0x08000280)) return;
-    callSingleU32(low_peel_1.func_080001FC, 1, 6, 0x08000289, false);
+    callSingleU32(crt.func_080001FC, 1, 6, 0x08000289, false);
 }
 
 /// Set flag `[0x08000C70] = 1`, spawn `0x08000C74` proc storing `u16(r0)` at `+0x1E` (`0x08000C54`).
@@ -789,7 +791,7 @@ fn callMenu19608Spawn02E4(comptime def_ref: u32, comptime r0_ret: u32, comptime 
 fn finishWithMenu01FC(comptime ret_addr: u32) void {
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(low_peel_1.func_080001FC, ret_addr)) return;
+    if (!abi.call(crt.func_080001FC, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -899,7 +901,7 @@ pub fn func_08004624() callconv(.c) void {
     if (!abi.call(sound.switchBgmAndSyncVolume, 0x0800462D)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(low_peel_1.func_080001FC, 0x08004633)) return;
+    if (!abi.call(crt.func_080001FC, 0x08004633)) return;
     abi.fetches(9);
     rt.r[0] = abi.read32(abi.read32(0x08004640)) +% 0xAE;
     abi.setRegNz(&rt.r[1], 0);
@@ -1229,7 +1231,7 @@ pub fn func_080046E0() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 6);
-    if (!abi.call(low_peel_1.func_080001FC, 0x080046F1)) return;
+    if (!abi.call(crt.func_080001FC, 0x080046F1)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0800471C);
@@ -1414,7 +1416,7 @@ pub fn func_08005AFC() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 8);
-    if (!abi.call(low_peel_1.func_080001FC, 0x08005B05)) return;
+    if (!abi.call(crt.func_080001FC, 0x08005B05)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(0x08005B3C);
@@ -1438,7 +1440,7 @@ pub fn func_08005AFC() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 8);
-    if (!abi.call(low_peel_1.func_080001FC, 0x08005B37)) return;
+    if (!abi.call(crt.func_080001FC, 0x08005B37)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1601,7 +1603,7 @@ pub fn func_08004888() callconv(.c) void {
     if (!abi.call(ui.legacy_wrap_1.func_080195E8, 0x080048A5)) return;
     abi.fetches(5);
     rt.r[0] = 7;
-    if (!abi.call(low_peel_1.func_080001FC, 0x080048AB)) return;
+    if (!abi.call(crt.func_080001FC, 0x080048AB)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x080048D4);
     rt.r[1] = abi.read32(0x080048D8);

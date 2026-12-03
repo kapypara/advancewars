@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const sound = @import("../sound.zig");
 const abi = @import("../abi.zig");
+const math = @import("../math.zig");
 const bios = @import("../bios.zig");
 const clusters_low = @import("clusters_low.zig");
 const dma = @import("../dma.zig");
@@ -292,7 +293,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[6], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(tail_low.func_0807B450, 0x08013A2B)) return;
+            if (!abi.call(math.func_0807B450, 0x08013A2B)) return;
             continue :blk 5;
         },
         5 => {
@@ -394,7 +395,7 @@ fn enter_0800FC58(start_block: u32) void {
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(tail_low.func_0807B454, 0x0801B71F)) return;
+            if (!abi.call(math.func_0807B454, 0x0801B71F)) return;
             continue :blk 5;
         },
         5 => {

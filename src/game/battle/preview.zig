@@ -307,7 +307,7 @@ pub fn cycleBattleAnimModeAndPreview() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(tail_low.func_0807B458, 0x0802DF99)) return;
+            if (!abi.call(math.func_0807B458, 0x0802DF99)) return;
             continue :blk 3;
         },
         2 => {
@@ -7333,7 +7333,7 @@ pub fn initLinkSioTransferNative(sio_cfg_ptr: u32) void {
 
     rt.r[0] = 2;
     rt.r[1] = 0x100C0;
-    _ = shared.callAbiPreservingLr(low_peel_9.func_0807AE60, 0x0802FE67);
+    _ = shared.callAbiPreservingLr(math.func_0807AE60, 0x0802FE67);
 
     mem.writeU32(types.addr.link_sio_status, 0xF0);
 }
@@ -7413,7 +7413,7 @@ pub fn initLinkSioTransfer() callconv(.c) void {
             abi.fetches(6);
             rt.r[1] = abi.read32(0x0802FEA0);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(low_peel_9.func_0807AE60, 0x0802FE67)) return;
+            if (!abi.call(math.func_0807AE60, 0x0802FE67)) return;
             continue :blk 5;
         },
         5 => {

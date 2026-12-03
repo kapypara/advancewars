@@ -962,7 +962,7 @@ pub fn drawPanelCopy1B888(comptime tbl_copy: u32, comptime tbl_pal: u32, comptim
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(tbl_copy);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(low_peel_5.func_0807A8A0, ret1)) return;
+    if (!abi.call(math.func_0807A8A0, ret1)) return;
 
     abi.fetches(21);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(panel_ptr +% 0x28)));

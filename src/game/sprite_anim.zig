@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const math = @import("math.zig");
 const abi = @import("abi.zig");
 const clusters_low = @import("legacy/clusters_low.zig");
 const dma = @import("dma.zig");
@@ -670,7 +671,7 @@ pub fn func_080153D4() callconv(.c) void {
     abi.write32(rt.r[5], abi.read32(word_addr));
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(rt.r[4])));
     rt.r[1] = abi.read32(0x08015418);
-    if (!abi.call(tail_low.func_0807B454, 0x08015403)) return;
+    if (!abi.call(math.func_0807B454, 0x08015403)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);

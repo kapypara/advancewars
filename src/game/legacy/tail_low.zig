@@ -30,7 +30,7 @@ const ui = @import("../ui.zig");
 
 /// Typed cross-module bridge calling indirect branch trampoline `__call_via_r4` (`func_0807B45C`).
 pub inline fn callViaR4Call(comptime ret_addr: u32) bool {
-    return abi.call(func_0807B45C, ret_addr);
+    return abi.call(math.func_0807B45C, ret_addr);
 }
 
 fn bxReg(addr: u32, comptime reg: u5) void {
@@ -109,17 +109,6 @@ pub fn func_08010970() callconv(.c) void { bxReg(0x08010970, 0); }
 pub fn func_0804FA04() callconv(.c) void { bxReg(0x0804FA04, 0); }
 pub fn func_080779D2() callconv(.c) void { bxReg(0x080779D2, 3); }
 /// GCC `__call_via_r0`..`__call_via_ip` indirect branch trampolines (`func_0807B44C` accounts for ~32.6% of dynamic calls).
-pub fn func_0807B44C() callconv(.c) void { bxReg(0x0807B44C, 0); }
-pub fn func_0807B450() callconv(.c) void { bxReg(0x0807B450, 1); }
-pub fn func_0807B454() callconv(.c) void { bxReg(0x0807B454, 2); }
-pub fn func_0807B458() callconv(.c) void { bxReg(0x0807B458, 3); }
-pub fn func_0807B45C() callconv(.c) void { bxReg(0x0807B45C, 4); }
-pub fn func_0807B460() callconv(.c) void { bxReg(0x0807B460, 5); }
-pub fn func_0807B464() callconv(.c) void { bxReg(0x0807B464, 6); }
-pub fn func_0807B46C() callconv(.c) void { bxReg(0x0807B46C, 8); }
-pub fn func_0807B47C() callconv(.c) void { bxReg(0x0807B47C, 12); }
-
-
 pub fn func_080775A0() callconv(.c) void {
     if (!abi.enter(0x080775A0)) return;
     abi.fetches(4);
@@ -293,29 +282,6 @@ pub fn func_08077A40() callconv(.c) void {
     dispatch.awre_cpu_bx(rt.r[12]);
 }
 
-pub fn func_0807C49E() callconv(.c) void {
-    if (!abi.enter(0x0807C49E)) return;
-    abi.fetches(15);
-    pushRegs(&.{ 4, 14 });
-    rt.r[13] -%= 0x14;
-    abi.write32(rt.r[13] +% 0x1C, rt.r[3]);
-    rt.r[3] = abi.read32(rt.r[13] +% 0x1C);
-    rt.r[4] = abi.read32(rt.r[13] +% 0x20);
-    abi.write32(rt.r[13] +% 0x0, rt.r[0]);
-    abi.write32(rt.r[13] +% 0x4, rt.r[1]);
-    abi.write32(rt.r[13] +% 0x8, rt.r[2]);
-    abi.write32(rt.r[13] +% 0xC, rt.r[3]);
-    abi.write32(rt.r[13] +% 0x10, rt.r[4]);
-    rt.r[0] = rt.r[13];
-    if (!abi.call(low_peel_13.func_0807B76C, 0x0807C4B9)) return;
-    abi.fetches(7);
-    rt.r[13] +%= 0x14;
-    popRegsSeq(&.{4});
-    rt.r[3] = abi.popReg();
-    rt.r[13] +%= 4;
-    rt.r[15] = rt.r[3]; rt.recompReturn(rt.r[3]); return;
-}
-
 pub fn func_08077A5A() callconv(.c) void {
     if (!abi.enter(0x08077A5A)) return;
     abi.fetches(5);
@@ -374,7 +340,7 @@ pub fn func_08059DD4() callconv(.c) void {
     abi.fetches(5);
     abi.pushLr();
     const init_seq = .{
-        .{ &low_peel_5.func_0807B434, @as(u32, 0x08059DDB) },
+        .{ &math.func_0807B434, @as(u32, 0x08059DDB) },
         .{ &hw.func_08010544, @as(u32, 0x08059DDF) },
         .{ &low_peel_6.func_08010574, @as(u32, 0x08059DE3) },
         .{ &clusters_low_2.func_0800FD54, @as(u32, 0x08059DE7) },
@@ -394,7 +360,7 @@ pub fn func_08059DD4() callconv(.c) void {
             .{ &sprite_anim.func_08014B3C, @as(u32, 0x08059DF7) },
             .{ &low_peel_6.func_080138F8, @as(u32, 0x08059DFB) },
             .{ &low_peel_6.func_0801A0A8, @as(u32, 0x08059DFF) },
-            .{ &low_peel_9.func_0807AD88, @as(u32, 0x08059E03) },
+            .{ &math.func_0807AD88, @as(u32, 0x08059E03) },
             .{ &low_peel_14.func_08010144, @as(u32, 0x08059E07) },
             .{ &low_peel_6.func_08010574, @as(u32, 0x08059E0B) },
             .{ &low_peel_3.func_0801A06C, @as(u32, 0x08059E0F) },
@@ -470,6 +436,6 @@ pub fn func_0800020C() callconv(.c) void {
 }
 
 test "tail_low trampoline exports are callable" {
-    try std.testing.expect(@TypeOf(func_0807B44C) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(math.func_0807B44C) == fn () callconv(.c) void);
     try std.testing.expect(@TypeOf(save_flash.func_080796A4) == fn () callconv(.c) void);
 }

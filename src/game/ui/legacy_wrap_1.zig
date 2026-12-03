@@ -1583,7 +1583,7 @@ pub fn func_0803EE30() callconv(.c) void {
     rt.r[0] = abi.read32(entry +% 0x10);
     abi.setRegNz(&rt.r[1], 1);
     rt.r[2] = abi.read32(entry +% 0xC);
-    if (!abi.call(tail_low.func_0807B454, 0x0803EE53)) return;
+    if (!abi.call(math.func_0807B454, 0x0803EE53)) return;
     abi.fetches(4);
     abi.popReturn();
 }

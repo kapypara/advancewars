@@ -9,8 +9,8 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
-- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.7`):** In progress (`1,340 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`1,622` legacy entries** in `src/game/legacy/` (`9I.8`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
+- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.8`):** In progress (`1,428 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
+- **Remaining in Phase 9:** **`1,534` legacy entries** in `src/game/legacy/` (`9I.9`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
 
 ---
 
@@ -28,7 +28,7 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 - **Leaf Runtime (`170` entries):**
   - [x] **9I.7 — m4a Audio Engine, BIOS & Flash Save (`0x08077BEC..0x0807A82F`, `82` entries):** Lift into `src/game/sound.zig`, `src/game/bios.zig`, and `src/game/save_flash.zig` (preserve `.sav` SHA-256).
-  - [ ] **9I.8 — `libgcc` Soft-Float, Math, IRQ/CRT & Rodata Prune (`0x0807A830..0x0807FFFF` + `0x080000C0..0x080001FF`, `88` entries):** Lift `84` functions into `src/game/math.zig`, `src/game/hw.zig`, `src/game/crt.zig`, and prune `4` rodata LUT entries.
+  - [x] **9I.8 — `libgcc` Soft-Float, Math, IRQ/CRT & Rodata Prune (`0x0807A830..0x0807FFFF` + `0x080000C0..0x080001FF`, `88` entries):** Lift `84` functions into `src/game/math.zig`, `src/game/hw.zig`, `src/game/crt.zig`, and prune `4` rodata LUT entries.
 
 - **Engine Core & Rendering (`674` entries):**
   - [ ] **9I.9 — Display, DMA, BG/OAM, Proc & SpriteAnim (`0x0800E000..0x08015FFF`, `267` entries):** Lift into `src/game/hw.zig`, `src/game/dma.zig`, `src/game/proc.zig`, and `src/game/sprite_anim.zig`.

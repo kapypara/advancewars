@@ -857,7 +857,7 @@ pub fn func_08030DC8() callconv(.c) void {
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(0x08030DF4);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(low_peel_5.func_0807A8A0, 0x08030DDD)) return;
+    if (!abi.call(math.func_0807A8A0, 0x08030DDD)) return;
 
     abi.fetches(9);
     rt.r[4] = idx << 1;
@@ -1388,7 +1388,7 @@ pub fn func_0802FD30() callconv(.c) void {
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 1);
     rt.r[1] = 0 -% @as(u32, 0xC1);
-    if (!abi.call(low_peel_9.func_0807AE60, 0x0802FD97)) return;
+    if (!abi.call(math.func_0807AE60, 0x0802FD97)) return;
 
     abi.fetches(13);
     abi.write8(abi.read32(abi.read32(0x0802FDCC)) +% 6, 0xFF);
@@ -2949,7 +2949,7 @@ pub fn func_08057AE8() callconv(.c) void {
     const div_arg = abi.read16(abi.read32(0x08057BF8) +% (@as(u32, idx) *% 20) +% 4);
     rt.r[2] = abi.read32(abi.read32(0x08057BF4) +% (@as(u32, div_arg) << 2));
     rt.r[1] = abi.read16(other_ref);
-    if (!abi.call(tail_low.func_0807B454, 0x08057BC5)) return;
+    if (!abi.call(math.func_0807B454, 0x08057BC5)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
