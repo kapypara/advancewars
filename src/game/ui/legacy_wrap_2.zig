@@ -1182,7 +1182,7 @@ pub fn func_08043890() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = abi.read32(0x080438A8);
     rt.r[1] = abi.read32(0x080438AC);
-    if (!abi.call(low_peel_8.func_0803942C, 0x0804389F)) return;
+    if (!abi.call(campaign.fillTilemapRectSequential, 0x0804389F)) return;
     abi.fetches(4);
     if (!hw.markBgDirtyCall(0x080438A3)) return;
     abi.fetches(4);

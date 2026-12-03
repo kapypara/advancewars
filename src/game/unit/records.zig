@@ -3611,7 +3611,7 @@ pub fn noopUnitHook() callconv(.c) void {
 
 /// Apply movement side-effects and consume active unit movement fuel if `battle_ui_state[+0xD] != 0` (`0x080241B0`).
 pub fn consumeActiveUnitMoveFuelNative() void {
-    _ = shared.callAbiPreservingLr(low_peel_4.func_08036720, 0x080241B7);
+    _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotProc, 0x080241B7);
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off) != 0) {
         consumeUnitFuelNative(mem.readU32(types.addr.active_unit_ptr), mem.readU8(types.addr.move_fuel_cost));
     }
@@ -3628,7 +3628,7 @@ pub fn consumeActiveUnitMoveFuel() callconv(.c) void {
     }
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_4.func_08036720, 0x080241B7)) return;
+    if (!abi.call(turn.missions.spawnBattleUnitAnimSlotProc, 0x080241B7)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(0x080241D0);
     rt.r[0] = abi.read8(rt.r[0] +% 0xD);
@@ -5156,7 +5156,7 @@ pub fn commitActiveUnitWaitActionNative() void {
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off) == 0) {
         consumeUnitFuelNative(active_ptr, mem.readU8(types.addr.move_fuel_cost));
     }
-    _ = shared.callAbiPreservingLr(low_peel_8.func_080367F0, 0x08026091);
+    _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x08026091);
 
     const active_ptr2 = mem.readU32(types.addr.active_unit_ptr);
     const st = mem.readU8(active_ptr2 +% @offsetOf(types.UnitRecord, "status")) | types.UnitRecord.status_acted_mask;
@@ -5207,7 +5207,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_080367F0, 0x08026091)) return;
+            if (!abi.call(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x08026091)) return;
             continue :blk 5;
         },
         4 => {
@@ -5267,7 +5267,7 @@ pub fn commitActiveUnitPostMoveFlagsNative() void {
     const active_ptr = mem.readU32(types.addr.active_unit_ptr);
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(mem.readU16(types.addr.unit_move_target)));
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(mem.readU16(types.addr.unit_move_target +% 2)));
-    _ = shared.callAbiPreservingLr(low_peel_8.func_080367F0, 0x080260EB);
+    _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x080260EB);
 
     const active_ptr2 = mem.readU32(types.addr.active_unit_ptr);
     const st = mem.readU8(active_ptr2 +% @offsetOf(types.UnitRecord, "status")) | types.UnitRecord.status_acted_mask;
@@ -5308,7 +5308,7 @@ pub fn commitActiveUnitPostMoveFlags() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2);
             abi.write8(rt.r[1] +% 0x3, @truncate(rt.r[0]));
-            if (!abi.call(low_peel_8.func_080367F0, 0x080260EB)) return;
+            if (!abi.call(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x080260EB)) return;
             continue :blk 3;
         },
         3 => {

@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const turn = @import("../turn.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const ai_actions = @import("../ai_actions.zig");
@@ -1295,7 +1296,7 @@ pub fn func_0802FCBC() callconv(.c) void {
         .{ clusters_low_2.func_0800FC58, @as(u32, 0x0802FCD7) },
         .{ clusters_low_2.func_0800FBC4, @as(u32, 0x0802FCDB) },
         .{ clusters_low_2.func_08018290, @as(u32, 0x0802FCDF) },
-        .{ clusters_low_2.func_08036464, @as(u32, 0x0802FCE3) },
+        .{ turn.missions.resetMapAnimSlotsAndTiles, @as(u32, 0x0802FCE3) },
         .{ clusters_low_2.func_0800F164, @as(u32, 0x0802FCE7) },
         .{ state.func_0801CCF0, @as(u32, 0x0802FCEB) },
         .{ clusters_low_2.func_08010A00, @as(u32, 0x0802FCEF) },

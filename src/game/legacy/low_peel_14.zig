@@ -1035,7 +1035,7 @@ pub fn func_08000AC4() callconv(.c) void {
         18 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08000C44);
-            if (!abi.call(low_peel_2.func_0803826C, 0x08000BAB)) return;
+            if (!abi.call(state.setVBlankCallback, 0x08000BAB)) return;
             continue :blk 20;
         },
         19 => {

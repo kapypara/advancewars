@@ -4891,7 +4891,7 @@ pub fn func_08043F04() callconv(.c) void {
         14 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(low_peel_11.func_08038E10, 0x08043FBB)) return;
+            if (!abi.call(campaign.populateAvailableMapsForMode, 0x08043FBB)) return;
             continue :blk 16;
         },
         15 => {
@@ -4963,7 +4963,7 @@ pub fn func_08043F04() callconv(.c) void {
             abi.fetches(6);
             rt.r[5] = abi.read32(0x08044020);
             rt.r[0] = abi.read8(rt.r[5] +% 0x0);
-            if (!abi.call(low_peel_11.func_08038E10, 0x08044001)) return;
+            if (!abi.call(campaign.populateAvailableMapsForMode, 0x08044001)) return;
             continue :blk 26;
         },
         25 => {
@@ -8122,7 +8122,7 @@ pub fn func_0804727C() callconv(.c) void {
         49 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08047560);
-            if (!abi.call(low_peel_15.func_080392A4, 0x080474C7)) return;
+            if (!abi.call(campaign.renderMinimapPreviewTiles, 0x080474C7)) return;
             continue :blk 50;
         },
         50 => {
@@ -8218,7 +8218,7 @@ pub fn func_08047B64() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08047C38);
-            if (!abi.call(low_peel_2.func_0803826C, 0x08047B7F)) return;
+            if (!abi.call(state.setVBlankCallback, 0x08047B7F)) return;
             continue :blk 3;
         },
         3 => {

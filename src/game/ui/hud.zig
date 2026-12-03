@@ -5229,7 +5229,7 @@ pub fn stepCargoUnloadDirProcNative() void {
     rt.r[1] = mem.readU16(types.addr.cursor_tile_x +% 2);
     rt.r[2] = army_idx;
     rt.r[3] = mem.readU8(cargo_rec_ptr);
-    _ = shared.callAbiPreservingLr(low_peel_8.func_080367BC, 0x08029AD3);
+    _ = shared.callAbiPreservingLr(turn.missions.spawnAndBindUnitMapAnimSlot, 0x08029AD3);
 
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08029AD9);
@@ -5530,7 +5530,7 @@ pub fn stepCargoUnloadDirProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] >> 6);
             rt.r[3] = abi.read8(rt.r[7] +% 0x0);
             abi.write32(rt.r[13] +% 0x0, rt.r[6]);
-            if (!abi.call(low_peel_8.func_080367BC, 0x08029AD3)) return;
+            if (!abi.call(turn.missions.spawnAndBindUnitMapAnimSlot, 0x08029AD3)) return;
             continue :blk 16;
         },
         16 => {

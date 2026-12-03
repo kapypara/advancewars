@@ -132,11 +132,6 @@ pub fn func_0801B700() callconv(.c) void {
     enter_0801B700(0);
 }
 
-pub fn func_08036464() callconv(.c) void {
-    if (!abi.enter(0x08036464)) return;
-    enter_08036464(0);
-}
-
 pub fn func_08077EB0() callconv(.c) void {
     if (!abi.enter(0x08077EB0)) return;
     abi.fetches(8);

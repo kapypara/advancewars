@@ -1549,7 +1549,7 @@ pub fn func_0804E67C() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_080382A8, 0x0804E775)) return;
+            if (!abi.call(state.animateTitleBannerTiles, 0x0804E775)) return;
             continue :blk 21;
         },
         14 => {

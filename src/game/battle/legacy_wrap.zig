@@ -1556,7 +1556,7 @@ pub fn func_08066964() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
 
     rt.r[0] = abi.read32(abi.read32(0x08066990));
-    if (!abi.call(low_peel_8.func_08036520, 0x0806696F)) return;
+    if (!abi.call(turn.missions.bindUnitToAnimSlot, 0x0806696F)) return;
     abi.fetches(4);
     if (!abi.call(map.cursor_fog.refreshMapFogAndDisplay, 0x08066973)) return;
 

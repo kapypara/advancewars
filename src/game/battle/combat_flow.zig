@@ -4842,7 +4842,7 @@ pub fn initMapBattleHpDrainProcNative() void {
     mem.writeU32(cur_proc +% 0x28 +% ((@as(u32, left_slot) +% 2) << 2), @bitCast(@as(i32, anim_proc_idx)));
 
     rt.r[0] = right_unit;
-    _ = shared.callAbiPreservingLr(low_peel_8.func_08036520, 0x0802CB3F);
+    _ = shared.callAbiPreservingLr(turn.missions.bindUnitToAnimSlot, 0x0802CB3F);
     const anim_obj_idx: i16 = @truncate(@as(i32, @bitCast(rt.r[0])));
     mem.writeU32(cur_proc +% 0x28 +% ((@as(u32, right_slot) +% 2) << 2), @bitCast(@as(i32, anim_obj_idx)));
 
@@ -4852,13 +4852,13 @@ pub fn initMapBattleHpDrainProcNative() void {
     const left_anim_ptr = selectMapBattleAttackAnimPtrNative(left_unit, right_unit);
     rt.r[0] = @bitCast(@as(i32, left_anim_arg));
     rt.r[1] = left_anim_ptr;
-    _ = shared.callAbiPreservingLr(low_peel_8.func_08036750, 0x0802CB89);
+    _ = shared.callAbiPreservingLr(turn.missions.bindBattleUnitAnimSlot, 0x0802CB89);
 
     const right_anim_arg = mem.readI16(cur_proc +% 0x28 +% ((@as(u32, right_slot) +% 2) << 2));
     const right_anim_ptr = selectMapBattleAttackAnimPtrNative(right_unit, left_unit);
     rt.r[0] = @bitCast(@as(i32, right_anim_arg));
     rt.r[1] = right_anim_ptr;
-    _ = shared.callAbiPreservingLr(low_peel_8.func_08036750, 0x0802CBB5);
+    _ = shared.callAbiPreservingLr(turn.missions.bindBattleUnitAnimSlot, 0x0802CBB5);
 }
 
 
@@ -5108,7 +5108,7 @@ pub fn initMapBattleHpDrainProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
             abi.write32(rt.r[2] +% 0x0, rt.r[0]);
             rt.r[0] = rt.r[8];
-            if (!abi.call(low_peel_8.func_08036520, 0x0802CB3F)) return;
+            if (!abi.call(turn.missions.bindUnitToAnimSlot, 0x0802CB3F)) return;
             continue :blk 18;
         },
         18 => {
@@ -5154,7 +5154,7 @@ pub fn initMapBattleHpDrainProc() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_8.func_08036750, 0x0802CB89)) return;
+            if (!abi.call(turn.missions.bindBattleUnitAnimSlot, 0x0802CB89)) return;
             continue :blk 21;
         },
         21 => {
@@ -5182,7 +5182,7 @@ pub fn initMapBattleHpDrainProc() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_8.func_08036750, 0x0802CBB5)) return;
+            if (!abi.call(turn.missions.bindBattleUnitAnimSlot, 0x0802CBB5)) return;
             continue :blk 23;
         },
         23 => {
@@ -5381,7 +5381,7 @@ pub fn finishMapBattleProcNative() void {
     const right_slot = mem.readU8(types.addr.combat_right_slot);
     const anim_arg = mem.readI16(cur_proc +% 0x28 +% ((@as(u32, right_slot) +% 2) << 2));
     rt.r[0] = @bitCast(@as(i32, anim_arg));
-    _ = shared.callAbiPreservingLr(low_peel_4.func_08036844, 0x0802CE1D);
+    _ = shared.callAbiPreservingLr(turn.missions.releaseUnitAnimSlotAndUnlock, 0x0802CE1D);
 
     const right_slot2 = mem.readU8(types.addr.combat_right_slot);
     rt.r[0] = mem.readU8(cur_proc +% 0x28 +% (@as(u32, right_slot2) << 2));
@@ -5461,7 +5461,7 @@ pub fn finishMapBattleProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[4], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(low_peel_4.func_08036844, 0x0802CE1D)) return;
+            if (!abi.call(turn.missions.releaseUnitAnimSlotAndUnlock, 0x0802CE1D)) return;
             continue :blk 4;
         },
         4 => {

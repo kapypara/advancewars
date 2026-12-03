@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const state = @import("state.zig");
 const state_mod = @import("state.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
@@ -1339,7 +1340,7 @@ pub fn func_0807AD10() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(func_0807AD00, 0x0807AD17)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_11.func_080386E4, 0x0807AD1B)) return;
+    if (!abi.call(state.gbaEntryPointMain, 0x0807AD1B)) return;
     abi.fetches(3);
     popReturnPcHw();
 }
@@ -1518,8 +1519,8 @@ pub fn func_080702FC() callconv(.c) void {
     abi.fetches(4);
     abi.pushLr();
     abi.pushReg(4);
-    const state = rt.r[0];
-    rt.r[4] = state;
+    const disp_state = rt.r[0];
+    rt.r[4] = disp_state;
     abi.fetches(3);
     if (!abi.call(clearWindowShadows, 0x08070305)) return;
     abi.fetches(3);
@@ -1533,7 +1534,7 @@ pub fn func_080702FC() callconv(.c) void {
     abi.write8(p2, abi.read8(p2) & 0xDF);
     rt.r[0] = 0x42;
     rt.updateNz(0x42);
-    abi.write16(state +% 0x42, 0x42);
+    abi.write16(disp_state +% 0x42, 0x42);
     rt.r[4] = abi.popReg();
     abi.popReturn();
 }
@@ -1565,8 +1566,8 @@ pub fn func_08070AF0() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.pushReg(4);
-    const state = rt.r[0];
-    rt.r[4] = state;
+    const disp_state = rt.r[0];
+    rt.r[4] = disp_state;
     if (!abi.call(clearWindowShadows, 0x08070AF9)) return;
     abi.fetches(12 + 36);
     enableDisplayLayersMask(abi.read32(0x08070B50), 0xDF);
@@ -1579,7 +1580,7 @@ pub fn func_08070AF0() callconv(.c) void {
     rt.r[2] = prev58;
     rt.r[0] = 0;
     rt.updateNz(0);
-    abi.write16(state +% 0x44, 0);
+    abi.write16(disp_state +% 0x44, 0);
     rt.r[4] = abi.popReg();
     abi.popReturn();
 }

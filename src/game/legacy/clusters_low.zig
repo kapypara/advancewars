@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const campaign = @import("../campaign.zig");
 const state = @import("../state.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
@@ -166,31 +167,7 @@ pub fn func_08070506() callconv(.c) void {
     run08070506();
 }
 
-// --- Cluster 4: enter_08018CA8 (blocks 1..2 reached from func_08037950) ---
-pub fn func_08037950() callconv(.c) void {
-    if (!abi.enter(0x08037950)) return;
-    abi.fetches(12);
-    abi.pushLr();
-    rt.r[0] = abi.read32(0x08037974);
-    rt.r[1] = abi.read32(rt.r[0] +% 0x0);
-    rt.cpuAdd(&rt.r[1], rt.r[1], 0xD0, true);
-    abi.setRegNz(&rt.r[2], 0x1);
-    abi.copyRegFlags(&rt.r[0], rt.r[2]);
-    rt.r[1] = abi.read8(rt.r[1] +% 0x12);
-    abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[1]);
-    rt.cpuSub(null, rt.r[0], 0x0, true);
-    if (!rt.CPU_Z) {
-        abi.fetches(8);
-        rt.r[0] = abi.read32(0x08037978);
-        abi.write32(rt.r[0] +% 0x0, rt.r[2]);
-        abi.setRegNz(&rt.r[0], 0x1);
-        abi.setRegNz(&rt.r[1], 0x1);
-        if (!abi.call(low_peel_4.func_0803EF74, 0x08037971)) return;
-    }
-    abi.fetches(4);
-    popReturnTo(0);
-}
-
+// --- Cluster 4: enter_08018CA8 (blocks 1..2 reached from campaign.func_08037950) ---
 // --- Cluster 5: enter_0801A784 + enter_0801A78A ---
 fn run0801A78A() void {
     abi.fetches(5);

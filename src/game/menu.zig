@@ -1987,7 +1987,7 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
     };
 
     rt.r[0] = abi.read32(pools.c0);
-    if (!abi.call(low_peel_2.func_0803826C, pools.rets_pre[0])) return;
+    if (!abi.call(state.setVBlankCallback, pools.rets_pre[0])) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(pools.c1);
     if (!abi.call(state.func_08038260, pools.rets_pre[1])) return;

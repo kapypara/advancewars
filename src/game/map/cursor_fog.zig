@@ -6582,14 +6582,14 @@ pub fn openTileInfoScreenOrMapTilesNative(tile_id: u16) void {
     if ((tile_id -% 0xA4) > 0xB) {
         rt.r[0] = 0xA14;
         _ = shared.callAbiPreservingLr(low_peel_3.func_08012D8C, 0x08022677);
-        _ = shared.callAbiPreservingLr(low_peel_2.func_080395A8, 0x0802267B);
+        _ = shared.callAbiPreservingLr(state.setTileInfoProcPtr, 0x0802267B);
         rt.r[0] = mem.readU32(types.addr.tile_info_table +% @as(u32, tile_id) *% types.tile_info_stride +% 4);
         rt.r[1] = mem.readU32(types.addr.tile_info_proc_ptr);
         _ = shared.callAbiPreservingLr(bios.func_080796DC, 0x08022691);
     } else {
         rt.r[0] = 0xE5 << 3;
         _ = shared.callAbiPreservingLr(low_peel_3.func_08012D8C, 0x08022659);
-        _ = shared.callAbiPreservingLr(low_peel_2.func_080395A8, 0x0802265D);
+        _ = shared.callAbiPreservingLr(state.setTileInfoProcPtr, 0x0802265D);
         rt.r[1] = mem.readU32(types.addr.tile_info_proc_ptr);
         rt.r[0] = 8;
         _ = shared.callAbiPreservingLr(low_peel_10.func_0801AC1C, 0x08022667);
@@ -6631,11 +6631,11 @@ pub fn openTileInfoScreenOrMapTiles() callconv(.c) void {
             continue :blk 4;
         },3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_2.func_080395A8, 0x0802267B)) return;
+            if (!abi.call(state.setTileInfoProcPtr, 0x0802267B)) return;
             continue :blk 5;
         },4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_2.func_080395A8, 0x0802265D)) return;
+            if (!abi.call(state.setTileInfoProcPtr, 0x0802265D)) return;
             continue :blk 6;
         },5 => {
             abi.fetches(13);

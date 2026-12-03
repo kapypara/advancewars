@@ -220,7 +220,7 @@ pub fn func_08038F9C() callconv(.c) void {
     abi.pushLr();
     const table = abi.read32(0x08038FB0);
     rt.r[0] = abi.read8((rt.r[0] & 0xFF) +% table);
-    if (!abi.call(low_peel_11.func_08038E10, 0x08038FAD)) return;
+    if (!abi.call(campaign.populateAvailableMapsForMode, 0x08038FAD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -900,10 +900,10 @@ pub fn func_08039730() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803977C);
-    if (!abi.call(low_peel_15.func_080392A4, 0x0803973F)) return;
+    if (!abi.call(campaign.renderMinimapPreviewTiles, 0x0803973F)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_11.func_080395B4, 0x08039743)) return;
+    if (!abi.call(campaign.renderWorldMapMinimapBg, 0x08039743)) return;
 
     abi.fetches(28);
     const cam = abi.read32(abi.read32(0x08039784));
@@ -1223,7 +1223,7 @@ pub fn func_08020D6C() callconv(.c) void {
     rt.r[2] = 0x800;
     if (!dma.copyAutoAbiCall(0x08020F43)) return;
     abi.fetches(4);
-    if (!abi.call(clusters_low_2.func_08036464, 0x08020F47)) return;
+    if (!abi.call(turn.missions.resetMapAnimSlotsAndTiles, 0x08020F47)) return;
     abi.fetches(4);
     if (!abi.call(dma.copyBgTilemapBlockA, 0x08020F4B)) return;
     abi.fetches(4);

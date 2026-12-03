@@ -4501,7 +4501,7 @@ pub fn startEnemyAttackRangePreviewNative(tx: i16, ty: i16) bool {
 
     pathfinding.bindReachabilityGridNative(mem.cameraStateAddr() +% types.MapWorkspace.ai_reach_layer_off);
     rt.r[0] = mem.readU32(types.addr.active_unit_ptr);
-    _ = shared.callAbiPreservingLr(low_peel_8.func_08036520, 0x0802F6F3);
+    _ = shared.callAbiPreservingLr(turn.missions.bindUnitToAnimSlot, 0x0802F6F3);
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_08021F78, 0x0802F6F7);
     map.cursor_fog.refreshMapFogAndDisplayNative();
 
@@ -4682,7 +4682,7 @@ pub fn startEnemyAttackRangePreview() callconv(.c) void {
             rt.r[2] = abi.read32(0x0802F7CC);
             rt.r[9] = rt.r[2];
             rt.r[0] = abi.read32(rt.r[2] +% 0x0);
-            if (!abi.call(low_peel_8.func_08036520, 0x0802F6F3)) return;
+            if (!abi.call(turn.missions.bindUnitToAnimSlot, 0x0802F6F3)) return;
             continue :blk 13;
         },
         12 => {
@@ -5567,7 +5567,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
 
     mem.writeU8(types.addr.path_step_buf, 4);
     rt.r[0] = mem.readU32(types.addr.active_unit_ptr);
-    _ = shared.callAbiPreservingLr(low_peel_8.func_08036520, 0x0802F8DF);
+    _ = shared.callAbiPreservingLr(turn.missions.bindUnitToAnimSlot, 0x0802F8DF);
     map.cursor_fog.configWeatherFogBlendRegsNative();
     map.cursor_fog.refreshMapFogAndDisplayNative();
 
@@ -5781,7 +5781,7 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x4);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(low_peel_8.func_08036520, 0x0802F8DF)) return;
+            if (!abi.call(turn.missions.bindUnitToAnimSlot, 0x0802F8DF)) return;
             continue :blk 18;
         },
         18 => {
@@ -6404,7 +6404,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
         rt.r[0] = mem.readU8(active_u +% 2);
         rt.r[1] = mem.readU8(active_u +% 3);
         _ = shared.callAbiPreservingLr(ui.hud.focusCursorAndPanCamera, 0x0802F245);
-        _ = shared.callAbiPreservingLr(low_peel_8.func_080367F0, 0x0802F249);
+        _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802F249);
         map.cursor_fog.refreshMapFogAndDisplayNative();
         _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080203E8, 0x0802F251);
         mem.writeU16(types.addr.battle_substate, 0);
@@ -6575,7 +6575,7 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_080367F0, 0x0802F249)) return;
+            if (!abi.call(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802F249)) return;
             continue :blk 19;
         },
         19 => {
@@ -6832,7 +6832,7 @@ pub fn stepBattleEnemyRangePreviewStateNative() void {
     const held_keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4));
     if ((held_keys & 2) != 0) return;
 
-    _ = shared.callAbiPreservingLr(low_peel_8.func_080367F0, 0x0802F36B);
+    _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802F36B);
     map.cursor_fog.refreshMapFogAndDisplayNative();
     _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080203E8, 0x0802F373);
     mem.writeU16(types.addr.battle_substate, 0);
@@ -6895,7 +6895,7 @@ pub fn stepBattleEnemyRangePreviewState() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_080367F0, 0x0802F36B)) return;
+            if (!abi.call(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802F36B)) return;
             continue :blk 7;
         },
         7 => {
@@ -7027,7 +7027,7 @@ pub fn stepBattlePostActionReturnStateNative() void {
         mem.writeU16(types.addr.battle_substate, 0);
         return;
     }
-    _ = shared.callAbiPreservingLr(low_peel_8.func_080367F0, 0x0802FA17);
+    _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802FA17);
     map.cursor_fog.refreshMapFogAndDisplayNative();
     const active_u = mem.readU32(types.addr.active_unit_ptr);
     const ux: i16 = @intCast(mem.readU8(active_u +% 2));
@@ -7065,7 +7065,7 @@ pub fn stepBattlePostActionReturnState() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_080367F0, 0x0802FA17)) return;
+            if (!abi.call(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802FA17)) return;
             continue :blk 4;
         },
         3 => {

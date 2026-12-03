@@ -9,8 +9,8 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
-- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.4`):** Complete (`914 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`2,048` legacy entries** across `21` files in `src/game/legacy/` (`297,127` lines), covering `9I.5`–`9I.14b` (`0` skipped).
+- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.5`):** In progress (`1,084 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
+- **Remaining in Phase 9:** **`1,878` legacy entries** across `src/game/legacy/`, covering `9I.6`–`9I.14b` (`0` skipped).
 
 ---
 
@@ -23,7 +23,7 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 ## Phase 9I (Remaining) — Full Legacy Conversion (`2,048` entries, `0` skipped)
 
 - **Priority 1 — Remaining Core Gameplay (`344` entries):**
-  - [ ] **9I.5 — Mission Setup, Weather & Battle State (`0x08036000..0x08039FFF`, `170` entries):** Lift into `src/game/state.zig`, `src/game/turn/`, and `src/game/campaign.zig`.
+  - [x] **9I.5 — Mission Setup, Weather & Battle State (`0x08036000..0x08039FFF`, `170` entries):** Lift into `src/game/state.zig`, `src/game/turn/`, and `src/game/campaign.zig`.
   - [ ] **9I.6 — Campaign Flow, Briefings & Mode Hooks (`0x0803A000..0x0803FFFF`, `174` entries):** Lift into `src/game/campaign.zig`, `src/game/state.zig`, and `src/game/sound.zig`.
 
 - **Leaf Runtime (`170` entries):**

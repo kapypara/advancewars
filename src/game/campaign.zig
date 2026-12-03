@@ -913,7 +913,7 @@ pub fn func_08038694() callconv(.c) void {
     if (!abi.enter(0x08038694)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_11.func_080385CC, 0x0803869B)) return;
+    if (!abi.call(state.resetEngineAndEnterTitle, 0x0803869B)) return;
     abi.fetches(4);
     if (!abi.call(state.func_08038674, 0x0803869F)) return;
     abi.fetches(6);
@@ -976,7 +976,7 @@ pub fn func_08038D0C() callconv(.c) void {
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!abi.call(low_peel_11.func_08038C90, 0x08038D4B)) return;
+    if (!abi.call(state.drawDecimalNumberOam, 0x08038D4B)) return;
 
     abi.fetches(7);
     rt.r[3] = abi.read32(rt.r[13]);
@@ -1013,7 +1013,7 @@ pub fn func_08038D60() callconv(.c) void {
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!abi.call(low_peel_11.func_08038C90, 0x08038D83)) return;
+    if (!abi.call(state.drawDecimalNumberOam, 0x08038D83)) return;
 
     abi.fetches(19);
     rt.r[0] = (a0 -% 0x18) & abi.read32(0x08038DAC);
@@ -1047,13 +1047,13 @@ fn syncCampaignPanelScreen(
     rt.r[0] = abi.read8(abi.read32(arg0_ref) +% 1);
     if (!abi.call(map.legacy_wrap.func_08038F9C, ret1)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_11.func_08039814, ret2)) return;
+    if (!abi.call(state.loadBattleTilemapsAndUiGfx, ret2)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(arg1_ref);
     if (!abi.call(state.func_08038260, ret3)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(arg2_ref);
-    if (!abi.call(low_peel_2.func_0803826C, ret4)) return;
+    if (!abi.call(state.setVBlankCallback, ret4)) return;
     abi.fetches(4);
     if (ret_r1) {
         popReturnValue();
@@ -1364,7 +1364,7 @@ pub fn func_0803F244() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = buf;
-    if (!abi.call(low_peel_2.func_080395A8, 0x0803F25F)) return;
+    if (!abi.call(state.setTileInfoProcPtr, 0x0803F25F)) return;
 
     abi.fetches(4);
     if (!abi.call(unit.records.snapshotArmyTeamIds, 0x0803F263)) return;
@@ -1475,7 +1475,7 @@ pub fn func_080381C4() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08038238);
-    if (!abi.call(low_peel_2.func_0803826C, 0x0803820B)) return;
+    if (!abi.call(state.setVBlankCallback, 0x0803820B)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803823C);
     if (!abi.call(state.func_08038260, 0x08038211)) return;
@@ -1534,7 +1534,7 @@ pub fn func_08038864() callconv(.c) void {
     if (!abi.call(state.func_08038260, 0x080388D7)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08038918);
-    if (!abi.call(low_peel_2.func_0803826C, 0x080388DD)) return;
+    if (!abi.call(state.setVBlankCallback, 0x080388DD)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1683,7 +1683,7 @@ pub fn func_08039948() callconv(.c) void {
     if (!abi.call(state.func_08038260, 0x08039995)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x080399C8);
-    if (!abi.call(low_peel_2.func_0803826C, 0x0803999B)) return;
+    if (!abi.call(state.setVBlankCallback, 0x0803999B)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2050,7 +2050,7 @@ pub fn func_0803DA20() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803DA9C);
-    if (!abi.call(low_peel_2.func_0803826C, 0x0803DA6F)) return;
+    if (!abi.call(state.setVBlankCallback, 0x0803DA6F)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2123,6 +2123,761 @@ pub fn func_0803D680() callconv(.c) void {
     abi.popReturn();
 }
 
+
+
+fn triggerBattleCmdIfCursorAt(comptime addr: u32, comptime xy: u32) void {
+    if (!abi.enter(addr)) return;
+    if (mem.readU32(types.addr.cursor_tile_x) == xy) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+        rt.r[0] = 1;
+    } else {
+        rt.r[0] = 0;
+    }
+    abi.retLr();
+}
+
+fn triggerBattleCmdIfCursorIn2(comptime addr: u32, comptime xy1: u32, comptime xy2: u32) void {
+    if (!abi.enter(addr)) return;
+    const cur = mem.readU32(types.addr.cursor_tile_x);
+    if (cur == xy1 or cur == xy2) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+        rt.r[0] = 1;
+    } else {
+        rt.r[0] = 0;
+    }
+    abi.retLr();
+}
+
+fn triggerBattleCmdLatchBit(comptime addr: u32, comptime ptr_va: u32, comptime test_mask: u8, comptime keep_mask: u8, comptime set_mask: u8, comptime trigger_when_set: bool) void {
+    if (!abi.enter(addr)) return;
+    const p = mem.readU32(ptr_va);
+    const cur = mem.readU8(p);
+    const is_set = (cur & test_mask) != 0;
+    if (is_set == trigger_when_set) {
+        mem.writeU8(p, (cur & keep_mask) | set_mask);
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    }
+    rt.r[0] = 0;
+    abi.retLr();
+}
+
+fn triggerBattleCmdEntityFlag(comptime addr: u32, comptime mask: u8, comptime trigger_when_set: bool) void {
+    if (!abi.enter(addr)) return;
+    const ent = mem.readU32(types.addr.entity_table_ptr);
+    const v = mem.readU8(ent +% 0xE2);
+    if (((v & mask) != 0) == trigger_when_set) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    }
+    rt.r[0] = 0;
+    abi.retLr();
+}
+
+fn triggerBattleCmdByteEq(comptime addr: u32, comptime is_entity: bool, comptime off: u32, comptime val: u8) void {
+    if (!abi.enter(addr)) return;
+    const base = if (is_entity) mem.readU32(types.addr.entity_table_ptr) else types.addr.battle_ui_state;
+    if (mem.readU8(base +% off) == val) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    }
+    rt.r[0] = 0;
+    abi.retLr();
+}
+
+/// Tutorial cursor trigger at `0x00050003` (`0x08036918`).
+pub fn func_08036918() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036918, 0x00050003); }
+/// Tutorial cursor trigger at `0x00050006` (`0x0803693C`).
+pub fn func_0803693C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x0803693C, 0x00050006); }
+/// Tutorial cursor trigger at `0x00030005` (`0x08036960`).
+pub fn func_08036960() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036960, 0x00030005); }
+/// Tutorial cursor trigger at `0x00030008` or `0x00040007` (`0x08036984`).
+pub fn func_08036984() callconv(.c) void { triggerBattleCmdIfCursorIn2(0x08036984, 0x00030008, 0x00040007); }
+/// Tutorial cursor trigger at `0x00050006` (`0x080369B0`).
+pub fn func_080369B0() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080369B0, 0x00050006); }
+/// Tutorial cursor trigger at `0x00050009` (`0x080369D4`).
+pub fn func_080369D4() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080369D4, 0x00050009); }
+/// Tutorial cursor trigger at `0x0004000A` (`0x08036A10`).
+pub fn func_08036A10() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036A10, 0x0004000A); }
+/// Tutorial cursor trigger at `0x0006000B` or `0x0007000A` (`0x08036A34`).
+pub fn func_08036A34() callconv(.c) void { triggerBattleCmdIfCursorIn2(0x08036A34, 0x0006000B, 0x0007000A); }
+/// Tutorial cursor trigger at `0x00050009` (`0x08036A60`).
+pub fn func_08036A60() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036A60, 0x00050009); }
+/// Tutorial cursor trigger at `0x00030003` (`0x08036A9C`).
+pub fn func_08036A9C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036A9C, 0x00030003); }
+/// Tutorial cursor trigger at `0x00030006` (`0x08036AC0`).
+pub fn func_08036AC0() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036AC0, 0x00030006); }
+/// Tutorial cursor trigger at `0x00060003` (`0x08036AF0`).
+pub fn func_08036AF0() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036AF0, 0x00060003); }
+/// Tutorial cursor trigger at `0x00060005` (`0x08036B14`).
+pub fn func_08036B14() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036B14, 0x00060005); }
+/// Tutorial cursor trigger at `0x00030001` (`0x08036B8C`).
+pub fn func_08036B8C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036B8C, 0x00030001); }
+/// Tutorial cursor trigger at `0x00030004` (`0x08036BB0`).
+pub fn func_08036BB0() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036BB0, 0x00030004); }
+/// Tutorial cursor trigger at `0x00060001` (`0x08036BD4`).
+pub fn func_08036BD4() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036BD4, 0x00060001); }
+/// Tutorial cursor trigger at `0x00060003` (`0x08036BF8`).
+pub fn func_08036BF8() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036BF8, 0x00060003); }
+/// Tutorial cursor trigger at `0x00030004` (`0x08036C1C`).
+pub fn func_08036C1C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036C1C, 0x00030004); }
+/// Tutorial cursor trigger at `0x00060003` (`0x08036C40`).
+pub fn func_08036C40() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036C40, 0x00060003); }
+/// Tutorial cursor trigger at `0x00030003` (`0x08036CDC`).
+pub fn func_08036CDC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036CDC, 0x00030003); }
+/// Tutorial cursor trigger at `0x0004000A` (`0x08036D00`).
+pub fn func_08036D00() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036D00, 0x0004000A); }
+/// Tutorial cursor trigger at `0x00040005` (`0x08036D24`).
+pub fn func_08036D24() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036D24, 0x00040005); }
+/// Tutorial cursor trigger at `0x00040004` (`0x08036D48`).
+pub fn func_08036D48() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036D48, 0x00040004); }
+/// Tutorial cursor trigger at `0x00040006` (`0x08036D6C`).
+pub fn func_08036D6C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036D6C, 0x00040006); }
+/// Tutorial cursor trigger at `0x00040005` (`0x08036D90`).
+pub fn func_08036D90() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036D90, 0x00040005); }
+/// Tutorial cursor trigger at `0x00030003` (`0x08036DB4`).
+pub fn func_08036DB4() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036DB4, 0x00030003); }
+/// Tutorial cursor trigger at `0x00020002` (`0x08036DD8`).
+pub fn func_08036DD8() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036DD8, 0x00020002); }
+/// Tutorial cursor trigger at `0x00020005` (`0x08036DFC`).
+pub fn func_08036DFC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036DFC, 0x00020005); }
+/// Tutorial cursor trigger at `0x00030005` (`0x08036E20`).
+pub fn func_08036E20() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036E20, 0x00030005); }
+/// Tutorial cursor trigger at `0x00010002` (`0x08036E50`).
+pub fn func_08036E50() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036E50, 0x00010002); }
+/// Tutorial cursor trigger at `0x00010008` (`0x08036E74`).
+pub fn func_08036E74() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036E74, 0x00010008); }
+/// Tutorial cursor trigger at `0x00020001` (`0x08036E98`).
+pub fn func_08036E98() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036E98, 0x00020001); }
+/// Tutorial cursor trigger at `0x00020003` (`0x08036EBC`).
+pub fn func_08036EBC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036EBC, 0x00020003); }
+/// Tutorial cursor trigger at `0x00020003` (`0x08036EE0`).
+pub fn func_08036EE0() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036EE0, 0x00020003); }
+/// Tutorial cursor trigger at `0x00020005` (`0x08036F04`).
+pub fn func_08036F04() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036F04, 0x00020005); }
+/// Tutorial cursor trigger at `0x00020005` (`0x08036F28`).
+pub fn func_08036F28() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036F28, 0x00020005); }
+/// Tutorial cursor trigger at `0x0002000B` (`0x08036F4C`).
+pub fn func_08036F4C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036F4C, 0x0002000B); }
+/// Tutorial cursor trigger at `0x0002000C` (`0x08036F70`).
+pub fn func_08036F70() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036F70, 0x0002000C); }
+/// Tutorial cursor trigger at `0x0008000C` (`0x08036F94`).
+pub fn func_08036F94() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036F94, 0x0008000C); }
+/// Tutorial cursor trigger at `0x00040001` (`0x08036FB8`).
+pub fn func_08036FB8() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036FB8, 0x00040001); }
+/// Tutorial cursor trigger at `0x00030001` (`0x08036FDC`).
+pub fn func_08036FDC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08036FDC, 0x00030001); }
+/// Tutorial cursor trigger at `0x00030001` (`0x08037000`).
+pub fn func_08037000() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037000, 0x00030001); }
+/// Tutorial cursor trigger at `0x00090001` (`0x08037024`).
+pub fn func_08037024() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037024, 0x00090001); }
+/// Tutorial cursor trigger at `0x00030002` (`0x08037054`).
+pub fn func_08037054() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037054, 0x00030002); }
+/// Tutorial cursor trigger at `0x00050006` or `0x00060005` (`0x08037078`).
+pub fn func_08037078() callconv(.c) void { triggerBattleCmdIfCursorIn2(0x08037078, 0x00050006, 0x00060005); }
+/// Tutorial cursor trigger at `0x00060003` (`0x080370DC`).
+pub fn func_080370DC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080370DC, 0x00060003); }
+/// Tutorial cursor trigger at `0x00020003` (`0x08037100`).
+pub fn func_08037100() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037100, 0x00020003); }
+/// Tutorial cursor trigger at `0x00040004` (`0x080371F4`).
+pub fn func_080371F4() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080371F4, 0x00040004); }
+/// Tutorial cursor trigger at `0x00040005` (`0x08037224`).
+pub fn func_08037224() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037224, 0x00040005); }
+/// Tutorial cursor trigger at `0x0002000B` (`0x08037308`).
+pub fn func_08037308() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037308, 0x0002000B); }
+/// Tutorial cursor trigger at `0x00010006` (`0x0803732C`).
+pub fn func_0803732C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x0803732C, 0x00010006); }
+/// Tutorial cursor trigger at `0x00010006` (`0x08037350`).
+pub fn func_08037350() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037350, 0x00010006); }
+/// Tutorial cursor trigger at `0x00010009` (`0x08037374`).
+pub fn func_08037374() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037374, 0x00010009); }
+/// Tutorial cursor trigger at `0x00040001` (`0x080373A4`).
+pub fn func_080373A4() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080373A4, 0x00040001); }
+/// Tutorial cursor trigger at `0x00080006` (`0x080373D4`).
+pub fn func_080373D4() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080373D4, 0x00080006); }
+/// Tutorial cursor trigger at `0x0008000A` (`0x080373F8`).
+pub fn func_080373F8() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080373F8, 0x0008000A); }
+/// Tutorial cursor trigger at `0x00070003` (`0x08037428`).
+pub fn func_08037428() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037428, 0x00070003); }
+/// Tutorial cursor trigger at `0x00070005` (`0x0803744C`).
+pub fn func_0803744C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x0803744C, 0x00070005); }
+/// Tutorial cursor trigger at `0x00070002` (`0x08037470`).
+pub fn func_08037470() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037470, 0x00070002); }
+/// Tutorial cursor trigger at `0x00070005` (`0x08037494`).
+pub fn func_08037494() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037494, 0x00070005); }
+/// Tutorial cursor trigger at `0x00070005` (`0x080374B8`).
+pub fn func_080374B8() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080374B8, 0x00070005); }
+/// Tutorial cursor trigger at `0x00040006` (`0x080374DC`).
+pub fn func_080374DC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080374DC, 0x00040006); }
+/// Tutorial cursor trigger at `0x00030006` (`0x08037500`).
+pub fn func_08037500() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037500, 0x00030006); }
+/// Tutorial cursor trigger at `0x00050006` (`0x08037524`).
+pub fn func_08037524() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037524, 0x00050006); }
+/// Tutorial cursor trigger at `0x0008000A` (`0x08037554`).
+pub fn func_08037554() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037554, 0x0008000A); }
+/// Tutorial cursor trigger at `0x00070004` (`0x08037584`).
+pub fn func_08037584() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037584, 0x00070004); }
+/// Tutorial cursor trigger at `0x00070007` (`0x080375A8`).
+pub fn func_080375A8() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080375A8, 0x00070007); }
+/// Tutorial cursor trigger at `0x00020003` (`0x080375CC`).
+pub fn func_080375CC() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080375CC, 0x00020003); }
+/// Tutorial cursor trigger at `0x00020005` (`0x080375F0`).
+pub fn func_080375F0() callconv(.c) void { triggerBattleCmdIfCursorAt(0x080375F0, 0x00020005); }
+/// Tutorial cursor trigger at `0x00020007` or `0x00010008` (`0x08037630`).
+pub fn func_08037630() callconv(.c) void { triggerBattleCmdIfCursorIn2(0x08037630, 0x00020007, 0x00010008); }
+/// Tutorial cursor trigger at `0x00070003` (`0x08037700`).
+pub fn func_08037700() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037700, 0x00070003); }
+/// Tutorial cursor trigger at `0x00070004` (`0x08037724`).
+pub fn func_08037724() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037724, 0x00070004); }
+/// Tutorial cursor trigger at `0x00070002` (`0x08037748`).
+pub fn func_08037748() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037748, 0x00070002); }
+/// Tutorial cursor trigger at `0x00060009` (`0x0803781C`).
+pub fn func_0803781C() callconv(.c) void { triggerBattleCmdIfCursorAt(0x0803781C, 0x00060009); }
+/// Tutorial cursor trigger at `0x00060005` or `0x00060004`, returning 0 (`0x08036C64`).
+pub fn func_08036C64() callconv(.c) void {
+    if (!abi.enter(0x08036C64)) return;
+    const cur = mem.readU32(types.addr.cursor_tile_x);
+    if (cur == 0x00060005 or cur == 0x00060004) mem.writeU32(types.addr.battle_cmd_flag, 1);
+    rt.r[0] = 0;
+    abi.retLr();
+}
+/// Tutorial cursor trigger when packed cursor word == 2 (`0x08037614`).
+pub fn func_08037614() callconv(.c) void { triggerBattleCmdIfCursorAt(0x08037614, 2); }
+/// Tutorial latch `*(0x082B9600)` bit 0 (`0x0803765C`).
+pub fn func_0803765C() callconv(.c) void { triggerBattleCmdLatchBit(0x0803765C, 0x082B9600, 0x01, 0xFF, 0x01, false); }
+/// Tutorial latch `*(0x082B9608)` bit 1 (`0x08037684`).
+pub fn func_08037684() callconv(.c) void { triggerBattleCmdLatchBit(0x08037684, 0x082B9608, 0x02, 0xFF, 0x02, false); }
+/// Tutorial latch `*(0x082B9608)` bit 2 (`0x080376AC`).
+pub fn func_080376AC() callconv(.c) void { triggerBattleCmdLatchBit(0x080376AC, 0x082B9608, 0x04, 0xFF, 0x04, false); }
+/// Tutorial latch `*(0x082B9608)` bits `0xF8` (`0x080376D4`).
+pub fn func_080376D4() callconv(.c) void { triggerBattleCmdLatchBit(0x080376D4, 0x082B9608, 0xF8, 0x07, 0x08, false); }
+/// Tutorial latch `*(0x082B9604)` bit 0 when set (`0x0803776C`).
+pub fn func_0803776C() callconv(.c) void { triggerBattleCmdLatchBit(0x0803776C, 0x082B9604, 0x01, 0xFF, 0x01, true); }
+/// Tutorial latch `*(0x082B9604)` bit 1 when set (`0x08037798`).
+pub fn func_08037798() callconv(.c) void { triggerBattleCmdLatchBit(0x08037798, 0x082B9604, 0x02, 0xFF, 0x02, true); }
+/// Tutorial latch `*(0x082B9604)` bits `0xFC` when set (`0x080377C4`).
+pub fn func_080377C4() callconv(.c) void { triggerBattleCmdLatchBit(0x080377C4, 0x082B9604, 0xFC, 0x03, 0x04, true); }
+/// Tutorial latch `*(0x082B9608)` bit 0 (`0x080377F4`).
+pub fn func_080377F4() callconv(.c) void { triggerBattleCmdLatchBit(0x080377F4, 0x082B9608, 0x01, 0xFF, 0x01, false); }
+/// Tutorial latch `*(0x082B9600)` bit 1 (`0x08037840`).
+pub fn func_08037840() callconv(.c) void { triggerBattleCmdLatchBit(0x08037840, 0x082B9600, 0x02, 0xFF, 0x02, false); }
+/// Tutorial latch `*(0x082B9600)` bit 2 (`0x08037868`).
+pub fn func_08037868() callconv(.c) void { triggerBattleCmdLatchBit(0x08037868, 0x082B9600, 0x04, 0xFF, 0x04, false); }
+/// Tutorial latch `*(0x082B9600)` bit 3 (`0x08037890`).
+pub fn func_08037890() callconv(.c) void { triggerBattleCmdLatchBit(0x08037890, 0x082B9600, 0x08, 0xFF, 0x08, false); }
+
+pub fn func_080370B0() callconv(.c) void { triggerBattleCmdEntityFlag(0x080370B0, 0x01, false); }
+pub fn func_0803799C() callconv(.c) void { triggerBattleCmdEntityFlag(0x0803799C, 0x40, true); }
+pub fn func_08037AEC() callconv(.c) void { triggerBattleCmdEntityFlag(0x08037AEC, 0x40, true); }
+pub fn func_08037BC8() callconv(.c) void { triggerBattleCmdEntityFlag(0x08037BC8, 0x40, true); }
+pub fn func_08037C08() callconv(.c) void { triggerBattleCmdEntityFlag(0x08037C08, 0x40, true); }
+pub fn func_08037CB8() callconv(.c) void { triggerBattleCmdEntityFlag(0x08037CB8, 0x40, true); }
+
+pub fn func_080379BC() callconv(.c) void { triggerBattleCmdByteEq(0x080379BC, true, 0x85, 4); }
+pub fn func_080379D8() callconv(.c) void { triggerBattleCmdByteEq(0x080379D8, true, 0x85, 2); }
+pub fn func_080379F4() callconv(.c) void { triggerBattleCmdByteEq(0x080379F4, true, 0x85, 1); }
+pub fn func_08037A10() callconv(.c) void { triggerBattleCmdByteEq(0x08037A10, true, 0x85, 2); }
+pub fn func_08037A54() callconv(.c) void { triggerBattleCmdByteEq(0x08037A54, true, 0x85, 1); }
+pub fn func_08037A70() callconv(.c) void { triggerBattleCmdByteEq(0x08037A70, true, 0x85, 2); }
+pub fn func_08037D08() callconv(.c) void { triggerBattleCmdByteEq(0x08037D08, true, 0x85, 2); }
+pub fn func_08037D24() callconv(.c) void { triggerBattleCmdByteEq(0x08037D24, true, 0x85, 4); }
+
+pub fn func_08037D40() callconv(.c) void { triggerBattleCmdByteEq(0x08037D40, false, 0x3F, 5); }
+pub fn func_08037D5C() callconv(.c) void { triggerBattleCmdByteEq(0x08037D5C, false, 0x3F, 3); }
+pub fn func_08037D78() callconv(.c) void { triggerBattleCmdByteEq(0x08037D78, false, 0x40, 8); }
+pub fn func_08037D94() callconv(.c) void { triggerBattleCmdByteEq(0x08037D94, false, 0x40, 6); }
+pub fn func_08037DB0() callconv(.c) void { triggerBattleCmdByteEq(0x08037DB0, false, 0x40, 9); }
+
+
+fn hasArmy2UnitType(unit_type: u8) bool {
+    const base = mem.readU32(types.addr.unit_list_ptr);
+    var i: u32 = 1;
+    while (i <= 63) : (i += 1) {
+        const idx = i | 0x40;
+        if (mem.readU8(base +% (idx *% 12)) == unit_type) return true;
+    }
+    return false;
+}
+
+/// Trigger `battle_cmd_flag = 1` if army 2 has no Infantry (`0x08036B44`).
+pub fn func_08036B44() callconv(.c) void {
+    if (!abi.enter(0x08036B44)) return;
+    if (!hasArmy2UnitType(1)) mem.writeU32(types.addr.battle_cmd_flag, 1);
+    abi.retLr();
+}
+
+/// Trigger `battle_cmd_flag = 1` if army 2 has no Battleship or Cruiser (`0x08037130`).
+pub fn func_08037130() callconv(.c) void {
+    if (!abi.enter(0x08037130)) return;
+    if (!hasArmy2UnitType(0x10) and !hasArmy2UnitType(0x11)) mem.writeU32(types.addr.battle_cmd_flag, 1);
+    abi.retLr();
+}
+
+/// Trigger `battle_cmd_flag = 1` if army 2 has no Submarine (`0x080371AC`).
+pub fn func_080371AC() callconv(.c) void {
+    if (!abi.enter(0x080371AC)) return;
+    if (!hasArmy2UnitType(0x13)) mem.writeU32(types.addr.battle_cmd_flag, 1);
+    abi.retLr();
+}
+
+/// Trigger `battle_cmd_flag = 1` and show CO Power prompt if army 1 CO Power is ready (`0x080378D8`).
+pub fn func_080378D8() callconv(.c) void {
+    if (!abi.enter(0x080378D8)) return;
+    const saved_lr = rt.r[14];
+    if (co.isCoPowerReadyNative(1) != 0) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+        rt.r[0] = 0x082CAFEC;
+        _ = abi.call(low_peel_6.func_080183C0, 0x080378F7);
+        _ = abi.call(state.func_08018CB4, 0x080378FB);
+        rt.r[0] = 1;
+    } else {
+        rt.r[0] = 0;
+    }
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Show CO Power tutorial text and trigger `battle_cmd_flag = 1` if army 1 CO Power is ready (`0x08037918`).
+pub fn func_08037918() callconv(.c) void {
+    if (!abi.enter(0x08037918)) return;
+    const saved_lr = rt.r[14];
+    if (co.isCoPowerReadyNative(1) != 0) {
+        rt.r[0] = 0x082CAF8C;
+        _ = abi.call(low_peel_6.func_080183C0, 0x0803792D);
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    }
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Trigger `battle_cmd_flag = 1` and query save flag `(1, 1)` if entity[2]+0x12 bit 0 is set (`0x08037950`).
+pub fn func_08037950() callconv(.c) void {
+    if (!abi.enter(0x08037950)) return;
+    const saved_lr = rt.r[14];
+    const ent = mem.readU32(types.addr.entity_table_ptr);
+    if ((mem.readU8(ent +% 0xE2) & 1) != 0) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+        rt.r[0] = 1;
+        rt.r[1] = 1;
+        _ = abi.call(low_peel_4.func_0803EF74, 0x08037971);
+    }
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Trigger `battle_cmd_flag = 1` if any of campaign missions 2, 3, 4 are not cleared (`0x08037B5C`).
+pub fn func_08037B5C() callconv(.c) void {
+    if (!abi.enter(0x08037B5C)) return;
+    const saved_lr = rt.r[14];
+    if (!isMissionClearedNative(2) or !isMissionClearedNative(3) or !isMissionClearedNative(4)) {
+        mem.writeU32(types.addr.battle_cmd_flag, 1);
+    } else {
+        mem.writeU32(types.addr.battle_cmd_flag, 0);
+        rt.r[0] = 1;
+    }
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+fn isMissionClearedNative(bit: u32) bool {
+    const loc = bitLocation(types.addr.save_flags, 0x1D, bit);
+    return (mem.readU8(loc.addr) & loc.mask) != 0;
+}
+
+/// Evaluate campaign mission clear flags and update `battle_ui_state` unlock tiers (`0x08037DCC`).
+pub fn refreshCampaignStageUnlocksNative() void {
+    const ui_base = types.addr.battle_ui_state;
+    const m0 = isMissionClearedNative(0);
+    const m1 = isMissionClearedNative(1);
+    mem.writeU8(ui_base +% 0x3F, if (m0) 5 else if (m1) 3 else 2);
+
+    mem.writeU8(ui_base +% 0x40, 4);
+    mem.writeU8(ui_base +% 0x36, 3);
+
+    if (isMissionClearedNative(14) and isMissionClearedNative(15) and isMissionClearedNative(16) and isMissionClearedNative(17)) {
+        mem.writeU8(ui_base +% 0x40, 8);
+        mem.writeU8(ui_base +% 0x36, 3);
+        rt.r[0] = 0x12;
+        rt.r[1] = 1;
+        _ = abi.call(low_peel_4.func_0803EF74, 0x08037E57);
+        return;
+    }
+    if (isMissionClearedNative(5)) {
+        mem.writeU8(ui_base +% 0x40, 6);
+        mem.writeU8(ui_base +% 0x36, 4);
+        return;
+    }
+    if (isMissionClearedNative(6) and isMissionClearedNative(7) and isMissionClearedNative(8) and isMissionClearedNative(9)) {
+        mem.writeU8(ui_base +% 0x40, 9);
+        mem.writeU8(ui_base +% 0x36, 3);
+    }
+}
+/// Evaluate campaign mission clear flags and update `battle_ui_state` unlock tiers (`0x08037DCC`).
+pub fn refreshCampaignStageUnlocks() callconv(.c) void {
+    if (!abi.enter(0x08037DCC)) return;
+    const saved_lr = rt.r[14];
+    refreshCampaignStageUnlocksNative();
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Return 1 if `*(u16*)0x030031B8 == 0`, else 0 (`0x08037F28`).
+pub fn func_08037F28() callconv(.c) void {
+    if (!abi.enter(0x08037F28)) return;
+    rt.r[0] = if (mem.readU16(0x030031B8) == 0) 1 else 0;
+    abi.retLr();
+}
+
+/// Trigger `battle_cmd_flag = 1` if `result_summary_buf[0] != 0` (`0x08037F3C`).
+pub fn func_08037F3C() callconv(.c) void {
+    if (!abi.enter(0x08037F3C)) return;
+    if (mem.readU8(types.addr.result_summary_buf) != 0) mem.writeU32(types.addr.battle_cmd_flag, 1);
+    abi.retLr();
+}
+
+/// Check if map `map_id` is available for the current mode and player count `players` (`0x08038DB8`).
+pub fn isMapAvailableForModeNative(map_id: u16, players: u16) u8 {
+    const ui_base = types.addr.battle_ui_state;
+    if (mem.readU8(ui_base +% 0x32) == 0) {
+        if ((map_id -% 0xA7) <= 8) return 0;
+        if (mem.readU8(ui_base +% 1) != 3) return 1;
+        rt.r[0] = map_id;
+        _ = abi.call(low_peel_4.func_0803F0A8, 0x08038E01);
+        return if ((rt.r[0] & 0xFF) != 0) 1 else 0;
+    }
+    return if (map.cursor_fog.getTileInfoCategoryByteNative(map_id) == @as(u8, @truncate(players))) 1 else 0;
+}
+/// Check if map `r0` is available for the current mode (`0x08038DB8`).
+pub fn isMapAvailableForMode() callconv(.c) void {
+    if (!abi.enter(0x08038DB8)) return;
+    const saved_lr = rt.r[14];
+    rt.r[0] = isMapAvailableForModeNative(@truncate(rt.r[0]), @truncate(rt.r[1]));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Populate `0x0201F8F0..` with available maps matching `category` (`0x08038E10`).
+pub fn populateAvailableMapsForModeNative(category: u8) u8 {
+    const players = unit.records.countAliveArmiesNative();
+    const mode = mem.readU8(types.addr.battle_ui_state +% 1);
+    if (mode != 2 and mode != 4) {
+        rt.r[0] = category;
+        _ = abi.call(func_0803F014, 0x08038E37);
+        if ((rt.r[0] & 0xFF) == 0) return 0;
+    }
+    var count: u8 = 0;
+    var map_id: u8 = 0;
+    while (map_id <= 0xAF) : (map_id += 1) {
+        if (mem.readU16(types.addr.tile_info_table +% (@as(u32, map_id) *% 0x3C) +% 0x1E) == category) {
+            if (isMapAvailableForModeNative(map_id, players) != 0) {
+                mem.writeU8(0x0201_F8F0 +% @as(u32, count), map_id);
+                count += 1;
+                if (count > 0x31) break;
+            }
+        }
+    }
+    if (count == 0) return 0;
+    mem.writeU8(0x0201_F8EC +% 0x36, 0);
+    mem.writeU8(0x0201_F8EC +% 0x37, count -% 1);
+    return 1;
+}
+/// Populate `0x0201F8F0..` with available maps matching `r0` (`0x08038E10`).
+pub fn populateAvailableMapsForMode() callconv(.c) void {
+    if (!abi.enter(0x08038E10)) return;
+    const saved_lr = rt.r[14];
+    rt.r[0] = populateAvailableMapsForModeNative(@truncate(rt.r[0]));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+fn fillUnlockPool(start_val: u8, max_idx: u16, tail_count: u8) void {
+    const base: u32 = 0x0201_F8EC;
+    var i: u16 = 0;
+    while (i <= max_idx) : (i += 1) {
+        mem.writeU8(base +% 4 +% i, start_val +% @as(u8, @truncate(i)));
+    }
+    mem.writeU8(base +% 0x36, 0);
+    mem.writeU8(base +% 0x37, tail_count);
+}
+
+/// Populate unlock pool A (`0x60..0x6D`, `tail=0xD`) (`0x08038EBC`).
+pub fn populateUnlockPoolA() callconv(.c) void {
+    if (!abi.enter(0x08038EBC)) return;
+    fillUnlockPool(0x60, 0x0D, 0x0D);
+    abi.retLr();
+}
+/// Populate unlock pool B (`0x60..0x81`, `tail=0xD`) (`0x08038EF4`).
+pub fn populateUnlockPoolB() callconv(.c) void {
+    if (!abi.enter(0x08038EF4)) return;
+    fillUnlockPool(0x60, 0x21, 0x0D);
+    abi.retLr();
+}
+/// Populate unlock pool C (`0x01..0x5F`, `tail=0x5E`) (`0x08038F2C`).
+pub fn populateUnlockPoolC() callconv(.c) void {
+    if (!abi.enter(0x08038F2C)) return;
+    fillUnlockPool(0x01, 0x5E, 0x5E);
+    abi.retLr();
+}
+/// Populate unlock pool D (`0x01..0x5F`, `tail=0x5E`) (`0x08038F64`).
+pub fn populateUnlockPoolD() callconv(.c) void {
+    if (!abi.enter(0x08038F64)) return;
+    fillUnlockPool(0x01, 0x5E, 0x5E);
+    abi.retLr();
+}
+
+/// Step map preview reveal animation (`0x08038FC8`).
+pub fn stepMapPreviewRevealAnimNative(proc_ptr: u32) void {
+    const v = mem.readU16(proc_ptr +% 0x1E);
+    mem.writeU16(proc_ptr +% 0x1E, v +% 1);
+    const m = v & 0x3F;
+    const arg = mem.readU32(proc_ptr +% 0x18);
+    if (m == 0x14) {
+        overlayMinimapUnitBlipsNative(arg);
+    } else if (m == 0x3E) {
+        rt.r[0] = arg;
+        _ = abi.call(hw.func_0801B850, 0x08038FF9);
+    } else if (m == 0x3F) {
+        rt.r[0] = arg;
+        _ = abi.call(hw.func_0801B860, 0x08039001);
+    }
+}
+/// Step map preview reveal animation (`0x08038FC8`).
+pub fn stepMapPreviewRevealAnim() callconv(.c) void {
+    if (!abi.enter(0x08038FC8)) return;
+    const saved_lr = rt.r[14];
+    stepMapPreviewRevealAnimNative(rt.r[0]);
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Initialize map preview tilemap and scroll offsets (`0x080391C8`).
+pub fn initMapPreviewTilemapNative(tilemap_dst: u32) void {
+    rt.r[0] = 0xA14;
+    _ = abi.call(low_peel_3.func_08012D8C, 0x080391DD);
+    state.setTileInfoProcPtrNative(rt.r[0]);
+    const proc_buf = mem.readU32(types.addr.tile_info_proc_ptr);
+    const cam = mem.readU32(types.addr.camera_state_ptr);
+    const w = mem.readI16(cam);
+    const h = mem.readI16(cam +% 2);
+    mem.writeU16(proc_buf, @bitCast(w));
+    mem.writeU16(proc_buf +% 2, @bitCast(h));
+    var y: i16 = 0;
+    while (y < h) : (y += 1) {
+        const row_off = mem.readU16(cam +% 0x4682 +% @as(u32, @intCast(y)) *% 2);
+        var x: i16 = 0;
+        while (x < w) : (x += 1) {
+            const idx = @as(u32, row_off) +% @as(u32, @intCast(x));
+            mem.writeU16(proc_buf +% 4 +% (idx << 1), mem.readU16(cam +% 0xA22 +% (idx << 1)));
+        }
+    }
+    rt.r[0] = tilemap_dst;
+    _ = abi.call(hw.func_0801B850, 0x08039251);
+    rt.r[0] = tilemap_dst;
+    _ = abi.call(hw.func_0801B860, 0x08039257);
+    const pb = mem.readU32(types.addr.tile_info_proc_ptr);
+    const sx: i32 = @divFloor((@as(i32, mem.readI16(pb)) << 2) - 0xF0, 2);
+    const sy: i32 = @divFloor((@as(i32, mem.readI16(pb +% 2)) << 2) - 0xA0, 2);
+    mem.writeU16(types.addr.camera_scroll_x_off, @truncate(@as(u32, @bitCast(sx))));
+    mem.writeU16(types.addr.camera_scroll_y_off, @truncate(@as(u32, @bitCast(sy))));
+    _ = abi.call(low_peel_3.func_08012E14, 0x08039277);
+}
+/// Initialize map preview tilemap and scroll offsets (`0x080391C8`).
+pub fn initMapPreviewTilemap() callconv(.c) void {
+    if (!abi.enter(0x080391C8)) return;
+    const saved_lr = rt.r[14];
+    initMapPreviewTilemapNative(rt.r[0]);
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Render minimap preview tiles and terrain counts into `0x0201F8EC` (`0x080392A4`).
+pub fn renderMinimapPreviewTilesNative(tilemap_dst: u32) void {
+    const counts: u32 = 0x0201_F8EC;
+    mem.writeU32(counts, 0);
+    const pb = mem.readU32(types.addr.tile_info_proc_ptr);
+    const map_w = mem.readU16(pb);
+    const map_h = mem.readU16(pb +% 2);
+    var grid_w: u32 = if (map_w < 0x20) 0x20 else map_w;
+    var grid_h: u32 = if (map_h < 0x20) 0x20 else map_h;
+    var row_stride: u32 = (map_w -% grid_w) >> 1;
+    if ((grid_w & 1) != 0) grid_w +%= 1;
+    if ((grid_h & 1) != 0) grid_h +%= 1;
+    const lut = mem.readU32(types.addr.terrain_tile_lut_ptr);
+    var y: u32 = 0;
+    while (y < grid_h) : (y += 1) {
+        var x: u32 = 0;
+        while (x < grid_w) : (x += 1) {
+            var quad_ptr: u32 = 0x082E_2470;
+            if (x < map_w and y < map_h) {
+                const tile_id = mem.readU16(pb +% 4 +% ((row_stride +% x) << 1));
+                const tval = mem.readU8(lut +% tile_id);
+                const ttype = tval & 0x1F;
+                if (ttype == 0xA) mem.writeU8(counts +% 2, mem.readU8(counts +% 2) +% 1)
+                else if (ttype == 6) mem.writeU8(counts, mem.readU8(counts) +% 1)
+                else if (ttype == 0xB) mem.writeU8(counts +% 3, mem.readU8(counts +% 3) +% 1)
+                else if (ttype == 0xE) mem.writeU8(counts +% 1, mem.readU8(counts +% 1) +% 1);
+                const mapped = mem.readU16(0x082E_2438 +% (@as(u32, ttype) << 1)) +% (tval >> 5);
+                const qoff = mem.readU16(0x082E_24B0 +% (@as(u32, mapped) << 1));
+                quad_ptr = 0x080B_C750 +% (@as(u32, qoff) << 1);
+            }
+            const dst_x = mem.readU16(0x082E_24B0 +% (x << 1));
+            const dst_y = mem.readU16(0x082E_2530 +% (y << 1));
+            const dst = tilemap_dst +% ((@as(u32, dst_x) +% @as(u32, dst_y)) << 1);
+            mem.writeU16(dst +% 0x0, mem.readU16(quad_ptr +% 0x0));
+            mem.writeU16(dst +% 0x4, mem.readU16(quad_ptr +% 0x4));
+            mem.writeU16(dst +% 0x8, mem.readU16(quad_ptr +% 0x8));
+            mem.writeU16(dst +% 0xC, mem.readU16(quad_ptr +% 0xC));
+        }
+        row_stride +%= map_w;
+    }
+}
+/// Render minimap preview tiles and terrain counts (`0x080392A4`).
+pub fn renderMinimapPreviewTiles() callconv(.c) void {
+    if (!abi.enter(0x080392A4)) return;
+    renderMinimapPreviewTilesNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Fill a BG tilemap rectangle with sequential tile IDs starting at `base_tile` (`0x0803942C`).
+pub fn fillTilemapRectSequentialNative(tilemap_dst: u32, base_tile: u32) void {
+    const pb = mem.readU32(types.addr.tile_info_proc_ptr);
+    const w_half: i32 = @as(i32, @as(u16, (mem.readU16(pb) +% 1) & 0xFFFE)) >> 1;
+    const h_rows: i32 = @as(i32, (mem.readU16(pb +% 2) +% 1) & 0xFFFE) << 3;
+    var tile = base_tile;
+    var y: i32 = 0;
+    while (y < h_rows) : (y += 0x10) {
+        if (w_half != 0) {
+            var ptr = tilemap_dst +% @as(u32, @bitCast(y << 2));
+            var rem = w_half;
+            while (rem > 0) : (rem -= 1) {
+                mem.writeU16(ptr, @truncate(tile));
+                tile += 1;
+                ptr +%= 2;
+            }
+        }
+    }
+}
+/// Fill a BG tilemap rectangle with sequential tile IDs (`0x0803942C`).
+pub fn fillTilemapRectSequential() callconv(.c) void {
+    if (!abi.enter(0x0803942C)) return;
+    fillTilemapRectSequentialNative(rt.r[0], rt.r[1]);
+    abi.retLr();
+}
+
+/// Overlay unit/building blips onto minimap preview (`0x08039484`).
+pub fn overlayMinimapUnitBlipsNative(tilemap_dst: u32) void {
+    const cam = mem.readU32(types.addr.camera_state_ptr);
+    const w: i16 = mem.readI16(cam);
+    const h: i16 = mem.readI16(cam +% 2);
+    var y: i16 = 0;
+    while (y < h) : (y += 1) {
+        const row_off = mem.readU16(cam +% 0x4682 +% @as(u32, @intCast(y)) *% 2);
+        const y_off = mem.readU16(0x0300_3590 +% @as(u32, @intCast(y)) *% 2);
+        var x: i16 = 0;
+        while (x < w) : (x += 1) {
+            const unit_b = mem.readU8(cam +% 0x12 +% @as(u32, row_off) +% @as(u32, @intCast(x)));
+            if (unit_b == 0) continue;
+            const army = mem.readU8(types.addr.ai_army_team_snapshot +% (unit_b >> 6) +% 1);
+            const blip_idx = mem.readU16(0x083B_AD88 +% ((@as(u32, army) +% 0x12) << 1));
+            const src = 0x080B_C750 +% (@as(u32, blip_idx) << 1);
+            const x_off = mem.readU16(0x0300_4360 +% @as(u32, @intCast(x)) *% 2);
+            const dst = tilemap_dst +% ((@as(u32, x_off) +% @as(u32, y_off)) << 1);
+            const masks = [_]u16{ mem.readU16(0x082E_2570), mem.readU16(0x082E_2572), mem.readU16(0x082E_2574), mem.readU16(0x082E_2576) };
+            var k: u32 = 0;
+            while (k < 4) : (k += 1) {
+                const off = k *% 4;
+                mem.writeU16(dst +% off, (mem.readU16(dst +% off) & masks[k]) | mem.readU16(src +% off));
+            }
+        }
+    }
+}
+/// Overlay unit/building blips onto minimap preview (`0x08039484`).
+pub fn overlayMinimapUnitBlips() callconv(.c) void {
+    if (!abi.enter(0x08039484)) return;
+    overlayMinimapUnitBlipsNative(rt.r[0]);
+    abi.retLr();
+}
+
+/// Render world map minimap BG into `bg_tilemap_buffer` (`0x080395B4`).
+pub fn renderWorldMapMinimapBgNative() void {
+    const buf = types.addr.bg_tilemap_buffer;
+    var i: u32 = 0;
+    while (i <= 0x3FF) : (i += 1) {
+        mem.writeU16(buf +% (i << 1), 0x174);
+    }
+    const pb = mem.readU32(types.addr.tile_info_proc_ptr);
+    const mw: u16 = mem.readU16(pb);
+    const mh: u16 = mem.readU16(pb +% 2);
+    const gw: u8 = if (mw > 0x20) 0x20 else @truncate(mw);
+    const gh: u8 = if (mh > 0x20) 0x20 else @truncate(mh);
+    const cols: i32 = @divTrunc(@as(i32, gw) + 1, 2);
+    const rows_px: i32 = @divTrunc(@as(i32, gh) + 1, 2) << 4;
+    var x: i32 = 0;
+    while (x < cols) : (x += 1) {
+        var y: i32 = 0;
+        while (y < rows_px) : (y += 0x10) {
+            const idx: u32 = @bitCast((y << 1) + x);
+            mem.writeU16(buf +% (idx << 1), @truncate(@as(u32, @bitCast(y + x + 0x175 + 0x1000))));
+        }
+    }
+    rt.r[0] = 1;
+    _ = hw.markBgDirtyCall(0x0803964B);
+}
+/// Render world map minimap BG into `bg_tilemap_buffer` (`0x080395B4`).
+pub fn renderWorldMapMinimapBg() callconv(.c) void {
+    if (!abi.enter(0x080395B4)) return;
+    const saved_lr = rt.r[14];
+    renderWorldMapMinimapBgNative();
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Count map terrain totals (cities/bases/airports/ports) into `0x0201F8EC` (`0x08039668`).
+pub fn countMapTerrainTotalsNative() void {
+    const counts: u32 = 0x0201_F8EC;
+    mem.writeU32(counts, 0);
+    const pb = mem.readU32(types.addr.tile_info_proc_ptr);
+    const w = mem.readU16(pb);
+    const h = mem.readU16(pb +% 2);
+    const lut = mem.readU32(types.addr.terrain_tile_lut_ptr);
+    var row_off: u16 = 0;
+    var y: u8 = 0;
+    while (y < h) : (y += 1) {
+        var x: u8 = 0;
+        while (x < w) : (x += 1) {
+            const tile_id = mem.readU16(pb +% 4 +% ((@as(u32, row_off) +% x) << 1));
+            const ttype = mem.readU8(lut +% tile_id) & 0x1F;
+            if (ttype == 0xA) mem.writeU8(counts +% 2, mem.readU8(counts +% 2) +% 1)
+            else if (ttype == 6) mem.writeU8(counts, mem.readU8(counts) +% 1)
+            else if (ttype == 0xB) mem.writeU8(counts +% 3, mem.readU8(counts +% 3) +% 1)
+            else if (ttype == 0xE) mem.writeU8(counts +% 1, mem.readU8(counts +% 1) +% 1);
+        }
+        row_off +%= w;
+    }
+}
+/// Count map terrain totals into `0x0201F8EC` (`0x08039668`).
+pub fn countMapTerrainTotals() callconv(.c) void {
+    if (!abi.enter(0x08039668)) return;
+    countMapTerrainTotalsNative();
+    abi.retLr();
+}
 
 test "save bitset read/write helpers toggle exact bits" {
     var buf: [40]u8 = @splat(0);

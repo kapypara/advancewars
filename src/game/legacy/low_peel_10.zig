@@ -14267,7 +14267,7 @@ pub fn func_08012BB8() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_2.func_08038278, 0x08012C25)) return;
+            if (!abi.call(state.getMainLoopCallback, 0x08012C25)) return;
             continue :blk 18;
         },
         18 => {

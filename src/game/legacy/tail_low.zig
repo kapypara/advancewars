@@ -123,13 +123,6 @@ pub fn func_0807B464() callconv(.c) void { bxReg(0x0807B464, 6); }
 pub fn func_0807B46C() callconv(.c) void { bxReg(0x0807B46C, 8); }
 pub fn func_0807B47C() callconv(.c) void { bxReg(0x0807B47C, 12); }
 
-pub fn func_080385C8() callconv(.c) void {
-    if (!abi.enter(0x080385C8)) return;
-    while (true) {
-        abi.fetches(3);
-    }
-}
-
 pub fn func_080796A4() callconv(.c) void { tailCall0(0x080796A4, clusters_low.func_080796A8); }
 pub fn func_080796AC() callconv(.c) void { tailCall0(0x080796AC, clusters_low.func_080796B0); }
 pub fn func_080796B4() callconv(.c) void { tailCall0(0x080796B4, clusters_low.func_080796B8); }

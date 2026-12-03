@@ -321,7 +321,7 @@ pub fn func_0803FBD4() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0803FC94);
-            if (!abi.call(low_peel_2.func_0803826C, 0x0803FC01)) return;
+            if (!abi.call(state.setVBlankCallback, 0x0803FC01)) return;
             continue :blk 5;
         },
         5 => {
@@ -457,7 +457,7 @@ pub fn func_0803FBFA() callconv(.c) void {
         0 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0803FC94);
-            if (!abi.call(low_peel_2.func_0803826C, 0x0803FC01)) return;
+            if (!abi.call(state.setVBlankCallback, 0x0803FC01)) return;
             continue :blk 1;
         },
         1 => {
@@ -9131,7 +9131,7 @@ pub fn func_0804D8C4() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_8.func_080382A8, 0x0804D953)) return;
+            if (!abi.call(state.animateTitleBannerTiles, 0x0804D953)) return;
             continue :blk 9;
         },
         8 => {

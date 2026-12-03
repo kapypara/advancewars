@@ -4027,7 +4027,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                 const cur_slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(cur_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
                 startUnitAnimSlotSfxOrStepNative(cur_slot);
                 rt.r[0] = @bitCast(cur_idx);
-                _ = shared.callAbiPreservingLr(low_peel_4.func_08036844, 0x080360DD);
+                _ = shared.callAbiPreservingLr(releaseUnitAnimSlotAndUnlock, 0x080360DD);
                 return;
             },
             1, 2, 3, 4 => {
@@ -4266,7 +4266,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(low_peel_4.func_08036844, 0x080360DD)) return;
+            if (!abi.call(releaseUnitAnimSlotAndUnlock, 0x080360DD)) return;
             continue :blk 18;
         },
         13 => {
@@ -4509,6 +4509,474 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             continue :blk 16;
         },
         else => unreachable,
+    }
+}
+
+
+/// Mid-function return stub for unit move anim script (`0x08036006`).
+pub fn finishUnitMoveAnimSlotStep() callconv(.c) void {
+    if (!abi.enter(0x08036006)) return;
+    abi.write8(rt.r[5] +% 0x8, @truncate(rt.r[0]));
+    shared.popRegsSeq(&.{ 4, 5, 6 });
+    abi.popReturn();
+}
+
+/// Set active unit anim slot state to `3` if unit wait check returns 0 (`0x080361D4`).
+pub fn checkActiveAnimSlotUnitWaitNative() void {
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)) *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    if (!abi.call(unit.legacy_wrap.func_08026A1C, 0x080361EF)) return;
+    if ((rt.r[0] & 0xFF) == 0) {
+        mem.writeU8(slot +% 0x8, 3);
+    }
+}
+/// Set active unit anim slot state to `3` if unit wait check returns 0 (`0x080361D4`).
+pub fn checkActiveAnimSlotUnitWait() callconv(.c) void {
+    if (!abi.enter(0x080361D4)) return;
+    if (comptime hal.config.is_native) {
+        checkActiveAnimSlotUnitWaitNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(13);
+    shared.pushRegs(&.{ 4, 14 });
+    const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
+    const slot = abi.read32(types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    rt.r[4] = slot;
+    if (!abi.call(unit.legacy_wrap.func_08026A1C, 0x080361EF)) return;
+    abi.fetches(5);
+    if ((rt.r[0] & 0xFF) == 0) {
+        abi.write8(rt.r[4] +% 0x8, 3);
+    }
+    shared.popRegsSeq(&.{4});
+    abi.popReturn();
+}
+
+/// Spawn `co_power_wait_proc_def` and set active unit anim slot state to `2` if alloc fails (`0x08036208`).
+pub fn spawnCoPowerWaitForAnimSlotNative() void {
+    const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    rt.r[0] = types.addr.co_power_wait_proc_def;
+    _ = proc.allocProcSlotCall(0x08036225);
+    if (@as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))) == -1) {
+        mem.writeU8(slot +% 0x8, 2);
+    }
+}
+/// Spawn `co_power_wait_proc_def` and set active unit anim slot state to `2` if alloc fails (`0x08036208`).
+pub fn spawnCoPowerWaitForAnimSlot() callconv(.c) void {
+    if (!abi.enter(0x08036208)) return;
+    if (comptime hal.config.is_native) {
+        spawnCoPowerWaitForAnimSlotNative();
+        abi.retLr();
+        return;
+    }
+    abi.fetches(14);
+    shared.pushRegs(&.{ 4, 14 });
+    const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
+    rt.r[4] = abi.read32(types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    rt.r[0] = types.addr.co_power_wait_proc_def;
+    if (!proc.allocProcSlotCall(0x08036225)) return;
+    abi.fetches(6);
+    if (@as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))) == -1) {
+        abi.write8(rt.r[4] +% 0x8, 2);
+    }
+    shared.popRegsSeq(&.{4});
+    abi.popReturn();
+}
+
+/// Advance active unit anim slot movement along direction table `0x08081EE4` (`0x08036274`).
+pub fn advanceUnitAnimSlotMovementNative() void {
+    const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    const step = mem.readU16(slot +% 0x10);
+    const progress = mem.readU16(slot +% 0xE) +% step;
+    mem.writeU16(slot +% 0xE, progress);
+    const dir: i32 = mem.readI8(slot +% 0xB);
+    const dx: i32 = mem.readI16(0x08081EE4 +% @as(u32, @bitCast(dir *% 4)));
+    const dy: i32 = mem.readI16(0x08081EE4 +% @as(u32, @bitCast(dir *% 4 +% 2)));
+    const px = mem.readU16(slot +% 0x14) +% @as(u16, @truncate(@as(u32, @bitCast(dx *% @as(i32, step)))));
+    const py = mem.readU16(slot +% 0x16) +% @as(u16, @truncate(@as(u32, @bitCast(dy *% @as(i32, step)))));
+    mem.writeU16(slot +% 0x14, px);
+    mem.writeU16(slot +% 0x16, py);
+    if (progress > 0xF) {
+        const excess = progress -% 0x10;
+        mem.writeU16(slot +% 0xE, 0);
+        mem.writeU16(slot +% 0x14, px -% @as(u16, @truncate(@as(u32, @bitCast(dx *% @as(i32, excess))))));
+        mem.writeU16(slot +% 0x16, py -% @as(u16, @truncate(@as(u32, @bitCast(dy *% @as(i32, excess))))));
+    }
+}
+/// Advance active unit anim slot movement along direction table `0x08081EE4` (`0x08036274`).
+pub fn advanceUnitAnimSlotMovement() callconv(.c) void {
+    if (!abi.enter(0x08036274)) return;
+    advanceUnitAnimSlotMovementNative();
+    abi.retLr();
+}
+
+/// Tick active unit map anim slot proc (`0x08036318`).
+pub fn tickUnitMapAnimSlotProcNative() void {
+    const active_idx: i32 = mem.readI16(types.addr.active_proc_idx);
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(active_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    const state_val = mem.readU8(slot +% 0x8);
+    var run_visibility = false;
+    if (state_val == 0) {
+        run_visibility = true;
+    } else {
+        if (state_val -% 2 <= 1 and mem.readU16(slot +% 0xE) == 0) {
+            stepUnitMoveAnimScriptNative();
+        }
+        const new_state = mem.readU8(slot +% 0x8);
+        const handler = mem.readU32(0x0828CAEC +% (@as(u32, new_state) << 2));
+        rt.r[0] = handler;
+        _ = shared.callAbiPreservingLr(tail_low.func_0807B44C, 0x08036357);
+        run_visibility = true;
+    }
+    if (run_visibility) {
+        _ = ui.menus.updateUnitAnimSlotVisibilityNative(@truncate(active_idx));
+        const cur_idx = mem.readU16(types.addr.active_cursor_state);
+        const ent_base = mem.readU32(types.addr.entity_table_ptr);
+        const ent = ent_base +% @as(u32, cur_idx) *% @as(u32, types.entity_stride);
+        const cam_or_unit = if ((mem.readU8(ent +% 0x1C) & 2) != 0) mem.readU32(slot) else mem.readU32(types.addr.camera_state_ptr);
+        const tx = @divFloor(mem.readI16(slot +% 0x14) +% 8, 16);
+        const ty = @divFloor(mem.readI16(slot +% 0x16) +% 8, 16);
+        var visible = true;
+        if ((mem.readU8(ent +% 0x1C) & 2) == 0) {
+            const row_off = mem.readU16(cam_or_unit +% 0x4682 +% @as(u32, @bitCast(@as(i32, ty) *% 2)));
+            if (mem.readU8(cam_or_unit +% 0x234A +% @as(u32, row_off) +% @as(u32, @bitCast(@as(i32, tx)))) == 0) {
+                visible = false;
+            }
+        }
+        if (visible) {
+            visible = battle.damage.isUnitVisibleWithAlliesNative(cam_or_unit, @truncate(@as(u32, @bitCast(@as(i32, tx)))), @truncate(ty)) != 0;
+        }
+        rt.r[0] = @as(u32, @bitCast(active_idx));
+        rt.r[1] = if (visible) 0 else 1;
+        _ = shared.callAbiPreservingLr(sprite_anim.func_08013454, if (visible) 0x0803641D else 0x080363EF);
+    }
+}
+/// Tick active unit map anim slot proc (`0x08036318`).
+pub fn tickUnitMapAnimSlotProc() callconv(.c) void {
+    if (!abi.enter(0x08036318)) return;
+    const saved_lr = rt.r[14];
+    tickUnitMapAnimSlotProcNative();
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Reset all 3 `map_anim_slot_pool` entries and copy anim tileset `0x080BCAFC` (`0x08036464`).
+pub fn resetMapAnimSlotsAndTilesNative() void {
+    var i: u32 = 0;
+    while (i <= 2) : (i += 1) {
+        mem.writeU8(types.addr.map_anim_slot_pool +% (i << 5) +% 0x8, 0);
+    }
+    rt.r[0] = 0x080BCAFC;
+    rt.r[1] = mem.readU32(0x08036498);
+    rt.r[2] = 0xC0 << 3;
+    _ = dma.enqueueOrCopyAbiCall(0x0803648B);
+}
+/// Reset all 3 `map_anim_slot_pool` entries and copy anim tileset `0x080BCAFC` (`0x08036464`).
+pub fn resetMapAnimSlotsAndTiles() callconv(.c) void {
+    if (!abi.enter(0x08036464)) return;
+    const saved_lr = rt.r[14];
+    resetMapAnimSlotsAndTilesNative();
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Update OAM tile frame and DMA unit anim slot sprite tiles (`0x0803649C`).
+pub fn updateUnitAnimSlotOamTileDmaNative(slot_idx: i16, oam_ptr: u32) void {
+    const saved_sp = rt.r[13];
+    rt.r[13] -%= 8;
+    rt.r[0] = rt.r[13];
+    rt.r[1] = @as(u32, @bitCast(@as(i32, slot_idx)));
+    _ = shared.callAbiPreservingLr(sprite_anim.func_080135C8, 0x080364B3);
+    const attr01 = mem.readU32(rt.r[13] +% 0x4);
+    rt.r[13] = saved_sp;
+    const base_tile = (attr01 << 22) >> 22;
+    const old_attr2 = mem.readU16(oam_ptr +% 4);
+    const tile_off = (old_attr2 -% @as(u16, @truncate(base_tile))) & 0x3FF;
+    const frame_mod: u16 = @truncate(tile_off % 9);
+    mem.writeU16(oam_ptr +% 4, @truncate(base_tile +% frame_mod +% (old_attr2 & 0xFC00)));
+    if (frame_mod == 0) {
+        const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(@as(i32, slot_idx) *% @as(i32, types.proc_slot_stride))) +% 0x18);
+        const src = mem.readU32(slot +% 0x1C) +% (@as(u32, tile_off) << 5);
+        const dst = types.addr.vram_obj_base +% ((attr01 << 22) >> 17);
+        rt.r[0] = src;
+        rt.r[1] = dst;
+        rt.r[2] = 0x120;
+        _ = dma.enqueueOrCopyAbiCall(0x08036509);
+    }
+}
+/// Update OAM tile frame and DMA unit anim slot sprite tiles (`0x0803649C`).
+pub fn updateUnitAnimSlotOamTileDma() callconv(.c) void {
+    if (!abi.enter(0x0803649C)) return;
+    const saved_lr = rt.r[14];
+    updateUnitAnimSlotOamTileDmaNative(@truncate(@as(i32, @bitCast(rt.r[0]))), rt.r[1]);
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Bind a unit struct to a newly spawned map anim slot (`0x08036520`).
+pub fn bindUnitToAnimSlotNative(unit_ptr: u32) i16 {
+    mem.writeU8(unit_ptr +% 1, mem.readU8(unit_ptr +% 1) | 6);
+    const x = mem.readU8(unit_ptr +% 2);
+    const y = mem.readU8(unit_ptr +% 3);
+    const unit_base = mem.readU32(types.addr.unit_list_ptr);
+    const unit_idx: u16 = @truncate((unit_ptr -% unit_base) / 12);
+    const unit_type = mem.readU8(unit_ptr);
+    const slot_idx = spawnUnitMapAnimSlotNative(x, y, @bitCast(unit_idx), unit_type);
+    if (slot_idx == -1) return 0;
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(@as(i32, slot_idx) *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    mem.writeU32(slot, unit_ptr);
+    return slot_idx;
+}
+/// Bind a unit struct to a newly spawned map anim slot (`0x08036520`).
+pub fn bindUnitToAnimSlot() callconv(.c) void {
+    if (!abi.enter(0x08036520)) return;
+    const saved_lr = rt.r[14];
+    const res = bindUnitToAnimSlotNative(rt.r[0]);
+    rt.r[0] = @as(u32, @bitCast(@as(i32, res)));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Spawn a unit map anim slot proc with OAM, palette, and VRAM tile upload (`0x08036588`).
+pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_id: u16) i16 {
+    const pool_idx = allocMapAnimSlotProcNative();
+    if (pool_idx == -1) return -1;
+    const script_ptr = getAnimDescriptorScriptPtrNative(anim_id);
+    const saved_sp = rt.r[13];
+    rt.r[13] -%= 4;
+    rt.r[0] = types.addr.map_battle_unit_anim_proc_def;
+    rt.r[1] = 0xFF;
+    rt.r[2] = script_ptr;
+    rt.r[3] = 0;
+    mem.writeU32(rt.r[13], 2);
+    _ = abi.call(low_peel_10.func_080133C0, 0x080365D3);
+    rt.r[13] = saved_sp;
+    const proc_idx: i16 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
+    if (proc_idx == -1) return -1;
+
+    const slot = types.addr.map_anim_slot_pool +% (@as(u32, @intCast(pool_idx)) << 5);
+    const proc_entry = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, proc_idx) *% @as(i32, types.proc_slot_stride))) +% 0x18;
+    mem.writeU32(proc_entry, slot);
+    rt.r[0] = slot;
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08036428, 0x08036609);
+
+    mem.writeU32(slot, 0);
+    mem.writeU8(slot +% 0x8, 1);
+    mem.writeU16(slot +% 0x14, tx << 4);
+    mem.writeU16(slot +% 0x16, ty << 4);
+    mem.writeU8(slot +% 0xB, if (unit_idx_or_army == 0 or unit_idx_or_army == 2) 1 else 0);
+    mem.writeU16(slot +% 0xE, 0);
+    mem.writeU8(slot +% 0xC, 0);
+    const halfword = getAnimDescriptorHalfwordNative(mem.readU8(slot +% 0x9));
+    mem.writeU16(slot +% 0x10, @bitCast(halfword));
+    mem.writeU8(slot +% 0x9, @truncate(anim_id));
+    mem.writeU8(slot +% 0xA, @truncate(@as(u16, @bitCast(unit_idx_or_army))));
+    mem.writeU8(slot +% 0x12, @truncate(@as(u16, @bitCast(pool_idx))));
+    mem.writeU16(slot +% 0x18, 0x100);
+
+    rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
+    rt.r[1] = @as(u32, @intCast(mem.readI8(slot +% 0xB)));
+    _ = shared.callAbiPreservingLr(low_peel_3.func_080136A4, 0x0803666B);
+    rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
+    rt.r[1] = 0x0803649D;
+    _ = shared.callAbiPreservingLr(sprite_anim.func_080138CC, 0x08036673);
+
+    const saved_sp2 = rt.r[13];
+    rt.r[13] -%= 8;
+    rt.r[0] = rt.r[13];
+    rt.r[1] = @as(u32, @bitCast(@as(i32, proc_idx)));
+    _ = shared.callAbiPreservingLr(sprite_anim.func_080135C8, 0x0803667B);
+    const attr01 = mem.readU32(rt.r[13]);
+    const attr2_old = mem.readU32(rt.r[13] +% 4);
+    rt.r[13] = saved_sp2;
+
+    const vram_tile = ((@as(i32, mem.readI8(slot +% 0x12)) *% 9) +% 0x21D) & 0x3FF;
+    const pal_idx = @as(u32, @intCast(getUnitAnimSlotFlagNative(pool_idx))) & 0xF;
+    const attr2_new = (attr2_old & 0xFFFF0C00) | @as(u32, @bitCast(vram_tile)) | (pal_idx << 12);
+    rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
+    rt.r[1] = attr01;
+    rt.r[2] = attr2_new;
+    _ = shared.callAbiPreservingLr(sprite_anim.func_08013598, 0x080366BB);
+
+    const ent_base = mem.readU32(types.addr.entity_table_ptr);
+    const army = mem.readU8(slot +% 0xA);
+    const pal_id = mem.readU8(ent_base +% (@as(u32, army) *% @as(u32, types.entity_stride)) +% @as(u32, types.entity_stride) +% 0x1A);
+    const pal_src = types.addr.blink_pal_slot14_a +% ((@as(u32, pal_id) -% 1) << 5);
+    const pal_dst = (pal_idx +% 0x10) << 5;
+    rt.r[0] = pal_src;
+    rt.r[1] = pal_dst;
+    rt.r[2] = 0x20;
+    _ = dma.copyPaletteCall(0x080366E1);
+
+    _ = ui.menus.updateUnitAnimSlotVisibilityNative(proc_idx);
+    rt.r[0] = slot;
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08035A90, 0x080366ED);
+    const src_tiles = mem.readU32(slot +% 0x1C);
+    rt.r[1] = src_tiles;
+    _ = dma.copyVramCheckedCall(0x080366F3);
+    return proc_idx;
+}
+/// Spawn a unit map anim slot proc with OAM, palette, and VRAM tile upload (`0x08036588`).
+pub fn spawnUnitMapAnimSlot() callconv(.c) void {
+    if (!abi.enter(0x08036588)) return;
+    const saved_lr = rt.r[14];
+    const res = spawnUnitMapAnimSlotNative(
+        @truncate(rt.r[0]),
+        @truncate(rt.r[1]),
+        @bitCast(@as(u16, @truncate(rt.r[2]))),
+        @truncate(rt.r[3]),
+    );
+    rt.r[0] = @as(u32, @bitCast(@as(i32, res)));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Spawn `map_battle_unit_anim_proc_def` and bind `unit_ptr` if allocation succeeds (`0x08036720`).
+pub fn spawnBattleUnitAnimSlotProcNative(unit_ptr: u32) void {
+    rt.r[0] = types.addr.map_battle_unit_anim_proc_def;
+    _ = proc.allocProcSlotCall(0x0803672B);
+    const proc_idx: i16 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
+    if (proc_idx != -1) {
+        bindBattleUnitAnimSlotNative(proc_idx, unit_ptr);
+    }
+}
+/// Spawn `map_battle_unit_anim_proc_def` and bind `unit_ptr` if allocation succeeds (`0x08036720`).
+pub fn spawnBattleUnitAnimSlotProc() callconv(.c) void {
+    if (!abi.enter(0x08036720)) return;
+    const saved_lr = rt.r[14];
+    spawnBattleUnitAnimSlotProcNative(rt.r[0]);
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Bind `unit_ptr` to battle unit anim slot, pan camera if needed, and stop step SFX (`0x08036750`).
+pub fn bindBattleUnitAnimSlotNative(proc_idx: i16, unit_ptr: u32) void {
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(@as(i32, proc_idx) *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    mem.writeU32(slot +% 0x4, unit_ptr);
+    mem.writeU8(slot +% 0x8, 4);
+    const hide_pan = mem.readU8(types.addr.battle_ui_state +% 0x32) != 0;
+    if (!hide_pan or mem.readU16(types.addr.turn_phase) != 0x10) {
+        const tx = @divFloor(mem.readI16(slot +% 0x14), 16);
+        const ty = @divFloor(mem.readI16(slot +% 0x16), 16);
+        ui.hud.focusCursorAndPanCameraNative(@truncate(tx), @truncate(ty));
+    }
+    mem.writeU16(types.addr.battle_lock_b, 1);
+    stopUnitAnimSlotSfxNative(slot);
+}
+/// Bind `unit_ptr` to battle unit anim slot, pan camera if needed, and stop step SFX (`0x08036750`).
+pub fn bindBattleUnitAnimSlot() callconv(.c) void {
+    if (!abi.enter(0x08036750)) return;
+    const saved_lr = rt.r[14];
+    bindBattleUnitAnimSlotNative(@bitCast(@as(u16, @truncate(rt.r[0]))), rt.r[1]);
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Spawn unit map anim slot and bind stack-passed `unit_ptr` (`0x080367BC`).
+pub fn spawnAndBindUnitMapAnimSlotNative(tx: u16, ty: u16, army: i16, anim_id: u16, unit_ptr: u32) i16 {
+    const proc_idx = spawnUnitMapAnimSlotNative(tx, ty, army, anim_id);
+    if (proc_idx != -1) {
+        bindBattleUnitAnimSlotNative(proc_idx, unit_ptr);
+    }
+    return proc_idx;
+}
+/// Spawn unit map anim slot and bind stack-passed `unit_ptr` (`0x080367BC`).
+pub fn spawnAndBindUnitMapAnimSlot() callconv(.c) void {
+    if (!abi.enter(0x080367BC)) return;
+    const saved_lr = rt.r[14];
+    const unit_ptr = abi.read32(rt.r[13]);
+    const res = spawnAndBindUnitMapAnimSlotNative(
+        @truncate(rt.r[0]),
+        @truncate(rt.r[1]),
+        @bitCast(@as(u16, @truncate(rt.r[2]))),
+        @truncate(rt.r[3]),
+        unit_ptr,
+    );
+    rt.r[0] = @as(u32, @bitCast(@as(i32, res)));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Spawn battle unit anim slot, release bound unit flags, and unlock `battle_lock_b` (`0x080367F0`).
+pub fn spawnBattleUnitAnimSlotAndUnlockNative() void {
+    rt.r[0] = types.addr.map_battle_unit_anim_proc_def;
+    _ = proc.allocProcSlotCall(0x080367F9);
+    const proc_idx: i16 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
+    if (proc_idx == -1) return;
+    releaseUnitAnimSlotAndUnlockNative(proc_idx);
+}
+/// Spawn battle unit anim slot, release bound unit flags, and unlock `battle_lock_b` (`0x080367F0`).
+pub fn spawnBattleUnitAnimSlotAndUnlock() callconv(.c) void {
+    if (!abi.enter(0x080367F0)) return;
+    const saved_lr = rt.r[14];
+    spawnBattleUnitAnimSlotAndUnlockNative();
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Clear unit anim busy bits, release slot via `0x08036880`, and clear `battle_lock_b` (`0x08036844`).
+pub fn releaseUnitAnimSlotAndUnlockNative(proc_idx: i16) void {
+    const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(@as(i32, proc_idx) *% @as(i32, types.proc_slot_stride))) +% 0x18);
+    const bound_unit = mem.readU32(slot);
+    if (bound_unit != 0) {
+        mem.writeU8(bound_unit +% 1, mem.readU8(bound_unit +% 1) & 0xF9);
+    }
+    rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
+    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08036880, 0x0803686D);
+    mem.writeU16(types.addr.battle_lock_b, 0);
+}
+/// Clear unit anim busy bits, release slot via `0x08036880`, and clear `battle_lock_b` (`0x08036844`).
+pub fn releaseUnitAnimSlotAndUnlock() callconv(.c) void {
+    if (!abi.enter(0x08036844)) return;
+    const saved_lr = rt.r[14];
+    releaseUnitAnimSlotAndUnlockNative(@bitCast(@as(u16, @truncate(rt.r[0]))));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
+    }
+}
+
+/// Allocate a proc slot and return the first free index `0..2` in `map_anim_slot_pool` (`0x080368D8`).
+pub fn allocMapAnimSlotProcNative() i16 {
+    rt.r[0] = 0;
+    _ = proc.allocProcSlotCall(0x080368E1);
+    if (@as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))) == -1) return -1;
+    var i: u16 = 0;
+    while (i <= 2) : (i += 1) {
+        if (mem.readU8(types.addr.map_anim_slot_pool +% (@as(u32, i) << 5) +% 0x8) == 0) {
+            return @bitCast(i);
+        }
+    }
+    return -1;
+}
+/// Allocate a proc slot and return the first free index `0..2` in `map_anim_slot_pool` (`0x080368D8`).
+pub fn allocMapAnimSlotProc() callconv(.c) void {
+    if (!abi.enter(0x080368D8)) return;
+    const saved_lr = rt.r[14];
+    const res = allocMapAnimSlotProcNative();
+    rt.r[0] = @as(u32, @bitCast(@as(i32, res)));
+    if (rt.g_ret == 0) {
+        rt.r[14] = saved_lr;
+        abi.retLr();
     }
 }
 
