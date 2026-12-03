@@ -333,7 +333,7 @@ pub fn func_08074442() callconv(.c) void {
 }
 
 // --- Cluster 23: enter_080501DC (blocks 2..6; block 6 via func_08050204 above) ---
-fn run080501DC(start_block: u32) void {
+pub fn run080501DC(start_block: u32) void {
     blk: switch (start_block) {
         2 => {
             abi.fetches(6);

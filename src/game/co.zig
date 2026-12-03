@@ -642,7 +642,7 @@ pub fn func_0806CE84() callconv(.c) void {
     rt.r[4] = tile_idx;
     rt.r[0] &= 0xFFFF;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(low_peel_2.func_08051E58, 0x0806CE91)) return;
+    if (!abi.call(ui.legacy_wrap_2.func_08051E58, 0x0806CE91)) return;
 
     abi.fetches(9);
     const dst = (tile_idx << 5) +% (@as(u32, 0xC0) << 19);
