@@ -1,6 +1,7 @@
 //! Self-contained low-ROM (`< 0x08080000`) shared-body `enter_*` clusters.
 
 const std = @import("std");
+const co = @import("../co.zig");
 const rt = @import("runtime");
 const campaign = @import("../campaign.zig");
 const state = @import("../state.zig");
@@ -159,45 +160,16 @@ pub fn func_08070506() callconv(.c) void {
 
 // --- Cluster 4: enter_08018CA8 (blocks 1..2 reached from campaign.tutorials.func_08037950) ---
 // --- Cluster 5: enter_0801A784 + enter_0801A78A ---
-fn run0801A78A() void {
+pub fn run0801A78A() void {
     abi.fetches(5);
     popRegsSeq(&.{ 4, 5 });
     popReturnTo(0);
 }
 
-fn run0801A784() void {
+pub fn run0801A784() void {
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0x0);
-    if (!abi.call(low_peel_14.func_0801B2B8, 0x0801A78B)) return;
-    run0801A78A();
-}
-
-pub fn func_0801A768() callconv(.c) void {
-    if (!abi.enter(0x0801A768)) return;
-    abi.fetches(16);
-    pushRegs(&.{ 4, 5, 14 });
-    rt.r[5] = abi.read32(rt.r[13] +% 0xC);
-    rt.r[4] = abi.read32(0x0801A790);
-    abi.write32(rt.r[4] +% 0x0, rt.r[0]);
-    rt.r[0] = abi.read32(0x0801A794);
-    abi.write32(rt.r[0] +% 0x0, rt.r[1]);
-    rt.r[0] = abi.read32(0x0801A798);
-    abi.write32(rt.r[0] +% 0x0, rt.r[2]);
-    rt.r[0] = abi.read32(0x0801A79C);
-    abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[3]));
-    rt.r[0] = abi.read32(0x0801A7A0);
-    abi.write32(rt.r[0] +% 0x0, rt.r[5]);
-    if (!abi.call(low_peel_3.func_0801AFC8, 0x0801A785)) return;
-    run0801A784();
-}
-
-pub fn func_0801A784() callconv(.c) void {
-    if (!abi.enter(0x0801A784)) return;
-    run0801A784();
-}
-
-pub fn func_0801A78A() callconv(.c) void {
-    if (!abi.enter(0x0801A78A)) return;
+    if (!abi.call(co.func_0801B2B8, 0x0801A78B)) return;
     run0801A78A();
 }
 
@@ -307,27 +279,6 @@ pub fn func_08044374() callconv(.c) void {
 }
 
 // --- Cluster 14: enter_08014AF0 ---
-pub fn func_0801A1FC() callconv(.c) void {
-    if (!abi.enter(0x0801A1FC)) return;
-    abi.fetches(5);
-    abi.setRegNz(&rt.r[1], 0x0);
-    rt.r[3] = abi.read32(0x0801A214);
-    abi.setRegNz(&rt.r[2], 0x0);
-    while (true) {
-        abi.fetches(10);
-        abi.setRegNz(&rt.r[0], rt.r[1] << 1);
-        rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
-        abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[2]));
-        rt.cpuAdd(&rt.r[0], rt.r[1], 0x1, true);
-        abi.setRegNz(&rt.r[0], rt.r[0] << 16);
-        abi.setRegNz(&rt.r[1], rt.r[0] >> 16);
-        rt.cpuSub(null, rt.r[1], 0x1F, true);
-        if (rt.CPU_C and !rt.CPU_Z) break;
-    }
-    abi.fetches(3);
-    abi.retLr();
-}
-
 // --- Cluster 16: enter_080034F0 (blocks 2..5) ---
 pub fn func_08003502() callconv(.c) void {
     if (!abi.enter(0x08003502)) return;
@@ -790,18 +741,6 @@ pub fn run0801319C(start_block: u32) void {
     popReturnTo(0);
 }
 
-pub fn func_0801B820() callconv(.c) void {
-    if (!abi.enter(0x0801B820)) return;
-    abi.fetches(9);
-    abi.pushLr();
-    rt.r[3] = abi.read32(0x0801B844);
-    rt.r[1] = abi.read32(0x0801B848);
-    rt.r[0] = abi.read32(0x0801B84C);
-    rt.cpuSub(&rt.r[0], rt.r[0], rt.r[1], true);
-    rt.cpuSub(null, rt.r[0], 0x0, true);
-    run0801319C(if (rt.CPU_N == rt.CPU_V) 4 else 3);
-}
-
 // --- Cluster 31: enter_0803D680 (blocks 7..9) ---
 // --- Cluster 34: enter_0804FE74 (blocks 6..11) ---
 fn run0804FE74(start_block: u32) void {
@@ -861,32 +800,6 @@ pub fn func_0804FF0A() callconv(.c) void {
 }
 
 // --- Cluster 35: enter_08014BF8 ---
-pub fn func_0801A03C() callconv(.c) void {
-    if (!abi.enter(0x0801A03C)) return;
-    abi.fetches(11);
-    abi.pushLr();
-    rt.r[0] = abi.read32(0x0801A060);
-    abi.setRegNz(&rt.r[1], 0x0);
-    abi.write32(rt.r[0] +% 0x0, rt.r[1]);
-    rt.r[0] = abi.read32(0x0801A064);
-    abi.setRegNz(&rt.r[2], 0x0);
-    abi.setRegNz(&rt.r[1], 0x27);
-    rt.r[3] = abi.read32(0x0801A068);
-    rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
-    while (true) {
-        abi.fetches(7);
-        abi.write32(rt.r[0] +% 0x0, rt.r[2]);
-        rt.cpuSub(&rt.r[0], rt.r[0], 0x4C, true);
-        rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
-        rt.cpuSub(null, rt.r[1], 0x0, true);
-        if (rt.CPU_N != rt.CPU_V) break;
-    }
-    abi.fetches(4);
-    if (!abi.call(func_0801A1FC, 0x0801A05D)) return;
-    abi.fetches(4);
-    popReturnTo(0);
-}
-
 // --- Cluster 37: enter_080000E4 (reset/IRQ setup + palette fade + context save/restore) ---
 pub fn clampChannel(comptime reg: u5, addr: u32, off: u32) void {
     abi.fetches(12);

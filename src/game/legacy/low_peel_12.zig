@@ -4602,7 +4602,7 @@ pub fn func_08048000() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_6.func_08018400, 0x08048059)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x08048059)) return;
             continue :blk 6;
         },
         4 => {
@@ -4696,7 +4696,7 @@ pub fn func_080484A0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_0801833C, 0x08048575)) return;
+            if (!abi.call(state.legacy_wrap.func_0801833C, 0x08048575)) return;
             continue :blk 3;
         },
         2 => {
@@ -8045,7 +8045,7 @@ pub fn func_0804CE88() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_0801833C, 0x0804CEE9)) return;
+            if (!abi.call(state.legacy_wrap.func_0801833C, 0x0804CEE9)) return;
             continue :blk 8;
         },
         7 => {
@@ -11302,7 +11302,7 @@ pub fn func_08050C84() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 2);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
-            if (!abi.call(low_peel_6.func_08018400, 0x08050D29)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x08050D29)) return;
             continue :blk 7;
         },
         6 => {
@@ -11334,7 +11334,7 @@ pub fn func_08050C84() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x10, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_6.func_08018400, 0x08050CFD)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x08050CFD)) return;
             continue :blk 11;
         },
         9 => {
@@ -11363,7 +11363,7 @@ pub fn func_08050C84() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x10, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_6.func_08018400, 0x08050D65)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x08050D65)) return;
             continue :blk 10;
         },
         10 => {

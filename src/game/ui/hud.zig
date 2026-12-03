@@ -1,6 +1,7 @@
 //! Lifted Advance Wars UI, menus, result screens, BG tilemaps & fade transitions (`0x0803D038..0x0807660C`).
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const proc = @import("../proc.zig");
 const abi = @import("../abi.zig");
@@ -1456,7 +1457,7 @@ pub fn destroyProcChild18IfSetNative(proc_ptr: u32) void {
     const child = mem.readU32(proc_ptr +% types.ProcSlot.data_18_off);
     if (child != 0) {
         rt.r[0] = child;
-        _ = shared.callAbiPreservingLr(low_peel_10.func_08018984, 0x08027F79);
+        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018984, 0x08027F79);
     }
 }
 
@@ -1489,7 +1490,7 @@ pub fn destroyProcChild18IfSet() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_10.func_08018984, 0x08027F79)) return;
+            if (!abi.call(state.legacy_wrap.func_08018984, 0x08027F79)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -4101,7 +4102,7 @@ pub fn stepAttackTargetSelectProcNative() void {
 
     if ((pressed & 1) != 0) {
         rt.r[0] = 0xF;
-        _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x080294E3);
+        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x080294E3);
         if (rt.r[0] == 2) return;
         const slot_addr = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)) *% @as(i32, types.proc_slot_stride)));
         const idx = mem.readI16(slot_addr +% types.ProcSlot.timer_1e_off);
@@ -4267,7 +4268,7 @@ pub fn stepAttackTargetSelectProc() callconv(.c) void {
         11 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xF);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x080294E3)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x080294E3)) return;
             continue :blk 14;
         },
         12 => {
@@ -6656,7 +6657,7 @@ pub fn drawHudUnitMiniCardNative(
     const gfx_base = rt.r[0];
 
     rt.r[0] = @bitCast(army_i32);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_0801BD04, 0x0802BE29);
+    _ = shared.callAbiPreservingLr(co.func_0801BD04, 0x0802BE29);
     const palette_variant: i32 = @as(u8, @truncate(rt.r[0]));
 
     const unit_type_i32: i32 = @as(i16, @bitCast(unit_type));
@@ -6878,7 +6879,7 @@ pub fn drawHudUnitMiniCard() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_1.func_0801BD04, 0x0802BE29)) return;
+            if (!abi.call(co.func_0801BD04, 0x0802BE29)) return;
             continue :blk 16;
         },
         14 => {

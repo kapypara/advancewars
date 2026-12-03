@@ -1103,7 +1103,7 @@ pub fn func_0804E0A8() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_0801833C, 0x0804E0F9)) return;
+            if (!abi.call(state.legacy_wrap.func_0801833C, 0x0804E0F9)) return;
             continue :blk 8;
         },
         5 => {
@@ -1148,7 +1148,7 @@ pub fn func_0804E0A8() callconv(.c) void {
         11 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804E0F0);
-            if (!abi.call(low_peel_6.func_08018400, 0x0804E0ED)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x0804E0ED)) return;
             continue :blk 16;
         },
         12 => {
@@ -1192,7 +1192,7 @@ pub fn func_0804E0A8() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_0801833C, 0x0804E1D7)) return;
+            if (!abi.call(state.legacy_wrap.func_0801833C, 0x0804E1D7)) return;
             continue :blk 22;
         },
         19 => {
@@ -1544,7 +1544,7 @@ pub fn func_0804E67C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_6.func_08018400, 0x0804E73F)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x0804E73F)) return;
             continue :blk 20;
         },
         13 => {
@@ -1605,7 +1605,7 @@ pub fn func_0804E67C() callconv(.c) void {
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_0801833C, 0x0804E779)) return;
+            if (!abi.call(state.legacy_wrap.func_0801833C, 0x0804E779)) return;
             continue :blk 26;
         },
         22 => {
@@ -1701,7 +1701,7 @@ pub fn func_0804E67C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(low_peel_6.func_080183C0, 0x0804E79B)) return;
+            if (!abi.call(state.legacy_wrap.func_080183C0, 0x0804E79B)) return;
             continue :blk 35;
         },
         35 => {

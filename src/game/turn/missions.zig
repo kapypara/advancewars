@@ -1543,7 +1543,7 @@ pub fn resetBattleUiStateDefaults() callconv(.c) void {
 
 /// Check day limit at turn start and resolve property-count tiebreak victory (`0x08034D68`).
 pub fn checkDayLimitAndResolveVictoryNative() void {
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08016F0C, 0x08034D6F);
+    _ = shared.callAbiPreservingLr(proc.func_08016F0C, 0x08034D6F);
     const day_limit = mem.readU8(types.addr.battle_ui_state +% 0x30);
     if (day_limit == 0 or facade.cycle.willNextTurnAdvanceDayNative() == 0 or day_limit != mem.readU8(types.addr.day_counter)) {
         mem.writeU16(types.addr.turn_phase, 2);
@@ -1587,7 +1587,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
         0 => {
             abi.fetches(6);
             shared.pushRegs(&.{ 4, 5, 14 });
-            if (!abi.call(low_peel_1.func_08016F0C, 0x08034D6F)) return;
+            if (!abi.call(proc.func_08016F0C, 0x08034D6F)) return;
             continue :blk 1;
         },
         1 => {
@@ -1759,7 +1759,7 @@ pub fn beginTurnStartUiTransitionNative() void {
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C340, 0x08034E2D);
     }
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_080220F8, 0x08034E31);
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08016F0C, 0x08034E35);
+    _ = shared.callAbiPreservingLr(proc.func_08016F0C, 0x08034E35);
     mem.writeU16(types.addr.turn_phase, 3);
 }
 
@@ -1798,7 +1798,7 @@ pub fn beginTurnStartUiTransition() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08016F0C, 0x08034E35)) return;
+            if (!abi.call(proc.func_08016F0C, 0x08034E35)) return;
             continue :blk 5;
         },
         5 => {
@@ -2482,7 +2482,7 @@ pub fn applyDailyTurnUpkeepAndAdvancePhase() callconv(.c) void {
 
 /// Poll active script slots; when idle, finalize turn end UI and reset `turn_phase = 0` (`0x080351C8`).
 pub fn stepTurnPhase14EventCheckNative() void {
-    _ = shared.callAbiPreservingLr(low_peel_3.func_0801833C, 0x080351CF);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801833C, 0x080351CF);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
         _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08039EEC, 0x080351DB);
         mem.writeU16(types.addr.turn_phase, 0);
@@ -2502,7 +2502,7 @@ pub fn stepTurnPhase14EventCheck() callconv(.c) void {
         0 => {
             abi.fetches(5);
             shared.pushRegs(&.{ 4, 14 });
-            if (!abi.call(low_peel_3.func_0801833C, 0x080351CF)) return;
+            if (!abi.call(state.legacy_wrap.func_0801833C, 0x080351CF)) return;
             continue :blk 1;
         },
         1 => {
@@ -2562,7 +2562,7 @@ pub fn enterTurnPhase17() callconv(.c) void {
 /// Flush pending CO Power proc callback if `co_power_proc_flag_31f4 != 0` and return to `turn_phase = 5` (`0x080351F4`).
 pub fn finishCoPowerProcAndAdvancePhase5Native() void {
     if (mem.readU16(types.addr.co_power_proc_flag_31f4) != 0) {
-        _ = shared.callAbiPreservingLr(low_peel_6.func_08019A6C, 0x08035203);
+        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08019A6C, 0x08035203);
         _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08035220, 0x08035207);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 0);
     }
@@ -2601,7 +2601,7 @@ pub fn finishCoPowerProcAndAdvancePhase5() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_6.func_08019A6C, 0x08035203)) return;
+            if (!abi.call(state.legacy_wrap.func_08019A6C, 0x08035203)) return;
             continue :blk 3;
         },
         3 => {
@@ -4087,7 +4087,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
             11 => {
                 // 10: capture/supply popup, SFX 0x7D, and link ambush packet
                 rt.r[0] = 0xB;
-                _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x08036011);
+                _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x08036011);
                 const cur_idx: i32 = mem.readI16(types.addr.active_proc_idx);
                 const cur_slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(cur_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
                 startUnitAnimSlotSfxOrStepNative(cur_slot);
@@ -4191,7 +4191,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xB);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x08036011)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x08036011)) return;
             continue :blk 10;
         },
         5 => {

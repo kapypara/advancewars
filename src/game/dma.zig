@@ -1,6 +1,7 @@
 //! Lifted CpuSet / CpuFastSet memory copy wrappers and hardware flag helpers.
 
 const std = @import("std");
+const state = @import("state.zig");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");

@@ -1,6 +1,7 @@
 //! Lifted Advance Wars battle damage computation, combat overlays & turn phase helpers (`0x08022220..0x0802C4B4`).
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
@@ -181,7 +182,7 @@ pub fn finishBattleAndAdvancePhaseNative() void {
         const script_ptr = mem.readU32(types.addr.tile_info_table +% 0xC +% @as(u32, map_id) *% types.tile_info_stride);
         if (script_ptr != 0) {
             rt.r[0] = script_ptr;
-            _ = shared.callAbiPreservingLr(low_peel_6.func_08018400, 0x08028427);
+            _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018400, 0x08028427);
         }
     }
     mem.writeU16(types.addr.turn_phase, 0xF);
@@ -244,7 +245,7 @@ pub fn finishBattleAndAdvancePhase() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_6.func_08018400, 0x08028427)) return;
+            if (!abi.call(state.legacy_wrap.func_08018400, 0x08028427)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -886,7 +887,7 @@ pub fn checkPropertyCountVictoryNative() bool {
         if (mem.readU8(ent +% types.UnitEntity.zone_prop_count_10_off) >= target) {
             rt.r[0] = slot;
             rt.r[1] = 0x40;
-            _ = shared.callAbiPreservingLr(low_peel_6.func_08018D84, 0x08028A5D);
+            _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018D84, 0x08028A5D);
             return true;
         }
     }
@@ -959,7 +960,7 @@ pub fn checkPropertyCountVictory() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x40);
-            if (!abi.call(low_peel_6.func_08018D84, 0x08028A5D)) return;
+            if (!abi.call(state.legacy_wrap.func_08018D84, 0x08028A5D)) return;
             continue :blk 8;
         },
         7 => {
@@ -3981,7 +3982,7 @@ pub fn finalizeCombatModeSummaryNative() void {
             _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
         },
         1 => {
-            _ = shared.callAbiPreservingLr(low_peel_6.func_08016008, 0x0802C4F9);
+            _ = shared.callAbiPreservingLr(proc.func_08016008, 0x0802C4F9);
             _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
         },
         2 => {
@@ -4017,7 +4018,7 @@ pub fn finalizeCombatModeSummary() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_6.func_08016008, 0x0802C4F9)) return;
+            if (!abi.call(proc.func_08016008, 0x0802C4F9)) return;
             continue :blk 3;
         },
         2 => {

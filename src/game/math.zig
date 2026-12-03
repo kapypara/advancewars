@@ -1,6 +1,7 @@
 //! Lifted core math, PRNG, and trig utility functions for Advance Wars.
 
 const std = @import("std");
+const state = @import("state.zig");
 const rt = @import("runtime");
 
 const proc = @import("proc.zig");
@@ -107,7 +108,7 @@ pub inline fn modSigned32Call(comptime ret_addr: u32) bool {
 
 /// Typed cross-module bridge calling unsigned 32-bit division helper `func_0807B634` with exact ABI state.
 pub inline fn divUnsigned32Call(comptime ret_addr: u32) bool {
-    return abi.call(low_peel_13.func_0807B634, ret_addr);
+    return abi.call(func_0807B634, ret_addr);
 }
 
 /// Advance global PRNG seed stored at `[0x08010A98]` and return new value (`0x08010A84`).
@@ -795,13 +796,13 @@ fn softfpDoubleAddSub(sub: bool, r1: u32, r2: u32, r3: u32, r4: u32) void {
     abi.write32(rt.r[13] +% 0x48, rt.r[3]);
     rt.r[0] = rt.r[13] +% 0x3C;
     rt.r[1] = rt.r[13];
-    if (!abi.call(low_peel_13.func_0807B8B4, r1)) return;
+    if (!abi.call(func_0807B8B4, r1)) return;
 
     abi.fetches(7);
     rt.r[0] = rt.r[13] +% 0x44;
     rt.r[4] = rt.r[13] +% 0x14;
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_13.func_0807B8B4, r2)) return;
+    if (!abi.call(func_0807B8B4, r2)) return;
 
     abi.fetches(if (sub) 11 else 7);
     if (sub) {
@@ -810,10 +811,10 @@ fn softfpDoubleAddSub(sub: bool, r1: u32, r2: u32, r3: u32, r4: u32) void {
     rt.r[2] = rt.r[13] +% 0x28;
     rt.r[0] = rt.r[13];
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_18.func_0807B98C, r3)) return;
+    if (!abi.call(func_0807B98C, r3)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_13.func_0807B76C, r4)) return;
+    if (!abi.call(func_0807B76C, r4)) return;
 
     abi.fetches(4);
     rt.r[13] +%= 0x4C;
@@ -848,18 +849,18 @@ pub fn func_0807C190() callconv(.c) void {
     abi.write32(rt.r[13] +% 0x34, rt.r[3]);
     rt.r[0] = rt.r[13] +% 0x28;
     rt.r[1] = rt.r[13];
-    if (!abi.call(low_peel_13.func_0807B8B4, 0x0807C1A5)) return;
+    if (!abi.call(func_0807B8B4, 0x0807C1A5)) return;
 
     abi.fetches(7);
     rt.r[0] = rt.r[13] +% 0x30;
     rt.r[4] = rt.r[13] +% 0x14;
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_13.func_0807B8B4, 0x0807C1AF)) return;
+    if (!abi.call(func_0807B8B4, 0x0807C1AF)) return;
 
     abi.fetches(6);
     rt.r[0] = rt.r[13];
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_17.func_0807C090, 0x0807C1B7)) return;
+    if (!abi.call(func_0807C090, 0x0807C1B7)) return;
 
     abi.fetches(4);
     rt.r[13] +%= 0x38;
@@ -878,13 +879,13 @@ fn softfpFloatAddSub(sub: bool, r1: u32, r2: u32, r3: u32, r4: u32) void {
     abi.write32(rt.r[13] +% 0x34, rt.r[1]);
     rt.r[0] = rt.r[13] +% 0x30;
     rt.r[1] = rt.r[13];
-    if (!abi.call(low_peel_13.func_0807C5C0, r1)) return;
+    if (!abi.call(func_0807C5C0, r1)) return;
 
     abi.fetches(7);
     rt.r[0] = rt.r[13] +% 0x34;
     rt.r[4] = rt.r[13] +% 0x10;
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_13.func_0807C5C0, r2)) return;
+    if (!abi.call(func_0807C5C0, r2)) return;
 
     abi.fetches(if (sub) 11 else 7);
     if (sub) {
@@ -893,10 +894,10 @@ fn softfpFloatAddSub(sub: bool, r1: u32, r2: u32, r3: u32, r4: u32) void {
     rt.r[2] = rt.r[13] +% 0x20;
     rt.r[0] = rt.r[13];
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_17.func_0807C63C, r3)) return;
+    if (!abi.call(func_0807C63C, r3)) return;
 
     abi.fetches(4);
-    if (!abi.call(low_peel_13.func_0807C508, r4)) return;
+    if (!abi.call(func_0807C508, r4)) return;
 
     abi.fetches(4);
     rt.r[13] +%= 0x38;
@@ -929,18 +930,18 @@ pub fn func_0807CB4C() callconv(.c) void {
     abi.write32(rt.r[13] +% 0x24, rt.r[1]);
     rt.r[0] = rt.r[13] +% 0x20;
     rt.r[1] = rt.r[13];
-    if (!abi.call(low_peel_13.func_0807C5C0, 0x0807CB5D)) return;
+    if (!abi.call(func_0807C5C0, 0x0807CB5D)) return;
 
     abi.fetches(7);
     rt.r[0] = rt.r[13] +% 0x24;
     rt.r[4] = rt.r[13] +% 0x10;
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_13.func_0807C5C0, 0x0807CB67)) return;
+    if (!abi.call(func_0807C5C0, 0x0807CB67)) return;
 
     abi.fetches(6);
     rt.r[0] = rt.r[13];
     rt.r[1] = rt.r[4];
-    if (!abi.call(low_peel_17.func_0807CA68, 0x0807CB6F)) return;
+    if (!abi.call(func_0807CA68, 0x0807CB6F)) return;
 
     abi.fetches(4);
     rt.r[13] +%= 0x28;
@@ -964,7 +965,7 @@ pub fn func_0807CE28() callconv(.c) void {
     abi.write32(rt.r[13] +% 0x14, rt.r[0]);
     rt.r[0] = rt.r[13] +% 0x14;
     rt.r[1] = rt.r[13] +% 0x4;
-    if (!abi.call(low_peel_13.func_0807C5C0, 0x0807CE37)) return;
+    if (!abi.call(func_0807C5C0, 0x0807CE37)) return;
 
     abi.fetches(15);
     rt.r[0] = abi.read32(rt.r[13] +% 0x4);
@@ -974,7 +975,7 @@ pub fn func_0807CE28() callconv(.c) void {
     const shifted = rt.r[3] >> 2;
     abi.write32(rt.r[13] +% 0x0, shifted);
     rt.r[3] = rt.r[3] << 30;
-    if (!abi.call(low_peel_2.func_0807C49C, 0x0807CE51)) return;
+    if (!abi.call(func_0807C49C, 0x0807CE51)) return;
 
     abi.fetches(4);
     rt.r[13] +%= 0x18;

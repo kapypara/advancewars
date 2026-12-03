@@ -1,6 +1,7 @@
 //! Lifted Advance Wars entity/unit overlay, palette & badge helpers (`0x08019970..0x08021DF8`).
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");

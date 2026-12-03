@@ -172,7 +172,7 @@ pub fn writeArg1Byte19608AndThen(
 pub fn runBattleAction19A1C(comptime next_fn: fn () callconv(.c) void, comptime r0: u32, comptime r1: u32, comptime r2: u32) void {
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(low_peel_3.func_08019A1C, r0)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_08019A1C, r0)) return;
     abi.fetches(4);
     if (!abi.call(proc.func_08019608, r1)) return;
     abi.fetches(4);
@@ -205,7 +205,7 @@ pub fn enterBattleSubmenu(
     const val = rt.r[1] & 0xFF;
     rt.updateNz(val);
     abi.write32(abi.read32(flag_ref), val);
-    if (!abi.call(low_peel_3.func_08019A1C, r1)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_08019A1C, r1)) return;
     abi.fetches(4);
     if (!abi.call(proc.func_08019608, r2)) return;
     abi.fetches(4);

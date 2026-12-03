@@ -205,7 +205,7 @@ pub fn func_08035A90() callconv(.c) void {
     rt.r[4] = rt.r[0];
     rt.r[5] = abi.read32(0x08035AB8);
     rt.r[0] = abi.read8(rt.r[4] +% 0xA) +% 1;
-    if (!abi.call(low_peel_1.func_0801BD04, 0x08035A9F)) return;
+    if (!abi.call(co.func_0801BD04, 0x08035A9F)) return;
 
     abi.fetches(14);
     const col_off = (rt.r[0] & 0xFF) << 2;
@@ -324,7 +324,7 @@ pub fn func_080378B8() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x080378C4);
-    if (!abi.call(low_peel_6.func_08018400, 0x080378C1)) return;
+    if (!abi.call(state.legacy_wrap.func_08018400, 0x080378C1)) return;
     abi.fetches(4);
     shared.popReturnValue();
 }
@@ -436,7 +436,7 @@ pub fn func_08032B1C() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 5);
     abi.setRegNz(&rt.r[2], 0xC);
     abi.setRegNz(&rt.r[3], 0xA);
-    if (!abi.call(low_peel_10.func_080197D8, 0x08032B2B)) return;
+    if (!abi.call(state.legacy_wrap.func_080197D8, 0x08032B2B)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(func_08032240, 0x08032B31)) return;
@@ -1288,14 +1288,14 @@ pub fn func_0802FCBC() callconv(.c) void {
     abi.fetches(5);
     abi.pushLr();
     const pre_calls = .{
-        .{ clusters_low.func_0801B820, @as(u32, 0x0802FCC3) },
+        .{ co.func_0801B820, @as(u32, 0x0802FCC3) },
         .{ func_08034C98, @as(u32, 0x0802FCC7) },
         .{ func_08034C74, @as(u32, 0x0802FCCB) },
         .{ sprite_anim.func_080149E0, @as(u32, 0x0802FCCF) },
         .{ proc.func_080134D4, @as(u32, 0x0802FCD3) },
         .{ hw.func_0800FC58, @as(u32, 0x0802FCD7) },
         .{ hw.func_0800FBC4, @as(u32, 0x0802FCDB) },
-        .{ clusters_low_2.func_08018290, @as(u32, 0x0802FCDF) },
+        .{ state.legacy_wrap.func_08018290, @as(u32, 0x0802FCDF) },
         .{ turn.missions.resetMapAnimSlotsAndTiles, @as(u32, 0x0802FCE3) },
         .{ hw.func_0800F164, @as(u32, 0x0802FCE7) },
         .{ state.legacy_wrap.func_0801CCF0, @as(u32, 0x0802FCEB) },

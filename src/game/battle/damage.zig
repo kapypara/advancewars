@@ -6158,7 +6158,7 @@ pub fn initPropertyCaptureAnimNative() void {
 
     const cap2 = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap2 +% 7)));
-    _ = shared.callAbiPreservingLr(low_peel_1.func_0801BD04, 0x080272A1);
+    _ = shared.callAbiPreservingLr(co.func_0801BD04, 0x080272A1);
     const vram_idx: u32 = @as(u8, @truncate(rt.r[0]));
     rt.r[0] = mem.readU32(types.addr.capture_anim_table_a73c +% 4 +% (vram_idx << 2));
     rt.r[1] = 0x0601_3420;
@@ -6357,7 +6357,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x7);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(low_peel_1.func_0801BD04, 0x080272A1)) return;
+            if (!abi.call(co.func_0801BD04, 0x080272A1)) return;
             continue :blk 11;
         },
         11 => {

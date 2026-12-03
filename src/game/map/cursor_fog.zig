@@ -6593,7 +6593,7 @@ pub fn openTileInfoScreenOrMapTilesNative(tile_id: u16) void {
         _ = shared.callAbiPreservingLr(state.loop.setTileInfoProcPtr, 0x0802265D);
         rt.r[1] = mem.readU32(types.addr.tile_info_proc_ptr);
         rt.r[0] = 8;
-        _ = shared.callAbiPreservingLr(low_peel_10.func_0801AC1C, 0x08022667);
+        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801AC1C, 0x08022667);
     }
 }
 
@@ -6656,7 +6656,7 @@ pub fn openTileInfoScreenOrMapTiles() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802266C);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x8);
-            if (!abi.call(low_peel_10.func_0801AC1C, 0x08022667)) return;
+            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08022667)) return;
             continue :blk 8;
         },7 => {
             abi.fetches(5);

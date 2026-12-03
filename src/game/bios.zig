@@ -1,6 +1,7 @@
 //! Lifted GBA BIOS SWI wrapper functions (`0x080796A0..0x080796DC`).
 
 const std = @import("std");
+const state = @import("state.zig");
 const rt = @import("runtime");
 const abi = @import("abi.zig");
 const hal = @import("hal.zig");

@@ -1,6 +1,7 @@
 //! Lifted Advance Wars battle damage computation, combat overlays & turn phase helpers (`0x08022220..0x0802C4B4`).
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
@@ -569,7 +570,7 @@ pub fn func_0802D944() callconv(.c) void {
     const idx = abi.read8(abi.read32(0x0802D964) +% 2) -% 0x82;
     rt.r[1] = abi.read32(0x0802D960);
     rt.r[0] = abi.read32((idx << 2) +% rt.r[1]);
-    if (!abi.call(low_peel_6.func_08018400, 0x0802D95D)) return;
+    if (!abi.call(state.legacy_wrap.func_08018400, 0x0802D95D)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -610,7 +611,7 @@ pub fn func_0802E00C() callconv(.c) void {
     abi.fetches(7);
     rt.r[0] = abi.read8(abi.read32(0x0802E02C));
     abi.setRegNz(&rt.r[1], 0x10);
-    if (!abi.call(low_peel_6.func_08018D84, 0x0802E025)) return;
+    if (!abi.call(state.legacy_wrap.func_08018D84, 0x0802E025)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1228,7 +1229,7 @@ pub fn func_0802E508() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 0xE);
     abi.setRegNz(&rt.r[2], 0xD);
     abi.setRegNz(&rt.r[3], 6);
-    if (!abi.call(low_peel_10.func_080197D8, 0x0802E523)) return;
+    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0802E523)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802E550);
@@ -1425,7 +1426,7 @@ pub fn func_0802EC3C() callconv(.c) void {
     rt.r[1] = 4;
     rt.r[2] = 0xF;
     rt.r[3] = 0x10;
-    if (!abi.call(low_peel_10.func_080197D8, 0x0802EC81)) return;
+    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0802EC81)) return;
 
     abi.fetches(5);
     rt.r[0] = 0;

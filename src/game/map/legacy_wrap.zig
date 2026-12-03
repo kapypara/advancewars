@@ -341,7 +341,7 @@ pub fn func_080193E4() callconv(.c) void {
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = abi.read32(rt.r[13] +% 4);
-    if (!abi.call(low_peel_14.func_08019424, 0x08019419)) return;
+    if (!abi.call(state.legacy_wrap.func_08019424, 0x08019419)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -426,7 +426,7 @@ pub fn func_080199A0() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = rt.r[4];
-    if (!abi.call(low_peel_6.func_0801990C, 0x080199C3)) return;
+    if (!abi.call(state.legacy_wrap.func_0801990C, 0x080199C3)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -576,7 +576,7 @@ pub fn func_08019168() callconv(.c) void {
     rt.r[4] = st;
     if (!abi.call(facade.terrain.syncMapCursorPixelFromTile, 0x08019171)) return;
     abi.fetches(4);
-    if (!abi.call(low_peel_1.func_08019058, 0x08019175)) return;
+    if (!abi.call(state.legacy_wrap.func_08019058, 0x08019175)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x0801918C);
@@ -655,7 +655,7 @@ pub fn func_0801F058() callconv(.c) void {
     abi.write16(abi.read32(0x0801F0D0), 0xB);
     abi.write16(abi.read32(0x0801F0D4), 0);
     rt.r[5] = 1;
-    if (!abi.call(low_peel_1.func_08016F0C, 0x0801F09B)) return;
+    if (!abi.call(proc.func_08016F0C, 0x0801F09B)) return;
 
     abi.fetches(10);
     abi.write16(abi.read32(0x0801F0D8), 0);
@@ -947,7 +947,7 @@ pub fn func_0803C91C() callconv(.c) void {
     rt.r[1] = abi.read8(st +% 3);
     abi.setRegNz(&rt.r[2], 0x10);
     abi.setRegNz(&rt.r[3], 0xA);
-    if (!abi.call(low_peel_10.func_080197D8, 0x0803C949)) return;
+    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0803C949)) return;
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 2);

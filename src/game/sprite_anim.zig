@@ -26,9 +26,9 @@ pub inline fn spawnSpriteAnimCall(comptime ret_addr: u32) bool {
     return abi.call(proc.func_08012A68, ret_addr);
 }
 
-/// Typed cross-module bridge updating sprite animator state (`proc.func_08013550`).
+/// Typed cross-module bridge updating sprite animator state (`func_08013550`).
 pub inline fn updateSpriteAnimCall(comptime ret_addr: u32) bool {
-    return abi.call(proc.func_08013550, ret_addr);
+    return abi.call(func_08013550, ret_addr);
 }
 
 /// Typed cross-module bridge spawning an extended sprite animator (`proc.func_08012B04`).
@@ -404,7 +404,7 @@ fn allocOamSheetWithOffset(comptime pool_ref: u32, comptime ret_addr: u32) void 
     rt.r[0] = abi.read32(pool_ref);
     abi.setRegNz(&rt.r[2], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(proc.func_0801256C, ret_addr)) return;
+    if (!abi.call(func_0801256C, ret_addr)) return;
     abi.fetches(4);
     finishPoppedLr(1);
 }
@@ -467,7 +467,7 @@ pub fn func_080134F8() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
-    if (!abi.call(low_peel_6.func_08019FD8, 0x08013503)) return;
+    if (!abi.call(state.legacy_wrap.func_08019FD8, 0x08013503)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -527,7 +527,7 @@ pub fn func_08013578() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
 
     rt.r[0] = procSlotAnimHandle(0x08013594, rt.r[0]);
-    if (!abi.call(low_peel_3.func_0801A15C, 0x0801358F)) return;
+    if (!abi.call(state.legacy_wrap.func_0801A15C, 0x0801358F)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -763,7 +763,7 @@ pub fn func_08049554() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(@truncate(rt.r[4] +% rt.r[5])));
     rt.r[2] = @bitCast(abi.signExtend16(@truncate(abi.read16(entry +% 0x20) +% abi.read16(cam +% 0x1E))));
     rt.r[3] = abi.read16(cam +% 0x1E);
-    if (!abi.call(proc.func_08013550, 0x08049583)) return;
+    if (!abi.call(func_08013550, 0x08049583)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -783,7 +783,7 @@ fn callWin1256CStep(
     rt.r[0] = ptr_val orelse abi.read32(p0_ref);
     abi.setRegNz(&rt.r[2], a2);
     abi.setRegNz(&rt.r[3], a3);
-    return abi.call(proc.func_0801256C, ret_addr);
+    return abi.call(func_0801256C, ret_addr);
 }
 
 fn runWin1256CChain2(
@@ -873,7 +873,7 @@ fn updateAnimByteFlag(comptime use_arg_bit: bool, comptime bit_shift: u5, compti
     }
     rt.r[0] = anim_idx;
     rt.r[1] = rt.r[13];
-    if (!abi.call(proc.func_080135FC, ret_1)) return;
+    if (!abi.call(func_080135FC, ret_1)) return;
 
     abi.fetches(if (use_arg_bit) 16 else if (clear_only) 12 else 11);
     const sp_base = rt.r[13];
@@ -888,7 +888,7 @@ fn updateAnimByteFlag(comptime use_arg_bit: bool, comptime bit_shift: u5, compti
     rt.r[0] = anim_idx;
     rt.r[1] = abi.read32(sp_base);
     rt.r[2] = abi.read32(sp_base +% 4);
-    if (!abi.call(proc.func_08013598, ret_2)) return;
+    if (!abi.call(func_08013598, ret_2)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -1196,11 +1196,11 @@ fn spawnAnimOverlayWindow(
     rt.r[1] = x;
     rt.r[2] = y;
     rt.r[3] = style;
-    if (!abi.call(proc.func_0801241C, ret1)) return;
+    if (!abi.call(func_0801241C, ret1)) return;
 
     abi.fetches(5);
     rt.r[0] = work;
-    if (!abi.call(proc.func_08011CF0, ret2)) return;
+    if (!abi.call(func_08011CF0, ret2)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(proc_ref);
@@ -1334,7 +1334,7 @@ pub fn func_080123A8() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(@truncate(ax)));
     rt.r[2] = @bitCast(abi.signExtend16(@truncate(ay)));
     rt.r[3] = a2;
-    if (!abi.call(proc.func_0801241C, 0x08012401)) return;
+    if (!abi.call(func_0801241C, 0x08012401)) return;
 
     abi.fetches(11);
     rt.r[0] = proc_ptr;
@@ -2312,7 +2312,7 @@ pub fn func_08014A34() callconv(.c) void {
             rt.r[1] = abi.read32(0x08014AEC);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            if (!abi.call(clusters_low_2.func_0801A69C, 0x08014AE5)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A69C, 0x08014AE5)) return;
             continue :blk 4;
         },
         3 => {
@@ -3804,7 +3804,7 @@ pub fn func_08015E70() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(low_peel_19.func_080160A0, 0x08015EC9)) return;
+            if (!abi.call(proc.func_080160A0, 0x08015EC9)) return;
             continue :blk 10;
         },
         10 => {
@@ -3812,7 +3812,7 @@ pub fn func_08015E70() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[5] >> 24);
             rt.r[1] = abi.read32(0x08015EF0);
             rt.r[2] = abi.read32(0x08015EF4);
-            if (!abi.call(low_peel_19.func_0801A7A4, 0x08015ED3)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A7A4, 0x08015ED3)) return;
             continue :blk 11;
         },
         11 => {
@@ -5690,7 +5690,7 @@ pub fn func_08014980() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_3.func_08019FA8, 0x08014999)) return;
+            if (!abi.call(state.legacy_wrap.func_08019FA8, 0x08014999)) return;
             continue :blk 3;
         },
         3 => {
@@ -5893,7 +5893,7 @@ pub fn func_08015DA8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801ABC0, 0x08015DBD)) return;
+            if (!abi.call(state.legacy_wrap.func_0801ABC0, 0x08015DBD)) return;
             continue :blk 4;
         },
         4 => {
@@ -6005,7 +6005,7 @@ pub fn func_08015FB4() callconv(.c) void {
             rt.r[4] = abi.read32(0x08015FD0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_10.func_0801AC1C, 0x08015FC1)) return;
+            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08015FC1)) return;
             continue :blk 1;
         },
         1 => {
@@ -6073,7 +6073,7 @@ pub fn func_08014DA4() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[1] << 16);
             abi.setRegNz(&rt.r[6], rt.asrConst(rt.r[6], 16));
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801A6F0, 0x08014DF1)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x08014DF1)) return;
             continue :blk 1;
         },
         1 => {
@@ -6143,7 +6143,7 @@ pub fn func_08014F1C() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[6] << 16);
             abi.setRegNz(&rt.r[6], rt.asrConst(rt.r[6], 16));
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801A6F0, 0x08014F4F)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x08014F4F)) return;
             continue :blk 1;
         },
         1 => {
@@ -6209,7 +6209,7 @@ pub fn func_08015344() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[6] << 16);
             abi.setRegNz(&rt.r[6], rt.asrConst(rt.r[6], 16));
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801A6F0, 0x08015377)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x08015377)) return;
             continue :blk 1;
         },
         1 => {
@@ -6296,7 +6296,7 @@ pub fn func_0801574C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[9] = rt.r[1];
-            if (!abi.call(low_peel_6.func_0801A6F0, 0x080157A9)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x080157A9)) return;
             continue :blk 1;
         },
         1 => {
@@ -6478,7 +6478,7 @@ pub fn func_08015874() callconv(.c) void {
             rt.r[1] = abi.read32(0x080158E0);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            if (!abi.call(clusters_low_2.func_0801A69C, 0x080158D5)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A69C, 0x080158D5)) return;
             continue :blk 5;
         },
         4 => {
@@ -6862,12 +6862,12 @@ pub fn func_08015EF8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = abi.read32(0x08015F34);
-            if (!abi.call(low_peel_10.func_0801AC1C, 0x08015F0D)) return;
+            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08015F0D)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_19.func_08016438, 0x08015F11)) return;
+            if (!abi.call(proc.func_08016438, 0x08015F11)) return;
             continue :blk 4;
         },
         4 => {
@@ -6895,7 +6895,7 @@ pub fn func_08015EF8() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_10.func_08016820, 0x08015F31)) return;
+            if (!abi.call(proc.func_08016820, 0x08015F31)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -6927,7 +6927,7 @@ pub fn func_08015F44() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801AD38, 0x08015F5B)) return;
+            if (!abi.call(state.legacy_wrap.func_0801AD38, 0x08015F5B)) return;
             continue :blk 4;
         },
         3 => {
@@ -6948,7 +6948,7 @@ pub fn func_08015F44() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_10.func_0801AC1C, 0x08015F67)) return;
+            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08015F67)) return;
             continue :blk 6;
         },
         6 => {
@@ -7031,7 +7031,7 @@ fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {
     rt.r[base] = addr;
 }
 fn signExt16(comptime reg: u5) void {
-    rt.r[reg] = @bitCast(@as(i32, @as(i16, @truncate(rt.r[reg]))));
+    rt.r[reg] = @bitCast(@as(i32, @as(i16, @bitCast(@as(u16, @truncate(rt.r[reg]))))));
 }
 
 fn stmRegs(comptime base: u5, comptime regs: []const u5) void {

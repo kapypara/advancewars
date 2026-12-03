@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const sound = @import("../sound.zig");
+const co = @import("../co.zig");
 const abi = @import("../abi.zig");
 const math = @import("../math.zig");
 const bios = @import("../bios.zig");
@@ -33,51 +34,19 @@ fn popRegsSeq(comptime regs: []const u5) void {
 }
 
 // === COMP [1] funcs=22 enters=14 lines=1719 ===
-pub fn func_08018290() callconv(.c) void {
-    if (!abi.enter(0x08018290)) return;
-    enter_08018290(0);
-}
 
-pub fn func_0801A69C() callconv(.c) void {
-    if (!abi.enter(0x0801A69C)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(8);
-            pushRegs(&.{ 4, 5, 14 });
-            abi.setRegNz(&rt.r[0], 0x0);
-            rt.r[5] = abi.read32(0x0801A6D0);
-            rt.r[4] = abi.read32(0x0801A6D4);
-            rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
-            abi.setRegNz(&rt.r[2], 0x0);
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(15);
-            abi.setRegNz(&rt.r[1], rt.r[0] << 16);
-            abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
-            abi.setRegNz(&rt.r[0], rt.r[1] << 1);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            abi.setRegNz(&rt.r[0], rt.r[0] << 2);
-            rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
-            abi.write32(rt.r[0] +% 0x0, rt.r[2]);
-            rt.cpuAdd(&rt.r[1], rt.r[1], 0x1, true);
-            abi.setRegNz(&rt.r[1], rt.r[1] << 16);
-            abi.setRegNz(&rt.r[0], rt.r[1] >> 16);
-            abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
-            rt.cpuSub(null, rt.r[1], 0x80, true);
-            if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                continue :blk 1;
-            }
-            enter_080134D4(4); return;
-        },
-        else => unreachable,
-    }
-}
 
-pub fn func_0801B700() callconv(.c) void {
-    if (!abi.enter(0x0801B700)) return;
-    enter_0801B700(0);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -258,7 +227,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
         7 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_6.func_0801B6B8, 0x0801B73B)) return;
+            if (!abi.call(co.func_0801B6B8, 0x0801B73B)) return;
             continue :blk 8;
         },
         8 => {
@@ -269,7 +238,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
             abi.setRegNz(&rt.r[2], 0x80);
             abi.setRegNz(&rt.r[2], rt.r[2] << 5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(low_peel_1.func_0801B7F4, 0x0801B74B)) return;
+            if (!abi.call(co.func_0801B7F4, 0x0801B74B)) return;
             continue :blk 9;
         },
         9 => {
@@ -296,7 +265,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
     }
 }
 
-fn enter_0800FC58(start_block: u32) void {
+pub fn enter_0800FC58(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(5);
@@ -817,7 +786,7 @@ pub fn enter_080134D4(start_block: u32) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(clusters_low.func_0801A03C, 0x080134DB)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A03C, 0x080134DB)) return;
             continue :blk 1;
         },
         1 => {
@@ -980,7 +949,7 @@ pub fn enter_080149E0(start_block: u32) void {
             rt.r[0] = abi.read32(0x08014A24);
             abi.setRegNz(&rt.r[4], 0x0);
             abi.write32(rt.r[0] +% 0x0, rt.r[4]);
-            if (!abi.call(func_0801A69C, 0x080149ED)) return;
+            if (!abi.call(state.legacy_wrap.func_0801A69C, 0x080149ED)) return;
             continue :blk 1;
         },
         1 => {
@@ -1027,7 +996,7 @@ pub fn enter_080149E0(start_block: u32) void {
     }
 }
 
-fn enter_08018290(start_block: u32) void {
+pub fn enter_08018290(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(6);
@@ -1137,7 +1106,7 @@ fn enter_08018290(start_block: u32) void {
     }
 }
 
-fn enter_0801B700(start_block: u32) void {
+pub fn enter_0801B700(start_block: u32) void {
     switch (start_block) {
         0 => {
             abi.fetches(11);

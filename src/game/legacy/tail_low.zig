@@ -1,6 +1,7 @@
 //! Low-ROM (`< 0x08080000`) branching, main loop, and tail-call dispatchers.
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const battle = @import("../battle.zig");
 const save_flash = @import("../save_flash.zig");
@@ -151,19 +152,6 @@ pub fn func_080055A8() callconv(.c) void {
     low_peel_10.func_080055AC();
 }
 
-pub fn func_0801BCB4() callconv(.c) void {
-    if (!abi.enter(0x0801BCB4)) return;
-    abi.fetches(8);
-    rt.r[13] -%= 8;
-    abi.write32(rt.r[13], rt.r[12]);
-    abi.write32(rt.r[13] +% 4, rt.r[14]);
-    rt.r[15] = 0x0801BCC0;
-    rt.r[14] = 0x0801BCC0;
-    rt.g_ret = 0;
-    dispatch.awre_cpu_bx(rt.r[0]);
-    _ = rt.recompCalled(0x0801BCC0);
-}
-
 pub fn func_08077B00() callconv(.c) void { writeUnpackFieldByte(0x08077B00, 0x08077B07, 0x1D); }
 pub fn func_08077BB4() callconv(.c) void { writeUnpackFieldByte(0x08077BB4, 0x08077BBB, 0x1B); }
 
@@ -303,11 +291,11 @@ pub fn func_08059DD4() callconv(.c) void {
         const frame_seq = .{
             .{ &sprite_anim.func_08014B3C, @as(u32, 0x08059DF7) },
             .{ &proc.func_080138F8, @as(u32, 0x08059DFB) },
-            .{ &low_peel_6.func_0801A0A8, @as(u32, 0x08059DFF) },
+            .{ &state.legacy_wrap.func_0801A0A8, @as(u32, 0x08059DFF) },
             .{ &math.func_0807AD88, @as(u32, 0x08059E03) },
             .{ &proc.func_08010144, @as(u32, 0x08059E07) },
             .{ &proc.func_08010574, @as(u32, 0x08059E0B) },
-            .{ &low_peel_3.func_0801A06C, @as(u32, 0x08059E0F) },
+            .{ &state.legacy_wrap.func_0801A06C, @as(u32, 0x08059E0F) },
         };
         inline for (frame_seq) |s| {
             if (!abi.call(s[0].*, s[1])) return;

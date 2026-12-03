@@ -1,6 +1,7 @@
 //! Lifted Advance Wars battle damage computation, combat overlays & turn phase helpers (`0x08022220..0x0802C4B4`).
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
@@ -257,7 +258,7 @@ pub fn cycleBattleAnimModeAndPreviewNative(arg0: u8, arg1: u8, arg2: u8) void {
     rt.r[1] = arg1;
     rt.r[2] = arg2;
     _ = shared.callAbiPreservingLr(preview_fn, 0x0802DF99);
-    _ = shared.callAbiPreservingLr(low_peel_10.func_080192F0, 0x0802DF9D);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080192F0, 0x0802DF9D);
     mem.writeU16(types.addr.result_summary_buf +% 0x1A, mode);
 }
 
@@ -318,7 +319,7 @@ pub fn cycleBattleAnimModeAndPreview() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_10.func_080192F0, 0x0802DF9D)) return;
+            if (!abi.call(state.legacy_wrap.func_080192F0, 0x0802DF9D)) return;
             continue :blk 4;
         },
         4 => {
@@ -349,7 +350,7 @@ pub fn toggleBattleSoundFlagAndRefreshNative() void {
         rt.r[0] = mem.readU8(types.addr.active_cursor_state);
         _ = shared.callAbiPreservingLr(co.func_0801BE88, 0x0802DFE3);
     }
-    _ = shared.callAbiPreservingLr(low_peel_10.func_080192F0, 0x0802DFE7);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080192F0, 0x0802DFE7);
 }
 
 
@@ -407,7 +408,7 @@ pub fn toggleBattleSoundFlagAndRefresh() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_10.func_080192F0, 0x0802DFE7)) return;
+            if (!abi.call(state.legacy_wrap.func_080192F0, 0x0802DFE7)) return;
             continue :blk 7;
         },
         7 => {
@@ -506,7 +507,7 @@ pub fn finishUnitActionWaitAndAdvance() callconv(.c) void {
 /// Menu callback: open battle status screen when `(key_flags & 2) == 0` (`0x0802E094`).
 pub fn openBattleStatusMenuCallbackNative(key_flags: u8) void {
     if ((key_flags & 2) != 0) return;
-    _ = shared.callAbiPreservingLr(low_peel_3.func_08019A1C, 0x0802E0A7);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08019A1C, 0x0802E0A7);
     _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E0AB);
     _ = shared.callAbiPreservingLr(turn.missions.enterTurnPhase17, 0x0802E0AF);
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08046DEC, 0x0802E0B3);
@@ -544,7 +545,7 @@ pub fn openBattleStatusMenuCallback() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_08019A1C, 0x0802E0A7)) return;
+            if (!abi.call(state.legacy_wrap.func_08019A1C, 0x0802E0A7)) return;
             continue :blk 3;
         },
         3 => {
@@ -2173,7 +2174,7 @@ pub fn openProductionBuyMenu() callconv(.c) void {
 /// Open map action menu unless `func_08018BA8(0x11) == 2` (`0x0802E600`).
 pub fn openMapOrUnitActionMenuNative() void {
     rt.r[0] = 0x11;
-    _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802E60B);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802E60B);
     if (rt.r[0] == 2) return;
     const col = shared.menuLeftOrRightColumn();
     _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802E62F);
@@ -2200,7 +2201,7 @@ pub fn openMapOrUnitActionMenu() callconv(.c) void {
             shared.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[4], 0x1);
             abi.setRegNz(&rt.r[0], 0x11);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802E60B)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802E60B)) return;
             continue :blk 1;
         },
         1 => {
@@ -2280,9 +2281,9 @@ pub fn openMapOrUnitActionMenu() callconv(.c) void {
 /// Open battle submenu fallback (`0x08019A6C` + `0x08035220`) unless `func_08018BA8(0x11) == 2` (`0x0802E650`).
 pub fn openBattleSubmenuFallbackNative() void {
     rt.r[0] = 0x11;
-    _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802E659);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802E659);
     if (rt.r[0] == 2) return;
-    _ = shared.callAbiPreservingLr(low_peel_6.func_08019A6C, 0x0802E661);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08019A6C, 0x0802E661);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E665);
 }
 
@@ -2300,7 +2301,7 @@ pub fn openBattleSubmenuFallback() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x11);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802E659)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802E659)) return;
             continue :blk 1;
         },
         1 => {
@@ -2320,7 +2321,7 @@ pub fn openBattleSubmenuFallback() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_6.func_08019A6C, 0x0802E661)) return;
+            if (!abi.call(state.legacy_wrap.func_08019A6C, 0x0802E661)) return;
             continue :blk 4;
         },
         4 => {
@@ -3431,7 +3432,7 @@ pub fn stepProductionBuyMenuProcNative() void {
         const utype = mem.readU8(types.addr.buy_menu_unit_list +% @as(u32, @bitCast(@as(i32, mem.readI16(proc_ptr +% 0x20)) << 2)));
         if (utype == 0x2B) {
             rt.r[0] = @as(u32, utype) +% 0x2A;
-            _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802EDB5);
+            _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802EDB5);
             if (rt.r[0] == 2) return;
         }
         if (unit.records.allocArmyUnitSlotNative() == 0) {
@@ -3672,7 +3673,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x2A, true);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802EDB5)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802EDB5)) return;
             continue :blk 21;
         },
         17 => {
@@ -5541,7 +5542,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
 
     if (map.cursor_fog.isTileOwnedBaseOrAirportOrPortNative(tx, ty) != 0) {
         rt.r[0] = 0xE;
-        _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802F869);
+        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F869);
         if (rt.r[0] == 2) return;
         openProductionBuyMenuNative(tx, ty);
         return;
@@ -5562,7 +5563,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
     }
 
     rt.r[0] = 0x2C;
-    _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802F8CF);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F8CF);
     if (rt.r[0] == 2) return;
 
     mem.writeU8(types.addr.path_step_buf, 4);
@@ -5686,7 +5687,7 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xE);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802F869)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802F869)) return;
             continue :blk 8;
         },
         7 => {
@@ -5756,7 +5757,7 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
         13 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2C);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802F8CF)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802F8CF)) return;
             continue :blk 16;
         },
         14 => {
@@ -5894,7 +5895,7 @@ pub fn stepBattleIdleStateNative() void {
             const cell = @as(u32, row_off) +% cx;
             if (mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell)) != 0) {
                 rt.r[0] = 0xD;
-                _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802F075);
+                _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F075);
                 if (rt.r[0] == 2) return;
                 rt.r[0] = 0;
                 _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x0802F081);
@@ -5909,7 +5910,7 @@ pub fn stepBattleIdleStateNative() void {
                 return;
             } else {
                 rt.r[0] = 0xC;
-                _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802F0BF);
+                _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F0BF);
                 if (rt.r[0] == 2) return;
                 rt.r[0] = 0;
                 _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x0802F0C9);
@@ -5928,7 +5929,7 @@ pub fn stepBattleIdleStateNative() void {
             _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08023B88, 0x0802F0FB);
             if (rt.r[0] != 0) {
                 rt.r[0] = 0x10;
-                _ = shared.callAbiPreservingLr(low_peel_10.func_08018BA8, 0x0802F105);
+                _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F105);
                 if (rt.r[0] == 2) return;
             }
             const next_u = facade.damage.findNextUnactedActiveArmyUnitNative();
@@ -6116,13 +6117,13 @@ pub fn stepBattleIdleState() callconv(.c) void {
         17 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xD);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802F075)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802F075)) return;
             continue :blk 24;
         },
         18 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xC);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802F0BF)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802F0BF)) return;
             continue :blk 25;
         },
         19 => {
@@ -6229,7 +6230,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
         33 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x10);
-            if (!abi.call(low_peel_10.func_08018BA8, 0x0802F105)) return;
+            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0802F105)) return;
             continue :blk 40;
         },
         34 => {

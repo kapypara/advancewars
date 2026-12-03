@@ -44,7 +44,7 @@ const link = @import("link.zig");
 
 /// Load mission COs and rules from `tile_info_table` into `battle_ui_state` (`0x080380B0`).
 pub fn loadBattleMissionCoAndRulesNative() void {
-    _ = abi.call(clusters_low_2.func_08018290, 0x080380BB);
+    _ = abi.call(legacy_wrap.func_08018290, 0x080380BB);
     const ui_base = types.addr.battle_ui_state;
     const mode = mem.readU8(ui_base +% 1);
     const map_id: u32 = mem.readU8(ui_base +% 2);
@@ -72,7 +72,7 @@ pub fn loadBattleMissionCoAndRulesNative() void {
         _ = abi.call(map.legacy_wrap.func_0803809C, 0x080381A9);
     } else {
         rt.r[0] = script_ptr;
-        _ = abi.call(low_peel_6.func_08018400, 0x0803819F);
+        _ = abi.call(legacy_wrap.func_08018400, 0x0803819F);
     }
 }
 /// Load mission COs and rules from `tile_info_table` into `battle_ui_state` (`0x080380B0`).
@@ -259,7 +259,7 @@ pub fn runFrameLoopStepNative() void {
     abi.fetches(14);
     _ = abi.call(hw.pollKeypadInput, 0x08038581);
     _ = abi.call(main_loop.snapshotFrameInput, 0x08038585);
-    _ = abi.call(low_peel_10.func_08018530, 0x08038589);
+    _ = abi.call(legacy_wrap.func_08018530, 0x08038589);
     _ = abi.call(proc.func_080138F8, 0x0803858D);
     _ = abi.call(hw.flushOamQueueA, 0x08038591);
     _ = abi.call(sprite_anim.func_08015874, 0x08038595);
@@ -297,7 +297,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     mem.writeU32(types.addr.terrain_anim_counter, 0);
     mem.writeU16(0x0300_36B0, 0);
     mem.writeU16(types.addr.frame_gate_flags, 0);
-    _ = abi.call(clusters_low.func_0801B820, 0x08038605);
+    _ = abi.call(co.func_0801B820, 0x08038605);
     _ = abi.call(turn.legacy_wrap.func_08034C98, 0x08038609);
     _ = abi.call(turn.legacy_wrap.func_08034C74, 0x0803860D);
     _ = abi.call(sprite_anim.func_080149E0, 0x08038611);
@@ -305,7 +305,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(hw.func_0800FD54, 0x08038619);
     _ = abi.call(hw.func_0800FC58, 0x0803861D);
     _ = abi.call(hw.func_0800FBC4, 0x08038621);
-    _ = abi.call(clusters_low_2.func_08018290, 0x08038625);
+    _ = abi.call(legacy_wrap.func_08018290, 0x08038625);
     _ = abi.call(proc.func_080130A0, 0x08038629);
     turn.missions.resetMapAnimSlotsAndTilesNative();
     _ = abi.call(hw.func_0800F164, 0x08038631);
@@ -370,7 +370,7 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     rt.r[2] = types.addr.link_map_preview_buf;
     rt.r[3] = 2;
     mem.writeU32(rt.r[13], 0x0300_3314);
-    if (!abi.call(clusters_low.func_0801A768, 0x08038751)) return;
+    if (!abi.call(legacy_wrap.func_0801A768, 0x08038751)) return;
     if (!abi.call(sprite_anim.func_08015FB4, 0x08038755)) return;
     if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08038759)) return;
     rt.r[0] = 0x0A6B_99CD;
@@ -547,7 +547,7 @@ pub fn resolveBattleEndAndRankingsNative(proc_ptr: u32) void {
         rt.r[2] = mem.readU16(ent_base +% 0x9A);
         rt.r[3] = mem.readU16(types.addr.day_counter);
         mem.writeU32(rt.r[13], 0);
-        _ = abi.call(low_peel_10.func_080169E4, 0x08039AD7);
+        _ = abi.call(proc.func_080169E4, 0x08039AD7);
     }
     link.setLinkStateToPhase5Native();
     if (mode <= 2) {
@@ -730,7 +730,7 @@ pub fn recordBattleResultAndRankNative() void {
     const pct: u8 = if (raw_pct +% 1 > 0x5F) 0x60 else @truncate(raw_pct +% 1);
     mem.writeU8(res_buf +% 9, pct);
     rt.r[0] = rank_grade;
-    _ = abi.call(low_peel_3.func_08016950, 0x08039EAB);
+    _ = abi.call(proc.func_08016950, 0x08039EAB);
     mem.writeU8(res_buf +% 8, pct);
 }
 /// Record battle result, rank, days, and score (`0x08039D44`).
@@ -778,7 +778,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
         const ent = mem.readU32(types.addr.entity_table_ptr);
         rt.r[0] = mem.readU8(ui_base +% 2);
         rt.r[1] = mem.readU8(ent +% 0x96);
-        _ = abi.call(low_peel_3.func_080169B8, 0x08039F7B);
+        _ = abi.call(proc.func_080169B8, 0x08039F7B);
     }
     _ = abi.call(campaign.flow.isPlayerTeamAlive, 0x08039F7F);
     const sum = types.addr.result_summary_buf;

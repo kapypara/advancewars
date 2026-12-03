@@ -549,7 +549,7 @@ pub fn func_0801BAB4() callconv(.c) void {
     const sum = (abi.read16(rt.r[4] +% 0x2C) +% abi.read16(rt.r[4] +% 0x2E)) & 0xFFFF;
     rt.r[2] = sum;
     rt.r[1] = abi.read32(rt.r[4] +% 0x20);
-    if (!abi.call(low_peel_10.func_0801BAE4, 0x0801BACF)) return;
+    if (!abi.call(co.func_0801BAE4, 0x0801BACF)) return;
 
     abi.fetches(13);
     abi.write8(rt.r[4] +% 0x32, @truncate(abi.read8(rt.r[4] +% 0x32) +% rt.r[0]));

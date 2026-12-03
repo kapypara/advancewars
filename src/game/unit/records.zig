@@ -1,6 +1,7 @@
 //! Lifted Advance Wars entity/unit overlay, palette & badge helpers (`0x08019970..0x08021DF8`).
 
 const std = @import("std");
+const state = @import("../state.zig");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
@@ -3849,7 +3850,7 @@ pub fn beginActiveArmyTurnStateNative() void {
     map.terrain.grantActiveArmyTurnIncomeNative();
 
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(low_peel_6.func_0801990C, 0x08024DE9);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801990C, 0x08024DE9);
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08019970, 0x08024DEF);
 
@@ -3938,7 +3939,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
-            if (!abi.call(low_peel_6.func_0801990C, 0x08024DE9)) return;
+            if (!abi.call(state.legacy_wrap.func_0801990C, 0x08024DE9)) return;
             continue :blk 3;
         },
         3 => {
@@ -5149,7 +5150,7 @@ pub fn collectSupplyTargetsInRange() callconv(.c) void {
 /// Commit active unit position, fuel, acted/hidden status flags, and refresh map/UI (`0x08026060`).
 pub fn commitActiveUnitWaitActionNative() void {
     clearUnitMovedFlagsNative();
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08016934, 0x0802606B);
+    _ = shared.callAbiPreservingLr(proc.func_08016934, 0x0802606B);
     const active_ptr = mem.readU32(types.addr.active_unit_ptr);
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(mem.readU16(types.addr.unit_move_target)));
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(mem.readU16(types.addr.unit_move_target +% 2)));
@@ -5165,7 +5166,7 @@ pub fn commitActiveUnitWaitActionNative() void {
         mem.writeU8(active_ptr2 +% @offsetOf(types.UnitRecord, "status"), st | types.UnitRecord.status_hidden_mask);
     }
     map.cursor_fog.refreshMapFogAndDisplayNative();
-    _ = shared.callAbiPreservingLr(low_peel_3.func_08018CC8, 0x080260B5);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018CC8, 0x080260B5);
 }
 
 
@@ -5186,7 +5187,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08016934, 0x0802606B)) return;
+            if (!abi.call(proc.func_08016934, 0x0802606B)) return;
             continue :blk 2;
         },
         2 => {
@@ -5247,7 +5248,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_3.func_08018CC8, 0x080260B5)) return;
+            if (!abi.call(state.legacy_wrap.func_08018CC8, 0x080260B5)) return;
             continue :blk 9;
         },
         9 => {
@@ -5263,7 +5264,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
 /// Commit active unit position and acted/hidden status flags without fuel/map refresh (`0x080260CC`).
 pub fn commitActiveUnitPostMoveFlagsNative() void {
     clearUnitMovedFlagsNative();
-    _ = shared.callAbiPreservingLr(low_peel_1.func_08016934, 0x080260D7);
+    _ = shared.callAbiPreservingLr(proc.func_08016934, 0x080260D7);
     const active_ptr = mem.readU32(types.addr.active_unit_ptr);
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(mem.readU16(types.addr.unit_move_target)));
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(mem.readU16(types.addr.unit_move_target +% 2)));
@@ -5295,7 +5296,7 @@ pub fn commitActiveUnitPostMoveFlags() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(low_peel_1.func_08016934, 0x080260D7)) return;
+            if (!abi.call(proc.func_08016934, 0x080260D7)) return;
             continue :blk 2;
         },
         2 => {

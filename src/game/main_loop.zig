@@ -1,6 +1,7 @@
 //! Lifted Advance Wars main frame loop and soft-reset check (`0x080383F8`, `0x08038824`).
 
 const std = @import("std");
+const state = @import("state.zig");
 const rt = @import("runtime");
 const turn = @import("turn.zig");
 const map = @import("map.zig");
@@ -60,7 +61,7 @@ pub fn runFrameTick() callconv(.c) void {
             .{ .func = sprite_anim.func_080159CC, .ret = 0x08038407 },
             .{ .func = hw.pollKeypadInput, .ret = 0x0803840B },
             .{ .func = snapshotFrameInput, .ret = 0x0803840F },
-            .{ .func = low_peel_10.func_08018530, .ret = 0x08038413 },
+            .{ .func = state.legacy_wrap.func_08018530, .ret = 0x08038413 },
             .{ .func = proc.func_080138F8, .ret = 0x08038417 },
             .{ .func = hw.flushOamQueueA, .ret = 0x0803841B },
             .{ .func = sprite_anim.func_08015874, .ret = 0x0803841F },
@@ -132,7 +133,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
                 .{ .func = sprite_anim.func_080159F0, .ret = 0x080384B9 },
                 .{ .func = hw.pollKeypadInput, .ret = 0x080384BD },
                 .{ .func = snapshotFrameInput, .ret = 0x080384C1 },
-                .{ .func = low_peel_10.func_08018530, .ret = 0x080384C5 },
+                .{ .func = state.legacy_wrap.func_08018530, .ret = 0x080384C5 },
             };
             inline for (pre_steps) |step| {
                 abi.fetches(4);

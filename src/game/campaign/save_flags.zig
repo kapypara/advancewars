@@ -333,13 +333,13 @@ pub fn func_080378C8() callconv(.c) void {
 /// Look up campaign text resource `0x08037914` via `0x08018400` (`0x08037908`).
 pub fn func_08037908() callconv(.c) void {
     if (!abi.enter(0x08037908)) return;
-    callPool1ArgReturnVal(low_peel_6.func_08018400, 0x08037914, 0x08037911);
+    callPool1ArgReturnVal(state.legacy_wrap.func_08018400, 0x08037914, 0x08037911);
 }
 
 /// Resolve campaign asset string `0x0803794C` via `0x080183C0` (`0x08037940`).
 pub fn func_08037940() callconv(.c) void {
     if (!abi.enter(0x08037940)) return;
-    callPool1ArgReturnVal(low_peel_6.func_080183C0, 0x0803794C, 0x08037949);
+    callPool1ArgReturnVal(state.legacy_wrap.func_080183C0, 0x0803794C, 0x08037949);
 }
 
 /// Trigger save progression flag `0` check via `0x0803EF74(0, 1)` (`0x0803797C`).
