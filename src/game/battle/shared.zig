@@ -880,10 +880,10 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
     if (cfg.has_sfx) {
         abi.fetches(5);
         abi.setRegNz(&rt.r[0], 0x3B);
-        if (!abi.call(low_peel_5.func_080783BC, cfg.ret_mid0)) return;
+        if (!abi.call(sound.func_080783BC, cfg.ret_mid0)) return;
         abi.fetches(5);
         abi.setRegNz(&rt.r[0], 0x3C);
-        if (!abi.call(low_peel_5.func_080783BC, cfg.ret_mid1)) return;
+        if (!abi.call(sound.func_080783BC, cfg.ret_mid1)) return;
         abi.fetches(5);
         abi.setRegNz(&rt.r[0], 0x51);
         if (!abi.call(sound.playBgmOrSpawnWait, cfg.ret_mid2)) return;

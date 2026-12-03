@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const turn = @import("../turn.zig");
+const save_flash = @import("../save_flash.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -815,13 +816,13 @@ pub fn func_08035DAC() callconv(.c) void {
     rt.r[0] = abi.read32(0x08035DC8);
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(low_peel_9.func_08079244, 0x08035DB9)) return;
+    if (!abi.call(sound.func_08079244, 0x08035DB9)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(0x08035DCC);
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(low_peel_9.func_08079244, 0x08035DC3)) return;
+    if (!abi.call(sound.func_08079244, 0x08035DC3)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1050,7 +1051,7 @@ pub fn func_080333B0() callconv(.c) void {
     if (!abi.call(low_peel_6.func_08011660, 0x080333C5)) return;
 
     abi.fetches(4);
-    if (!abi.call(tail_low.func_080796A4, 0x080333C9)) return;
+    if (!abi.call(save_flash.func_080796A4, 0x080333C9)) return;
 
     abi.fetches(4);
     if (!abi.call(hw.flushShadowPalette, 0x080333CD)) return;

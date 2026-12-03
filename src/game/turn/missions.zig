@@ -3434,13 +3434,13 @@ pub fn fadeUnitLoopSfxProcNative(proc_ptr: u32) void {
     rt.r[0] = types.addr.m4a_player_sfx_a;
     rt.r[1] = 1;
     rt.r[2] = @bitCast(@as(i32, vol1));
-    _ = shared.callAbiPreservingLr(low_peel_9.func_08079244, 0x08035D8B);
+    _ = shared.callAbiPreservingLr(sound.func_08079244, 0x08035D8B);
 
     const vol2: i16 = @bitCast(0 -% mem.readU16(proc_ptr +% 0x1E));
     rt.r[0] = types.addr.m4a_player_sfx_b;
     rt.r[1] = 1;
     rt.r[2] = @bitCast(@as(i32, vol2));
-    _ = shared.callAbiPreservingLr(low_peel_9.func_08079244, 0x08035D9B);
+    _ = shared.callAbiPreservingLr(sound.func_08079244, 0x08035D9B);
 }
 
 
@@ -3474,7 +3474,7 @@ pub fn fadeUnitLoopSfxProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(low_peel_9.func_08079244, 0x08035D8B)) return;
+            if (!abi.call(sound.func_08079244, 0x08035D8B)) return;
             continue :blk 3;
         },
         2 => {
@@ -3491,7 +3491,7 @@ pub fn fadeUnitLoopSfxProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(low_peel_9.func_08079244, 0x08035D9B)) return;
+            if (!abi.call(sound.func_08079244, 0x08035D9B)) return;
             continue :blk 4;
         },
         4 => {

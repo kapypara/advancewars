@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const battle = @import("../battle.zig");
+const save_flash = @import("../save_flash.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const clusters_low = @import("clusters_low.zig");
@@ -107,7 +108,6 @@ pub fn func_0800FCF8() callconv(.c) void { bxReg(0x0800FCF8, 0); }
 pub fn func_08010970() callconv(.c) void { bxReg(0x08010970, 0); }
 pub fn func_0804FA04() callconv(.c) void { bxReg(0x0804FA04, 0); }
 pub fn func_080779D2() callconv(.c) void { bxReg(0x080779D2, 3); }
-pub fn func_08077EA0() callconv(.c) void { bxReg(0x08077EA0, 3); }
 /// GCC `__call_via_r0`..`__call_via_ip` indirect branch trampolines (`func_0807B44C` accounts for ~32.6% of dynamic calls).
 pub fn func_0807B44C() callconv(.c) void { bxReg(0x0807B44C, 0); }
 pub fn func_0807B450() callconv(.c) void { bxReg(0x0807B450, 1); }
@@ -119,9 +119,6 @@ pub fn func_0807B464() callconv(.c) void { bxReg(0x0807B464, 6); }
 pub fn func_0807B46C() callconv(.c) void { bxReg(0x0807B46C, 8); }
 pub fn func_0807B47C() callconv(.c) void { bxReg(0x0807B47C, 12); }
 
-pub fn func_080796A4() callconv(.c) void { tailCall0(0x080796A4, clusters_low.func_080796A8); }
-pub fn func_080796AC() callconv(.c) void { tailCall0(0x080796AC, clusters_low.func_080796B0); }
-pub fn func_080796B4() callconv(.c) void { tailCall0(0x080796B4, clusters_low.func_080796B8); }
 
 pub fn func_080775A0() callconv(.c) void {
     if (!abi.enter(0x080775A0)) return;
@@ -226,18 +223,6 @@ pub fn func_0801BCB4() callconv(.c) void {
 pub fn func_08077B00() callconv(.c) void { writeUnpackFieldByte(0x08077B00, 0x08077B07, 0x1D); }
 pub fn func_08077BB4() callconv(.c) void { writeUnpackFieldByte(0x08077BB4, 0x08077BBB, 0x1B); }
 
-pub fn func_080796F0() callconv(.c) void {
-    if (!abi.enter(0x080796F0)) return;
-    abi.fetches(8);
-    rt.r[3] = abi.read32(0x08079700);
-    abi.setRegNz(&rt.r[2], 0);
-    abi.write8(rt.r[3], 0);
-    rt.r[1] = abi.read32(0x08079704);
-    rt.r[13] = rt.r[1];
-    hal.bios.invoke(.register_ram_reset);
-    abi.fetches(3);
-    hal.bios.invoke(.soft_reset);
-}
 
 pub fn func_0800F710() callconv(.c) void {
     if (!abi.enter(0x0800F710)) return;
@@ -269,22 +254,6 @@ pub fn func_08077B78() callconv(.c) void { writeUnpackFlagsByte(0x08077B78, 0x08
 pub fn func_08077B8C() callconv(.c) void { writeUnpackFlagsByte(0x08077B8C, 0x08077B93, true, 0xE, 0xC); }
 pub fn func_08077BD8() callconv(.c) void { writeUnpackFlagsByte(0x08077BD8, 0x08077BDF, true, 0xC, 0xC); }
 
-pub fn func_08077BEC() callconv(.c) void {
-    if (!abi.enter(0x08077BEC)) return;
-    abi.fetches(10);
-    rt.r[12] = rt.r[14];
-    var p = abi.read32(rt.r[1] +% 0x40);
-    const idx: u32 = abi.read8(p);
-    rt.r[3] = idx;
-    rt.cpuAdd(&p, p, 1, true);
-    rt.r[2] = p;
-    abi.write32(rt.r[1] +% 0x40, p);
-    rt.cpuAdd(&rt.r[0], abi.read32(0x08077C00), idx, true);
-    if (!abi.call(low_peel_2.func_08077A76, 0x08077BFD)) return;
-    abi.fetches(4);
-    abi.write8(rt.r[0], @truncate(rt.r[3]));
-    dispatch.awre_cpu_bx(rt.r[12]);
-}
 
 pub fn func_08077B0C() callconv(.c) void {
     if (!abi.enter(0x08077B0C)) return;
@@ -502,5 +471,5 @@ pub fn func_0800020C() callconv(.c) void {
 
 test "tail_low trampoline exports are callable" {
     try std.testing.expect(@TypeOf(func_0807B44C) == fn () callconv(.c) void);
-    try std.testing.expect(@TypeOf(func_080796A4) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(save_flash.func_080796A4) == fn () callconv(.c) void);
 }

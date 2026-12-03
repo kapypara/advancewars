@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const state = @import("state.zig");
 const state_mod = @import("state.zig");
+const save_flash = @import("save_flash.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const clusters_low = @import("legacy/clusters_low.zig");
@@ -1664,7 +1665,7 @@ fn runFlashEraseAndVerify(comptime cfg: FlashOpCfg) void {
 
     if (!cfg.pre_setup) {
         rt.r[0] = fp +% cfg.buf_off;
-        if (!abi.call(low_peel_9.func_08079A74, cfg.ret_setup)) return;
+        if (!abi.call(save_flash.func_08079A74, cfg.ret_setup)) return;
         abi.fetches(39);
     }
 
@@ -1676,7 +1677,7 @@ fn runFlashEraseAndVerify(comptime cfg: FlashOpCfg) void {
 
     if (cfg.pre_setup) {
         rt.r[0] = fp +% cfg.buf_off;
-        if (!abi.call(low_peel_9.func_08079A74, cfg.ret_setup)) return;
+        if (!abi.call(save_flash.func_08079A74, cfg.ret_setup)) return;
     }
 
     abi.fetches(10);

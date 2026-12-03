@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const sound = @import("../sound.zig");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
 const clusters_low = @import("clusters_low.zig");
@@ -132,47 +133,8 @@ pub fn func_0801B700() callconv(.c) void {
     enter_0801B700(0);
 }
 
-pub fn func_08077EB0() callconv(.c) void {
-    if (!abi.enter(0x08077EB0)) return;
-    abi.fetches(8);
-    pushRegs(&.{ 4, 5, 6, 14 });
-    rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
-    rt.r[1] = abi.read8(rt.r[5] +% 0x0);
-    abi.setRegNz(&rt.r[0], 0x80);
-    rt.updateNz(rt.r[0] & rt.r[1]);
-    if (rt.CPU_Z) {
-        enter_0800FBC4(11); return;
-    }
-    enter_0800FBC4(10); return;
-}
 
-pub fn func_08078424() callconv(.c) void {
-    if (!abi.enter(0x08078424)) return;
-    abi.fetches(8);
-    pushRegs(&.{ 4, 5, 14 });
-    rt.r[0] = abi.read32(0x08078448);
-    abi.setRegNz(&rt.r[0], rt.r[0] << 16);
-    abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-    rt.cpuSub(null, rt.r[0], 0x0, true);
-    if (rt.CPU_Z) {
-        enter_080139D4(6); return;
-    }
-    enter_080139D4(3); return;
-}
 
-pub fn func_08078A9C() callconv(.c) void {
-    if (!abi.enter(0x08078A9C)) return;
-    abi.fetches(8);
-    pushRegs(&.{ 4, 5, 6, 14 });
-    rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-    rt.r[1] = abi.read32(rt.r[6] +% 0x34);
-    rt.r[0] = abi.read32(0x08078AD8);
-    rt.cpuSub(null, rt.r[1], rt.r[0], true);
-    if (!rt.CPU_Z) {
-        enter_080134D4(9); return;
-    }
-    enter_080134D4(8); return;
-}
 
 fn enter_0800F164(start_block: u32) void {
     blk: switch (start_block) {
@@ -286,7 +248,7 @@ fn enter_0800F164(start_block: u32) void {
     }
 }
 
-fn enter_0800FBC4(start_block: u32) void {
+pub fn enter_0800FBC4(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(8);
@@ -524,7 +486,7 @@ fn enter_0800FD54(start_block: u32) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08077EB0, 0x08078AC7)) return;
+            if (!abi.call(sound.func_08077EB0, 0x08078AC7)) return;
             continue :blk 8;
         },
         8 => {
@@ -846,7 +808,7 @@ fn enter_080130A0(start_block: u32) void {
             rt.r[3] = abi.read32(0x08077EF0);
             rt.r[3] = abi.read32(rt.r[3] +% 0x0);
             rt.r[3] = abi.read32(rt.r[3] +% 0x2C);
-            if (!abi.call(tail_low.func_08077EA0, 0x08077EDD)) return;
+            if (!abi.call(sound.func_08077EA0, 0x08077EDD)) return;
             continue :blk 8;
         },
         8 => {
@@ -904,7 +866,7 @@ fn enter_080130A0(start_block: u32) void {
     }
 }
 
-fn enter_080134D4(start_block: u32) void {
+pub fn enter_080134D4(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(5);
@@ -998,7 +960,7 @@ fn enter_080134D4(start_block: u32) void {
     }
 }
 
-fn enter_080139D4(start_block: u32) void {
+pub fn enter_080139D4(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(13);
@@ -1041,7 +1003,7 @@ fn enter_080139D4(start_block: u32) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(func_08078A9C, 0x0807843B)) return;
+            if (!abi.call(sound.func_08078A9C, 0x0807843B)) return;
             continue :blk 5;
         },
         5 => {
@@ -1337,36 +1299,9 @@ pub fn func_08042E24() callconv(.c) void {
     enter_08042E24(0);
 }
 
-pub fn func_08078258() callconv(.c) void {
-    if (!abi.enter(0x08078258)) return;
-    enter_08078258(0);
-}
 
-pub fn func_080784E0() callconv(.c) void {
-    if (!abi.enter(0x080784E0)) return;
-    enter_080784E0(0);
-}
 
-pub fn func_08078630() callconv(.c) void {
-    if (!abi.enter(0x08078630)) return;
-    enter_08078630(0);
-}
 
-pub fn func_080787CC() callconv(.c) void {
-    if (!abi.enter(0x080787CC)) return;
-    abi.fetches(10);
-    pushRegs(&.{ 4, 5, 14 });
-    rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
-    rt.r[0] = abi.read32(0x08078858);
-    rt.r[5] = abi.read32(rt.r[0] +% 0x0);
-    rt.r[1] = abi.read32(rt.r[5] +% 0x0);
-    rt.r[0] = abi.read32(0x0807885C);
-    rt.cpuSub(null, rt.r[1], rt.r[0], true);
-    if (!rt.CPU_Z) {
-        enter_08078258(6); return;
-    }
-    enter_08078258(5); return;
-}
 
 fn enter_08030634(start_block: u32) void {
     blk: switch (start_block) {
@@ -1568,7 +1503,7 @@ fn enter_08030634(start_block: u32) void {
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read8(rt.r[5] +% 0x8);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(clusters_low.func_08078970, 0x080782A7)) return;
+            if (!abi.call(sound.func_08078970, 0x080782A7)) return;
             continue :blk 19;
         },
         19 => {
@@ -1672,7 +1607,7 @@ fn enter_08042E24(start_block: u32) void {
     }
 }
 
-fn enter_08078258(start_block: u32) void {
+pub fn enter_08078258(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(13);
@@ -1691,19 +1626,19 @@ fn enter_08078258(start_block: u32) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080782CC);
-            if (!abi.call(func_08078630, 0x08078275)) return;
+            if (!abi.call(sound.func_08078630, 0x08078275)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080782D0);
-            if (!abi.call(func_080784E0, 0x0807827B)) return;
+            if (!abi.call(sound.func_080784E0, 0x0807827B)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080782D4);
-            if (!abi.call(func_080787CC, 0x08078281)) return;
+            if (!abi.call(sound.func_080787CC, 0x08078281)) return;
             continue :blk 4;
         },
         4 => {
@@ -1739,7 +1674,7 @@ fn enter_08078258(start_block: u32) void {
     }
 }
 
-fn enter_080784E0(start_block: u32) void {
+pub fn enter_080784E0(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(37);
@@ -1936,7 +1871,7 @@ fn enter_080784E0(start_block: u32) void {
             abi.write32(rt.r[5] +% 0x34, rt.r[4]);
             abi.setRegNz(&rt.r[0], 0x80);
             abi.setRegNz(&rt.r[0], rt.r[0] << 11);
-            if (!abi.call(clusters_low.func_08078728, 0x080786DD)) return;
+            if (!abi.call(sound.func_08078728, 0x080786DD)) return;
             continue :blk 8;
         },
         8 => {
@@ -1992,13 +1927,13 @@ fn enter_080784E0(start_block: u32) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(clusters_low.func_080788B8, 0x08078849)) return;
+            if (!abi.call(sound.func_080788B8, 0x08078849)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(clusters_low.func_08078728, 0x0807884F)) return;
+            if (!abi.call(sound.func_08078728, 0x0807884F)) return;
             continue :blk 15;
         },
         15 => {
@@ -2011,7 +1946,7 @@ fn enter_080784E0(start_block: u32) void {
     }
 }
 
-fn enter_08078630(start_block: u32) void {
+pub fn enter_08078630(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(14);

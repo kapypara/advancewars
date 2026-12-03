@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const battle = @import("../battle.zig");
 const abi = @import("../abi.zig");
+const save_flash = @import("../save_flash.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
 const clusters_low = @import("clusters_low.zig");
@@ -14324,7 +14325,7 @@ pub fn func_0801B758() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_13.func_08079D48, 0x0801B76F)) return;
+            if (!abi.call(save_flash.func_08079D48, 0x0801B76F)) return;
             continue :blk 5;
         },
         3 => {

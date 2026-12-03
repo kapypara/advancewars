@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const battle = @import("../battle.zig");
 const abi = @import("../abi.zig");
+const save_flash = @import("../save_flash.zig");
 const dispatch = @import("../dispatch.zig");
 const hw = @import("../hw.zig");
 const low_peel_1 = @import("low_peel_1.zig");
@@ -7600,7 +7601,7 @@ pub fn func_0801AFC8() callconv(.c) void {
             abi.fetches(6);
             pushRegs(&.{ 4, 14 });
             rt.r[4] = abi.read32(0x0801AFDC);
-            if (!abi.call(low_peel_13.func_080797FC, 0x0801AFD1)) return;
+            if (!abi.call(save_flash.func_080797FC, 0x0801AFD1)) return;
             continue :blk 1;
         },
         1 => {
@@ -7653,7 +7654,7 @@ pub fn func_0801B654() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(low_peel_5.func_08079908, 0x0801B669)) return;
+            if (!abi.call(save_flash.func_08079908, 0x0801B669)) return;
             continue :blk 3;
         },
         2 => {
@@ -7759,7 +7760,7 @@ pub fn func_0801B7B8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(low_peel_13.func_08079BE8, 0x0801B7D1)) return;
+            if (!abi.call(save_flash.func_08079BE8, 0x0801B7D1)) return;
             continue :blk 3;
         },
         2 => {

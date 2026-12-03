@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const save_flash = @import("../save_flash.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -2555,7 +2556,7 @@ pub fn func_08075490() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], @as(u32, 0xB0) << 4);
-    if (!abi.call(clusters_low_2.func_080787CC, 0x0807549B)) return;
+    if (!abi.call(sound.func_080787CC, 0x0807549B)) return;
 
     abi.fetches(17);
     const base = abi.read32(0x080754C4);
@@ -4212,7 +4213,7 @@ pub fn func_08075EB8() callconv(.c) void {
     if (!abi.call(low_peel_6.func_08011660, 0x08075ED7)) return;
 
     abi.fetches(4);
-    if (!abi.call(tail_low.func_080796A4, 0x08075EDB)) return;
+    if (!abi.call(save_flash.func_080796A4, 0x08075EDB)) return;
     abi.fetches(4);
     if (!abi.call(hw.flushShadowPalette, 0x08075EDF)) return;
 
@@ -5979,7 +5980,7 @@ pub fn func_08075968() callconv(.c) void {
     rt.updateNz(rt.r[0]);
     if (!abi.call(low_peel_3.func_080116D8, 0x080759C9)) return;
     abi.fetches(4);
-    if (!abi.call(tail_low.func_080796A4, 0x080759CD)) return;
+    if (!abi.call(save_flash.func_080796A4, 0x080759CD)) return;
     abi.fetches(4);
     if (!abi.call(hw.flushShadowPalette, 0x080759D1)) return;
 
