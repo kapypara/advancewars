@@ -10,7 +10,7 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
 - **Phase 9 (`9A`–`9H`, `9I.1`–`9I.14b`):** Legacy lifting complete (`2,962 / 2,962` legacy functions removed; `src/game/legacy/` deleted; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`0` legacy entries** + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
+- **Remaining in Phase 9:** **`0` legacy entries** + **`3,353` `func_08*` wrappers, `20` `enter_*`, `18` `run*` (`3,391` total)** and asm-in-Zig helpers (`legacy_clusters.zig`, `pushRegs`/`popRegsSeq`/`stmRegs`/`ldmRegs`/`popReturnTo`/`bxRegLegacy`/`tailCall0`) (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
 
 ---
 
@@ -45,14 +45,14 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ---
 
-## Phase 9J — Named `*Native` Refactor of `func_08*` Wrappers (`1,483` entries)
+## Phase 9J — Named `*Native` Refactor of `func_08*`, `enter_*`, `run*` & Asm-in-Zig Helpers (`3,391` entries)
 
-Convert all pre-existing `func_08XXXXXX` ABI wrappers outside `src/game/legacy/` into named `*Native` domain functions (keeping temporary `dispatch.zig` shims only until `13A`):
+Convert all remaining `func_08XXXXXX`, `enter_08XXXXXX`, `run08XXXXXX`, and asm-emulation helpers (`legacy_clusters.zig`, `pushRegs`, `popRegsSeq`, `stmRegs`, `ldmRegs`, `popReturnTo`, `bxRegLegacy`, `tailCall0`, `clampChannel`, `callViaR4Call`) into named `*Native` domain functions (keeping temporary `dispatch.zig` shims only until `13A`):
 
-- [ ] **9J.1 — UI `legacy_wrap` Submodules (`434` entries):** Convert `src/game/ui/legacy_wrap_1.zig` (`217`) and `src/game/ui/legacy_wrap_2.zig` (`217`) into named `*Native` helpers under `src/game/ui/` and delete both `legacy_wrap` files.
-- [ ] **9J.2 — Gameplay `legacy_wrap` Submodules (`297` entries):** Convert `src/game/battle/legacy_wrap.zig` (`124`), `src/game/unit/legacy_wrap.zig` (`75`), `src/game/turn/legacy_wrap.zig` (`54`), and `src/game/map/legacy_wrap.zig` (`44`) into named `*Native` helpers and delete all four `legacy_wrap` files.
-- [ ] **9J.3 — Campaign, State, Menu & CO (`439` entries):** Convert remaining `func_08*` wrappers in `src/game/campaign/` (`203`), `src/game/state/legacy_wrap.zig` (`108`), `src/game/menu.zig` (`97`), and `src/game/co.zig` (`31`) into named `*Native` functions.
-- [ ] **9J.4 — Engine, Audio, Math & BIOS (`313` entries):** Convert remaining `func_08*` wrappers in `src/game/proc.zig` (`83`), `src/game/sprite_anim.zig` (`71`), `src/game/hw.zig` (`71`), `src/game/sound.zig` (`54`), `src/game/math.zig` (`23`), and `src/game/bios.zig` (`11`) into named `*Native` functions; verify `0` `func_08*` functions remain anywhere in `src/game/`.
+- [ ] **9J.1 — UI `legacy_wrap` & `ui/text.zig` Submodules:** Convert `src/game/ui/legacy_wrap_1.zig`, `src/game/ui/legacy_wrap_2.zig`, and `func_08*`/`enter_*`/`run*` in `src/game/ui/text.zig` into named `*Native` helpers under `src/game/ui/` and delete both `legacy_wrap` files.
+- [ ] **9J.2 — Gameplay `legacy_wrap` & `battle/scene.zig` Submodules:** Convert `src/game/battle/legacy_wrap.zig`, `src/game/battle/scene.zig`, `src/game/unit/legacy_wrap.zig`, `src/game/turn/legacy_wrap.zig`, and `src/game/map/` (`legacy_wrap.zig`, `render.zig`) into named `*Native` helpers and delete all four `legacy_wrap` files.
+- [ ] **9J.3 — Campaign, State, Menu, Link & CO:** Convert remaining `func_08*`, `enter_*`, and `run*` wrappers in `src/game/campaign/` (`legacy_wrap.zig`), `src/game/state/legacy_wrap.zig`, `src/game/menu.zig`, `src/game/link.zig`, and `src/game/co.zig` into named `*Native` functions.
+- [ ] **9J.4 — Engine, Audio, Flash, Math, CRT & Cluster Cleanup:** Convert remaining `func_08*`, `enter_*`, and `run*` wrappers in `src/game/proc.zig`, `src/game/sprite_anim.zig`, `src/game/hw.zig`, `src/game/sound.zig`, `src/game/save_flash.zig`, `src/game/math.zig`, `src/game/crt.zig`, `src/game/bios.zig`, and `src/game/legacy_clusters.zig` into named `*Native` functions; delete `src/game/legacy_clusters.zig` and verify `0` `func_08*`, `enter_*`, `run*`, or `pushRegs`/`popRegsSeq` helpers remain anywhere in `src/game/`.
 
 ---
 

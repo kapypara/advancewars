@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const legacy_clusters = @import("legacy_clusters.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const co = @import("co.zig");
@@ -705,20 +706,7 @@ pub fn loadCoTerrainMoveCosts() callconv(.c) void {
     rt.recompReturn(lr_val);
 }
 
-fn pushRegs(comptime regs: []const u5) void {
-    inline for (0..regs.len) |i| {
-        const idx = regs[regs.len - 1 - i];
-        rt.r[13] -%= 4;
-        abi.write32(rt.r[13], rt.r[idx]);
-    }
-}
 
-fn popRegsSeq(comptime regs: []const u5) void {
-    inline for (regs, 0..) |r, idx| {
-        rt.r[r] = if (idx == 0) rt.bus_read32(rt.r[13]) else rt.bus_read32s(rt.r[13]);
-        rt.r[13] +%= 4;
-    }
-}
 
 /// Enqueue adjacent BFS node if traversable and within move budget (`0x0801CF1C`).
 pub fn enqueueBfsNode() callconv(.c) void {
@@ -731,11 +719,11 @@ pub fn enqueueBfsNode() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(65);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[10] = rt.r[0];
@@ -800,12 +788,12 @@ pub fn enqueueBfsNode() callconv(.c) void {
         },
         1 => {
             abi.fetches(9);
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -935,11 +923,11 @@ pub fn fillReachabilityDiamond() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(25);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
@@ -999,12 +987,12 @@ pub fn fillReachabilityDiamond() callconv(.c) void {
         4 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1206,11 +1194,11 @@ pub fn expandReachableFrontier() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[3], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[4], 0x0);
@@ -1225,12 +1213,12 @@ pub fn expandReachableFrontier() callconv(.c) void {
         },
         1 => {
             abi.fetches(9);
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1434,11 +1422,11 @@ pub fn expandReachableFrontierByOne() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[1] = types.addr.camera_state_ptr;
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
@@ -1451,12 +1439,12 @@ pub fn expandReachableFrontierByOne() callconv(.c) void {
         },
         1 => {
             abi.fetches(9);
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1667,11 +1655,11 @@ pub fn fillReachabilityDiamondSigned() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(33);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x8;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
@@ -1705,12 +1693,12 @@ pub fn fillReachabilityDiamondSigned() callconv(.c) void {
         1 => {
             abi.fetches(10);
             rt.r[13] +%= 0x8;
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1876,10 +1864,10 @@ pub fn markUnitAttackRangeSigned() callconv(.c) void {
         return;
     }
     abi.fetches(24);
-    pushRegs(&.{ 4, 5, 6, 7, 14 });
+    legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
     rt.r[7] = rt.r[9];
     rt.r[6] = rt.r[8];
-    pushRegs(&.{ 6, 7 });
+    legacy_clusters.pushRegs(&.{ 6, 7 });
     const unit_ptr = rt.r[2];
     const cx_i: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
     const cy_i: i16 = @bitCast(@as(u16, @truncate(rt.r[1])));
@@ -1913,11 +1901,11 @@ pub fn markUnitAttackRangeSigned() callconv(.c) void {
         if (!abi.call(fillReachabilityDiamondSigned, 0x0801D91F)) return;
     }
     abi.fetches(8);
-    popRegsSeq(&.{ 3, 4 });
+    legacy_clusters.popRegsSeq(&.{ 3, 4 });
     rt.r[8] = rt.r[3];
     rt.r[9] = rt.r[4];
-    popRegsSeq(&.{ 4, 5, 6, 7 });
-    popRegsSeq(&.{ 0 });
+    legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+    legacy_clusters.popRegsSeq(&.{ 0 });
     rt.r[15] = rt.r[0];
     rt.recompReturn(rt.r[0]);
 }
@@ -1931,10 +1919,10 @@ pub fn markUnitAttackRangeRing() callconv(.c) void {
         return;
     }
     abi.fetches(24);
-    pushRegs(&.{ 4, 5, 6, 7, 14 });
+    legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
     rt.r[7] = rt.r[9];
     rt.r[6] = rt.r[8];
-    pushRegs(&.{ 6, 7 });
+    legacy_clusters.pushRegs(&.{ 6, 7 });
     const cx: u16 = @truncate(rt.r[0]);
     const cy: u16 = @truncate(rt.r[1]);
     const unit_ptr = rt.r[2];
@@ -1959,11 +1947,11 @@ pub fn markUnitAttackRangeRing() callconv(.c) void {
     rt.r[3] = 0xFF;
     if (!abi.call(fillReachabilityDiamond, 0x0801DBBB)) return;
     abi.fetches(8);
-    popRegsSeq(&.{ 3, 4 });
+    legacy_clusters.popRegsSeq(&.{ 3, 4 });
     rt.r[8] = rt.r[3];
     rt.r[9] = rt.r[4];
-    popRegsSeq(&.{ 4, 5, 6, 7 });
-    popRegsSeq(&.{ 0 });
+    legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+    legacy_clusters.popRegsSeq(&.{ 0 });
     rt.r[15] = rt.r[0];
     rt.recompReturn(rt.r[0]);
 }
@@ -2169,7 +2157,7 @@ pub fn unpackPathNibblesToDirections() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[4], 0x0);
             abi.setRegNz(&rt.r[6], 0xFF);
@@ -2227,8 +2215,8 @@ pub fn unpackPathNibblesToDirections() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{0});
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2371,11 +2359,11 @@ pub fn markReachableTileBorderRing() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[5], 0x0);
             rt.r[1] = types.addr.camera_state_ptr;
@@ -2458,12 +2446,12 @@ pub fn markReachableTileBorderRing() callconv(.c) void {
         8 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2803,11 +2791,11 @@ pub fn markAttackableEnemiesInRange() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(33);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            pushRegs(&.{ 5, 6, 7 });
+            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x1C;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
@@ -2841,12 +2829,12 @@ pub fn markAttackableEnemiesInRange() callconv(.c) void {
         1 => {
             abi.fetches(10);
             rt.r[13] +%= 0x1C;
-            popRegsSeq(&.{ 3, 4, 5 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -3093,10 +3081,10 @@ pub fn markUnitAttackableTargetsAtTile() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            pushRegs(&.{ 6, 7 });
+            legacy_clusters.pushRegs(&.{ 6, 7 });
             continue :blk 1;
         },
         1 => {
@@ -3235,11 +3223,11 @@ pub fn markUnitAttackableTargetsAtTile() callconv(.c) void {
         },
         10 => {
             abi.fetches(8);
-            popRegsSeq(&.{ 3, 4 });
+            legacy_clusters.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{ 0 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;

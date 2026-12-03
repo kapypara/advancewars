@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const legacy_clusters = @import("../legacy_clusters.zig");
 const abi = @import("../abi.zig");
 const scoring = @import("scoring.zig");
 const actions = @import("actions.zig");
@@ -48,20 +49,7 @@ fn exitVoidAbi(fetches_count: u32, ok: bool) void {
     }
 }
 
-fn pushRegs(comptime regs: []const u5) void {
-    inline for (0..regs.len) |i| {
-        const idx = regs[regs.len - 1 - i];
-        rt.r[13] -%= 4;
-        abi.write32(rt.r[13], rt.r[idx]);
-    }
-}
 
-fn popRegsSeq(comptime regs: []const u5) void {
-    inline for (regs, 0..) |idx, i| {
-        rt.r[idx] = if (i == 0) rt.bus_read32(rt.r[13]) else rt.bus_read32s(rt.r[13]);
-        rt.r[13] +%= 4;
-    }
-}
 
 fn callCheckJumpTarget(target: *const fn () callconv(.c) void, lr: u32, jump_pc: u32) enum { next, jumped, ret } {
     rt.r[14] = lr;
@@ -700,7 +688,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             const flag = abi.read8(abi.read32(0x080642E8));
             rt.r[0] = flag;
             rt.cpuAdd(&rt.r[1], flag, 0, true);
@@ -960,7 +948,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
         },
         24 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
+            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
             const lr = abi.popReg();
             rt.r[0] = lr;
             rt.r[15] = lr;

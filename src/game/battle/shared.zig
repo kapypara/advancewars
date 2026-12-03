@@ -27,41 +27,12 @@ const unit = @import("../unit.zig");
 const facade = @import("../battle.zig");
 
 
-pub fn pushRegs(comptime regs: []const u5) void {
-    inline for (0..regs.len) |i| {
-        const idx = regs[regs.len - 1 - i];
-        rt.r[13] -%= 4;
-        abi.write32(rt.r[13], rt.r[idx]);
-    }
-}
 
 
-pub fn popRegsSeq(comptime regs: []const u5) void {
-    inline for (regs, 0..) |r, idx| {
-        rt.r[r] = if (idx == 0) rt.bus_read32(rt.r[13]) else rt.bus_read32s(rt.r[13]);
-        rt.r[13] +%= 4;
-    }
-}
 
 
-pub fn stmRegs(comptime base: u5, comptime regs: []const u5) void {
-    var addr: u32 = rt.r[base];
-    inline for (regs) |r| {
-        abi.write32(addr, rt.r[r]);
-        addr +%= 4;
-    }
-    rt.r[base] = addr;
-}
 
 
-pub fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {
-    var addr: u32 = rt.r[base];
-    inline for (regs, 0..) |r, idx| {
-        rt.r[r] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);
-        addr +%= 4;
-    }
-    rt.r[base] = addr;
-}
 
 
 pub fn scaleWeaponBaseByCo(base_val: u32, atk_army: u16, atk_type: u8, def_army: u16, def_type: u8) u16 {

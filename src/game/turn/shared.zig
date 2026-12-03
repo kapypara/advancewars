@@ -36,21 +36,8 @@ pub fn popReturnValue() void {
 }
 
 
-pub fn pushRegs(comptime regs: []const u5) void {
-    inline for (0..regs.len) |i| {
-        const idx = regs[regs.len - 1 - i];
-        rt.r[13] -%= 4;
-        abi.write32(rt.r[13], rt.r[idx]);
-    }
-}
 
 
-pub fn popRegsSeq(comptime regs: []const u5) void {
-    inline for (regs, 0..) |r, idx| {
-        rt.r[r] = if (idx == 0) rt.bus_read32(rt.r[13]) else rt.bus_read32s(rt.r[13]);
-        rt.r[13] +%= 4;
-    }
-}
 
 
 pub fn callAbiPreservingLr(func: *const fn () callconv(.c) void, ret_addr: u32) bool {
