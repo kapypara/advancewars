@@ -1052,13 +1052,13 @@ pub fn func_08017DC8() callconv(.c) void {
 /// Cutscene script opcode: reset state via `0x08018AAC(0)` and advance `+0x10` (`0x08017FD0`).
 pub fn func_08017FD0() callconv(.c) void {
     if (!abi.enter(0x08017FD0)) return;
-    runCutsceneStep10(.zero_r0, 0, 0, state.func_08018AAC, 0x08017FFC, 1, 0x08017FDF);
+    runCutsceneStep10(.zero_r0, 0, 0, state.legacy_wrap.func_08018AAC, 0x08017FFC, 1, 0x08017FDF);
 }
 
 /// Cutscene script opcode: enable state via `0x08018AAC(1)` and advance `+0x10` (`0x08018000`).
 pub fn func_08018000() callconv(.c) void {
     if (!abi.enter(0x08018000)) return;
-    runCutsceneStep10(.one_r0, 0, 0, state.func_08018AAC, 0x0801802C, 1, 0x0801800F);
+    runCutsceneStep10(.one_r0, 0, 0, state.legacy_wrap.func_08018AAC, 0x0801802C, 1, 0x0801800F);
 }
 
 /// Cutscene script opcode: hide script dialogue (`0`) via `0x08018B28` and advance `+0x10` (`0x08018030`).
@@ -1230,7 +1230,7 @@ pub fn func_080170A4() callconv(.c) void {
     rt.r[5] = pool;
     rt.r[4] = slot_off;
     abi.write32(pool +% 8 +% slot_off, abi.read32(0x080170E4));
-    if (!abi.call(state.func_08035220, 0x080170C1)) return;
+    if (!abi.call(state.legacy_wrap.func_08035220, 0x080170C1)) return;
 
     abi.fetches(10);
     rt.r[0] = abi.read8(abi.read32(0x080170E8) +% 2);

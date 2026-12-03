@@ -667,7 +667,7 @@ pub fn func_0802E2EC() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(proc.func_08019608, 0x0802E2FF)) return;
     abi.fetches(4);
-    if (!abi.call(state_mod.func_08035220, 0x0802E303)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x0802E303)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -680,7 +680,7 @@ pub fn func_0802E710() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(map.legacy_wrap.func_08020D6C, 0x0802E717)) return;
     abi.fetches(4);
-    if (!abi.call(campaign.func_080381C4, 0x0802E71B)) return;
+    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x0802E71B)) return;
     abi.fetches(4);
     if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E71F)) return;
     abi.fetches(4);
@@ -1199,7 +1199,7 @@ pub fn func_0802E3FC() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(map.legacy_wrap.func_08022074, 0x0802E427)) return;
     abi.fetches(4);
-    if (!abi.call(state_mod.func_08035220, 0x0802E42B)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x0802E42B)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1442,7 +1442,7 @@ pub fn func_0802EC3C() callconv(.c) void {
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0802ECBC));
-    if (!abi.call(campaign.func_0803CC90, 0x0802EC9D)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803CC90, 0x0802EC9D)) return;
 
     abi.fetches(5);
     rt.r[0] = 1;

@@ -167,7 +167,7 @@ pub fn func_08070506() callconv(.c) void {
     run08070506();
 }
 
-// --- Cluster 4: enter_08018CA8 (blocks 1..2 reached from campaign.func_08037950) ---
+// --- Cluster 4: enter_08018CA8 (blocks 1..2 reached from campaign.tutorials.func_08037950) ---
 // --- Cluster 5: enter_0801A784 + enter_0801A78A ---
 fn run0801A78A() void {
     abi.fetches(5);

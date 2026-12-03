@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1194,7 +1193,7 @@ pub fn func_0804C668() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(campaign.func_0803F064, 0x0804C671)) return;
+            if (!abi.call(campaign.save_flags.func_0803F064, 0x0804C671)) return;
             continue :blk 1;
         },
         1 => {

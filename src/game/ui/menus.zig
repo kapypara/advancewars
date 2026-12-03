@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -2758,7 +2757,7 @@ pub fn stepLinkLobbyStatusUiProcNative(proc_ptr: u32) void {
         while (slot <= 3) : (slot += 1) {
             const cur_ov_mode = mem.readU16(mem.readU32(types.addr.map_overlay_ptr) +% 2);
             if (cur_ov_mode == 1) {
-                if (!state_mod.isLinkPlayerConnectedNative(@intCast(slot))) continue;
+                if (!state_mod.link.isLinkPlayerConnectedNative(@intCast(slot))) continue;
             }
             const tm = mem.readU32(types.addr.turn_mode_ptr);
             const local_slot: i8 = @bitCast(mem.readU8(tm +% 6));
@@ -2929,7 +2928,7 @@ pub fn stepLinkLobbyStatusUiProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[7] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state_mod.isLinkPlayerConnected, 0x080326ED)) return;
+            if (!abi.call(state_mod.link.isLinkPlayerConnected, 0x080326ED)) return;
             continue :blk 10;
         },
         7 => {
@@ -3229,7 +3228,7 @@ pub fn drawLinkLobbyPlayerStatusIconsNative(mode: i16) void {
             _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08032A41);
         }
         if (mode != 0) {
-            if (!state_mod.isLinkPlayerConnectedNative(@intCast(slot))) continue;
+            if (!state_mod.link.isLinkPlayerConnectedNative(@intCast(slot))) continue;
         }
         const status = mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 0xA +% @as(u32, @intCast(slot)));
         if (status <= 4) {
@@ -3369,7 +3368,7 @@ pub fn drawLinkLobbyPlayerStatusIcons() callconv(.c) void {
             rt.r[1] = rt.r[8];
             abi.setRegNz(&rt.r[0], rt.r[1] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state_mod.isLinkPlayerConnected, 0x08032A51)) return;
+            if (!abi.call(state_mod.link.isLinkPlayerConnected, 0x08032A51)) return;
             continue :blk 7;
         },
         6 => {
@@ -3574,7 +3573,7 @@ pub fn drawMapLoadingProgressBarProcNative() void {
         rt.r[1] = 0x20;
         rt.r[2] = pct;
         rt.r[3] = 0x127;
-        _ = shared.callAbiPreservingLr(campaign.func_08038D0C, 0x080331FB);
+        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_08038D0C, 0x080331FB);
     }
 }
 
@@ -3668,7 +3667,7 @@ pub fn drawMapLoadingProgressBarProc() callconv(.c) void {
             rt.r[3] = 0x127;
             abi.setRegNz(&rt.r[0], 0xA0);
             abi.setRegNz(&rt.r[1], 0x20);
-            if (!abi.call(campaign.func_08038D0C, 0x080331FB)) return;
+            if (!abi.call(campaign.legacy_wrap.func_08038D0C, 0x080331FB)) return;
             continue :blk 8;
         },
         8 => {

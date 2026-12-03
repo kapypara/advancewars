@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -661,7 +660,7 @@ pub fn func_08018C1C() callconv(.c) void {
     const dst = abi.read32(0x08018C38);
     abi.write8(dst +% 1, @truncate(rt.r[1]));
     abi.write8(dst +% 2, @truncate(rt.r[2]));
-    if (!abi.call(state_mod.func_08035220, 0x08018C2B)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x08018C2B)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08018C3C);
@@ -1026,7 +1025,7 @@ pub fn func_0802C8C8() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(map.legacy_wrap.func_08020D6C, 0x0802C8CF)) return;
     abi.fetches(4);
-    if (!abi.call(campaign.func_080381C4, 0x0802C8D3)) return;
+    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x0802C8D3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1149,7 +1148,7 @@ pub fn func_0804278C() callconv(.c) void {
     rt.r[4] = st_slot;
     const idx: u32 = @bitCast(abi.signExtend16(abi.read16(abi.read32(st_slot) +% 0x22)));
     rt.r[0] = abi.read8(idx +% abi.read32(0x080427C0));
-    if (!abi.call(campaign.func_08040310, 0x080427A1)) return;
+    if (!abi.call(campaign.save_flags.func_08040310, 0x080427A1)) return;
 
     abi.fetches(14);
     const base_x = rt.r[0] +% 0x80 +% abi.read8(abi.read32(st_slot) +% 0x42);
@@ -1182,7 +1181,7 @@ pub fn func_08043890() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = abi.read32(0x080438A8);
     rt.r[1] = abi.read32(0x080438AC);
-    if (!abi.call(campaign.fillTilemapRectSequential, 0x0804389F)) return;
+    if (!abi.call(campaign.minimap.fillTilemapRectSequential, 0x0804389F)) return;
     abi.fetches(4);
     if (!hw.markBgDirtyCall(0x080438A3)) return;
     abi.fetches(4);
@@ -2229,11 +2228,11 @@ pub fn func_080648EC() callconv(.c) void {
     if (!abi.enter(0x080648EC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(ai_actions.guardEmptyFriendlyProperty, 0x080648F3)) return;
+    if (!abi.call(ai.actions.guardEmptyFriendlyProperty, 0x080648F3)) return;
     abi.fetches(4);
-    if (!abi.call(ai_actions.selectAndCommitBestAiAttack, 0x080648F7)) return;
+    if (!abi.call(ai.actions.selectAndCommitBestAiAttack, 0x080648F7)) return;
     abi.fetches(4);
-    if (!abi.call(ai_actions.advanceAiUnitByState, 0x080648FB)) return;
+    if (!abi.call(ai.actions.advanceAiUnitByState, 0x080648FB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2532,7 +2531,7 @@ pub fn func_080752E0() callconv(.c) void {
     abi.pushLr();
     rt.r[13] -%= 4;
     abi.write32(rt.r[13], rt.r[4]);
-    if (!abi.call(state_mod.func_0803A128, 0x080752E7)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_0803A128, 0x080752E7)) return;
 
     abi.fetches(10);
     const cnt = rt.r[0];
@@ -2675,7 +2674,7 @@ pub fn func_0802C808() callconv(.c) void {
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x0802C819)) return;
     abi.fetches(4);
-    if (!abi.call(state_mod.func_0803906C, 0x0802C81D)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_0803906C, 0x0802C81D)) return;
 
     abi.fetches(7);
     abi.write16(st +% 0x1E, 6);
@@ -4003,7 +4002,7 @@ pub fn func_08072DB0() callconv(.c) void {
     rt.r[1] = 3;
     rt.r[2] = 0xC;
     rt.r[3] = 0xE;
-    if (!abi.call(campaign.func_08038A70, 0x08072E07)) return;
+    if (!abi.call(campaign.legacy_wrap.func_08038A70, 0x08072E07)) return;
 
     abi.fetches(11);
     const p1 = abi.read32(0x08072E34);
@@ -4085,7 +4084,7 @@ pub fn func_08074C84() callconv(.c) void {
     if (!abi.enter(0x08074C84)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(campaign.func_08038C44, 0x08074C8B)) return;
+    if (!abi.call(campaign.legacy_wrap.func_08038C44, 0x08074C8B)) return;
     abi.fetches(4);
     if (!abi.call(clusters_low_2.func_0800FC58, 0x08074C8F)) return;
     abi.fetches(5);
@@ -5805,7 +5804,7 @@ pub fn func_08072CE8() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 4);
     abi.setRegNz(&rt.r[3], 3);
-    if (!abi.call(campaign.func_08038A70, 0x08072D71)) return;
+    if (!abi.call(campaign.legacy_wrap.func_08038A70, 0x08072D71)) return;
 
     abi.fetches(11);
     const p_a8 = abi.read32(0x08072DA8);

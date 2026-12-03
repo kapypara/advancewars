@@ -3,7 +3,6 @@
 const std = @import("std");
 const ai = @import("../ai.zig");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -965,7 +964,7 @@ pub fn func_0803AE0C() callconv(.c) void {
         },
         29 => {
             abi.fetches(4);
-            if (!abi.call(state.func_0803AB5C, 0x0803B051)) return;
+            if (!abi.call(state.legacy_wrap.func_0803AB5C, 0x0803B051)) return;
             continue :blk 33;
         },
         30 => {
@@ -1021,7 +1020,7 @@ pub fn func_0803AE0C() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(state.func_0803ABB8, 0x0803B071)) return;
+            if (!abi.call(state.legacy_wrap.func_0803ABB8, 0x0803B071)) return;
             continue :blk 36;
         },
         35 => {
@@ -1066,7 +1065,7 @@ pub fn func_0803AE0C() callconv(.c) void {
         },
         41 => {
             abi.fetches(4);
-            if (!abi.call(state.func_0803ABB8, 0x0803B0A1)) return;
+            if (!abi.call(state.legacy_wrap.func_0803ABB8, 0x0803B0A1)) return;
             continue :blk 38;
         },
         else => unreachable,
@@ -2752,7 +2751,7 @@ pub fn func_0803C95C() callconv(.c) void {
         },
         26 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803C878, 0x0803CB3D)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803C878, 0x0803CB3D)) return;
             continue :blk 33;
         },
         27 => {
@@ -2855,7 +2854,7 @@ pub fn func_0803C95C() callconv(.c) void {
         },
         37 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803C878, 0x0803CB75)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803C878, 0x0803CB75)) return;
             continue :blk 40;
         },
         38 => {
@@ -2945,7 +2944,7 @@ pub fn func_0803D098() callconv(.c) void {
             rt.r[7] = rt.r[8];
             pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(campaign.func_0803CF1C, 0x0803D0A5)) return;
+            if (!abi.call(campaign.save_flags.func_0803CF1C, 0x0803D0A5)) return;
             continue :blk 1;
         },
         1 => {
@@ -3299,7 +3298,7 @@ pub fn func_0803D2F4() callconv(.c) void {
             abi.fetches(6);
             pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
-            if (!abi.call(campaign.func_0803CF1C, 0x0803D2FD)) return;
+            if (!abi.call(campaign.save_flags.func_0803CF1C, 0x0803D2FD)) return;
             continue :blk 1;
         },
         1 => {
@@ -3567,7 +3566,7 @@ pub fn func_0803D2F4() callconv(.c) void {
         },
         31 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803D2E4, 0x0803D3E5)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803D2E4, 0x0803D3E5)) return;
             continue :blk 34;
         },
         32 => {
@@ -6730,7 +6729,7 @@ pub fn func_080403FE() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(campaign.func_08040310, 0x080405FF)) return;
+            if (!abi.call(campaign.save_flags.func_08040310, 0x080405FF)) return;
             continue :blk 41;
         },
         40 => {
@@ -7144,7 +7143,7 @@ pub fn func_0804040A() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(campaign.func_08040310, 0x080405FF)) return;
+            if (!abi.call(campaign.save_flags.func_08040310, 0x080405FF)) return;
             continue :blk 40;
         },
         39 => {
@@ -11165,7 +11164,7 @@ pub fn func_080443D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[0], true);
             abi.write16(rt.r[1] +% 0x1E, @truncate(rt.r[2]));
             rt.r[0] = abi.read8(rt.r[6] +% 0x0);
-            if (!abi.call(campaign.populateAvailableMapsForMode, 0x08044593)) return;
+            if (!abi.call(campaign.minimap.populateAvailableMapsForMode, 0x08044593)) return;
             continue :blk 52;
         },
         51 => {
@@ -14299,7 +14298,7 @@ pub fn func_08047694() callconv(.c) void {
         39 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08047760);
-            if (!abi.call(campaign.renderMinimapPreviewTiles, 0x0804773F)) return;
+            if (!abi.call(campaign.minimap.renderMinimapPreviewTiles, 0x0804773F)) return;
             continue :blk 40;
         },
         40 => {
@@ -14411,7 +14410,7 @@ pub fn func_08048588() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(state.animateTitleBannerTiles, 0x0804876D)) return;
+            if (!abi.call(state.loop.animateTitleBannerTiles, 0x0804876D)) return;
             continue :blk 10;
         },
         8 => {
@@ -15126,13 +15125,13 @@ pub fn func_0804A778() callconv(.c) void {
             pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x4;
             rt.r[0] = abi.read32(0x0804A7F4);
-            if (!abi.call(state.func_08038260, 0x0804A783)) return;
+            if (!abi.call(state.legacy_wrap.func_08038260, 0x0804A783)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804A7F8);
-            if (!abi.call(state.setVBlankCallback, 0x0804A789)) return;
+            if (!abi.call(state.loop.setVBlankCallback, 0x0804A789)) return;
             continue :blk 2;
         },
         2 => {
@@ -15166,7 +15165,7 @@ pub fn func_0804A778() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x0804A7AF)) return;
+            if (!abi.call(ai.actions.clearAiMapOverlayBuffer, 0x0804A7AF)) return;
             continue :blk 7;
         },
         7 => {

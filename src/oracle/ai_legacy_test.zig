@@ -64,7 +64,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
 
     rt.bus_write32(types.addr.ai_node_list_ptr, node_list);
     setupNodes(node_list);
-    const n_node = ai.popLowestScoreAiNodeNative();
+    const n_node = ai.scoring.popLowestScoreAiNodeNative();
     const n_mark = rt.bus_read16(node_list +% 4 +% 2);
     setupNodes(node_list);
     const i_node = oracle.runInterp(0x0805EFC0, .{ 0, 0, 0, 0 });
@@ -84,7 +84,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
     }.s;
     setupNodes(node_list);
     setupZones(zone_tbl);
-    const n_grp = ai.popNextAvailableAiTargetGroupNative(1, 0);
+    const n_grp = ai.scoring.popNextAvailableAiTargetGroupNative(1, 0);
     const n_gcnt = rt.bus_read8(zone_tbl +% 3 * 8 +% 3);
     setupNodes(node_list);
     setupZones(zone_tbl);
@@ -99,7 +99,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
         setupNodes(node_list);
         for (0..4) |_| {
             rt.bus_write32(out_pt, 0);
-            const ns = ai.popLowestScoreTileIntoOutNative(node_list, out_pt);
+            const ns = ai.scoring.popLowestScoreTileIntoOutNative(node_list, out_pt);
             const no = rt.bus_read32(out_pt);
             _ = ns;
             _ = no;
@@ -122,7 +122,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
 
     // Single exact comparison of popLowestScoreTileIntoOut return value & out_pt
     setupNodes(node_list);
-    const np_sc = ai.popLowestScoreTileIntoOutNative(node_list, out_pt);
+    const np_sc = ai.scoring.popLowestScoreTileIntoOutNative(node_list, out_pt);
     const np_out = rt.bus_read32(out_pt);
     setupNodes(node_list);
     const ip_sc: i16 = @bitCast(@as(u16, @truncate(oracle.runInterp(0x08060A34, .{ node_list, out_pt, 0, 0 }))));
@@ -132,10 +132,10 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
 
     // 2. fillAiMapByteGrid (0x0805F1B0) & getUnitEffectiveMoveRange (0x0805F22C)
     const grid_base = ws +% 0x3000;
-    ai.fillAiMapByteGridNative(grid_base, 0x5A);
+    ai.scoring.fillAiMapByteGridNative(grid_base, 0x5A);
     var nat_grid: [64]u8 = undefined;
     oracle.readBytes(grid_base, &nat_grid);
-    ai.fillAiMapByteGridNative(grid_base, 0x00);
+    ai.scoring.fillAiMapByteGridNative(grid_base, 0x00);
     _ = oracle.runInterp(0x0805F1B0, .{ grid_base, 0x5A, 0, 0 });
     var int_grid: [64]u8 = undefined;
     oracle.readBytes(grid_base, &int_grid);
@@ -146,7 +146,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
     for ([_]u32{ u_mv, u_mv2 }) |up| {
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x0805F22C, .{ up, 0, 0, 0 }))),
-            ai.getUnitEffectiveMoveRangeNative(up),
+            ai.scoring.getUnitEffectiveMoveRangeNative(up),
         );
     }
 
@@ -177,28 +177,28 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
     _ = writeAiUnit(unit_list, 130, 6, 0, 3, 2, 50, 0);
 
     for ([_]u32{ 0, 1, 2, 4 }) |cid| {
-        try std.testing.expectEqual(oracle.runInterp(0x0805F000, .{ cid, 0, 0, 0 }), ai.countActiveArmyUnitsByClassNative(cid));
+        try std.testing.expectEqual(oracle.runInterp(0x0805F000, .{ cid, 0, 0, 0 }), ai.scoring.countActiveArmyUnitsByClassNative(cid));
     }
     for ([_]u32{ 0x01, 0x02, 0x10 }) |mm| {
-        try std.testing.expectEqual(oracle.runInterp(0x0805F050, .{ mm, 0, 0, 0 }), ai.countActiveArmyUnitsByMoveMaskNative(mm));
+        try std.testing.expectEqual(oracle.runInterp(0x0805F050, .{ mm, 0, 0, 0 }), ai.scoring.countActiveArmyUnitsByMoveMaskNative(mm));
     }
     for ([_]u32{ 1, 6, 12, 16 }) |ut| {
-        try std.testing.expectEqual(oracle.runInterp(0x0805F0A4, .{ ut, 0, 0, 0 }), ai.countActiveArmyUnitsByTypeNative(ut));
-        try std.testing.expectEqual(oracle.runInterp(0x0805F0E4, .{ ut, 0, 0, 0 }), ai.countEnemyUnitsByTypeNative(ut));
+        try std.testing.expectEqual(oracle.runInterp(0x0805F0A4, .{ ut, 0, 0, 0 }), ai.scoring.countActiveArmyUnitsByTypeNative(ut));
+        try std.testing.expectEqual(oracle.runInterp(0x0805F0E4, .{ ut, 0, 0, 0 }), ai.scoring.countEnemyUnitsByTypeNative(ut));
     }
 
-    try std.testing.expectEqual(oracle.runInterp(0x0805F250, .{ 0, 0, 0, 0 }), ai.countReachableAlliedRole2LowTypeNative());
-    try std.testing.expectEqual(oracle.runInterp(0x0805F314, .{ 0, 0, 0, 0 }), ai.countReachableAlliedRole2ArmedNative());
-    try std.testing.expectEqual(oracle.runInterp(0x0805F3D8, .{ 0, 0, 0, 0 }), ai.countReachableEnemyRole2Native());
-    try std.testing.expectEqual(oracle.runInterp(0x0805F484, .{ 0, 0, 0, 0 }), ai.countReachableAlliedInfantryNative());
-    try std.testing.expectEqual(oracle.runInterp(0x0805F520, .{ 0, 0, 0, 0 }), ai.countReachableEnemyInfantryNative());
-    try std.testing.expectEqual(oracle.runInterp(0x0805F6A4, .{ 0, 0, 0, 0 }), ai.countReachableActiveRole2Flag1Native());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F250, .{ 0, 0, 0, 0 }), ai.scoring.countReachableAlliedRole2LowTypeNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F314, .{ 0, 0, 0, 0 }), ai.scoring.countReachableAlliedRole2ArmedNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F3D8, .{ 0, 0, 0, 0 }), ai.scoring.countReachableEnemyRole2Native());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F484, .{ 0, 0, 0, 0 }), ai.scoring.countReachableAlliedInfantryNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F520, .{ 0, 0, 0, 0 }), ai.scoring.countReachableEnemyInfantryNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F6A4, .{ 0, 0, 0, 0 }), ai.scoring.countReachableActiveRole2Flag1Native());
 
     // Capturable properties along reachable row y=2: neutral City (6) at (1,2), enemy HQ (2<<5|8) at (2,2), allied City (1<<5|6) at (3,2)
     setTileMap(ws, 1, 2, 0x06, 0);
     setTileMap(ws, 2, 2, (2 << 5) | 0x08, 0);
     setTileMap(ws, 3, 2, (1 << 5) | 0x06, 0);
-    try std.testing.expectEqual(oracle.runInterp(0x0805F5BC, .{ 0, 0, 0, 0 }), ai.scoreReachableCapturablePropertiesNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F5BC, .{ 0, 0, 0, 0 }), ai.scoring.scoreReachableCapturablePropertiesNative());
 
     // 4. initAiAttackRangeCap (0x0805FDDC), restoreAiTurnScratchAndResetActed (0x08066B48), addAiDayAggressionBonus (0x08067650)
     const cap_out = ws +% 0x5290;
@@ -210,7 +210,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
         rt.bus_write8(types.addr.ai_flags_50e4, fl);
         for ([_]u32{ inf_d7, apc_d7 }) |up| {
             rt.bus_write32(types.addr.active_unit_ptr, up);
-            ai.initAiAttackRangeCapNative(cap_out);
+            ai.scoring.initAiAttackRangeCapNative(cap_out);
             const nv = rt.bus_read8(cap_out);
             _ = oracle.runInterp(0x0805FDDC, .{ cap_out, 0, 0, 0 });
             try std.testing.expectEqual(rt.bus_read8(cap_out), nv);
@@ -225,7 +225,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
     rt.bus_write8(scr +% 0x0D, 35);
     for (0..4) |k| rt.bus_write8(scr +% 0x0E +% @as(u32, @intCast(k)), @intCast(k + 1));
     rt.bus_write8(unit_list +% 1 *% @as(u32, types.unit_record_stride) +% 1, 0x01); // acted bit set
-    ai.restoreAiTurnScratchAndResetActedNative();
+    ai.scoring.restoreAiTurnScratchAndResetActedNative();
     var nat_wt: [8]u8 = undefined;
     oracle.readBytes(types.addr.weather_turn_state, &nat_wt);
     const n_acted = rt.bus_read8(unit_list +% 1 *% @as(u32, types.unit_record_stride) +% 1);
@@ -243,7 +243,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
     for ([_]u16{ 2, 5, 25 }) |day| {
         rt.bus_write16(types.addr.day_counter, day);
         rt.bus_write16(cap_out, 12);
-        ai.addAiDayAggressionBonusNative(cap_out);
+        ai.scoring.addAiDayAggressionBonusNative(cap_out);
         const nb = rt.bus_read16(cap_out);
         rt.bus_write16(cap_out, 12);
         _ = oracle.runInterp(0x08067650, .{ cap_out, 0, 0, 0 });
@@ -264,7 +264,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
     for ([_]u32{ 1, 6, 10 }) |bt| {
         try std.testing.expectEqual(
             oracle.runInterp(0x080677B0, .{ bt, 0, 0, 0 }),
-            ai.countAiBuildQueueByTypeNative(bt),
+            ai.scoring.countAiBuildQueueByTypeNative(bt),
         );
     }
 
@@ -275,7 +275,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
         rt.bus_write8(ai_profile +% off +% 0x1B, if (u == 1) 40 else if (u == 6) 20 else 0);
     }
     for (0..50) |k| rt.bus_write8(types.addr.ai_ratio_table +% @as(u32, @intCast(k)), 0xAA);
-    ai.computeAiUnitCompositionRatiosNative();
+    ai.scoring.computeAiUnitCompositionRatiosNative();
     var nat_rat: [50]u8 = undefined;
     oracle.readBytes(types.addr.ai_ratio_table, &nat_rat);
     for (0..50) |k| rt.bus_write8(types.addr.ai_ratio_table +% @as(u32, @intCast(k)), 0xAA);
@@ -292,7 +292,7 @@ test "oracle 9H.1: tactical AI foundation, force counters, target queues & produ
         rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, wx);
         for ([_]u8{ 0, 1 }) |uc| {
             rt.bus_write32(types.addr.rng_seed, 0x0011_2233);
-            const nt = ai.rollAiProductionTierNative(uc);
+            const nt = ai.scoring.rollAiProductionTierNative(uc);
             rt.bus_write32(types.addr.rng_seed, 0x0011_2233);
             const it: u8 = @truncate(oracle.runInterp(0x08067BD0, .{ uc, 0, 0, 0 }));
             try std.testing.expectEqual(it, nt);
@@ -376,7 +376,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
         .{ 0x0014, 150, 5, 2 },
     };
     seedCandidates(cand_buf, &mixed_cands);
-    const n_best_cand = ai.selectBestAiAttackCandidateNative();
+    const n_best_cand = ai.scoring.selectBestAiAttackCandidateNative();
     var nat_cands: [48]u8 = undefined;
     oracle.readBytes(cand_buf, &nat_cands);
     seedCandidates(cand_buf, &mixed_cands);
@@ -388,13 +388,13 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
 
     const flagged_only = [_][4]u16{ .{ 0x8002, 40, 1, 1 }, .{ 0x8003, 95, 2, 1 } };
     seedCandidates(cand_buf, &flagged_only);
-    const nf_cand = ai.selectBestAiAttackCandidateNative();
+    const nf_cand = ai.scoring.selectBestAiAttackCandidateNative();
     seedCandidates(cand_buf, &flagged_only);
     const if_cand = oracle.runInterp(0x0805F778, .{ 0, 0, 0, 0 });
     try std.testing.expectEqual(if_cand, nf_cand);
 
     seedCandidates(cand_buf, &.{});
-    try std.testing.expectEqual(oracle.runInterp(0x0805F778, .{ 0, 0, 0, 0 }), ai.selectBestAiAttackCandidateNative());
+    try std.testing.expectEqual(oracle.runInterp(0x0805F778, .{ 0, 0, 0, 0 }), ai.scoring.selectBestAiAttackCandidateNative());
 
     // 2. scoreAdjacentAttackTile (0x0805FBAC) & findBestAdjacentAttackTile (0x0805FB08)
     // Clear map grid cleanly first
@@ -424,7 +424,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     for ([_][3]i32{ .{ -1, 3, 0x01 }, .{ 3, 3, 0x01 }, .{ 5, 3, 0x01 }, .{ 4, 2, 0x01 }, .{ 4, 4, 0x01 } }) |tc| {
         rt.bus_write32(score_pt, 50);
         rt.bus_write32(out_pt, 0x270F);
-        ai.scoreAdjacentAttackTileNative(tc[0], tc[1], @intCast(tc[2]), score_pt, out_pt);
+        ai.scoring.scoreAdjacentAttackTileNative(tc[0], tc[1], @intCast(tc[2]), score_pt, out_pt);
         const ns = rt.bus_read32(score_pt);
         const np = rt.bus_read32(out_pt);
 
@@ -439,7 +439,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     for ([_]u32{ tank_u, fighter_u }) |au| {
         rt.bus_write32(types.addr.active_unit_ptr, au);
         rt.bus_write32(out_pt, 0);
-        const ns = ai.findBestAdjacentAttackTileNative(129, out_pt);
+        const ns = ai.scoring.findBestAdjacentAttackTileNative(129, out_pt);
         const np = rt.bus_read32(out_pt);
         rt.bus_write32(out_pt, 0);
         const is: i32 = @bitCast(oracle.runInterp(0x0805FB08, .{ 129, out_pt, 0, 0 }));
@@ -453,7 +453,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     const enemy_far = writeFullUnit(unit_list, 130, 1, 0, 0, 0, 100, 0, 99, 0, 0, 0);
     _ = enemy_far;
     rt.bus_write32(out_pt, 0);
-    const nf_adj = ai.findBestAdjacentAttackTileNative(130, out_pt);
+    const nf_adj = ai.scoring.findBestAdjacentAttackTileNative(130, out_pt);
     const nfp_adj = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0);
     const if_adj: i32 = @bitCast(oracle.runInterp(0x0805FB08, .{ 130, out_pt, 0, 0 }));
@@ -470,7 +470,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     setMapCell(ws, 6, 4, 2, 0x01, 0, 0, 0); // Occupied by unit 2
 
     rt.bus_write32(out_pt, 0xAAAA_BBBB);
-    ai.tryPickAdjacentPassableTileNative(7, 3, out_pt);
+    ai.scoring.tryPickAdjacentPassableTileNative(7, 3, out_pt);
     const np_pass = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0xAAAA_BBBB);
     _ = oracle.runInterp(0x0805FD30, .{ 7, 3, out_pt, 0 });
@@ -478,7 +478,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
 
     for ([_][2]i32{ .{ 6, 3 }, .{ 6, 2 }, .{ 0, 0 } }) |xy| {
         rt.bus_write32(out_pt, 0);
-        const nr = ai.findAdjacentPassableTileNative(xy[0], xy[1], out_pt);
+        const nr = ai.scoring.findAdjacentPassableTileNative(xy[0], xy[1], out_pt);
         const npo = rt.bus_read32(out_pt);
         rt.bus_write32(out_pt, 0);
         const ir: i32 = @bitCast(oracle.runInterp(0x0805FC94, .{ @bitCast(xy[0]), @bitCast(xy[1]), out_pt, 0 }));
@@ -526,7 +526,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
         rt.bus_write16(types.addr.battle_ctx_defender +% 0x12, @bitCast(tc.def_loss));
 
         rt.bus_write32(score_pt, 0x1234_5678);
-        const nr = ai.evaluateAiCombatTradeNative(score_pt);
+        const nr = ai.scoring.evaluateAiCombatTradeNative(score_pt);
         const ns = rt.bus_read32(score_pt);
 
         rt.bus_write32(score_pt, 0x1234_5678);
@@ -556,7 +556,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
         }
         rt.bus_write32(types.addr.rng_seed, 0x0000_BEEF);
         seedCandidates(cand_buf, &.{ .{ 9, 9, 9, 9 }, .{ 9, 9, 9, 9 }, .{ 9, 9, 9, 9 }, .{ 9, 9, 9, 9 } });
-        const nc = ai.collectAiAttackCandidatesNative(ind);
+        const nc = ai.scoring.collectAiAttackCandidatesNative(ind);
         var nat_cb: [64]u8 = undefined;
         oracle.readBytes(cand_buf, &nat_cb);
 
@@ -586,7 +586,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
 
     rt.bus_write16(score_pt, 10);
     rt.bus_write32(out_pt, 0);
-    ai.checkArmyHqDistanceNative(3, score_pt, out_pt);
+    ai.scoring.checkArmyHqDistanceNative(3, score_pt, out_pt);
     const nhd = rt.bus_read16(score_pt);
     const nhp = rt.bus_read32(out_pt);
     rt.bus_write16(score_pt, 10);
@@ -596,7 +596,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     try std.testing.expectEqual(rt.bus_read32(out_pt), nhp);
 
     rt.bus_write32(out_pt, 0);
-    const nhq = ai.findNearestEnemyHqTileNative(out_pt);
+    const nhq = ai.scoring.findNearestEnemyHqTileNative(out_pt);
     const nhqp = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0);
     const ihq: i32 = @bitCast(oracle.runInterp(0x0805FE38, .{ out_pt, 0, 0, 0 }));
@@ -605,7 +605,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
 
     rt.bus_write8(reach_buf +% 1 * 8 + 5, 0xFF);
     rt.bus_write8(reach_buf +% 6 * 8 + 2, 0xFF);
-    try std.testing.expectEqual(@as(i32, @bitCast(oracle.runInterp(0x0805FE38, .{ out_pt, 0, 0, 0 }))), ai.findNearestEnemyHqTileNative(out_pt));
+    try std.testing.expectEqual(@as(i32, @bitCast(oracle.runInterp(0x0805FE38, .{ out_pt, 0, 0, 0 }))), ai.scoring.findNearestEnemyHqTileNative(out_pt));
 
     // 7. Tile collectors: collectReachableCapturableProperties (0x08060858),
     //    collectReachableFriendlyRepairOrSupplyTiles (0x08060F14),
@@ -628,7 +628,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     rt.bus_write8(reach_buf +% 5 * 8 + 3, 6);
 
     rt.bus_write8(reach_buf +% 1 * 8 + 5, 5); // enemy HQ (5,1) reachable again
-    const ncap = ai.collectReachableCapturablePropertiesNative(node_buf);
+    const ncap = ai.scoring.collectReachableCapturablePropertiesNative(node_buf);
     var nat_nodes: [48]u8 = undefined;
     oracle.readBytes(node_buf, &nat_nodes);
     const icap: i32 = @bitCast(oracle.runInterp(0x08060858, .{ node_buf, 0, 0, 0 }));
@@ -638,9 +638,9 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     try std.testing.expectEqualSlices(u8, &int_nodes, &nat_nodes);
 
     for ([_]struct { addr: u32, func: *const fn (u32) void }{
-        .{ .addr = 0x08060F14, .func = &ai.collectReachableFriendlyRepairOrSupplyTilesNative },
-        .{ .addr = 0x0806103C, .func = &ai.collectReachableActiveArmyInfantryTilesNative },
-        .{ .addr = 0x0806112C, .func = &ai.collectReachableActiveArmyLanderTilesNative },
+        .{ .addr = 0x08060F14, .func = &ai.scoring.collectReachableFriendlyRepairOrSupplyTilesNative },
+        .{ .addr = 0x0806103C, .func = &ai.scoring.collectReachableActiveArmyInfantryTilesNative },
+        .{ .addr = 0x0806112C, .func = &ai.scoring.collectReachableActiveArmyLanderTilesNative },
     }) |tc| {
         for (0..48) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
         tc.func(node_buf);
@@ -657,7 +657,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
         rt.bus_write32(types.addr.active_unit_ptr, au);
         pathfinding.fillMapByteLayerNative(exp_buf, 0xFF);
         rt.bus_write8(exp_buf +% 4 * 8 + 4, 0x78);
-        ai.expandReachabilityByActiveUnitRangeNative();
+        ai.scoring.expandReachabilityByActiveUnitRangeNative();
         var nat_exp: [64]u8 = undefined;
         oracle.readBytes(exp_buf, &nat_exp);
 
@@ -685,7 +685,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     }.s;
     seedZoneNodes(node_buf, zone_tbl);
     rt.bus_write32(out_pt, 0x9999_8888);
-    ai.assignAiZoneTargetFromNodeListNative(6, 5, 0, node_buf, out_pt);
+    ai.scoring.assignAiZoneTargetFromNodeListNative(6, 5, 0, node_buf, out_pt);
     const n_zout = rt.bus_read32(out_pt);
     const n_zslot = rt.bus_read8(zone_tbl +% 2 * 8 +% 3);
 
@@ -699,7 +699,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     for ([_]u16{ 0, 499, 500, 501, 1000, 1001, 2000, 2001, 4000, 4001, 65535 }) |v| {
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08060ED8, .{ v, 0, 0, 0 }))),
-            ai.getAiFundsTierNative(v),
+            ai.scoring.getAiFundsTierNative(v),
         );
     }
 
@@ -714,7 +714,7 @@ test "oracle 9H.2: AI combat evaluation, threat scoring & tile evaluators" {
     _ = writeFullUnit(unit_list, 12, 16, 0x08, 3, 2, 100, 0, 1, 0, 0, 1); // Carried -> skipped
 
     rt.bus_write32(score_pt, 0);
-    ai.findBestResupplyTargetUnitNative(score_pt);
+    ai.scoring.findBestResupplyTargetUnitNative(score_pt);
     const n_resup = rt.bus_read32(score_pt);
     rt.bus_write32(score_pt, 0);
     _ = oracle.runInterp(0x08061710, .{ score_pt, 0, 0, 0 });
@@ -773,7 +773,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     for ([_][2]u16{ .{ 4, 4 }, .{ 2, 2 }, .{ 6, 6 }, .{ 1, 4 }, .{ 4, 7 } }) |pt| {
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x080619F8, .{ pt[0], pt[1], 0, 0 }))),
-            ai.isTileNearEnemyHqNative(pt[0], pt[1]),
+            ai.scoring.isTileNearEnemyHqNative(pt[0], pt[1]),
         );
     }
 
@@ -784,7 +784,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     for ([_]u32{ tank_u, ftr_u, ftr_u2 }) |up| {
         rt.bus_write32(types.addr.active_unit_ptr, up);
         rt.bus_write8(types.addr.ai_active_unit_role_50dc, 0xAA);
-        ai.updateAiActiveUnitRoleNative();
+        ai.scoring.updateAiActiveUnitRoleNative();
         const nr = rt.bus_read8(types.addr.ai_active_unit_role_50dc);
         rt.bus_write8(types.addr.ai_active_unit_role_50dc, 0xAA);
         _ = oracle.runInterp(0x08061A64, .{ 0, 0, 0, 0 });
@@ -808,7 +808,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
                 for ([_][2]i16{ .{ 0, 0 }, .{ 1, 1 }, .{ 2, 1 }, .{ 3, 1 }, .{ 4, 1 }, .{ 5, 4 }, .{ 0, 7 } }) |pt| {
                     try std.testing.expectEqual(
                         @as(u8, @truncate(oracle.runInterp(0x080604D0, .{ @bitCast(@as(i32, pt[0])), @bitCast(@as(i32, pt[1])), 0, 0 }))),
-                        ai.canActiveUnitStopOnTileNative(pt[0], pt[1]),
+                        ai.scoring.canActiveUnitStopOnTileNative(pt[0], pt[1]),
                     );
                 }
             }
@@ -827,7 +827,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     rt.bus_write8(reach_buf +% 3 * 8 + 2, 0x78); // excluded by != 0x78
     rt.bus_write8(reach_buf +% 3 * 8 + 4, 3); // valid port!
     rt.bus_write32(out_pt, 0xAAAA_BBBB);
-    ai.tryPickAdjacentShoreOrPortTileNative(4, 3, out_pt);
+    ai.scoring.tryPickAdjacentShoreOrPortTileNative(4, 3, out_pt);
     const n_sp = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0xAAAA_BBBB);
     _ = oracle.runInterp(0x08061E14, .{ 4, 3, out_pt, 0 });
@@ -835,7 +835,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
 
     for ([_][2]i32{ .{ 3, 3 }, .{ 0, 0 } }) |xy| {
         rt.bus_write32(out_pt, 0);
-        const nr = ai.findAdjacentShoreOrPortTileNative(xy[0], xy[1], out_pt);
+        const nr = ai.scoring.findAdjacentShoreOrPortTileNative(xy[0], xy[1], out_pt);
         const np = rt.bus_read32(out_pt);
         rt.bus_write32(out_pt, 0);
         const ir: u8 = @truncate(oracle.runInterp(0x08061DC0, .{ @bitCast(xy[0]), @bitCast(xy[1]), out_pt, 0 }));
@@ -852,7 +852,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     rt.bus_write8(reach_buf +% 6 * 8 + 6, 4);
     rt.bus_write8(types.addr.ai_unit_assigned_flags +% 5, 0);
     for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
-    ai.collectReachableCargoPickupUnitsNative(node_buf);
+    ai.scoring.collectReachableCargoPickupUnitsNative(node_buf);
     var n_pick: [24]u8 = undefined;
     oracle.readBytes(node_buf, &n_pick);
     for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
@@ -862,7 +862,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     try std.testing.expectEqualSlices(u8, &i_pick, &n_pick);
 
     for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
-    const nlnd = ai.collectActiveArmyAvailableLandersNative(node_buf);
+    const nlnd = ai.scoring.collectActiveArmyAvailableLandersNative(node_buf);
     var n_lnd: [24]u8 = undefined;
     oracle.readBytes(node_buf, &n_lnd);
     for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
@@ -876,14 +876,14 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     setTile(ws, 5, 3, 0, 0x01); // open plain
     rt.bus_write8(reach_buf +% 3 * 8 + 5, 2);
     rt.bus_write32(out_pt, 0x5555_6666);
-    ai.tryPickAdjacentOpenNonPropertyTileNative(5, 3, out_pt);
+    ai.scoring.tryPickAdjacentOpenNonPropertyTileNative(5, 3, out_pt);
     const n_onp = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0x5555_6666);
     _ = oracle.runInterp(0x08063210, .{ 5, 3, out_pt, 0 });
     try std.testing.expectEqual(rt.bus_read32(out_pt), n_onp);
 
     rt.bus_write32(out_pt, (3 << 16) | 4); // (4,3) -> has (5,3)
-    const nof = ai.findAdjacentOpenNonPropertyTileNative(out_pt);
+    const nof = ai.scoring.findAdjacentOpenNonPropertyTileNative(out_pt);
     const nofp = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, (3 << 16) | 4);
     const iof: u8 = @truncate(oracle.runInterp(0x0806198C, .{ out_pt, 0, 0, 0 }));
@@ -894,7 +894,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
         rt.bus_write32(types.addr.ai_prod_denom_5104, ut);
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x080625CC, .{ 0, 0, 0, 0 }))),
-            ai.getAiTransportMoveDomainCategoryNative(),
+            ai.scoring.getAiTransportMoveDomainCategoryNative(),
         );
     }
 
@@ -918,7 +918,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     rt.bus_write8(zone_tbl +% 4 * 8 + 0, 0xFF);
 
     rt.bus_write32(types.addr.ai_build_cursor_5004, 99);
-    const n_bq = ai.buildAiProductionFacilityQueueNative();
+    const n_bq = ai.scoring.buildAiProductionFacilityQueueNative();
     var nat_bq: [24]u8 = undefined;
     oracle.readBytes(ai_build_q, &nat_bq);
     const n_cur = rt.bus_read32(types.addr.ai_build_cursor_5004);
@@ -936,7 +936,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     rt.bus_write8(zone_tbl +% 4 * 8 + 1, 5);
     rt.bus_write8(zone_tbl +% 4 * 8 + 2, 2);
     rt.bus_write8(zone_tbl +% 5 * 8 + 0, 0xFF);
-    _ = ai.buildAiProductionFacilityQueueNative();
+    _ = ai.scoring.buildAiProductionFacilityQueueNative();
 
     // 5. Transport & sub production evaluators (0x080670A0, 0x080670EC, 0x08067154, 0x08067064, 0x080671AC)
     rt.bus_write8(ai_profile +% 4, 25); // T-Copter thresh
@@ -948,11 +948,11 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     rt.bus_write32(types.addr.ai_sub_target_count_5014, 2);
 
     for ([_]struct { addr: u32, func: *const fn () void }{
-        .{ .addr = 0x080670A0, .func = &ai.evaluateAiTCopterNeedNative },
-        .{ .addr = 0x080670EC, .func = &ai.evaluateAiApcNeedNative },
-        .{ .addr = 0x08067154, .func = &ai.evaluateAiLanderNeedNative },
-        .{ .addr = 0x08067064, .func = &ai.evaluateAiTransportProductionNeedsNative },
-        .{ .addr = 0x080671AC, .func = &ai.evaluateAiSubmarineNeedNative },
+        .{ .addr = 0x080670A0, .func = &ai.scoring.evaluateAiTCopterNeedNative },
+        .{ .addr = 0x080670EC, .func = &ai.scoring.evaluateAiApcNeedNative },
+        .{ .addr = 0x08067154, .func = &ai.scoring.evaluateAiLanderNeedNative },
+        .{ .addr = 0x08067064, .func = &ai.scoring.evaluateAiTransportProductionNeedsNative },
+        .{ .addr = 0x080671AC, .func = &ai.scoring.evaluateAiSubmarineNeedNative },
     }) |tc| {
         for ([_]u8{ 0, 3 }) |fl| {
             rt.bus_write8(types.addr.ai_flags_50e4, fl);
@@ -978,7 +978,7 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     }
 
     rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
-    ai.chooseAiCompositionBuildUnitNative();
+    ai.scoring.chooseAiCompositionBuildUnitNative();
     const n_chosen = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
     var nat_rat: [50]u8 = undefined;
     oracle.readBytes(types.addr.ai_ratio_table, &nat_rat);
@@ -996,12 +996,12 @@ test "oracle 9H.3: AI production strategy, facility queue & transport/tile evalu
     rt.bus_write16(types.addr.ai_ratio_table +% (6 << 1), 5);
     try std.testing.expectEqual(
         @as(u8, @truncate(oracle.runInterp(0x08067978, .{ 0, 0, 0, 0 }))),
-        ai.selectLowestRatioAiBuildUnitTypeNative(),
+        ai.scoring.selectLowestRatioAiBuildUnitTypeNative(),
     );
     for (1..25) |u| rt.bus_write16(types.addr.ai_ratio_table +% (@as(u32, @intCast(u)) << 1), 120);
     try std.testing.expectEqual(
         @as(u8, @truncate(oracle.runInterp(0x08067978, .{ 0, 0, 0, 0 }))),
-        ai.selectLowestRatioAiBuildUnitTypeNative(),
+        ai.scoring.selectLowestRatioAiBuildUnitTypeNative(),
     );
 }
 
@@ -1084,7 +1084,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         rt.bus_write8(types.addr.selected_unit_idx, tc.idx);
         rt.bus_write32(types.addr.active_unit_ptr, tc.ptr);
         for (0..32) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
-        ai.collectReachableFriendlyRepairFacilitiesNative(node_buf);
+        ai.scoring.collectReachableFriendlyRepairFacilitiesNative(node_buf);
         var nat_b: [32]u8 = undefined;
         oracle.readBytes(node_buf, &nat_b);
 
@@ -1117,7 +1117,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     for ([_]u32{ tank_u, copter_u, tcpt_u, air_ftr }) |up| {
         rt.bus_write32(types.addr.active_unit_ptr, up);
         for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
-        ai.collectReachableSupplyUnitsNative(node_buf);
+        ai.scoring.collectReachableSupplyUnitsNative(node_buf);
         var nat_su: [40]u8 = undefined;
         oracle.readBytes(node_buf, &nat_su);
         for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
@@ -1127,7 +1127,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         try std.testing.expectEqualSlices(u8, &int_su, &nat_su);
 
         for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
-        ai.collectReachableFriendlyRepairOrCarrierTilesNative(node_buf);
+        ai.scoring.collectReachableFriendlyRepairOrCarrierTilesNative(node_buf);
         var nat_rc: [40]u8 = undefined;
         oracle.readBytes(node_buf, &nat_rc);
         for (0..40) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xAA);
@@ -1158,7 +1158,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     for ([_]u32{ 0, 2 }) |g| {
         rt.bus_write32(out_pt, 0xDEAD);
         rt.bus_write32(out_y, 0xBEEF);
-        const nr = ai.findUnalliedTerrain8InStrategicRouteNative(g, out_pt, out_y);
+        const nr = ai.scoring.findUnalliedTerrain8InStrategicRouteNative(g, out_pt, out_y);
         const nx = rt.bus_read32(out_pt);
         const ny = rt.bus_read32(out_y);
         rt.bus_write32(out_pt, 0xDEAD);
@@ -1186,7 +1186,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         rt.bus_write32(slot_ptr, start_slot);
         rt.bus_write32(out_pt, 0);
         rt.bus_write32(out_y, 0);
-        const nr1 = ai.findNextUnalliedStrategicRouteTargetNative(grp_ptr, slot_ptr, out_pt, out_y);
+        const nr1 = ai.scoring.findNextUnalliedStrategicRouteTargetNative(grp_ptr, slot_ptr, out_pt, out_y);
         const ns1 = rt.bus_read32(slot_ptr);
         const nx1 = rt.bus_read32(out_pt);
         const ny1 = rt.bus_read32(out_y);
@@ -1202,7 +1202,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         rt.bus_write32(slot_ptr, start_slot);
         rt.bus_write32(out_pt, 0);
         rt.bus_write32(out_y, 0);
-        const nr2 = ai.readStrategicRouteWaypointNative(grp_ptr, slot_ptr, out_pt, out_y);
+        const nr2 = ai.scoring.readStrategicRouteWaypointNative(grp_ptr, slot_ptr, out_pt, out_y);
         const ns2 = rt.bus_read32(slot_ptr);
         const nx2 = rt.bus_read32(out_pt);
         const ny2 = rt.bus_read32(out_y);
@@ -1226,7 +1226,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     rt.bus_write8(reach_buf +% 7 * 8 + 7, 1);
 
     for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
-    ai.collectReachableDropoffLayerTilesNative();
+    ai.scoring.collectReachableDropoffLayerTilesNative();
     var n_drp: [24]u8 = undefined;
     oracle.readBytes(node_buf, &n_drp);
     for (0..24) |k| rt.bus_write8(node_buf +% @as(u32, @intCast(k)), 0xCC);
@@ -1252,7 +1252,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     }.f;
     seedNodes1(node_buf);
     rt.bus_write32(out_pt, 0);
-    const n_lu1 = ai.findReachableLanderUnloadTileNative(out_pt);
+    const n_lu1 = ai.scoring.findReachableLanderUnloadTileNative(out_pt);
     const n_lup1 = rt.bus_read32(out_pt);
     seedNodes1(node_buf);
     rt.bus_write32(out_pt, 0);
@@ -1267,7 +1267,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     rt.bus_write16(node_buf +% 2, 99);
     rt.bus_write16(node_buf +% 6, 0xFFFF);
     rt.bus_write32(out_pt, 0);
-    const n_lu2 = ai.findReachableLanderUnloadTileNative(out_pt);
+    const n_lu2 = ai.scoring.findReachableLanderUnloadTileNative(out_pt);
     const n_lup2 = rt.bus_read32(out_pt);
     rt.bus_write8(node_buf +% 0, 0);
     rt.bus_write8(node_buf +% 1, 5);
@@ -1283,7 +1283,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     setTile(ws, 2, 5, 0, 0x0D, 0); // shoal, open, neighbor (1,5) is plain
     for ([_][2]i32{ .{ 0, 5 }, .{ 2, 5 }, .{ 1, 2 } }) |xy| {
         rt.bus_write32(out_pt, 0x1111);
-        const nc = ai.findCargoUnloadTileAtNative(xy[0], xy[1], out_pt);
+        const nc = ai.scoring.findCargoUnloadTileAtNative(xy[0], xy[1], out_pt);
         const ncp = rt.bus_read32(out_pt);
         rt.bus_write32(out_pt, 0x1111);
         const ic: u8 = @truncate(oracle.runInterp(0x08062B4C, .{ @bitCast(xy[0]), @bitCast(xy[1]), out_pt, 0 }));
@@ -1293,7 +1293,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
 
     for ([_][3]i32{ .{ -1, 0, 1 }, .{ 1, 5, 1 }, .{ 7, 7, 1 }, .{ 1, 2, 1 } }) |tc| {
         rt.bus_write32(out_pt, 0x7777);
-        ai.tryPickPassableTileForUnitTypeNative(tc[0], tc[1], @intCast(tc[2]), out_pt);
+        ai.scoring.tryPickPassableTileForUnitTypeNative(tc[0], tc[1], @intCast(tc[2]), out_pt);
         const npk = rt.bus_read32(out_pt);
         rt.bus_write32(out_pt, 0x7777);
         _ = oracle.runInterp(0x08062C10, .{ @bitCast(tc[0]), @bitCast(tc[1]), @intCast(tc[2]), out_pt });
@@ -1301,11 +1301,11 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
 
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08062CFC, .{ @bitCast(tc[0]), @bitCast(tc[1]), 0, 0 }))),
-            ai.isTilePassableForInfantryNative(tc[0], tc[1]),
+            ai.scoring.isTilePassableForInfantryNative(tc[0], tc[1]),
         );
     }
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062C90, .{ 2, 5, 0, 0 }))), ai.hasAdjacentInfantryPassableTileNative(2, 5));
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062C90, .{ 7, 7, 0, 0 }))), ai.hasAdjacentInfantryPassableTileNative(7, 7));
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062C90, .{ 2, 5, 0, 0 }))), ai.scoring.hasAdjacentInfantryPassableTileNative(2, 5));
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062C90, .{ 7, 7, 0, 0 }))), ai.scoring.hasAdjacentInfantryPassableTileNative(7, 7));
 
     rt.bus_write32(types.addr.ai_build_cursor_5004, 2);
     for ([_]struct { x: i32, y: i32, dir: u32 }{
@@ -1315,7 +1315,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         .{ .x = 7, .y = 7, .dir = 1 }, // impassable for Infantry
     }) |tc| {
         rt.bus_write32(out_pt, 0x8888);
-        const nr = ai.tryPickSecondCargoUnloadTileNative(tc.x, tc.y, 1, tc.dir, out_pt);
+        const nr = ai.scoring.tryPickSecondCargoUnloadTileNative(tc.x, tc.y, 1, tc.dir, out_pt);
         const np = rt.bus_read32(out_pt);
         rt.bus_write32(out_pt, 0x8888);
         const ir: u8 = @truncate(oracle.runInterpStack(0x08062E30, .{ @bitCast(tc.x), @bitCast(tc.y), 1, tc.dir }, &.{out_pt}));
@@ -1331,7 +1331,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
     rt.bus_write8(reach_buf +% 4 * 8 + 5, 0xFF);
     rt.bus_write8(reach_buf +% 4 * 8 + 6, 3);
     rt.bus_write32(out_pt, 0x9999);
-    ai.findReachableEmptyTransportCopterTileNative(out_pt);
+    ai.scoring.findReachableEmptyTransportCopterTileNative(out_pt);
     const n_tc = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0x9999);
     _ = oracle.runInterp(0x08063188, .{ out_pt, 0, 0, 0 });
@@ -1341,7 +1341,7 @@ test "oracle 9H.4: AI routes, repair/carrier collectors & unload passability" {
         rt.bus_write8(types.addr.ai_turn_active_flag, v);
         try std.testing.expectEqual(
             @as(u8, @truncate(oracle.runInterp(0x08063890, .{ 0, 0, 0, 0 }))),
-            ai.isAiTurnModeActiveNative(),
+            ai.scoring.isAiTurnModeActiveNative(),
         );
     }
 }
@@ -1403,9 +1403,9 @@ test "oracle 9H.5: AI Meteor targets, queue sorter & action-phase queue builders
 
     // No units yet -> all 3 return 0
     clearOccupancy(ws);
-    try std.testing.expectEqual(oracle.runInterp(0x0806339C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByValueNative(1));
-    try std.testing.expectEqual(oracle.runInterp(0x0806354C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByHpNative(1));
-    try std.testing.expectEqual(oracle.runInterp(0x080636B4, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByWeightedValueNative(1));
+    try std.testing.expectEqual(oracle.runInterp(0x0806339C, .{ 1, 0, 0, 0 }), ai.scoring.findBestMeteorTargetByValueNative(1));
+    try std.testing.expectEqual(oracle.runInterp(0x0806354C, .{ 1, 0, 0, 0 }), ai.scoring.findBestMeteorTargetByHpNative(1));
+    try std.testing.expectEqual(oracle.runInterp(0x080636B4, .{ 1, 0, 0, 0 }), ai.scoring.findBestMeteorTargetByWeightedValueNative(1));
 
     // Cluster A (enemy slot 1, idx 64..127): 2x Infantry(1) hp=100 + 1x Rockets(11, indirect 2x!) hp=80 near (1,1)
     placeUnit(ws, unit_list, 64, 1, 0, 1, 1, 100);
@@ -1416,9 +1416,9 @@ test "oracle 9H.5: AI Meteor targets, queue sorter & action-phase queue builders
     placeUnit(ws, unit_list, 68, 1, 0, 6, 5, 10);
     placeUnit(ws, unit_list, 2, 6, 0, 6, 6, 50);
 
-    try std.testing.expectEqual(oracle.runInterp(0x0806339C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByValueNative(1));
-    try std.testing.expectEqual(oracle.runInterp(0x0806354C, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByHpNative(1));
-    try std.testing.expectEqual(oracle.runInterp(0x080636B4, .{ 1, 0, 0, 0 }), ai.findBestMeteorTargetByWeightedValueNative(1));
+    try std.testing.expectEqual(oracle.runInterp(0x0806339C, .{ 1, 0, 0, 0 }), ai.scoring.findBestMeteorTargetByValueNative(1));
+    try std.testing.expectEqual(oracle.runInterp(0x0806354C, .{ 1, 0, 0, 0 }), ai.scoring.findBestMeteorTargetByHpNative(1));
+    try std.testing.expectEqual(oracle.runInterp(0x080636B4, .{ 1, 0, 0, 0 }), ai.scoring.findBestMeteorTargetByWeightedValueNative(1));
 
     // 2. Action-phase queue sorter (0x080641CC)
     // Seed unit types 1..15 with distinct move ranges
@@ -1448,7 +1448,7 @@ test "oracle 9H.5: AI Meteor targets, queue sorter & action-phase queue builders
         }.f;
 
         seedQ(tc.q);
-        ai.sortAiUnitActionQueueByMoveRangeNative(tc.asc);
+        ai.scoring.sortAiUnitActionQueueByMoveRangeNative(tc.asc);
         var nat_q: [16]u8 = undefined;
         var nat_t: [16]u8 = undefined;
         oracle.readBytes(types.addr.ai_unit_queue_buf, &nat_q);
@@ -1487,18 +1487,18 @@ test "oracle 9H.5: AI Meteor targets, queue sorter & action-phase queue builders
     placeUnit(ws, unit_list, 13, 19, 0, 0, 0, 100); // B-Copter (not fighter/bomber)
 
     const builders = [_]struct { addr: u32, func: *const fn () void }{
-        .{ .addr = 0x080638A4, .func = &ai.queueAiPhaseInfantryCaptureNative },
-        .{ .addr = 0x08063964, .func = &ai.queueAiPhaseArtilleryHoldNative },
-        .{ .addr = 0x08063A1C, .func = &ai.queueAiPhaseTransportLoadNative },
-        .{ .addr = 0x08063ADC, .func = &ai.queueAiPhaseAirFightersBombersNative },
-        .{ .addr = 0x08063B8C, .func = &ai.queueAiPhaseNavalCombatNative },
-        .{ .addr = 0x08063CAC, .func = &ai.queueAiPhaseDirectCombatANative },
-        .{ .addr = 0x08063D6C, .func = &ai.queueAiPhaseInfantryAdvanceNative },
-        .{ .addr = 0x08063E24, .func = &ai.queueAiPhaseDirectCombatBNative },
-        .{ .addr = 0x08063EE4, .func = &ai.queueAiPhaseDirectCombatCNative },
-        .{ .addr = 0x08063FA4, .func = &ai.queueAiPhaseTransportUnloadNative },
-        .{ .addr = 0x08064064, .func = &ai.queueAiPhaseLandersNative },
-        .{ .addr = 0x0806411C, .func = &ai.queueAiPhaseApcSupplyNative },
+        .{ .addr = 0x080638A4, .func = &ai.scoring.queueAiPhaseInfantryCaptureNative },
+        .{ .addr = 0x08063964, .func = &ai.scoring.queueAiPhaseArtilleryHoldNative },
+        .{ .addr = 0x08063A1C, .func = &ai.scoring.queueAiPhaseTransportLoadNative },
+        .{ .addr = 0x08063ADC, .func = &ai.scoring.queueAiPhaseAirFightersBombersNative },
+        .{ .addr = 0x08063B8C, .func = &ai.scoring.queueAiPhaseNavalCombatNative },
+        .{ .addr = 0x08063CAC, .func = &ai.scoring.queueAiPhaseDirectCombatANative },
+        .{ .addr = 0x08063D6C, .func = &ai.scoring.queueAiPhaseInfantryAdvanceNative },
+        .{ .addr = 0x08063E24, .func = &ai.scoring.queueAiPhaseDirectCombatBNative },
+        .{ .addr = 0x08063EE4, .func = &ai.scoring.queueAiPhaseDirectCombatCNative },
+        .{ .addr = 0x08063FA4, .func = &ai.scoring.queueAiPhaseTransportUnloadNative },
+        .{ .addr = 0x08064064, .func = &ai.scoring.queueAiPhaseLandersNative },
+        .{ .addr = 0x0806411C, .func = &ai.scoring.queueAiPhaseApcSupplyNative },
     };
 
     for (builders) |b| {
@@ -1621,7 +1621,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
             rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_visibility_layer_off, @as(u32, row1) +% 1), 1);
         }
         for (0..32) |k| rt.bus_write8(out_buf +% @as(u32, @intCast(k)), 0xDD);
-        ai.collectReachableHighDamageTargetsNative(out_buf);
+        ai.scoring.collectReachableHighDamageTargetsNative(out_buf);
         var nat_res: [32]u8 = undefined;
         oracle.readBytes(out_buf, &nat_res);
 
@@ -1636,7 +1636,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
 
     // 2. clearAiUnitAssignedFlags (0x08061DA0)
     for (0..64) |k| rt.bus_write8(types.addr.ai_unit_assigned_flags +% @as(u32, @intCast(k)), @truncate(0xA0 +% k));
-    ai.clearAiUnitAssignedFlagsNative();
+    ai.scoring.clearAiUnitAssignedFlagsNative();
     var nat_flags: [64]u8 = undefined;
     oracle.readBytes(types.addr.ai_unit_assigned_flags, &nat_flags);
     for (0..64) |k| rt.bus_write8(types.addr.ai_unit_assigned_flags +% @as(u32, @intCast(k)), @truncate(0xA0 +% k));
@@ -1653,7 +1653,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
     // Empty route (`0xFF`)
     rt.bus_write8(route_base, 0xFF);
     rt.bus_write32(out_tile, 0xCAFE_BABE);
-    ai.pickTileIfUnalliedTerrain8InRouteNative(7, 5, out_tile);
+    ai.scoring.pickTileIfUnalliedTerrain8InRouteNative(7, 5, out_tile);
     const nat_empty_tile = rt.bus_read32(out_tile);
     rt.bus_write32(out_tile, 0xCAFE_BABE);
     _ = oracle.runInterp(0x08062ECC, .{ 7, 5, out_tile, 0 });
@@ -1665,7 +1665,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
     rt.bus_write8(route_base +% 1, 4);
     rt.bus_write8(route_base +% 8, 0xFF);
     rt.bus_write32(out_tile, 0xCAFE_BABE);
-    ai.pickTileIfUnalliedTerrain8InRouteNative(7, 5, out_tile);
+    ai.scoring.pickTileIfUnalliedTerrain8InRouteNative(7, 5, out_tile);
     const nat_found_tile = rt.bus_read32(out_tile);
     rt.bus_write32(out_tile, 0xCAFE_BABE);
     _ = oracle.runInterp(0x08062ECC, .{ 7, 5, out_tile, 0 });
@@ -1674,7 +1674,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
     // 4. consumeAiCoPowerDelayFlag (0x080632AC)
     for ([_]u32{ 0, 15, 16, 42 }) |cnt| {
         rt.bus_write32(types.addr.ai_co_power_counter, cnt);
-        const nr = ai.consumeAiCoPowerDelayFlagNative();
+        const nr = ai.scoring.consumeAiCoPowerDelayFlagNative();
         const nc = rt.bus_read32(types.addr.ai_co_power_counter);
         rt.bus_write32(types.addr.ai_co_power_counter, cnt);
         const ir: u8 = @truncate(oracle.runInterp(0x080632AC, .{ 0, 0, 0, 0 }));
@@ -1689,11 +1689,11 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
     _ = writeUFull(unit_list, 0, 1, 0, 0, 0, 50, 99, 0, 0, 0); // slot 0 low HP -> skipped!
     _ = writeUFull(unit_list, 1, 1, 0, 1, 0, 100, 99, 0, 0, 0); // slot 1 full HP (100)
     rt.bus_write32(types.addr.ai_co_power_counter, 2);
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.shouldAiUseHealCoPowerNative());
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.scoring.shouldAiUseHealCoPowerNative());
     rt.bus_write32(types.addr.ai_co_power_counter, 1);
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.shouldAiUseHealCoPowerNative());
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.scoring.shouldAiUseHealCoPowerNative());
     _ = writeUFull(unit_list, 2, 6, 0, 2, 0, 0x5A, 99, 0, 0, 0); // HP=90 (0x5A) -> triggers heal
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.shouldAiUseHealCoPowerNative());
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080632C4, .{ 0, 0, 0, 0 }))), ai.scoring.shouldAiUseHealCoPowerNative());
 
     // 6. shouldAiUseWeatherCoPower (0x08063324)
     for ([_]u32{ 1, 2 }) |cnt| {
@@ -1704,7 +1704,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
                 rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_mode_off, wm);
                 try std.testing.expectEqual(
                     @as(u8, @truncate(oracle.runInterp(0x08063324, .{ 0, 0, 0, 0 }))),
-                    ai.shouldAiUseWeatherCoPowerNative(),
+                    ai.scoring.shouldAiUseWeatherCoPowerNative(),
                 );
             }
         }
@@ -1723,7 +1723,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
         seen_mod[mod3] = true;
 
         rt.bus_write32(types.addr.rng_seed, probe);
-        const nat_u = ai.selectRandomMeteorTargetUnitNative(1);
+        const nat_u = ai.scoring.selectRandomMeteorTargetUnitNative(1);
         const nat_rng = rt.bus_read32(types.addr.rng_seed);
 
         rt.bus_write32(types.addr.rng_seed, probe);
@@ -1764,7 +1764,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
     for ([_]u8{ 0, 1, 2 }) |mode| {
         seedTransports(unit_list, mode);
         rt.bus_write32(out_tile, 0xDEAD_BEEF);
-        ai.findReachableTransportToLoadActiveUnitNative(out_tile);
+        ai.scoring.findReachableTransportToLoadActiveUnitNative(out_tile);
         const nat_t = rt.bus_read32(out_tile);
         const nat_c9_1 = rt.bus_read8(unit_list +% 1 * 12 + 9);
         const nat_c9_2 = rt.bus_read8(unit_list +% 2 * 12 + 9);
@@ -1782,7 +1782,7 @@ test "oracle 9H.6: AI target filters, CO power gates, and transport loader match
     // 9. finishAiUnitActionSubstate (0x08066D4C)
     rt.bus_write16(types.addr.ai_state_51b0, 9);
     rt.bus_write16(types.addr.ai_action_substate_5010, 7);
-    ai.finishAiUnitActionSubstateNative();
+    ai.scoring.finishAiUnitActionSubstateNative();
     const nat_51b0 = rt.bus_read16(types.addr.ai_state_51b0);
     const nat_5010 = rt.bus_read16(types.addr.ai_action_substate_5010);
 
@@ -1885,7 +1885,7 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
                 readReachGrid(ws, types.MapWorkspace.ai_reach_layer_off, &nat_grid);
 
                 pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
-                ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
+                ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
                 _ = oracle.runInterpStack(0x0801CD00, .{ 1, 1, utype, 5 }, &.{check_units});
                 var int_grid: [64]u8 = undefined;
                 readReachGrid(ws, types.MapWorkspace.ai_reach_layer_off, &int_grid);
@@ -1910,7 +1910,7 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
         readReachGrid(ws, types.MapWorkspace.ai_reach_layer_off, &nat_u);
 
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
         _ = oracle.runInterp(0x0801D968, .{ uptr, 0, 0, 0 });
         var int_u: [64]u8 = undefined;
         readReachGrid(ws, types.MapWorkspace.ai_reach_layer_off, &int_u);
@@ -1922,7 +1922,7 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
         readReachGrid(ws, types.MapWorkspace.ai_reach_layer_off, &nat_u);
 
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
         _ = oracle.runInterp(0x0801DAB8, .{ uptr, 0, 0, 0 });
         readReachGrid(ws, types.MapWorkspace.ai_reach_layer_off, &int_u);
         try std.testing.expectEqualSlices(u8, &int_u, &nat_u);
@@ -1940,7 +1940,7 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
 
     rt.bus_write16(tx_ptr, 6);
     rt.bus_write16(ty_ptr, 6);
-    ai.findClosestReachableTileToTargetNative(tx_ptr, ty_ptr);
+    ai.scoring.findClosestReachableTileToTargetNative(tx_ptr, ty_ptr);
     const nat_tx = rt.bus_read16(tx_ptr);
     const nat_ty = rt.bus_read16(ty_ptr);
     var nat_r: [64]u8 = undefined;
@@ -1950,8 +1950,8 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
 
     rt.bus_write16(tx_ptr, 6);
     rt.bus_write16(ty_ptr, 6);
-    ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
-    ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_target_dist_layer_off, 0xAA);
+    ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
+    ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_target_dist_layer_off, 0xAA);
     _ = oracle.runInterp(0x0805EE9C, .{ tx_ptr, ty_ptr, 0, 0 });
     var int_r: [64]u8 = undefined;
     var int_d: [64]u8 = undefined;
@@ -1978,12 +1978,12 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
     rt.bus_write16(node_list +% 6, 0);
     rt.bus_write16(node_list +% 10, 0xFFFF); // -1 terminator
 
-    ai.buildLanderDropoffDistanceLayerNative(node_list);
+    ai.scoring.buildLanderDropoffDistanceLayerNative(node_list);
     var nat_drop: [64]u8 = undefined;
     readReachGrid(ws, types.MapWorkspace.ai_dropoff_layer_off, &nat_drop);
 
-    ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
-    ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0xAA);
+    ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xAA);
+    ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0xAA);
     _ = oracle.runInterp(0x08061880, .{ node_list, 0, 0, 0 });
     var int_drop: [64]u8 = undefined;
     readReachGrid(ws, types.MapWorkspace.ai_dropoff_layer_off, &int_drop);
@@ -2007,9 +2007,9 @@ test "oracle 9H.7: BFS flood-fill, unit reachability & BFS-powered AI planners m
         addr: u32,
         func: *const fn (u32, u32, u32) void,
     }{
-        .{ .addr = 0x08062EF8, .func = &ai.pickTileIfFewerAlliedRole2ThanInfantryNative },
-        .{ .addr = 0x08062F3C, .func = &ai.pickTileIfRole2BelowCaptureScorePlus5Native },
-        .{ .addr = 0x08062FD8, .func = &ai.pickTileIfInfantryBelowCaptureScorePlus2Native },
+        .{ .addr = 0x08062EF8, .func = &ai.scoring.pickTileIfFewerAlliedRole2ThanInfantryNative },
+        .{ .addr = 0x08062F3C, .func = &ai.scoring.pickTileIfRole2BelowCaptureScorePlus5Native },
+        .{ .addr = 0x08062FD8, .func = &ai.scoring.pickTileIfInfantryBelowCaptureScorePlus2Native },
     };
 
     for (pickers) |pk| {
@@ -2109,7 +2109,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
     // enemy_r2 == 0 -> sentinel unchanged
     _ = placeU(ws, unit_list, 1, 6, 0, 2, 2, 0, 0, 0, 0);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
-    ai.pickTileIfAlliedRole2LowBelowEnemyPlus5Native(2, 2, out_pt);
+    ai.scoring.pickTileIfAlliedRole2LowBelowEnemyPlus5Native(2, 2, out_pt);
     const nat_r2_zero = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
     _ = oracle.runInterp(0x08062F88, .{ 2, 2, out_pt, 0 });
@@ -2117,7 +2117,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
     // enemy_r2 = 1 -> allied(1) < 1 + 5 -> writes (2, 2)
     _ = placeU(ws, unit_list, 64, 6, 0, 3, 2, 0, 0, 0, 0);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
-    ai.pickTileIfAlliedRole2LowBelowEnemyPlus5Native(2, 2, out_pt);
+    ai.scoring.pickTileIfAlliedRole2LowBelowEnemyPlus5Native(2, 2, out_pt);
     const nat_r2_hit = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
     _ = oracle.runInterp(0x08062F88, .{ 2, 2, out_pt, 0 });
@@ -2125,7 +2125,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
     // Add 6 more allied low-type role-2 tanks -> 7 >= 6 -> sentinel unchanged
     for (2..8) |k| _ = placeU(ws, unit_list, @intCast(k), 6, 0, @truncate(k - 1), 3, 0, 0, 0, 0);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
-    ai.pickTileIfAlliedRole2LowBelowEnemyPlus5Native(2, 2, out_pt);
+    ai.scoring.pickTileIfAlliedRole2LowBelowEnemyPlus5Native(2, 2, out_pt);
     const nat_r2_full = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
     _ = oracle.runInterp(0x08062F88, .{ 2, 2, out_pt, 0 });
@@ -2154,7 +2154,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
 
         rt.bus_write8(lander +% 11, 9); // >7 -> clamped to 1
         rt.bus_write32(out_pt, 0xDEAD_BEEF);
-        ai.evaluateCargoUnloadTileStrategyNative(2, 2, out_pt);
+        ai.scoring.evaluateCargoUnloadTileStrategyNative(2, 2, out_pt);
         const nat_s = rt.bus_read32(out_pt);
         const nat_lb = rt.bus_read8(lander +% 11);
         const nat_denom = rt.bus_read32(types.addr.ai_prod_denom_5104);
@@ -2170,14 +2170,14 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
     // tryEvaluateSecondCargoUnloadAtTile (0x08062D6C)
     // Case A: cargo2 == 0 -> returns 0
     rt.bus_write8(lander +% 8, 0);
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062D6C, .{ 2, 2, out_pt, 0 }))), ai.tryEvaluateSecondCargoUnloadAtTileNative(2, 2, out_pt));
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062D6C, .{ 2, 2, out_pt, 0 }))), ai.scoring.tryEvaluateSecondCargoUnloadAtTileNative(2, 2, out_pt));
     // Case B: cargo2 = 2 (Infantry), neighbors open -> picks neighbor passing strat 8
     rt.bus_write8(lander +% 8, 2);
     rt.bus_write8(unit_list +% 2 * 12 +% 0, 1);
     rt.bus_write8(unit_list +% 2 * 12 +% 11, 8);
     rt.bus_write8(lander +% 11, 1);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
-    const nat_u2 = ai.tryEvaluateSecondCargoUnloadAtTileNative(2, 2, out_pt);
+    const nat_u2 = ai.scoring.tryEvaluateSecondCargoUnloadAtTileNative(2, 2, out_pt);
     const nat_u2_tile = rt.bus_read32(out_pt);
     rt.bus_write8(lander +% 11, 1);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
@@ -2188,7 +2188,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
     _ = placeU(ws, unit_list, 3, 6, 0, 1, 0, 0, 0, 0, 0);
     _ = placeU(ws, unit_list, 4, 6, 0, 0, 1, 0, 0, 0, 0);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062D6C, .{ 0, 0, out_pt, 0 }))), ai.tryEvaluateSecondCargoUnloadAtTileNative(0, 0, out_pt));
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08062D6C, .{ 0, 0, out_pt, 0 }))), ai.scoring.tryEvaluateSecondCargoUnloadAtTileNative(0, 0, out_pt));
 
     // 3. findNearestInfantryPickupTileForTransport (0x08061AB0)
     clearMap(ws, unit_list, 0x01);
@@ -2212,7 +2212,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
         rt.bus_write8(types.addr.ai_unit_assigned_flags +% 3, 1);
         rt.bus_write16(out_pt, 0x270F);
         rt.bus_write16(out_pt +% 2, 0);
-        ai.findNearestInfantryPickupTileForTransportNative(mode_idx, out_pt);
+        ai.scoring.findNearestInfantryPickupTileForTransportNative(mode_idx, out_pt);
         const nat_pk = rt.bus_read32(out_pt);
         var nat_f: [64]u8 = undefined;
         oracle.readBytes(types.addr.ai_unit_assigned_flags, &nat_f);
@@ -2244,7 +2244,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
     rt.bus_write32(types.addr.ai_build_cursor_5004, 1);
 
     // Skip branch (`skip_val == ai_build_cursor_5004`)
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08067D70, .{ 1, 0, out_pt, 0 }))), ai.scoreAiProductionFacilitiesByObjectiveNative(1, 0, out_pt));
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x08067D70, .{ 1, 0, out_pt, 0 }))), ai.scoring.scoreAiProductionFacilitiesByObjectiveNative(1, 0, out_pt));
 
     // All 5 objective modes (first with no objectives -> returns 0, then with objective -> returns 1 & writes score)
     for ([_]u8{ 0, 1, 2, 3, 4 }) |m| {
@@ -2252,7 +2252,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
         // Empty objective case
         rt.bus_write8(bq +% 3, 0xAA);
         rt.bus_write32(out_pt, 0xDEAD_BEEF);
-        const nat_empty = ai.scoreAiProductionFacilitiesByObjectiveNative(9, m, out_pt);
+        const nat_empty = ai.scoring.scoreAiProductionFacilitiesByObjectiveNative(9, m, out_pt);
         rt.bus_write8(bq +% 3, 0xAA);
         rt.bus_write32(out_pt, 0xDEAD_BEEF);
         const int_empty: u8 = @truncate(oracle.runInterp(0x08067D70, .{ 9, m, out_pt, 0 }));
@@ -2268,7 +2268,7 @@ test "oracle 9H.8: cargo unload strategies, infantry pickup & production facilit
         }
         rt.bus_write8(bq +% 3, 0xAA);
         rt.bus_write32(out_pt, 0xDEAD_BEEF);
-        const nat_hit = ai.scoreAiProductionFacilitiesByObjectiveNative(9, m, out_pt);
+        const nat_hit = ai.scoring.scoreAiProductionFacilitiesByObjectiveNative(9, m, out_pt);
         const nat_score = rt.bus_read8(bq +% 3);
         const nat_t = rt.bus_read32(out_pt);
 
@@ -2344,7 +2344,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
         rt.bus_write8(e +% 0x0D, @intCast(army_i * 2));
         rt.bus_write8(e +% 0x0E, @intCast(army_i + 1));
         rt.bus_write8(e +% 0x0F, @intCast(army_i));
-        try std.testing.expectEqual(oracle.runInterp(0x08068824, .{ aid, 0, 0, 0 }), ai.countArmyTotalPropertiesNative(aid));
+        try std.testing.expectEqual(oracle.runInterp(0x08068824, .{ aid, 0, 0, 0 }), ai.scoring.countArmyTotalPropertiesNative(aid));
     }
 
     // 2. selectBestScoredAiProductionFacility (0x080680D0)
@@ -2352,7 +2352,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
     rt.bus_write8(bq +% 0, 0xFF);
     rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 1); // Infantry -> req_fac = 1
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
-    const nat_empty_sel = ai.selectBestScoredAiProductionFacilityNative(out_pt);
+    const nat_empty_sel = ai.scoring.selectBestScoredAiProductionFacilityNative(out_pt);
     const nat_empty_xy = rt.bus_read32(out_pt);
     rt.bus_write32(out_pt, 0xDEAD_BEEF);
     try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080680D0, .{ out_pt, 0, 0, 0 }))), nat_empty_sel);
@@ -2368,7 +2368,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
     rt.bus_write8(bq +% 6, 1); // Base
     rt.bus_write8(bq +% 7, 0xFE); // Already used (>= 0xFE)
     rt.bus_write8(bq +% 8, 0xFF);
-    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080680D0, .{ out_pt, 0, 0, 0 }))), ai.selectBestScoredAiProductionFacilityNative(out_pt));
+    try std.testing.expectEqual(@as(u8, @truncate(oracle.runInterp(0x080680D0, .{ out_pt, 0, 0, 0 }))), ai.scoring.selectBestScoredAiProductionFacilityNative(out_pt));
 
     // Multiple matching facilities -> picks lowest score and marks score 0xFE
     rt.bus_write8(bq +% 0, 2);
@@ -2384,7 +2384,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
     rt.bus_write8(bq +% 10, 1);
     rt.bus_write8(bq +% 11, 7);
     rt.bus_write8(bq +% 12, 0xFF);
-    const nat_sel = ai.selectBestScoredAiProductionFacilityNative(out_pt);
+    const nat_sel = ai.scoring.selectBestScoredAiProductionFacilityNative(out_pt);
     const nat_sel_xy = rt.bus_read32(out_pt);
     const nat_sel_scores = [3]u8{ rt.bus_read8(bq +% 3), rt.bus_read8(bq +% 7), rt.bus_read8(bq +% 11) };
     rt.bus_write8(bq +% 3, 12);
@@ -2428,7 +2428,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
         };
         for (init_q, 0..) |b, bi| rt.bus_write8(bq +% @as(u32, @intCast(bi)), b);
         rt.bus_write32(out_pt, 0xDEAD_BEEF);
-        const nat_pk_ret = ai.pickAiProductionFacilityForSelectedUnitNative(out_pt);
+        const nat_pk_ret = ai.scoring.pickAiProductionFacilityForSelectedUnitNative(out_pt);
         const nat_pk_xy = rt.bus_read32(out_pt);
         var nat_q_after: [init_q.len]u8 = undefined;
         oracle.readBytes(bq, &nat_q_after);
@@ -2465,7 +2465,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
         placeU(ws, unit_list, 65, 6, 0, 100, 5, 4); // Enemy Tank HP 100
         placeU(ws, unit_list, 66, 20, 0, 60, 6, 4); // Enemy T-Copter HP 60
 
-        ai.computeAiEnemyThreatTotalsNative();
+        ai.scoring.computeAiEnemyThreatTotalsNative();
         var nat_ratios: [50]u8 = undefined;
         oracle.readBytes(types.addr.ai_ratio_table, &nat_ratios);
 
@@ -2488,7 +2488,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
     // Case A: no factory -> early return
     rt.bus_write8(bq +% 0, 0xFF);
     rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0x77);
-    ai.evaluateAiInfantryNeedNative(50);
+    ai.scoring.evaluateAiInfantryNeedNative(50);
     try std.testing.expectEqual(@as(u8, 0x77), rt.bus_read8(types.addr.ai_scratch_50f0 +% 6));
     try std.testing.expectEqual(@as(u32, 0), oracle.runInterp(0x08066FCC, .{ 50, 0, 0, 0 }) & 0);
 
@@ -2511,7 +2511,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
 
         rt.bus_write32(types.addr.rng_seed, tc.seed);
         rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
-        ai.evaluateAiInfantryNeedNative(tc.chance);
+        ai.scoring.evaluateAiInfantryNeedNative(tc.chance);
         const nat_u = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
         const nat_seed = rt.bus_read32(types.addr.rng_seed);
 
@@ -2525,7 +2525,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
     // 6. evaluateAiCounterUnitProduction (0x080671E0)
     // Case A: scratch[+6] != 0 -> early return
     rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 5);
-    ai.evaluateAiCounterUnitProductionNative();
+    ai.scoring.evaluateAiCounterUnitProductionNative();
     try std.testing.expectEqual(@as(u8, 5), rt.bus_read8(types.addr.ai_scratch_50f0 +% 6));
 
     // Seed Base(2), Airport(4), Port(6) in build queue
@@ -2567,7 +2567,7 @@ test "oracle 9H.9: AI production facility selection, infantry need, threat total
         rt.bus_write8(prof +% 0x23, tc.spend_pct_cap);
 
         rt.bus_write8(types.addr.ai_scratch_50f0 +% 6, 0);
-        ai.evaluateAiCounterUnitProductionNative();
+        ai.scoring.evaluateAiCounterUnitProductionNative();
         const nat_cu = rt.bus_read8(types.addr.ai_scratch_50f0 +% 6);
         var nat_cu_ratios: [50]u8 = undefined;
         oracle.readBytes(types.addr.ai_ratio_table, &nat_cu_ratios);
@@ -2644,7 +2644,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
     for ([_]u8{ 6, 10, 11 }) |enemy_type| { // Direct Tank, Indirect Artillery, Indirect Rockets
         for ([_][2]u8{ .{ 2, 2 }, .{ 8, 5 }, .{ 9, 9 }, .{ 4, 8 } }) |pos| {
             const u_en = writeAiUnit(unit_list, 65, enemy_type, 0, pos[0], pos[1], 100);
-            const nat_d = ai.isUnitWithinEnemyThreatDistanceNative(u_act, u_en);
+            const nat_d = ai.scoring.isUnitWithinEnemyThreatDistanceNative(u_act, u_en);
             const int_d: u8 = @truncate(oracle.runInterp(0x08069134, .{ u_act, u_en, 0, 0 }));
             try std.testing.expectEqual(int_d, nat_d);
         }
@@ -2668,7 +2668,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
         }
     }
     rt.bus_write16(types.addr.active_army_slot_4870, 1);
-    ai.stampArmyEnemyThreatOnDangerLayerNative(2, 0xFF);
+    ai.scoring.stampArmyEnemyThreatOnDangerLayerNative(2, 0xFF);
     const nat_stamp_army = rt.bus_read16(types.addr.active_army_slot_4870);
     for (0..10) |yi| {
         const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
@@ -2697,7 +2697,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
     // rebuildAiEnemyDangerMap: cached early return when bit 0 set, then full rebuild when bit 0 == 0.
     rt.bus_write8(types.addr.ai_flags_5008, 1);
     rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, 0), 0x5A);
-    ai.rebuildAiEnemyDangerMapNative();
+    ai.scoring.rebuildAiEnemyDangerMapNative();
     const nat_cached_byte = rt.bus_read8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, 0));
     rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_threat_layer_off, 0), 0x5A);
     _ = oracle.runInterp(0x08068E78, .{ 0, 0, 0, 0 });
@@ -2705,7 +2705,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
 
     rt.bus_write16(types.addr.active_army_slot_4870, 1);
     rt.bus_write8(types.addr.ai_flags_5008, 0);
-    ai.rebuildAiEnemyDangerMapNative();
+    ai.scoring.rebuildAiEnemyDangerMapNative();
     const nat_reb_army = rt.bus_read16(types.addr.active_army_slot_4870);
     const nat_reb_flags = rt.bus_read8(types.addr.ai_flags_5008);
     for (0..10) |yi| {
@@ -2757,7 +2757,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
     }
     _ = entity_tbl;
 
-    ai.buildAiUnalliedPropertyInfluenceLayerNative();
+    ai.scoring.buildAiUnalliedPropertyInfluenceLayerNative();
     var nat_supply: [100]u8 = undefined;
     for (0..10) |yi| {
         const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
@@ -2780,7 +2780,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
     var init_route: [0xC00]u8 = undefined;
     @memset(&init_route, 0xA5);
     oracle.writeBytes(army1_route_base, &init_route);
-    ai.clearAiStrategicRouteHeadersNative();
+    ai.scoring.clearAiStrategicRouteHeadersNative();
     var nat_clr: [0xC00]u8 = undefined;
     oracle.readBytes(army1_route_base, &nat_clr);
 
@@ -2792,7 +2792,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
 
     // 5. collectAiZoneNodesByHqDistance (0x08068D44) & popClosestUnvisitedAiZoneNode (0x08068DD0)
     rt.bus_write32(types.addr.ai_node_list_ptr, node_list);
-    ai.collectAiZoneNodesByHqDistanceNative();
+    ai.scoring.collectAiZoneNodesByHqDistanceNative();
     var nat_nodes: [32]u8 = undefined;
     oracle.readBytes(node_list, &nat_nodes);
 
@@ -2824,7 +2824,7 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
 
         rt.bus_write32(out_x_addr, 0x12345678);
         rt.bus_write32(out_y_addr, 0x87654321);
-        const n_hit = ai.popClosestUnvisitedAiZoneNodeNative(out_x_addr, out_y_addr);
+        const n_hit = ai.scoring.popClosestUnvisitedAiZoneNodeNative(out_x_addr, out_y_addr);
         const n_x = rt.bus_read32(out_x_addr);
         const n_y = rt.bus_read32(out_y_addr);
         oracle.readBytes(node_list, &step_nat_nodes);
@@ -2854,18 +2854,18 @@ test "oracle 9H.10: AI danger map, property influence & strategic route builder 
     setTileFull(ws, 8, 8, 0x10, 1, 0, 14);
 
     for ([_][2]u32{ .{ 0, 6 }, .{ 1, 16 } }) |cfg| {
-        ai.clearAiStrategicRouteHeadersNative();
+        ai.scoring.clearAiStrategicRouteHeadersNative();
         var clean_route: [0xC00]u8 = undefined;
         @memset(&clean_route, 0);
         oracle.writeBytes(army1_route_base, &clean_route);
-        ai.clearAiStrategicRouteHeadersNative();
+        ai.scoring.clearAiStrategicRouteHeadersNative();
 
-        ai.buildAiStrategicRoutesForDomainNative(cfg[0], cfg[1]);
+        ai.scoring.buildAiStrategicRoutesForDomainNative(cfg[0], cfg[1]);
         var nat_route: [0xC00]u8 = undefined;
         oracle.readBytes(army1_route_base, &nat_route);
 
         oracle.writeBytes(army1_route_base, &clean_route);
-        ai.clearAiStrategicRouteHeadersNative();
+        ai.scoring.clearAiStrategicRouteHeadersNative();
         _ = oracle.runInterp(0x08068B1C, .{ cfg[0], cfg[1], 0, 0 });
         var int_route: [0xC00]u8 = undefined;
         oracle.readBytes(army1_route_base, &int_route);
@@ -2915,7 +2915,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     @memset(&sentinel_prof, 0x5A);
 
     oracle.writeBytes(dst_prof, &sentinel_prof);
-    ai.copyAiProfileBytesNative(dst_prof, src_prof);
+    ai.scoring.copyAiProfileBytesNative(dst_prof, src_prof);
     var nat_prof: [0x130]u8 = undefined;
     oracle.readBytes(dst_prof, &nat_prof);
 
@@ -2928,7 +2928,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     for ([_]u8{ 0, 2, 7 }) |co_id| {
         _ = oracle.seedEntity(1, co_id, 0, 0);
         oracle.writeBytes(dst_prof, &sentinel_prof);
-        ai.blendAiProfileWithCoOverlayNative(dst_prof, 116, 1, 1);
+        ai.scoring.blendAiProfileWithCoOverlayNative(dst_prof, 116, 1, 1);
         oracle.readBytes(dst_prof, &nat_prof);
 
         oracle.writeBytes(dst_prof, &sentinel_prof);
@@ -2952,7 +2952,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
 
         oracle.writeBytes(types.addr.ai_profile_base_buf, &sentinel_prof);
         oracle.writeBytes(types.addr.ai_profile_active_buf, &sentinel_prof);
-        ai.loadActiveArmyAiProfileNative(2);
+        ai.scoring.loadActiveArmyAiProfileNative(2);
         var nat_act: [0x130]u8 = undefined;
         oracle.readBytes(types.addr.ai_profile_base_buf, &nat_prof);
         oracle.readBytes(types.addr.ai_profile_active_buf, &nat_act);
@@ -2971,7 +2971,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     var init_zones: [92 * 8]u8 = undefined;
     for (&init_zones, 0..) |*b, i| b.* = @truncate(0x31 +% i);
     oracle.writeBytes(zone_tbl, &init_zones);
-    ai.clearAiZoneTableDynamicFieldsNative();
+    ai.scoring.clearAiZoneTableDynamicFieldsNative();
     var nat_zones: [92 * 8]u8 = undefined;
     oracle.readBytes(zone_tbl, &nat_zones);
 
@@ -2998,7 +2998,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     for ([_]u8{ 0b0110, 0b1010, 0b1110, 0b0000 }) |mask| {
         rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "team_bit")), mask);
         rt.bus_write32(types.addr.ai_zone_quota_cap, 999);
-        ai.countEnemyArmiesTotalPropertiesNative();
+        ai.scoring.countEnemyArmiesTotalPropertiesNative();
         const nat_cap = rt.bus_read32(types.addr.ai_zone_quota_cap);
 
         rt.bus_write32(types.addr.ai_zone_quota_cap, 999);
@@ -3011,7 +3011,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     // Load clean AI profile into ai_profile_active_buf (pointed to by ai_profile_ptr).
     rt.bus_write8(types.addr.battle_ui_state +% 2, 1);
     rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "co_id")), 0);
-    ai.loadActiveArmyAiProfileNative(1);
+    ai.scoring.loadActiveArmyAiProfileNative(1);
     rt.bus_write16(types.addr.active_army_unit_base, 0);
 
     const tank_prof_ptr = rt.bus_read32(types.addr.ai_profile_ptr) +% (6 * 12 + 4);
@@ -3045,7 +3045,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     rt.bus_write32(types.addr.ai_max_counter_loss_ptr, tank_prof_ptr);
     for ([_]usize{ 0, 1, 2, 3 }) |idx| {
         const up = unit_list +% @as(u32, @intCast(idx * 12));
-        ai.evaluateAiUnitSupplyOrRepairRoleNative(up);
+        ai.scoring.evaluateAiUnitSupplyOrRepairRoleNative(up);
         const nat_b9 = rt.bus_read8(up +% 9);
         seedRoleUnits(unit_list);
         _ = oracle.runInterp(0x08068848, .{ up, 0, 0, 0 });
@@ -3055,7 +3055,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
 
     for ([_]usize{ 4, 5 }) |idx| {
         const up = unit_list +% @as(u32, @intCast(idx * 12));
-        ai.clearAiUnitResupplyRoleIfFueledNative(up);
+        ai.scoring.clearAiUnitResupplyRoleIfFueledNative(up);
         const nat_b9 = rt.bus_read8(up +% 9);
         seedRoleUnits(unit_list);
         _ = oracle.runInterp(0x080688CC, .{ up, 0, 0, 0 });
@@ -3065,7 +3065,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
 
     for ([_]usize{ 6, 7 }) |idx| {
         const up = unit_list +% @as(u32, @intCast(idx * 12));
-        ai.clearAiUnitRepairRoleIfHealthyNative(up);
+        ai.scoring.clearAiUnitRepairRoleIfHealthyNative(up);
         const nat_b9 = rt.bus_read8(up +% 9);
         seedRoleUnits(unit_list);
         _ = oracle.runInterp(0x080688F8, .{ up, 0, 0, 0 });
@@ -3075,7 +3075,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
 
     // Full army role update pass
     seedRoleUnits(unit_list);
-    ai.updateActiveArmyAiUnitRolesNative();
+    ai.scoring.updateActiveArmyAiUnitRolesNative();
     var nat_units: [10 * 12]u8 = undefined;
     oracle.readBytes(unit_list, &nat_units);
     const nat_role_ptr = rt.bus_read32(types.addr.ai_max_counter_loss_ptr);
@@ -3097,7 +3097,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
         }
         setTileFull(ws, 4, 4, special_tid, 1, 0, 0);
         rt.bus_write8(types.addr.ai_flags_50e4, 0xFF);
-        ai.computeAiMapTerrainDomainFlagsNative();
+        ai.scoring.computeAiMapTerrainDomainFlagsNative();
         const nat_df = rt.bus_read8(types.addr.ai_flags_50e4);
 
         rt.bus_write8(types.addr.ai_flags_50e4, 0xFF);
@@ -3109,7 +3109,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     var init_grid: [0x14A8]u8 = undefined;
     @memset(&init_grid, 0xCC);
     oracle.writeBytes(types.addr.ai_battle_sector_grid, &init_grid);
-    ai.clearAiBattleSectorGridNative();
+    ai.scoring.clearAiBattleSectorGridNative();
     var nat_grid: [0x14A8]u8 = undefined;
     oracle.readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
 
@@ -3139,7 +3139,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     var assigned_flags: [64]u8 = undefined;
     @memset(&assigned_flags, 0x55);
     oracle.writeBytes(types.addr.ai_unit_assigned_flags, &assigned_flags);
-    ai.prepareAiTurnPropertyInfluenceAndFlagsNative();
+    ai.scoring.prepareAiTurnPropertyInfluenceAndFlagsNative();
     var nat_prep_supply: [100]u8 = undefined;
     for (0..10) |yi| {
         const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
@@ -3176,7 +3176,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     rt.bus_write16(types.addr.ai_state_51b0, 99);
     rt.bus_write32(types.addr.ai_co_power_counter, 777);
     rt.bus_write8(types.addr.ai_turn_flag_48c4, 1);
-    ai.initAiTurnStateNative();
+    ai.scoring.initAiTurnStateNative();
     oracle.readBytes(types.addr.ai_profile_active_buf, &nat_prof);
     oracle.readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
     oracle.readBytes(unit_list, &nat_units);
@@ -3239,7 +3239,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     // Direct 0x08068ABC for army 1
     rt.bus_write16(types.addr.active_cursor_state, 1);
     oracle.writeBytes(all_routes_base, &empty_routes);
-    ai.buildAiStrategicRoutesForActiveArmyNative();
+    ai.scoring.buildAiStrategicRoutesForActiveArmyNative();
     var nat_all_routes: [12 * 0x400]u8 = undefined;
     oracle.readBytes(all_routes_base, &nat_all_routes);
 
@@ -3254,7 +3254,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     rt.bus_write16(types.addr.active_cursor_state, 2);
     rt.bus_write16(types.addr.active_army_slot_4870, 99);
     oracle.writeBytes(all_routes_base, &empty_routes);
-    ai.rebuildAllArmiesAiStrategicRoutesNative();
+    ai.scoring.rebuildAllArmiesAiStrategicRoutesNative();
     try std.testing.expectEqual(@as(u16, 2), rt.bus_read16(types.addr.active_cursor_state));
     try std.testing.expectEqual(@as(u16, 99), rt.bus_read16(types.addr.active_army_slot_4870));
 
@@ -3267,7 +3267,7 @@ test "oracle 9H.11: AI turn init, profile blending, unit roles & strategic route
     rt.bus_write16(types.addr.active_cursor_state, 2);
     rt.bus_write16(types.addr.active_army_slot_4870, 99);
     oracle.writeBytes(all_routes_base, &empty_routes);
-    ai.rebuildAllArmiesAiStrategicRoutesNative();
+    ai.scoring.rebuildAllArmiesAiStrategicRoutesNative();
     oracle.readBytes(all_routes_base, &nat_all_routes);
     const nat_reb_cur = rt.bus_read16(types.addr.active_cursor_state);
     const nat_reb_4870 = rt.bus_read16(types.addr.active_army_slot_4870);
@@ -3347,12 +3347,12 @@ test "oracle 9H.12: AI battle sector grid & active unit attackable grid match in
     setTileOv(ws, 17, 13, 0x10 | (1 << 5));
 
     // 1. scoreAiBattleSectorProperties (0x0806959C)
-    ai.clearAiBattleSectorGridNative();
-    ai.scoreAiBattleSectorPropertiesNative();
+    ai.scoring.clearAiBattleSectorGridNative();
+    ai.scoring.scoreAiBattleSectorPropertiesNative();
     var nat_grid: [0x14A0]u8 = undefined;
     oracle.readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
 
-    ai.clearAiBattleSectorGridNative();
+    ai.scoring.clearAiBattleSectorGridNative();
     _ = oracle.runInterp(0x0806959C, .{ 0, 0, 0, 0 });
     var int_grid: [0x14A0]u8 = undefined;
     oracle.readBytes(types.addr.ai_battle_sector_grid, &int_grid);
@@ -3376,11 +3376,11 @@ test "oracle 9H.12: AI battle sector grid & active unit attackable grid match in
             for ([_]u8{ 0, 1 }) |pwr| {
                 rt.bus_write8(e1 +% @as(u32, @offsetOf(types.UnitEntity, "active_flag")), pwr);
                 for ([_]u8{ 0, 1, 2 }) |mode| {
-                    ai.clearAiBattleSectorGridNative();
-                    ai.accumulateAiSectorUnitThreatNative(mode);
+                    ai.scoring.clearAiBattleSectorGridNative();
+                    ai.scoring.accumulateAiSectorUnitThreatNative(mode);
                     oracle.readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
 
-                    ai.clearAiBattleSectorGridNative();
+                    ai.scoring.clearAiBattleSectorGridNative();
                     _ = oracle.runInterp(0x080691FC, .{ mode, 0, 0, 0 });
                     oracle.readBytes(types.addr.ai_battle_sector_grid, &int_grid);
                     try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
@@ -3391,11 +3391,11 @@ test "oracle 9H.12: AI battle sector grid & active unit attackable grid match in
 
     // 3. rebuildAiBattleSectorGrid (0x08069730)
     for ([_]u8{ 0, 1 }) |mode| {
-        ai.clearAiBattleSectorGridNative();
-        ai.rebuildAiBattleSectorGridNative(mode);
+        ai.scoring.clearAiBattleSectorGridNative();
+        ai.scoring.rebuildAiBattleSectorGridNative(mode);
         oracle.readBytes(types.addr.ai_battle_sector_grid, &nat_grid);
 
-        ai.clearAiBattleSectorGridNative();
+        ai.scoring.clearAiBattleSectorGridNative();
         _ = oracle.runInterp(0x08069730, .{ mode, 0, 0, 0 });
         oracle.readBytes(types.addr.ai_battle_sector_grid, &int_grid);
         try std.testing.expectEqualSlices(u8, &int_grid, &nat_grid);
@@ -3408,8 +3408,8 @@ test "oracle 9H.12: AI battle sector grid & active unit attackable grid match in
         const up = writeUnit(unit_list, 10, utype, 7, 7, 100);
         rt.bus_write32(types.addr.active_unit_ptr, up);
 
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xEE);
-        const nat_ret = ai.buildActiveUnitAttackableGridNative();
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xEE);
+        const nat_ret = ai.scoring.buildActiveUnitAttackableGridNative();
         var nat_reach: [20 * 16]u8 = undefined;
         for (0..16) |yi| {
             const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
@@ -3418,7 +3418,7 @@ test "oracle 9H.12: AI battle sector grid & active unit attackable grid match in
             }
         }
 
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xEE);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_reach_layer_off, 0xEE);
         const int_ret: u8 = @truncate(oracle.runInterp(0x0805F71C, .{ 0, 0, 0, 0 }));
         try std.testing.expectEqual(int_ret, nat_ret);
         for (0..16) |yi| {
@@ -3546,7 +3546,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     for (commit_cases) |cc| {
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0xCAFE_BABE);
-        ai.commitAiUnitActionNative(cc.dx, cc.dy, cc.act, cc.pa, cc.pb);
+        ai.scoring.commitAiUnitActionNative(cc.dx, cc.dy, cc.act, cc.pa, cc.pb);
         var nat_scr: [20]u8 = undefined;
         oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
         const nat_rng = rt.bus_read32(types.addr.rng_seed);
@@ -3584,7 +3584,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
 
             oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
             rt.bus_write32(types.addr.rng_seed, 0x1122_3344);
-            ai.commitAiUnitActionNative(3, 2, 2, 0, 0);
+            ai.scoring.commitAiUnitActionNative(3, 2, 2, 0, 0);
             var nat_scr: [20]u8 = undefined;
             oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
 
@@ -3612,7 +3612,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     rt.bus_write32(types.addr.active_unit_ptr, unit_list +% 12);
     rt.bus_write8(types.addr.selected_unit_idx, 1);
     oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
-    ai.pickBestCoverStopTileAndWaitNative();
+    ai.scoring.pickBestCoverStopTileAndWaitNative();
     var nat_scr: [20]u8 = undefined;
     oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
     try std.testing.expectEqualSlices(u8, &scratch_sentinel, &nat_scr);
@@ -3634,7 +3634,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
         rt.bus_write32(types.addr.active_unit_ptr, ua);
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0x5566_7788);
-        ai.pickBestCoverStopTileAndWaitNative();
+        ai.scoring.pickBestCoverStopTileAndWaitNative();
         oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
 
         seedAiJmpBuf();
@@ -3655,7 +3655,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     // Case A: not threatened -> false, scratch untouched
     rt.bus_write8(types.addr.ai_flags_5008, 1);
     oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
-    try std.testing.expect(!ai.retreatFromDangerOrPickCoverNative());
+    try std.testing.expect(!ai.scoring.retreatFromDangerOrPickCoverNative());
     _ = oracle.runInterp(0x0806636C, .{ 0, 0, 0, 0 });
     oracle.readBytes(types.addr.ai_scratch_50f0, &int_scr);
     try std.testing.expectEqualSlices(u8, &scratch_sentinel, &int_scr);
@@ -3669,7 +3669,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     }
     oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
     rt.bus_write32(types.addr.rng_seed, 0x1357_2468);
-    try std.testing.expect(ai.retreatFromDangerOrPickCoverNative());
+    try std.testing.expect(ai.scoring.retreatFromDangerOrPickCoverNative());
     oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
 
     seedAiJmpBuf();
@@ -3690,7 +3690,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     rt.bus_write8(types.addr.ai_flags_5008, 1);
     oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
     rt.bus_write32(types.addr.rng_seed, 0x2468_1357);
-    try std.testing.expect(ai.retreatFromDangerOrPickCoverNative());
+    try std.testing.expect(ai.scoring.retreatFromDangerOrPickCoverNative());
     oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
 
     seedAiJmpBuf();
@@ -3704,7 +3704,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     // Case D: all threatened & ai_flags_5008 & 2 != 0 -> returns false without committing
     rt.bus_write8(types.addr.ai_flags_5008, 3);
     oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
-    try std.testing.expect(!ai.retreatFromDangerOrPickCoverNative());
+    try std.testing.expect(!ai.scoring.retreatFromDangerOrPickCoverNative());
     _ = oracle.runInterp(0x0806636C, .{ 0, 0, 0, 0 });
     oracle.readBytes(types.addr.ai_scratch_50f0, &int_scr);
     try std.testing.expectEqualSlices(u8, &scratch_sentinel, &int_scr);
@@ -3721,7 +3721,7 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
     rt.bus_write8(types.addr.ai_flags_5008, 0);
     oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
     rt.bus_write32(types.addr.rng_seed, 0x9988_7766);
-    const nat_e = ai.retreatFromDangerOrPickCoverNative();
+    const nat_e = ai.scoring.retreatFromDangerOrPickCoverNative();
     oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
 
     seedAiJmpBuf();

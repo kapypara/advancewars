@@ -6871,7 +6871,7 @@ pub fn func_08017D94() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x11);
-            if (!abi.call(state.func_0801BFD0, 0x08017DA7)) return;
+            if (!abi.call(state.legacy_wrap.func_0801BFD0, 0x08017DA7)) return;
             continue :blk 3;
         },
         3 => {
@@ -7110,7 +7110,7 @@ pub fn func_08018CC8() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(state.func_08035220, 0x08018CF5)) return;
+            if (!abi.call(state.legacy_wrap.func_08035220, 0x08018CF5)) return;
             continue :blk 1;
         },
         else => unreachable,

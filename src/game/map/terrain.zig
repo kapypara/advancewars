@@ -5076,7 +5076,7 @@ pub fn loadCustomMapLayoutNative(map_id: u16) void {
     const ws0 = mem.cameraStateAddr();
     rt.r[0] = @as(u8, @truncate(map_id +% 0x5C));
     rt.r[1] = ws0 +% types.map_meta_4722_off;
-    _ = shared.callAbiPreservingLr(campaign.func_0803F348, 0x0801F2AB);
+    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803F348, 0x0801F2AB);
 
     const ws = mem.cameraStateAddr();
     var off: u32 = 0x04;
@@ -5123,7 +5123,7 @@ pub fn loadCustomMapLayout() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
             rt.r[2] = abi.read32(0x0801F338);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
-            if (!abi.call(campaign.func_0803F348, 0x0801F2AB)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803F348, 0x0801F2AB)) return;
             continue :blk 1;
         },1 => {
             abi.fetches(15);

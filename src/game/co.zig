@@ -789,7 +789,7 @@ pub fn addCoPowerMeter() callconv(.c) void {
     if (powers_on != 0) {
         abi.fetches(5);
         rt.r[0] = army;
-        if (!abi.call(state.func_0801BFD0, 0x0801BF83)) return;
+        if (!abi.call(state.legacy_wrap.func_0801BFD0, 0x0801BF83)) return;
         abi.fetches(5);
         const active_masked = (rt.r[0] << 16) >> 16;
         rt.r[0] = rt.r[0] << 16;
@@ -969,14 +969,14 @@ pub fn getCoPowerCost() callconv(.c) void {
     const army: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
     const army_u: u32 = @bitCast(army);
     rt.r[0] = army_u;
-    if (!abi.call(state.func_0801C108, 0x0801C025)) return;
+    if (!abi.call(state.legacy_wrap.func_0801C108, 0x0801C025)) return;
     abi.fetches(6);
     const uses_first: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
     var scale: u32 = types.CoPower.costScalePct(0);
     if (uses_first <= 9) {
         abi.fetches(5);
         rt.r[0] = army_u;
-        if (!abi.call(state.func_0801C108, 0x0801C037)) return;
+        if (!abi.call(state.legacy_wrap.func_0801C108, 0x0801C037)) return;
         abi.fetches(11);
         const uses: u8 = @truncate(rt.r[0]);
         scale = types.CoPower.costScalePct(uses);
@@ -2798,7 +2798,7 @@ pub fn applyAreaDamageAtTile() callconv(.c) void {
 /// Select random Meteor Strike target unit into `proc_ptr + 0x20` and pan camera if found (`0x0801C9DC`).
 pub fn selectAndFocusMeteorTargetNative(proc_ptr: u32) void {
     const active_army = mem.readU16(types.addr.active_cursor_state);
-    const target_idx = ai.selectRandomMeteorTargetUnitNative(active_army);
+    const target_idx = ai.scoring.selectRandomMeteorTargetUnitNative(active_army);
     mem.writeU16(proc_ptr +% types.ProcSlot.param_20_off, target_idx);
     if (target_idx == 0) return;
     const unit_ptr = mem.readU32(types.addr.unit_list_ptr) +% @as(u32, target_idx) *% @as(u32, types.unit_record_stride);
@@ -2822,7 +2822,7 @@ pub fn selectAndFocusMeteorTarget() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = types.addr.active_cursor_state;
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            if (!abi.call(ai.selectRandomMeteorTargetUnit, 0x0801C9E9)) return;
+            if (!abi.call(ai.scoring.selectRandomMeteorTargetUnit, 0x0801C9E9)) return;
             continue :blk 1;
         },
         1 => {

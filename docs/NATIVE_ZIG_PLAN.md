@@ -10,13 +10,13 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 ## Current Status (`1145cb6`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
 - **Phase 9 (`9A`–`9H`, `9I.1`–`9I.5`):** In progress (`1,084 / 2,962` legacy functions removed; `100%` of Tactical AI lifted).
-- **Remaining in Phase 9:** **`1,878` legacy entries** across `src/game/legacy/`, covering `9I.6`–`9I.14b` (`0` skipped).
+- **Remaining in Phase 9:** **`1,878` legacy entries** in `src/game/legacy/` (`9I.6`–`9I.14b`, `0` skipped) + **`1,483` non-legacy `func_08*` wrappers** (`9J.1`–`9J.4`) to convert into named `*Native` Zig.
 
 ---
 
 ## Pre-9I.5 Reorganization & Tooling Cleanup
 - [x] **Docs Archive & Plan Cleanup:** Archived historical docs to `docs/archive/`, updated `docs/architecture.md`, and streamlined `docs/NATIVE_ZIG_PLAN.md`.
-- [x] **Split Monoliths & Oracle Harness:** Split `battle.zig`, `ui.zig`, `map.zig`, `unit.zig`, `turn.zig`, and `oracle_test.zig` into focused domain submodules (`src/game/{battle,ui,map,unit,turn}/` and `src/oracle/`), keeping thin barrel facades and adding dual-path (`*Native` + ABI) boundary helpers.
+- [x] **Split Monoliths & Oracle Harness:** Split `battle.zig`, `ui.zig`, `map.zig`, `unit.zig`, `turn.zig`, `state.zig`, `campaign.zig`, `ai*.zig`, and `oracle_test.zig` into focused domain submodules (`src/game/{battle,ui,map,unit,turn,state,campaign,ai}/` and `src/oracle/`), keeping thin barrel facades and adding dual-path (`*Native` + ABI) boundary helpers.
 
 ---
 
@@ -42,6 +42,17 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
   - [ ] **9I.13 — Animated Battle Scene & Pre-AI Combat UI (`0x08052000..0x0805EE9B`, `155` entries):** Lift into `src/game/battle/scene.zig` and `src/game/battle/`.
   - [ ] **9I.14a — Link Cable, CO Cutscenes & Post-AI UI (`0x08069749..0x0806DFFF`, `104` entries):** Lift into `src/game/link.zig`, `src/game/battle/scene.zig`, and `src/game/ui/`.
   - [ ] **9I.14b — Text/Font Renderer, UI Panels, LZ77/VRAM & Legacy Deletion (`0x0806E000..0x08077BEB`, `272` entries):** Lift into `src/game/ui/text.zig`, `src/game/ui/`, `src/game/menu.zig`, and `src/game/hw.zig`; verify `0` legacy functions remain and delete `src/game/legacy/`.
+
+---
+
+## Phase 9J — Named `*Native` Refactor of `func_08*` Wrappers (`1,483` entries)
+
+Convert all pre-existing `func_08XXXXXX` ABI wrappers outside `src/game/legacy/` into named `*Native` domain functions (keeping temporary `dispatch.zig` shims only until `13A`):
+
+- [ ] **9J.1 — UI `legacy_wrap` Submodules (`434` entries):** Convert `src/game/ui/legacy_wrap_1.zig` (`217`) and `src/game/ui/legacy_wrap_2.zig` (`217`) into named `*Native` helpers under `src/game/ui/` and delete both `legacy_wrap` files.
+- [ ] **9J.2 — Gameplay `legacy_wrap` Submodules (`297` entries):** Convert `src/game/battle/legacy_wrap.zig` (`124`), `src/game/unit/legacy_wrap.zig` (`75`), `src/game/turn/legacy_wrap.zig` (`54`), and `src/game/map/legacy_wrap.zig` (`44`) into named `*Native` helpers and delete all four `legacy_wrap` files.
+- [ ] **9J.3 — Campaign, State, Menu & CO (`439` entries):** Convert remaining `func_08*` wrappers in `src/game/campaign/` (`203`), `src/game/state/legacy_wrap.zig` (`108`), `src/game/menu.zig` (`97`), and `src/game/co.zig` (`31`) into named `*Native` functions.
+- [ ] **9J.4 — Engine, Audio, Math & BIOS (`313` entries):** Convert remaining `func_08*` wrappers in `src/game/proc.zig` (`83`), `src/game/sprite_anim.zig` (`71`), `src/game/hw.zig` (`71`), `src/game/sound.zig` (`54`), `src/game/math.zig` (`23`), and `src/game/bios.zig` (`11`) into named `*Native` functions; verify `0` `func_08*` functions remain anywhere in `src/game/`.
 
 ---
 

@@ -188,14 +188,14 @@ pub fn drawMapLayerEntry(
     } else {
         abi.fetches(5);
         rt.r[0] = p0;
-        if (!abi.call(campaign.initMapPreviewTilemap, ret2)) return;
+        if (!abi.call(campaign.minimap.initMapPreviewTilemap, ret2)) return;
     }
 
     abi.fetches(16);
     const row_base = abi.read32(abi.read32(rows_ref) +% (bg_id << 2));
     rt.r[0] = row_base +% (ty << 6) +% (tx << 1);
     abi.setRegNz(&rt.r[1], pal_bank << 12);
-    if (!abi.call(campaign.fillTilemapRectSequential, ret3)) return;
+    if (!abi.call(campaign.minimap.fillTilemapRectSequential, ret3)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], bg_id & 0xFF);

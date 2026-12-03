@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1205,7 +1204,7 @@ pub fn func_08037FD0() callconv(.c) void {
     if (!abi.enter(0x08037FD0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state_mod.func_08035804, 0x08037FD7)) return;
+    if (!abi.call(state_mod.legacy_wrap.func_08035804, 0x08037FD7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2328,14 +2327,14 @@ pub fn func_0805A5B4() callconv(.c) void {
 /// Trigger UI action `0x08061DA0` (`0x08064900`).
 pub fn func_08064900() callconv(.c) void {
     if (!abi.enter(0x08064900)) return;
-    shared.callVoidForward(ai.clearAiUnitAssignedFlags, 0x08064907);
+    shared.callVoidForward(ai.scoring.clearAiUnitAssignedFlags, 0x08064907);
 }
 
 
 /// Trigger UI action `0x08066040` (`0x08064C88`).
 pub fn func_08064C88() callconv(.c) void {
     if (!abi.enter(0x08064C88)) return;
-    shared.callVoidForward(ai_actions.advanceAiUnitByState, 0x08064C8F);
+    shared.callVoidForward(ai.actions.advanceAiUnitByState, 0x08064C8F);
 }
 
 

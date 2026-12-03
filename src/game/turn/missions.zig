@@ -4,7 +4,6 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
-const ai_actions = @import("../ai_actions.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -729,7 +728,7 @@ pub fn pollAiActionCommandAndStart() callconv(.c) void {
 /// Update AI camera/fast-forward, step `dispatchAiUnitActionSubstateNative`, reset `battle_ui_mode_4220=0` when `ai_state_51b0==2` (`0x0803482C`).
 pub fn stepAiActionExecutionNative() void {
     updateAiTurnCameraAndFastForwardNative();
-    ai_actions.dispatchAiUnitActionSubstateNative();
+    ai.actions.dispatchAiUnitActionSubstateNative();
     if (mem.readU16(types.addr.ai_state_51b0) == 2) {
         mem.writeU16(types.addr.battle_ui_mode_4220, 0);
     }
@@ -753,7 +752,7 @@ pub fn stepAiActionExecution() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ai_actions.dispatchAiUnitActionSubstate, 0x08034837)) return;
+            if (!abi.call(ai.actions.dispatchAiUnitActionSubstate, 0x08034837)) return;
             continue :blk 2;
         },
         2 => {
@@ -1016,7 +1015,7 @@ pub fn stepTurnPhaseStateMachineNative() void {
                 5 => battle.preview.dispatchBattleSubstateNative(),
                 6 => {
                     if (mem.readI16(types.addr.battle_turn_counter) == 0) {
-                        ai_actions.stepAiTurnStateMachineNative();
+                        ai.actions.stepAiTurnStateMachineNative();
                     }
                 },
                 7 => {
@@ -1032,7 +1031,7 @@ pub fn stepTurnPhaseStateMachineNative() void {
                     _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0803519C, 0x08034AF7);
                 },
                 14 => {
-                    _ = shared.callAbiPreservingLr(state.func_080351BC, 0x08034AFD);
+                    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080351BC, 0x08034AFD);
                 },
                 15 => stepTurnPhase14EventCheckNative(),
                 16 => stepAiTurnUiDispatchNative(),
@@ -1248,7 +1247,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         24 => {
             abi.fetches(4);
-            if (!abi.call(state.func_080351BC, 0x08034AFD)) return;
+            if (!abi.call(state.legacy_wrap.func_080351BC, 0x08034AFD)) return;
             continue :blk 40;
         },
         25 => {
@@ -1267,7 +1266,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         37 => {
             abi.fetches(4);
-            if (!abi.call(ai_actions.stepAiTurnStateMachine, 0x08034AE7)) return;
+            if (!abi.call(ai.actions.stepAiTurnStateMachine, 0x08034AE7)) return;
             continue :blk 43;
         },
         38, 39, 40, 41 => {
@@ -1403,7 +1402,7 @@ pub fn resetBattleUiStateDefaultsNative() void {
     mem.writeU8(bui +% 0x3F, 2);
     mem.writeU8(bui +% 0x40, 4);
     mem.writeU8(bui +% 0x41, 3);
-    _ = shared.callAbiPreservingLr(state.func_08024EC4, 0x08034BFB);
+    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08024EC4, 0x08034BFB);
     mem.writeU8(bui +% 0x30, 0);
     mem.writeU8(bui +% 0x31, 0);
     mem.writeU32(bui +% 0x28, 1000);
@@ -1477,7 +1476,7 @@ pub fn resetBattleUiStateDefaults() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[5]));
-            if (!abi.call(state.func_08024EC4, 0x08034BFB)) return;
+            if (!abi.call(state.legacy_wrap.func_08024EC4, 0x08034BFB)) return;
             continue :blk 1;
         },
         1 => {
@@ -1860,7 +1859,7 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(co.func_0801BFE8, 0x08034FA1);
     _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x08034FA5);
-    ai.rebuildAllArmiesAiStrategicRoutesNative();
+    ai.scoring.rebuildAllArmiesAiStrategicRoutesNative();
     if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C354, 0x08034FB7);
     }
@@ -1964,7 +1963,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(ai.rebuildAllArmiesAiStrategicRoutes, 0x08034FA9)) return;
+            if (!abi.call(ai.scoring.rebuildAllArmiesAiStrategicRoutes, 0x08034FA9)) return;
             continue :blk 12;
         },
         11 => {
@@ -2103,7 +2102,7 @@ pub fn dispatchTurnControllerPhaseNative() void {
         0 => mem.writeU16(types.addr.turn_phase, 5),
         1 => {
             if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0 and
-                state.getLocalLinkPlayerSlotNative() != 0)
+                state.link.getLocalLinkPlayerSlotNative() != 0)
             {
                 mem.writeU16(types.addr.turn_phase, 0x10);
             } else {
@@ -2198,7 +2197,7 @@ pub fn dispatchTurnControllerPhase() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(state.getLocalLinkPlayerSlot, 0x08035093)) return;
+            if (!abi.call(state.link.getLocalLinkPlayerSlot, 0x08035093)) return;
             continue :blk 10;
         },
         9 => {
@@ -2564,7 +2563,7 @@ pub fn enterTurnPhase17() callconv(.c) void {
 pub fn finishCoPowerProcAndAdvancePhase5Native() void {
     if (mem.readU16(types.addr.co_power_proc_flag_31f4) != 0) {
         _ = shared.callAbiPreservingLr(low_peel_6.func_08019A6C, 0x08035203);
-        _ = shared.callAbiPreservingLr(state.func_08035220, 0x08035207);
+        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08035220, 0x08035207);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 0);
     }
     mem.writeU16(types.addr.turn_phase, 5);
@@ -2607,7 +2606,7 @@ pub fn finishCoPowerProcAndAdvancePhase5() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(state.func_08035220, 0x08035207)) return;
+            if (!abi.call(state.legacy_wrap.func_08035220, 0x08035207)) return;
             continue :blk 4;
         },
         4 => {
@@ -4101,7 +4100,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
 
                 if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0 and
                     mem.readU16(types.addr.turn_phase) != 0x10 and
-                    ai.isAiTurnModeActiveNative() == 0)
+                    ai.scoring.isAiTurnModeActiveNative() == 0)
                 {
                     const byte_off = mem.readU32(slot_ptr +% 0x0) -% mem.unitListBase();
                     const unit_idx = types.UnitRecord.unitIndexFromOffset(byte_off);
@@ -4459,7 +4458,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
         },
         35 => {
             abi.fetches(4);
-            if (!abi.call(ai.isAiTurnModeActive, 0x08036065)) return;
+            if (!abi.call(ai.scoring.isAiTurnModeActive, 0x08036065)) return;
             continue :blk 37;
         },
         36 => {

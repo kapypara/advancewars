@@ -147,7 +147,7 @@ pub fn func_08000340() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x5A);
             abi.write16(rt.r[2] +% 0x2, @truncate(rt.r[0]));
-            if (!abi.call(campaign.func_0803F2BC, 0x0800042F)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x0800042F)) return;
             continue :blk 15;
         },
         9 => {
@@ -244,7 +244,7 @@ pub fn func_08000340() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x2, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(campaign.func_0803F244, 0x080003E5)) return;
+            if (!abi.call(campaign.legacy_wrap.func_0803F244, 0x080003E5)) return;
             continue :blk 28;
         },
         20 => {
@@ -892,7 +892,7 @@ pub fn func_08000AC4() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(state.func_08035240, 0x08000AFB)) return;
+            if (!abi.call(state.legacy_wrap.func_08035240, 0x08000AFB)) return;
             continue :blk 3;
         },
         2 => {
@@ -1008,7 +1008,7 @@ pub fn func_08000AC4() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_080381C4, 0x08000BA5)) return;
+            if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x08000BA5)) return;
             continue :blk 18;
         },
         17 => {
@@ -1035,7 +1035,7 @@ pub fn func_08000AC4() callconv(.c) void {
         18 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08000C44);
-            if (!abi.call(state.setVBlankCallback, 0x08000BAB)) return;
+            if (!abi.call(state.loop.setVBlankCallback, 0x08000BAB)) return;
             continue :blk 20;
         },
         19 => {
@@ -1061,7 +1061,7 @@ pub fn func_08000AC4() callconv(.c) void {
         20 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08000C48);
-            if (!abi.call(state.func_08038260, 0x08000BB1)) return;
+            if (!abi.call(state.legacy_wrap.func_08038260, 0x08000BB1)) return;
             continue :blk 21;
         },
         21 => {

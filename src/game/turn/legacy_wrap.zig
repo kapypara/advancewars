@@ -5,7 +5,6 @@ const rt = @import("runtime");
 const turn = @import("../turn.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
-const ai_actions = @import("../ai_actions.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -54,7 +53,7 @@ pub fn func_080343F4() callconv(.c) void {
     abi.pushLr();
     rt.r[0] = abi.read32(0x08034404);
     rt.r[1] = @bitCast(@as(i32, -1));
-    if (!abi.call(state.sendLinkSyncWord, 0x08034401)) return;
+    if (!abi.call(state.link.sendLinkSyncWord, 0x08034401)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -70,7 +69,7 @@ pub fn func_08034514() callconv(.c) void {
     inline for ([_]u32{ 0x20, 0x22, 0x2A, 0x28, 0x26, 0x24 }) |off| {
         abi.write16(state_ptr +% off, 0);
     }
-    if (!abi.call(state.resetLinkSessionState, 0x08034547)) return;
+    if (!abi.call(state.link.resetLinkSessionState, 0x08034547)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -369,7 +368,7 @@ pub fn func_08031F68() callconv(.c) void {
     abi.write16(mgr +% 4, 5);
     abi.write8(abi.read32(0x08031F94) +% 0x32, 1);
     rt.r[0] = abi.read32(0x08031F98);
-    if (!abi.call(state.sendLinkSyncWord, 0x08031F83)) return;
+    if (!abi.call(state.link.sendLinkSyncWord, 0x08031F83)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x08031F9C));
@@ -629,7 +628,7 @@ pub fn func_08034C74() callconv(.c) void {
     if (!abi.call(facade.missions.resetBattleUiStateDefaults, 0x08034C87)) return;
 
     abi.fetches(4);
-    if (!abi.call(state.func_08034C64, 0x08034C8B)) return;
+    if (!abi.call(state.legacy_wrap.func_08034C64, 0x08034C8B)) return;
 
     abi.fetches(6);
     abi.write8(p +% 9, 1);
@@ -650,7 +649,7 @@ pub fn func_08034C98() callconv(.c) void {
     abi.write32(abi.read32(0x08034CB4), v);
     abi.write32(abi.read32(0x08034CBC), v);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(state.func_08018AAC, 0x08034CAD)) return;
+    if (!abi.call(state.legacy_wrap.func_08018AAC, 0x08034CAD)) return;
     abi.fetches(4);
     if (!abi.call(map.terrain.initDefaultTerrainLookupTable, 0x08034CB1)) return;
     abi.fetches(4);
@@ -1105,7 +1104,7 @@ pub fn func_08034408() callconv(.c) void {
     abi.write16(work +% 0x28, 0);
     abi.write16(work +% 0x26, 0);
     abi.write16(work +% 0x24, 0);
-    if (!abi.call(state.resetLinkSessionState, 0x0803443B)) return;
+    if (!abi.call(state.link.resetLinkSessionState, 0x0803443B)) return;
 
     abi.fetches(29);
     const unit_idx = abi.signExtend16(abi.read16(abi.read32(0x08034484)));
@@ -1298,7 +1297,7 @@ pub fn func_0802FCBC() callconv(.c) void {
         .{ clusters_low_2.func_08018290, @as(u32, 0x0802FCDF) },
         .{ turn.missions.resetMapAnimSlotsAndTiles, @as(u32, 0x0802FCE3) },
         .{ clusters_low_2.func_0800F164, @as(u32, 0x0802FCE7) },
-        .{ state.func_0801CCF0, @as(u32, 0x0802FCEB) },
+        .{ state.legacy_wrap.func_0801CCF0, @as(u32, 0x0802FCEB) },
         .{ clusters_low_2.func_08010A00, @as(u32, 0x0802FCEF) },
         .{ hw.func_08010AD8, @as(u32, 0x0802FCF3) },
     };
@@ -1368,9 +1367,9 @@ pub fn func_08030708() callconv(.c) void {
     rt.updateNz(0xFF);
     if (!abi.call(battle.legacy_wrap.func_080305E4, 0x0803075D)) return;
     abi.fetches(4);
-    if (!abi.call(state.resetLinkSessionState, 0x08030761)) return;
+    if (!abi.call(state.link.resetLinkSessionState, 0x08030761)) return;
     abi.fetches(4);
-    if (!abi.call(state.initLinkSessionAfterHandshake, 0x08030765)) return;
+    if (!abi.call(state.link.initLinkSessionAfterHandshake, 0x08030765)) return;
 
     abi.fetches(32);
     const base_a = abi.read32(mgr_ptr);

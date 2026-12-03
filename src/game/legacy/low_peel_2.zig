@@ -1146,7 +1146,7 @@ pub fn func_0806F9F6() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806F9FD)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806F9FD)) return;
             continue :blk 2;
         },
         2 => {
@@ -1164,7 +1164,7 @@ pub fn func_0806F9F8() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(4);
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806F9FD)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806F9FD)) return;
             continue :blk 1;
         },
         1 => {
@@ -1884,6 +1884,6 @@ pub fn func_0807C49C() callconv(.c) void {
 
 
 test "low_peel_2 exports are callable" {
-    try std.testing.expect(@TypeOf(campaign.func_08036DD8) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(campaign.tutorials.func_08036DD8) == fn () callconv(.c) void);
     try std.testing.expect(@TypeOf(func_0807C49C) == fn () callconv(.c) void);
 }

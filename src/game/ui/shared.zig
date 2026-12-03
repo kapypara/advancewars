@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -271,7 +270,7 @@ pub fn sendPacket4(
     }
     rt.r[0] = pkt;
     abi.setRegNz(&rt.r[1], 4);
-    if (!abi.call(state_mod.enqueueLinkSendPacket, ret_addr)) return;
+    if (!abi.call(state_mod.link.enqueueLinkSendPacket, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

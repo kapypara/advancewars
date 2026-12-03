@@ -1,0 +1,1385 @@
+//! Lifted Advance Wars battle/menu/entity state helpers (`0x0300_4310`, `0x0201_AB34`, etc.).
+
+const std = @import("std");
+const rt = @import("runtime");
+const abi = @import("../abi.zig");
+const battle = @import("../battle.zig");
+const bios = @import("../bios.zig");
+const campaign = @import("../campaign.zig");
+const clusters_low = @import("../legacy/clusters_low.zig");
+const clusters_low_2 = @import("../legacy/clusters_low_2.zig");
+const co = @import("../co.zig");
+const dma = @import("../dma.zig");
+const hal = @import("../hal.zig");
+const hw = @import("../hw.zig");
+const low_peel_1 = @import("../legacy/low_peel_1.zig");
+const low_peel_10 = @import("../legacy/low_peel_10.zig");
+const low_peel_11 = @import("../legacy/low_peel_11.zig");
+const low_peel_14 = @import("../legacy/low_peel_14.zig");
+const low_peel_19 = @import("../legacy/low_peel_19.zig");
+const low_peel_2 = @import("../legacy/low_peel_2.zig");
+const low_peel_3 = @import("../legacy/low_peel_3.zig");
+const low_peel_4 = @import("../legacy/low_peel_4.zig");
+const low_peel_6 = @import("../legacy/low_peel_6.zig");
+const low_peel_8 = @import("../legacy/low_peel_8.zig");
+const low_peel_9 = @import("../legacy/low_peel_9.zig");
+const main_loop = @import("../main_loop.zig");
+const map = @import("../map.zig");
+const mem = @import("../mem.zig");
+const pathfinding = @import("../pathfinding.zig");
+const proc = @import("../proc.zig");
+const sound = @import("../sound.zig");
+const sprite_anim = @import("../sprite_anim.zig");
+const tail_low = @import("../legacy/tail_low.zig");
+const turn = @import("../turn.zig");
+const types = @import("../types.zig");
+const ui = @import("../ui.zig");
+const unit = @import("../unit.zig");
+
+/// Byte offset stride for entries in the battle entity/unit info table at `*[0x0828_2CBC]`.
+const shared = @import("shared.zig");
+const link = @import("link.zig");
+const loop = @import("loop.zig");
+
+/// Set `[0x0300_4280] = 0xFF` and `[0x0300_3580] = u8(r0)` (`0x08018AAC`).
+pub fn func_08018AAC() callconv(.c) void {
+    if (!abi.enter(0x08018AAC)) return;
+    abi.fetches(8);
+    const guard_addr = abi.read32(0x08018AB8);
+    const sel_addr = abi.read32(0x08018ABC);
+    abi.write8(guard_addr, 0xFF);
+    abi.write8(sel_addr, @truncate(rt.r[0]));
+    rt.r[2] = guard_addr;
+    abi.setRegNz(&rt.r[1], 0xFF);
+    rt.r[1] = sel_addr;
+    abi.retLr();
+}
+
+/// Clear `[0x0300_4310 + 0x06] = 0` (`0x08018C60`).
+pub fn func_08018C60() callconv(.c) void {
+    if (!abi.enter(0x08018C60)) return;
+    shared.writeBattleUiField6(0x08018C68, 0);
+}
+
+/// Set `[0x0300_4310 + 0x06] = 1` (`0x08018C6C`).
+pub fn func_08018C6C() callconv(.c) void {
+    if (!abi.enter(0x08018C6C)) return;
+    shared.writeBattleUiField6(0x08018C74, 1);
+}
+
+/// Clear `[0x0300_31F8] = 0` (`0x08018C9C`).
+pub fn func_08018C9C() callconv(.c) void {
+    if (!abi.enter(0x08018C9C)) return;
+    abi.fetches(6);
+    const dst = abi.read32(0x08018CA4);
+    abi.write32(dst, 0);
+    rt.r[1] = dst;
+    abi.setRegNz(&rt.r[0], 0);
+    abi.retLr();
+}
+
+/// Constant false/zero predicate returning `0` (`0x08019248`).
+pub fn func_08019248() callconv(.c) void {
+    if (!abi.enter(0x08019248)) return;
+    abi.fetches(4);
+    abi.setRegNz(&rt.r[0], 0);
+    abi.retLr();
+}
+
+/// Point `[0x0300_31FC]` at `0x0300_3240` (`0x08019A0C`).
+pub fn func_08019A0C() callconv(.c) void {
+    if (!abi.enter(0x08019A0C)) return;
+    abi.fetches(6);
+    const dst = abi.read32(0x08019A14);
+    const val = abi.read32(0x08019A18);
+    abi.write32(dst, val);
+    rt.r[1] = dst;
+    rt.r[0] = val;
+    abi.retLr();
+}
+
+/// Read byte `+0x25` of entity slot `u8(r0)` (`*(0x0828_2CBC)`) (`0x0801C108`).
+pub fn func_0801C108() callconv(.c) void {
+    if (!abi.enter(0x0801C108)) return;
+    abi.fetches(12);
+    const slot_idx: u8 = @truncate(rt.r[0]);
+    const table_base = abi.read32(abi.read32(0x0801C11C));
+    rt.r[2] = table_base;
+    rt.r[1] = shared.entity_stride;
+    rt.r[0] = abi.read8(shared.entityFieldAddr(table_base, slot_idx, 0x25));
+    abi.retLr();
+}
+
+/// Clear bit 0 of `[r0 + 0x01]` byte (`0x0801C34C`).
+pub fn func_0801C34C() callconv(.c) void {
+    if (!abi.enter(0x0801C34C)) return;
+    abi.fetches(7);
+    const prev = abi.read8(rt.r[0] +% 1);
+    const cleared: u32 = prev & 0xFE;
+    abi.write8(rt.r[0] +% 1, @truncate(cleared));
+    rt.r[2] = prev;
+    abi.setRegNz(&rt.r[1], cleared);
+    abi.retLr();
+}
+
+/// State helper no-op preserving registers (`0x0801C358`).
+pub fn func_0801C358() callconv(.c) void {
+    if (!abi.enter(0x0801C358)) return;
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Increment `[0x0300_4310 + 0x02]` by `1` (`0x08022888`).
+pub fn func_08022888() callconv(.c) void {
+    if (!abi.enter(0x08022888)) return;
+    shared.addBattleUiCounter(0x08022894, 1);
+}
+
+/// Increment `[0x0300_4310 + 0x02]` by `5` (`0x080228DC`).
+pub fn func_080228DC() callconv(.c) void {
+    if (!abi.enter(0x080228DC)) return;
+    shared.addBattleUiCounter(0x080228E8, 5);
+}
+
+/// Add table `[0x0828_9DB8][state.0x3E]` to `state.0x02` (`0x080228EC`).
+pub fn func_080228EC() callconv(.c) void {
+    if (!abi.enter(0x080228EC)) return;
+    shared.addBattleUiCounterFromTable(0x08022904, 0x08022908);
+}
+
+/// Add table `[0x0828_9DBD][state.0x3E]` to `state.0x02` (`0x0802290C`).
+pub fn func_0802290C() callconv(.c) void {
+    if (!abi.enter(0x0802290C)) return;
+    shared.addBattleUiCounterFromTable(0x08022924, 0x08022928);
+}
+
+/// Initialize default 4-entry player order `[0, 1, 2, 3]` at `0x0300_4310 + 0x43..0x46` (`0x08024EC4`).
+pub fn func_08024EC4() callconv(.c) void {
+    if (!abi.enter(0x08024EC4)) return;
+    abi.fetches(17);
+    const base = abi.read32(0x08024EE4);
+    var p = base +% 0x43;
+    abi.write8(p, 0);
+    p +%= 1;
+    abi.write8(p, 1);
+    p +%= 1;
+    abi.write8(p, 2);
+    p +%= 1;
+    abi.write8(p, 3);
+    rt.r[2] = base;
+    rt.r[1] = p;
+    abi.setRegNz(&rt.r[0], 3);
+    abi.retLr();
+}
+
+/// Mark byte `+0x2D = 1` on entity slot `u8(r0)` (`*(0x0828_2CBC)`) (`0x0802C540`).
+pub fn func_0802C540() callconv(.c) void {
+    if (!abi.enter(0x0802C540)) return;
+    abi.fetches(13);
+    const slot_idx: u8 = @truncate(rt.r[0]);
+    const table_base = abi.read32(abi.read32(0x0802C558));
+    const dst = shared.entityFieldAddr(table_base, slot_idx, 0x2D);
+    abi.write8(dst, 1);
+    rt.r[2] = table_base;
+    rt.r[0] = dst;
+    abi.setRegNz(&rt.r[1], 1);
+    abi.retLr();
+}
+
+/// Clear `[0x0300_43C8] = 0` (`u16`) (`0x08035240`).
+pub fn func_08035240() callconv(.c) void {
+    if (!abi.enter(0x08035240)) return;
+    abi.fetches(6);
+    const dst = abi.read32(0x08035248);
+    abi.write16(dst, 0);
+    rt.r[1] = dst;
+    abi.setRegNz(&rt.r[0], 0);
+    abi.retLr();
+}
+
+/// Set `[0x0300_3200] = 1` (`0x080369F8`).
+pub fn func_080369F8() callconv(.c) void {
+    if (!abi.enter(0x080369F8)) return;
+    shared.writeWordOneAtPool(0x08036A00);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08036A04`).
+pub fn func_08036A04() callconv(.c) void {
+    if (!abi.enter(0x08036A04)) return;
+    shared.writeWordOneAtPool(0x08036A0C);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08036A84`).
+pub fn func_08036A84() callconv(.c) void {
+    if (!abi.enter(0x08036A84)) return;
+    shared.writeWordOneAtPool(0x08036A8C);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08036A90`).
+pub fn func_08036A90() callconv(.c) void {
+    if (!abi.enter(0x08036A90)) return;
+    shared.writeWordOneAtPool(0x08036A98);
+}
+
+/// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0C` (`0x0803798C`).
+pub fn func_0803798C() callconv(.c) void {
+    if (!abi.enter(0x0803798C)) return;
+    shared.writeByteAtPoolPtr(7, 0x08037998, 0x31, 0x0C);
+}
+
+/// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0F` (`0x08037ADC`).
+pub fn func_08037ADC() callconv(.c) void {
+    if (!abi.enter(0x08037ADC)) return;
+    shared.writeByteAtPoolPtr(7, 0x08037AE8, 0x31, 0x0F);
+}
+
+/// Set battle UI submode `[0x0300_4310 + 0x31] = 0x10` (`0x08037BB8`).
+pub fn func_08037BB8() callconv(.c) void {
+    if (!abi.enter(0x08037BB8)) return;
+    shared.writeByteAtPoolPtr(7, 0x08037BC4, 0x31, 0x10);
+}
+
+/// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0C` (`0x08037BE8`).
+pub fn func_08037BE8() callconv(.c) void {
+    if (!abi.enter(0x08037BE8)) return;
+    shared.writeByteAtPoolPtr(7, 0x08037BF4, 0x31, 0x0C);
+}
+
+/// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0F` (`0x08037C98`).
+pub fn func_08037C98() callconv(.c) void {
+    if (!abi.enter(0x08037C98)) return;
+    shared.writeByteAtPoolPtr(7, 0x08037CA4, 0x31, 0x0F);
+}
+
+/// Set battle UI byte `[0x0300_4310 + 0x2D] = 0x02` (`0x08038000`).
+pub fn func_08038000() callconv(.c) void {
+    if (!abi.enter(0x08038000)) return;
+    shared.writeByteAtPoolPtr(7, 0x0803800C, 0x2D, 0x02);
+}
+
+/// Clear `[0x0300_47E4] = 0` (`u16` frame gate flags) (`0x080385B0`).
+pub fn func_080385B0() callconv(.c) void {
+    if (!abi.enter(0x080385B0)) return;
+    abi.fetches(6);
+    mem.writeU16(types.addr.frame_gate_flags, 0);
+    rt.r[1] = types.addr.frame_gate_flags;
+    abi.setRegNz(&rt.r[0], 0);
+    abi.retLr();
+}
+
+/// Install main loop & VBlank callbacks (`0x080383A1`, `0x080383F9`) and initialize frame state (`0x080386B4`).
+pub fn func_080386B4() callconv(.c) void {
+    if (!abi.enter(0x080386B4)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(loop.resetEngineAndEnterTitle, 0x080386BB)) return;
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x080386D0);
+    if (!abi.call(loop.setVBlankCallback, 0x080386C1)) return;
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x080386D4);
+    if (!abi.call(func_08038260, 0x080386C7)) return;
+    abi.fetches(4);
+    if (!abi.call(clusters_low.func_08052368, 0x080386CB)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Snapshot `[0x0300_36AC]` (`u16`) into `[r0 + 0x1E]` and set `[r0 + 0x20] = 1` (`0x0803FD78`).
+pub fn func_0803FD78() callconv(.c) void {
+    if (!abi.enter(0x0803FD78)) return;
+    abi.fetches(8);
+    const val = abi.read16(abi.read32(0x0803FD84));
+    abi.write16(rt.r[0] +% 0x1E, val);
+    abi.write16(rt.r[0] +% 0x20, 1);
+    abi.setRegNz(&rt.r[1], 1);
+    abi.retLr();
+}
+
+/// Sync `[0x0300_4310 + 0x3E]` byte from `[0x0201_FD1D]` (`0x0801BDF0`).
+pub fn func_0801BDF0() callconv(.c) void {
+    if (!abi.enter(0x0801BDF0)) return;
+    abi.fetches(8);
+    const base = abi.read32(0x0801BDFC);
+    const val = abi.read8(abi.read32(0x0801BE00));
+    const dst = base +% 0x3E;
+    abi.write8(dst, val);
+    rt.r[0] = dst;
+    rt.r[1] = val;
+    abi.retLr();
+}
+
+/// Read byte `+0x1E` of entity slot `u8(r0)` (`*(0x0828_2CBC)`) (`0x0801BFD0`).
+pub fn func_0801BFD0() callconv(.c) void {
+    if (!abi.enter(0x0801BFD0)) return;
+    abi.fetches(11);
+    const slot_idx: u8 = @truncate(rt.r[0]);
+    const table_base = abi.read32(abi.read32(0x0801BFE4));
+    rt.r[2] = table_base;
+    rt.r[1] = shared.entity_stride;
+    rt.r[0] = abi.read8(shared.entityFieldAddr(table_base, slot_idx, 0x1E));
+    abi.retLr();
+}
+
+fn returnConstOne() void {
+    abi.fetches(4);
+    abi.setRegNz(&rt.r[0], 1);
+    abi.retLr();
+}
+
+/// Constant predicate returning `1` (`0x0801C1C4`).
+pub fn func_0801C1C4() callconv(.c) void {
+    if (!abi.enter(0x0801C1C4)) return;
+    returnConstOne();
+}
+
+/// Constant predicate returning `1` (`0x0801C1C8`).
+pub fn func_0801C1C8() callconv(.c) void {
+    if (!abi.enter(0x0801C1C8)) return;
+    returnConstOne();
+}
+
+/// Set `[0x0300_0D8C] = 0x0801_CD01` callback pointer (`0x0801CCF0`).
+pub fn func_0801CCF0() callconv(.c) void {
+    if (!abi.enter(0x0801CCF0)) return;
+    abi.fetches(6);
+    const dst = abi.read32(0x0801CCF8);
+    const cb = abi.read32(0x0801CCFC);
+    abi.write32(dst, cb);
+    rt.r[1] = dst;
+    rt.r[0] = cb;
+    abi.retLr();
+}
+
+/// Clear `[0x0300_4310 + 0x32] = 0` (`0x08034C64`).
+pub fn func_08034C64() callconv(.c) void {
+    if (!abi.enter(0x08034C64)) return;
+    shared.writeByteAtPoolPtr(7, 0x08034C70, 0x32, 0);
+}
+
+/// Set turn phase `[0x0300_357C] = 0x0F` (`u16`) (`0x080351BC`).
+pub fn func_080351BC() callconv(.c) void {
+    if (!abi.enter(0x080351BC)) return;
+    abi.fetches(6);
+    const dst = abi.read32(0x080351C4);
+    abi.write16(dst, 0xF);
+    rt.r[1] = dst;
+    abi.setRegNz(&rt.r[0], 0xF);
+    abi.retLr();
+}
+
+fn incU16AtPool(comptime pool_ref: u32) void {
+    abi.fetches(7);
+    const dst = abi.read32(pool_ref);
+    const next: u32 = @as(u32, abi.read16(dst)) +% 1;
+    abi.write16(dst, @truncate(next));
+    rt.r[1] = dst;
+    abi.setRegNz(&rt.r[0], next);
+    abi.retLr();
+}
+
+/// Increment `[0x0300_43C8]` (`u16`) (`0x08035220`).
+pub fn func_08035220() callconv(.c) void {
+    if (!abi.enter(0x08035220)) return;
+    incU16AtPool(0x0803522C);
+}
+
+/// Increment `[0x0300_4474]` (`u16`) (`0x0803524C`).
+pub fn func_0803524C() callconv(.c) void {
+    if (!abi.enter(0x0803524C)) return;
+    incU16AtPool(0x08035258);
+}
+
+/// Set `[0x0300_4310 + 0x2D] = 1` (`0x08035804`).
+pub fn func_08035804() callconv(.c) void {
+    if (!abi.enter(0x08035804)) return;
+    shared.writeByteAtPoolPtr(7, 0x08035810, 0x2D, 1);
+}
+
+/// No-op state callback (`0x0803626C`).
+pub fn func_0803626C() callconv(.c) void {
+    if (!abi.enter(0x0803626C)) return;
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// No-op state callback (`0x08036270`).
+pub fn func_08036270() callconv(.c) void {
+    if (!abi.enter(0x08036270)) return;
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08036AE4`).
+pub fn func_08036AE4() callconv(.c) void {
+    if (!abi.enter(0x08036AE4)) return;
+    shared.writeWordOneAtPool(0x08036AEC);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08036B38`).
+pub fn func_08036B38() callconv(.c) void {
+    if (!abi.enter(0x08036B38)) return;
+    shared.writeWordOneAtPool(0x08036B40);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08036E44`).
+pub fn func_08036E44() callconv(.c) void {
+    if (!abi.enter(0x08036E44)) return;
+    shared.writeWordOneAtPool(0x08036E4C);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037048`).
+pub fn func_08037048() callconv(.c) void {
+    if (!abi.enter(0x08037048)) return;
+    shared.writeWordOneAtPool(0x08037050);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x080370A4`).
+pub fn func_080370A4() callconv(.c) void {
+    if (!abi.enter(0x080370A4)) return;
+    shared.writeWordOneAtPool(0x080370AC);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037124`).
+pub fn func_08037124() callconv(.c) void {
+    if (!abi.enter(0x08037124)) return;
+    shared.writeWordOneAtPool(0x0803712C);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037218`).
+pub fn func_08037218() callconv(.c) void {
+    if (!abi.enter(0x08037218)) return;
+    shared.writeWordOneAtPool(0x08037220);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037248`).
+pub fn func_08037248() callconv(.c) void {
+    if (!abi.enter(0x08037248)) return;
+    shared.writeWordOneAtPool(0x08037250);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037398`).
+pub fn func_08037398() callconv(.c) void {
+    if (!abi.enter(0x08037398)) return;
+    shared.writeWordOneAtPool(0x080373A0);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x080373C8`).
+pub fn func_080373C8() callconv(.c) void {
+    if (!abi.enter(0x080373C8)) return;
+    shared.writeWordOneAtPool(0x080373D0);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x0803741C`).
+pub fn func_0803741C() callconv(.c) void {
+    if (!abi.enter(0x0803741C)) return;
+    shared.writeWordOneAtPool(0x08037424);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037548`).
+pub fn func_08037548() callconv(.c) void {
+    if (!abi.enter(0x08037548)) return;
+    shared.writeWordOneAtPool(0x08037550);
+}
+
+/// Set `[0x0300_3200] = 1` (`0x08037578`).
+pub fn func_08037578() callconv(.c) void {
+    if (!abi.enter(0x08037578)) return;
+    shared.writeWordOneAtPool(0x08037580);
+}
+
+/// Zero 10 command words (`0x28` bytes) at `0x0300_3200` (`0x08037F98`).
+pub fn func_08037F98() callconv(.c) void {
+    if (!abi.enter(0x08037F98)) return;
+    abi.fetches(15);
+    const base = abi.read32(0x08037FB4);
+    var i: u32 = 0;
+    while (i < 10) : (i += 1) {
+        abi.write32(base +% (i << 2), 0);
+    }
+    rt.r[1] = base;
+    abi.setRegNz(&rt.r[0], 0);
+    abi.retLr();
+}
+
+/// Set `[0x0300_4310 + 0x0D] = 1` (`0x08037FB8`).
+pub fn func_08037FB8() callconv(.c) void {
+    if (!abi.enter(0x08037FB8)) return;
+    abi.fetches(6);
+    const base = abi.read32(0x08037FC0);
+    abi.write8(base +% 0xD, 1);
+    rt.r[1] = base;
+    abi.setRegNz(&rt.r[0], 1);
+    abi.retLr();
+}
+
+fn writeBattleUiField7(comptime pool_ref: u32, comptime val: u8) void {
+    abi.fetches(6);
+    const base = abi.read32(pool_ref);
+    abi.write8(base +% 7, val);
+    rt.r[1] = base;
+    abi.setRegNz(&rt.r[0], val);
+    abi.retLr();
+}
+
+/// Set `[0x0300_4310 + 0x07] = 1` (`0x08038010`).
+pub fn func_08038010() callconv(.c) void {
+    if (!abi.enter(0x08038010)) return;
+    writeBattleUiField7(0x08038018, 1);
+}
+
+/// Clear `[0x0300_4310 + 0x07] = 0` (`0x0803801C`).
+pub fn func_0803801C() callconv(.c) void {
+    if (!abi.enter(0x0803801C)) return;
+    writeBattleUiField7(0x08038024, 0);
+}
+
+/// Set active scene callback `[0x0300_4478] = r0` (`0x08038260`).
+pub fn func_08038260() callconv(.c) void {
+    if (!abi.enter(0x08038260)) return;
+    abi.fetches(5);
+    const dst = abi.read32(0x08038268);
+    abi.write32(dst, rt.r[0]);
+    rt.r[1] = dst;
+    abi.retLr();
+}
+
+/// Clear UI scroll halfword `[0x0300_47E4] = 0` (`0x080385BC`).
+pub fn func_080385BC() callconv(.c) void {
+    if (!abi.enter(0x080385BC)) return;
+    abi.fetches(6);
+    const dst = abi.read32(0x080385C4);
+    abi.write16(dst, 0);
+    rt.r[1] = dst;
+    abi.setRegNz(&rt.r[0], 0);
+    abi.retLr();
+}
+
+/// No-op state callback (`0x0803A2E0`).
+pub fn func_0803A2E0() callconv(.c) void {
+    if (!abi.enter(0x0803A2E0)) return;
+    abi.fetches(3);
+    abi.retLr();
+}
+
+/// Clear `[0x0300_1D44] = 0` and call `0x08035230` (`0x08018CB4`).
+pub fn func_08018CB4() callconv(.c) void {
+    if (!abi.enter(0x08018CB4)) return;
+    abi.fetches(8);
+    abi.pushLr();
+    abi.write32(abi.read32(0x08018CC4), 0);
+    abi.setRegNz(&rt.r[0], 0);
+    if (!abi.call(turn.legacy_wrap.func_08035230, 0x08018CC1)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Read signed byte at flag/slot `i8(r0)` resolved via `0x08015DD4` (`0x08015E10`).
+pub fn func_08015E10() callconv(.c) void {
+    if (!abi.enter(0x08015E10)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    rt.r[0] = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
+    if (!abi.call(low_peel_3.func_08015DD4, 0x08015E1B)) return;
+    abi.fetches(7);
+    abi.setRegNz(&rt.r[0], @bitCast(abi.signExtend8(abi.read8(rt.r[0]))));
+    const lr_val = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[1] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
+/// Write byte `u8(r1)` to flag/slot `i8(r0)` resolved via `0x08015DD4` (`0x08015E24`).
+pub fn func_08015E24() callconv(.c) void {
+    if (!abi.enter(0x08015E24)) return;
+    abi.fetches(10);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+
+    rt.r[4] = rt.r[1] & 0xFF;
+    rt.r[0] = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
+    if (!abi.call(low_peel_3.func_08015DD4, 0x08015E35)) return;
+
+    abi.fetches(6);
+    abi.write8(rt.r[0], @truncate(rt.r[4]));
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Spawn `0x08016930` proc storing `u16(r0)` at `+0x1E` (`0x08016918`).
+pub fn func_08016918() callconv(.c) void {
+    if (!abi.enter(0x08016918)) return;
+    abi.fetches(10);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+
+    rt.r[4] = rt.r[0] & 0xFFFF;
+    rt.r[0] = abi.read32(0x08016930);
+    abi.setRegNz(&rt.r[1], 0);
+    if (!proc.spawnProcCall(0x08016929)) return;
+
+    abi.fetches(6);
+    abi.write16(rt.r[0] +% 0x1E, @truncate(rt.r[4]));
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Trigger transition via `0x08010C70` with `(0x08016F64, 0, 0, 0x1E, stack: 6, 0x174)` (`0x08016F44`).
+pub fn func_08016F44() callconv(.c) void {
+    if (!abi.enter(0x08016F44)) return;
+    abi.fetches(15);
+    abi.pushLr();
+    rt.r[13] -%= 8;
+    rt.r[0] = abi.read32(0x08016F64);
+    abi.write32(rt.r[13], 6);
+    abi.write32(rt.r[13] +% 4, 0xBA << 1);
+    abi.setRegNz(&rt.r[1], 0);
+    abi.setRegNz(&rt.r[2], 0);
+    abi.setRegNz(&rt.r[3], 0x1E);
+    if (!hw.fillTileRectCall(0x08016F5F)) return;
+    abi.fetches(5);
+    rt.r[13] +%= 8;
+    abi.popReturn();
+}
+
+fn setBattleSubmodeAfter19608(comptime mode: u8, comptime ptr_ref: u32, comptime ret_addr: u32) void {
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(proc.func_08019608, ret_addr)) return;
+    abi.fetches(8);
+    abi.write8(abi.read32(abi.read32(ptr_ref)), mode);
+    abi.popReturn();
+}
+
+/// Switch active script table to `0x0803E23C` and dispatch `0x0803E170` with `0x0803E240` (`0x0803E224`).
+pub fn func_0803E224() callconv(.c) void {
+    if (!abi.enter(0x0803E224)) return;
+    abi.fetches(9);
+    abi.pushLr();
+    const val = abi.read32(0x0803E23C);
+    abi.write32(abi.read32(0x0803E238), val);
+    rt.r[0] = val;
+    rt.r[1] = abi.read32(0x0803E240);
+    if (!abi.call(low_peel_11.func_0803E170, 0x0803E233)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Reset battle/UI state block `0x0803E438` preserving field `+0x0C` across `0x08034C74` (`0x0803E400`).
+pub fn func_0803E400() callconv(.c) void {
+    if (!abi.enter(0x0803E400)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[5]);
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+
+    rt.r[5] = abi.read32(0x0803E438);
+    rt.r[4] = abi.read8(rt.r[5] +% 0xC);
+    if (!abi.call(turn.legacy_wrap.func_08034C74, 0x0803E40B)) return;
+
+    abi.fetches(25);
+    abi.write8(rt.r[5] +% 0xC, @truncate(rt.r[4]));
+    rt.r[2] = 0;
+    inline for ([_]u32{ 0x39, 0x3A, 0x3B, 0x3C, 0x2C }) |off| {
+        abi.write8(rt.r[5] +% off, 0);
+    }
+    rt.r[1] = 1;
+    inline for ([_]u32{ 0xD, 0x7, 0x8, 0x2D, 0x0 }) |off| {
+        abi.write8(rt.r[5] +% off, 1);
+    }
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[5] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Refresh HUD via `0x08019608` and enter phase `2` (`0x0803E43C`).
+pub fn func_0803E43C() callconv(.c) void {
+    if (!abi.enter(0x0803E43C)) return;
+    setBattleSubmodeAfter19608(2, 0x0803E450, 0x0803E443);
+}
+
+/// Refresh HUD via `0x08019608` and enter phase `3` (`0x0803E454`).
+pub fn func_0803E454() callconv(.c) void {
+    if (!abi.enter(0x0803E454)) return;
+    setBattleSubmodeAfter19608(3, 0x0803E468, 0x0803E45B);
+}
+
+/// Refresh HUD via `0x08019608` and enter phase `4` (`0x0803E46C`).
+pub fn func_0803E46C() callconv(.c) void {
+    if (!abi.enter(0x0803E46C)) return;
+    setBattleSubmodeAfter19608(4, 0x0803E480, 0x0803E473);
+}
+
+/// Run turn/AI step helper `0x080247DC` (`0x0803E5DC`).
+pub fn func_0803E5DC() callconv(.c) void {
+    if (!abi.enter(0x0803E5DC)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(unit.actions.fillEmptyArmySlotsWithRandomAiCos, 0x0803E5E3)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Resolve message block `0x0803FCDC` via `0x08018400` and copy `u8(arg->+0x1E)` into `+0x10` (`0x0803FCC8`).
+pub fn func_0803FCC8() callconv(.c) void {
+    if (!abi.enter(0x0803FCC8)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+
+    rt.r[4] = rt.r[0];
+    rt.r[0] = abi.read32(0x0803FCDC);
+    if (!abi.call(low_peel_6.func_08018400, 0x0803FCD3)) return;
+
+    abi.fetches(7);
+    abi.write8(rt.r[0] +% 0x10, @truncate(abi.read16(rt.r[4] +% 0x1E)));
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Clear/flush campaign state helper `0x0800FC58` (`0x0803FCE0`).
+pub fn func_0803FCE0() callconv(.c) void {
+    if (!abi.enter(0x0803FCE0)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(clusters_low_2.func_0800FC58, 0x0803FCE7)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Clear/reset state structure `0x0804B43C` via `0x0800FC74` (`0x0804B430`).
+pub fn func_0804B430() callconv(.c) void {
+    if (!abi.enter(0x0804B430)) return;
+    abi.fetches(6);
+    abi.pushLr();
+    rt.r[0] = abi.read32(0x0804B43C);
+    if (!abi.call(low_peel_3.func_0800FC74, 0x0804B439)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Clear/reset state structure `0x08042DD0` via `0x0800FC74` (`0x08042DC4`).
+pub fn func_08042DC4() callconv(.c) void {
+    if (!abi.enter(0x08042DC4)) return;
+    abi.fetches(6);
+    abi.pushLr();
+    rt.r[0] = abi.read32(0x08042DD0);
+    if (!abi.call(low_peel_3.func_0800FC74, 0x08042DCD)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+fn popReturnR1State() void {
+    const lr_val = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[1] = lr_val;
+    rt.r[15] = lr_val;
+    rt.recompReturn(lr_val);
+}
+
+fn setModeByteOpen19608AndSpawn(
+    comptime mode_val: u8,
+    comptime flag_ref: u32,
+    comptime proc_ref: u32,
+    comptime call_39a0c: bool,
+    comptime r0: u32,
+    comptime r1: u32,
+    comptime r2: u32,
+) void {
+    abi.fetches(8);
+    abi.pushLr();
+    const dst = abi.read32(flag_ref);
+    abi.write8(dst +% 1, mode_val);
+    rt.r[0] = dst;
+    abi.setRegNz(&rt.r[1], mode_val);
+    if (!abi.call(proc.func_08019608, r0)) return;
+    if (call_39a0c) {
+        abi.fetches(4);
+        if (!abi.call(func_08039A0C, r1)) return;
+    }
+    abi.fetches(6);
+    rt.r[0] = abi.read32(proc_ref);
+    abi.setRegNz(&rt.r[1], 0);
+    if (!abi.call(low_peel_6.func_0801320C, if (call_39a0c) r2 else r1)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+fn close19608ThenVoid(comptime target_fn: fn () callconv(.c) void, comptime r0: u32, comptime r1: u32) void {
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(proc.func_08019608, r0)) return;
+    abi.fetches(4);
+    if (!abi.call(target_fn, r1)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Bind CO portrait slots for active pair (`+0xED`, `+0x155`) via `0x08018984` (`0x08037ED0`).
+pub fn func_08037ED0() callconv(.c) void {
+    if (!abi.enter(0x08037ED0)) return;
+    abi.fetches(13);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+    const st_slot = abi.read32(0x08037F08);
+    rt.r[4] = st_slot;
+    const t0 = abi.read32(0x08037F04);
+    const id0 = abi.read8(abi.read32(st_slot) +% 0xD0 +% 0x1D);
+    rt.r[0] = abi.read32(t0 +% (id0 << 2));
+    if (!abi.call(low_peel_10.func_08018984, 0x08037EE7)) return;
+
+    abi.fetches(13);
+    const t1 = abi.read32(0x08037F0C);
+    const id1 = abi.read8(abi.read32(st_slot) +% (0x9C << 1) +% 0x1D);
+    rt.r[0] = abi.read32(t1 +% (id1 << 2));
+    if (!abi.call(low_peel_10.func_08018984, 0x08037EFD)) return;
+
+    abi.fetches(5);
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Sync battle transition states via `0x08024D58` and `0x08024EB8` (`0x08037F58`).
+pub fn func_08037F58() callconv(.c) void {
+    if (!abi.enter(0x08037F58)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(turn.cycle.advanceActiveArmyAndDay, 0x08037F5F)) return;
+    abi.fetches(4);
+    if (!abi.call(battle.legacy_wrap.func_08024EB8, 0x08037F63)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Update phase cursor via `0x08034CC0` and redraw map HUD via `0x08020D6C` (`0x080381B4`).
+pub fn func_080381B4() callconv(.c) void {
+    if (!abi.enter(0x080381B4)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(turn.legacy_wrap.func_08034CC0, 0x080381BB)) return;
+    abi.fetches(4);
+    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080381BF)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Initialize battle submenu windows (`0x0800FC58`, `0x0803826C`, `0x08038260`) (`0x08038240`).
+pub fn func_08038240() callconv(.c) void {
+    if (!abi.enter(0x08038240)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(clusters_low_2.func_0800FC58, 0x08038247)) return;
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x08038258);
+    if (!abi.call(loop.setVBlankCallback, 0x0803824D)) return;
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x0803825C);
+    if (!abi.call(func_08038260, 0x08038253)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Reset and configure secondary menu buffers via `0x0803826C`, `0x08038260`, and `0x080385B0` (`0x08038674`).
+pub fn func_08038674() callconv(.c) void {
+    if (!abi.enter(0x08038674)) return;
+    abi.fetches(6);
+    abi.pushLr();
+    rt.r[0] = abi.read32(0x0803868C);
+    if (!abi.call(loop.setVBlankCallback, 0x0803867D)) return;
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x08038690);
+    if (!abi.call(func_08038260, 0x08038683)) return;
+    abi.fetches(4);
+    if (!abi.call(func_080385B0, 0x08038687)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Tear down stats screen (`0x080385CC`, `0x0801B8D4(0)`) and spawn proc `[0x08038860]` (`0x08038848`).
+pub fn func_08038848() callconv(.c) void {
+    if (!abi.enter(0x08038848)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(loop.resetEngineAndEnterTitle, 0x0803884F)) return;
+    abi.fetches(5);
+    abi.setRegNz(&rt.r[0], 0);
+    if (!unit.records.lookupUnitRecordCall(0x08038855)) return;
+    abi.fetches(6);
+    rt.r[0] = abi.read32(0x08038860);
+    abi.setRegNz(&rt.r[1], 0);
+    if (!proc.spawnProcCall(0x0803885D)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Enter map/status submenu mode `0` (`0x0803892C`).
+pub fn func_0803892C() callconv(.c) void {
+    if (!abi.enter(0x0803892C)) return;
+    setModeByteOpen19608AndSpawn(0, 0x08038948, 0x0803894C, true, 0x08038939, 0x0803893D, 0x08038945);
+}
+
+/// Enter map/status submenu mode `1` (`0x08038950`).
+pub fn func_08038950() callconv(.c) void {
+    if (!abi.enter(0x08038950)) return;
+    setModeByteOpen19608AndSpawn(1, 0x0803896C, 0x08038970, true, 0x0803895D, 0x08038961, 0x08038969);
+}
+
+/// Enter map/status submenu mode `2` (`0x08038974`).
+pub fn func_08038974() callconv(.c) void {
+    if (!abi.enter(0x08038974)) return;
+    setModeByteOpen19608AndSpawn(2, 0x08038990, 0x08038994, true, 0x08038981, 0x08038985, 0x0803898D);
+}
+
+/// Enter map/status submenu mode `3` (`0x08038998`).
+pub fn func_08038998() callconv(.c) void {
+    if (!abi.enter(0x08038998)) return;
+    setModeByteOpen19608AndSpawn(3, 0x080389B4, 0x080389B8, true, 0x080389A5, 0x080389A9, 0x080389B1);
+}
+
+/// Close overlay `0x08019608`, query slot `0x08015E3C`, and activate `0x08016918` (`0x080389BC`).
+pub fn func_080389BC() callconv(.c) void {
+    if (!abi.enter(0x080389BC)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(proc.func_08019608, 0x080389C3)) return;
+    abi.fetches(6);
+    rt.r[0] = abi.read8(abi.read32(0x080389D8) +% 1);
+    if (!abi.call(low_peel_6.func_08015E3C, 0x080389CB)) return;
+    abi.fetches(7);
+    const val: u16 = @bitCast(@as(i16, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))))));
+    abi.setRegNz(&rt.r[0], val);
+    if (!abi.call(func_08016918, 0x080389D5)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Close overlay `0x08019608` and enter screen `0x0804DA34` (`0x080389E8`).
+pub fn func_080389E8() callconv(.c) void {
+    if (!abi.enter(0x080389E8)) return;
+    close19608ThenVoid(ui.legacy_wrap_1.func_0804DA34, 0x080389EF, 0x080389F3);
+}
+
+/// Close overlay `0x08019608` and enter screen `0x08045074` (`0x080389F8`).
+pub fn func_080389F8() callconv(.c) void {
+    if (!abi.enter(0x080389F8)) return;
+    close19608ThenVoid(ui.legacy_wrap_1.func_08045074, 0x080389FF, 0x08038A03);
+}
+
+/// Enter map/status submenu mode `5` (`0x08038A08`).
+pub fn func_08038A08() callconv(.c) void {
+    if (!abi.enter(0x08038A08)) return;
+    setModeByteOpen19608AndSpawn(5, 0x08038A20, 0x08038A24, false, 0x08038A15, 0x08038A1D, 0);
+}
+
+/// Close overlay `0x08019608` and enter screen `0x080347A8` (`0x08038A28`).
+pub fn func_08038A28() callconv(.c) void {
+    if (!abi.enter(0x08038A28)) return;
+    close19608ThenVoid(ui.legacy_wrap_1.func_080347A8, 0x08038A2F, 0x08038A33);
+}
+
+/// Close overlay `0x08019608` and notify `0x08027FA0(1)` (`0x08038A38`).
+pub fn func_08038A38() callconv(.c) void {
+    if (!abi.enter(0x08038A38)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(proc.func_08019608, 0x08038A3F)) return;
+    abi.fetches(5);
+    abi.setRegNz(&rt.r[0], 1);
+    if (!abi.call(unit.legacy_wrap.func_08027FA0, 0x08038A45)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Set bits `0x05` on `[0x08038A6C]+1`, refresh `0x080204B4`, `0x0801269C(0)`, and `0x080199A0(0)` (`0x08038A48`).
+pub fn func_08038A48() callconv(.c) void {
+    if (!abi.enter(0x08038A48)) return;
+    abi.fetches(12);
+    abi.pushLr();
+    const ptr = abi.read32(0x08038A6C);
+    const old_v = abi.read8(ptr +% 1);
+    abi.write8(ptr +% 1, old_v | 5);
+    rt.r[0] = ptr;
+    rt.r[2] = 4;
+    abi.setRegNz(&rt.r[1], old_v | 5);
+    if (!abi.call(map.legacy_wrap.func_080204B4, 0x08038A5D)) return;
+    abi.fetches(5);
+    abi.setRegNz(&rt.r[0], 0);
+    if (!abi.call(sprite_anim.func_0801269C, 0x08038A63)) return;
+    abi.fetches(5);
+    abi.setRegNz(&rt.r[0], 0);
+    if (!abi.call(map.legacy_wrap.func_080199A0, 0x08038A69)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Clear/restore BG layer registers `0x0801193C` and `0x08011814` (`0x08038FB4`).
+pub fn func_08038FB4() callconv(.c) void {
+    if (!abi.enter(0x08038FB4)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(low_peel_3.func_0801193C, 0x08038FBB)) return;
+    abi.fetches(4);
+    if (!hw.markBgDirtyCall(0x08038FBF)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Reset panel `[0x08039068]` and spawn prompt box via `0x08039004` + `0x08039080` (`0x0803902C`).
+pub fn func_0803902C() callconv(.c) void {
+    if (!abi.enter(0x0803902C)) return;
+    abi.fetches(15);
+    abi.pushLr();
+    const saved_r4 = rt.r[4];
+    const saved_r5 = rt.r[5];
+    const saved_r6 = rt.r[6];
+    const saved_r8 = rt.r[8];
+    const saved_r9 = rt.r[9];
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], saved_r6);
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], saved_r5);
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], saved_r4);
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], saved_r9);
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], saved_r8);
+    rt.r[13] -%= 4;
+
+    const a0 = rt.r[0];
+    const a1 = rt.r[1];
+    const a2 = rt.r[2];
+    const a3 = rt.r[3];
+    const a4 = abi.read32(rt.r[13] +% 0x1C);
+    rt.r[5] = a0;
+    rt.r[6] = a1;
+    rt.r[8] = a2;
+    rt.r[9] = a3;
+    rt.r[4] = a4;
+    rt.r[0] = abi.read32(0x08039068);
+    if (!abi.call(low_peel_3.func_0800FC74, 0x08039047)) return;
+
+    abi.fetches(5);
+    rt.r[0] = a0;
+    if (!abi.call(map.legacy_wrap.func_08039004, 0x0803904D)) return;
+
+    abi.fetches(9);
+    abi.write32(rt.r[13], a4);
+    rt.r[0] = a0;
+    rt.r[1] = a1;
+    rt.r[2] = a2;
+    rt.r[3] = a3;
+    if (!abi.call(map.legacy_wrap.func_08039080, 0x0803905B)) return;
+
+    abi.fetches(9);
+    rt.r[13] +%= 4;
+    const pop_r8 = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    const pop_r9 = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[8] = pop_r8;
+    rt.r[9] = pop_r9;
+    rt.r[3] = pop_r8;
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[5] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[6] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Unpack screen buffer `[0x0803907C]` via `0x0800FC9C` and clear via `0x0803901C` (`0x0803906C`).
+pub fn func_0803906C() callconv(.c) void {
+    if (!abi.enter(0x0803906C)) return;
+    abi.fetches(6);
+    abi.pushLr();
+    rt.r[0] = abi.read32(0x0803907C);
+    if (!abi.call(low_peel_3.func_0800FC9C, 0x08039075)) return;
+    abi.fetches(4);
+    if (!abi.call(map.legacy_wrap.func_0803901C, 0x08039079)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Store palette slot `r0` at `[0x08039178]`, upload via `0x08011330`, reset `[0x08039180]`, and update `0x0803FB00` (`0x08039154`).
+pub fn func_08039154() callconv(.c) void {
+    if (!abi.enter(0x08039154)) return;
+    abi.fetches(12);
+    abi.pushLr();
+    const slot = rt.r[0];
+    abi.write32(abi.read32(0x08039178), slot);
+    rt.r[0] = abi.read32(0x0803917C);
+    rt.r[1] = (slot << 21) >> 16;
+    abi.setRegNz(&rt.r[2], 0x20);
+    if (!dma.copyPaletteCall(0x08039169)) return;
+
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x08039180);
+    if (!abi.call(low_peel_3.func_0800FC74, 0x0803916F)) return;
+
+    abi.fetches(4);
+    if (!abi.call(low_peel_2.func_0803FB00, 0x08039173)) return;
+
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Clear screen/tiles `0x08043C64(0, 0)` and switch to BG slot `3` (`0x080117EC`) (`0x080399CC`).
+pub fn func_080399CC() callconv(.c) void {
+    if (!abi.enter(0x080399CC)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    abi.setRegNz(&rt.r[0], 0);
+    abi.setRegNz(&rt.r[1], 0);
+    if (!abi.call(ui.legacy_wrap_2.func_08043C64, 0x080399D7)) return;
+    abi.fetches(5);
+    abi.setRegNz(&rt.r[0], 3);
+    if (!abi.call(low_peel_1.func_080117EC, 0x080399DD)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Tear down BG slot `3` via `func_080399CC` and spawn submenu proc `[0x08039A20]` (`0x08039A0C`).
+pub fn func_08039A0C() callconv(.c) void {
+    if (!abi.enter(0x08039A0C)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(func_080399CC, 0x08039A13)) return;
+    abi.fetches(6);
+    rt.r[0] = abi.read32(0x08039A20);
+    abi.setRegNz(&rt.r[1], 0);
+    if (!abi.call(low_peel_3.func_080131E0, 0x08039A1B)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Sync window/display (`0x080104D4`, `0x080104B0`) then activate screen `0x08051CD8(i8(r0))` (`0x08039A34`).
+pub fn func_08039A34() callconv(.c) void {
+    if (!abi.enter(0x08039A34)) return;
+    abi.fetches(8);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+    const val = rt.r[0] & 0xFF;
+    rt.r[4] = val;
+    rt.updateNz(val);
+    if (!abi.call(low_peel_3.func_080104D4, 0x08039A41)) return;
+    abi.fetches(4);
+    if (!abi.call(hw.clearWindowShadows, 0x08039A45)) return;
+    abi.fetches(7);
+    const arg: u32 = @bitCast(abi.signExtend8(@truncate(val)));
+    rt.r[4] = arg;
+    abi.setRegNz(&rt.r[0], arg);
+    if (!abi.call(ui.legacy_wrap_1.func_08051CD8, 0x08039A4F)) return;
+    abi.fetches(5);
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Sync window/display (`0x080104D4`, `0x080104B0`) then activate screen `0x08051CF8(1)` (`0x08039A54`).
+pub fn func_08039A54() callconv(.c) void {
+    if (!abi.enter(0x08039A54)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(low_peel_3.func_080104D4, 0x08039A5B)) return;
+    abi.fetches(4);
+    if (!abi.call(hw.clearWindowShadows, 0x08039A5F)) return;
+    abi.fetches(5);
+    abi.setRegNz(&rt.r[0], 1);
+    if (!abi.call(ui.legacy_wrap_1.func_08051CF8, 0x08039A65)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Query state `0x0803A0E8`, forward `i16` result to `0x080397B8`, return `i16` result (`0x0803A128`).
+pub fn func_0803A128() callconv(.c) void {
+    if (!abi.enter(0x0803A128)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(low_peel_8.func_0803A0E8, 0x0803A12F)) return;
+    abi.fetches(6);
+    const v0: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
+    abi.setRegNz(&rt.r[0], v0);
+    if (!abi.call(turn.cycle.scoreToRankGrade, 0x0803A137)) return;
+    abi.fetches(6);
+    const v1: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
+    abi.setRegNz(&rt.r[0], v1);
+    popReturnR1State();
+}
+
+/// Query cursor slot `0x08015E3C(read8([0x0803A23C]+1))` and submit to `0x0803FB84(..., [0x0803A240])` (`0x0803A224`).
+pub fn func_0803A224() callconv(.c) void {
+    if (!abi.enter(0x0803A224)) return;
+    abi.fetches(7);
+    abi.pushLr();
+    rt.r[0] = abi.read8(abi.read32(0x0803A23C) +% 1);
+    if (!abi.call(low_peel_6.func_08015E3C, 0x0803A22F)) return;
+    abi.fetches(7);
+    const v: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
+    abi.setRegNz(&rt.r[0], v);
+    rt.r[1] = abi.read32(0x0803A240);
+    if (!abi.call(low_peel_4.func_0803FB84, 0x0803A239)) return;
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Spawn weather/tactical overlay particle via `0x0801D930` using indexed struct offsets (`0x0803AB5C`).
+pub fn func_0803AB5C() callconv(.c) void {
+    if (!abi.enter(0x0803AB5C)) return;
+    abi.fetches(38);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[5]);
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+    rt.r[13] -%= 8;
+
+    const p = abi.read32(abi.read32(0x0803ABB0));
+    const idx_u: u32 = @bitCast(abi.signExtend8(abi.read8(p +% 0x42)));
+    const a1: u32 = @bitCast(abi.signExtend8(abi.read8(p +% 0x20 +% idx_u)));
+    const a2: u32 = @bitCast(abi.signExtend8(abi.read8(p +% 0x2B +% idx_u)));
+    const a3 = abi.read8(abi.read32(abi.read32(0x0803ABB4)));
+    const s0: u32 = @bitCast(abi.signExtend8(abi.read8(p +% 0x36 +% idx_u)));
+    abi.write32(rt.r[13], s0);
+    abi.write32(rt.r[13] +% 4, 1);
+
+    rt.r[0] = (abi.read8(abi.read32(0x0803ABAC)) >> 6) +% 1;
+    rt.r[1] = a1;
+    rt.r[2] = a2;
+    rt.r[3] = a3;
+    abi.setRegNz(&rt.r[4], 1);
+    rt.r[5] = idx_u;
+    if (!abi.call(unit.legacy_wrap.func_0801D930, 0x0803ABA5)) return;
+
+    abi.fetches(6);
+    rt.r[13] +%= 8;
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    rt.r[5] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Reset BG/VRAM via `0x0800FC58` and update states `[0x0804F93C]` / `[0x0804F940]` (`0x0804F924`).
+pub fn func_0804F924() callconv(.c) void {
+    if (!abi.enter(0x0804F924)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    if (!abi.call(clusters_low_2.func_0800FC58, 0x0804F92B)) return;
+
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x0804F93C);
+    if (!abi.call(loop.setVBlankCallback, 0x0804F931)) return;
+
+    abi.fetches(5);
+    rt.r[0] = abi.read32(0x0804F940);
+    if (!abi.call(func_08038260, 0x0804F937)) return;
+
+    abi.fetches(4);
+    abi.popReturn();
+}
+
+/// Reset field state `0x08015A6C`/`0x08015CA8`, apply palette slot `0x0801A7A4`, and sync `0x0803F87C` (`0x08015F8C`).
+pub fn func_08015F8C() callconv(.c) void {
+    if (!abi.enter(0x08015F8C)) return;
+    abi.fetches(5);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+    if (!abi.call(low_peel_1.func_08015A6C, 0x08015F93)) return;
+
+    abi.fetches(6);
+    const tbl = abi.read32(0x08015FB0);
+    rt.r[4] = tbl;
+    abi.copyRegFlags(&rt.r[0], tbl);
+    if (!abi.call(low_peel_10.func_08015CA8, 0x08015F9B)) return;
+
+    abi.fetches(7);
+    rt.r[2] = rt.r[0];
+    abi.setRegNz(&rt.r[0], 0);
+    abi.copyRegFlags(&rt.r[1], tbl);
+    if (!abi.call(low_peel_19.func_0801A7A4, 0x08015FA5)) return;
+
+    abi.fetches(4);
+    if (!abi.call(low_peel_4.func_0803F87C, 0x08015FA9)) return;
+
+    abi.fetches(5);
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Transition tactical UI state (`0x0801F058`, `0x08015EF8`, `0x08024D88`, `0x08020D6C`, `0x080381C4`, `0x0801BE88`) (`0x080168E8`).
+pub fn func_080168E8() callconv(.c) void {
+    if (!abi.enter(0x080168E8)) return;
+    abi.fetches(6);
+    abi.pushLr();
+    rt.r[13] -%= 4;
+    abi.write32(rt.r[13], rt.r[4]);
+    const st_ptr = rt.r[0];
+    rt.r[4] = st_ptr;
+    if (!abi.call(map.legacy_wrap.func_0801F058, 0x080168F1)) return;
+
+    abi.fetches(5);
+    rt.r[0] = abi.read16(st_ptr +% 0x1E);
+    if (!abi.call(low_peel_6.func_08015EF8, 0x080168F7)) return;
+
+    abi.fetches(4);
+    if (!abi.call(battle.legacy_wrap.func_08024D88, 0x080168FB)) return;
+
+    abi.fetches(4);
+    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080168FF)) return;
+
+    abi.fetches(4);
+    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x08016903)) return;
+
+    abi.fetches(6);
+    rt.r[0] = abi.read16(abi.read32(0x08016910));
+    if (!abi.call(co.func_0801BE88, 0x0801690B)) return;
+
+    abi.fetches(5);
+    rt.r[4] = abi.read32(rt.r[13]);
+    rt.r[13] +%= 4;
+    abi.popReturn();
+}
+
+/// Enable state flag 1 (`0x0803A6C8`), clear overlay state `func_0803AB5C`, update `0x0801DC38`, and run `0x0803A9B8` (`0x0803ABB8`).
+pub fn func_0803ABB8() callconv(.c) void {
+    if (!abi.enter(0x0803ABB8)) return;
+    abi.fetches(6);
+    abi.pushLr();
+    abi.setRegNz(&rt.r[0], 1);
+    if (!abi.call(low_peel_11.func_0803A6C8, 0x0803ABC1)) return;
+
+    abi.fetches(4);
+    if (!abi.call(func_0803AB5C, 0x0803ABC5)) return;
+
+    abi.fetches(8);
+    const pair_ptr = abi.read32(0x0803ABD8);
+    rt.r[0] = abi.read16(pair_ptr);
+    rt.r[1] = abi.read16(pair_ptr +% 2);
+    rt.r[2] = abi.read32(0x0803ABDC);
+    if (!abi.call(pathfinding.reconstructShortestPath, 0x0803ABD1)) return;
+
+    abi.fetches(4);
+    if (!abi.call(low_peel_11.func_0803A9B8, 0x0803ABD5)) return;
+
+    abi.fetches(4);
+    abi.popReturn();
+}
+

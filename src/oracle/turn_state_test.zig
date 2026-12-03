@@ -33,7 +33,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
         for ([_]u32{ 0, 3, 7 }) |init_idx| {
             oracle.resetWram();
             rt.bus_write32(types.addr.link_sio_state_98, init_idx);
-            state.stepLinkSioBaudOrTimeoutNative();
+            state.link.stepLinkSioBaudOrTimeoutNative();
             const nat_idx = rt.bus_read32(types.addr.link_sio_state_98);
 
             oracle.resetWram();
@@ -53,7 +53,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
         for (word_cases) |wc| {
             oracle.resetWram();
             rt.bus_write32(types.addr.link_sio_state_98, 2);
-            state.checkLinkSioWordsAndAdvanceNative(wc[0], wc[1], wc[2], wc[3]);
+            state.link.checkLinkSioWordsAndAdvanceNative(wc[0], wc[1], wc[2], wc[3]);
             const nat_idx = rt.bus_read32(types.addr.link_sio_state_98);
 
             oracle.resetWram();
@@ -69,7 +69,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
         for ([_]u16{ 0, 150, 0x8000 }) |ticks| {
             oracle.resetWram();
             resetSioIo();
-            state.startLinkTm3TimerNative(ticks);
+            state.link.startLinkTm3TimerNative(ticks);
             const nat_l = rt.bus_read16(types.addr.reg_tm3cnt_l);
             const nat_h = rt.bus_read16(types.addr.reg_tm3cnt_h);
 
@@ -95,7 +95,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
             rt.bus_write32(types.addr.link_sio_state_90, tc.s90);
             rt.bus_write32(types.addr.link_sio_flags, tc.flags);
             rt.bus_write32(types.addr.link_sio_baud_bits, tc.baud);
-            state.onLinkSioIrqTimerRearmNative();
+            state.link.onLinkSioIrqTimerRearmNative();
             const nat_tm3 = rt.bus_read16(types.addr.reg_tm3cnt_h);
             const nat_sio = rt.bus_read16(types.addr.reg_siocnt);
             const nat_recv = rt.bus_read32(types.addr.reg_siomlt_recv);
@@ -131,7 +131,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
             rt.bus_write16(tm +% 2, tc.old2);
             rt.bus_write16(types.addr.reg_siocnt, tc.siocnt);
             rt.bus_write8(tm +% 0x1F, tc.cnt1f);
-            const nat_res = state.tickLinkConnectionWatchdogNative();
+            const nat_res = state.link.tickLinkConnectionWatchdogNative();
             const nat_1f = rt.bus_read8(tm +% 0x1F);
             const nat_2 = rt.bus_read16(tm +% 2);
 
@@ -157,8 +157,8 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
                 const tm = rt.bus_read32(types.addr.turn_mode_ptr);
                 rt.bus_write8(tm +% 9, mask);
                 rt.bus_write8(tm +% 8, mask ^ 0x0A);
-                const nat_conn = state.isLinkPlayerConnectedNative(slot);
-                const nat_m8 = state.isLinkPlayerMask8BitSetNative(slot);
+                const nat_conn = state.link.isLinkPlayerConnectedNative(slot);
+                const nat_m8 = state.link.isLinkPlayerMask8BitSetNative(slot);
 
                 const raw_slot: u32 = @bitCast(@as(i32, slot));
                 const int_conn = (oracle.runInterp(0x0803081C, .{ raw_slot, 0, 0, 0 }) & 1) != 0;
@@ -171,8 +171,8 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
             const tm = rt.bus_read32(types.addr.turn_mode_ptr);
             rt.bus_write8(tm +% 8, mask);
             rt.bus_write8(tm +% 9, mask);
-            const nat_m8_cnt = state.buildConnectedLinkMaskFrom8Native();
-            const nat_cnt = state.countConnectedLinkPlayersNative();
+            const nat_m8_cnt = state.link.buildConnectedLinkMaskFrom8Native();
+            const nat_cnt = state.link.countConnectedLinkPlayersNative();
             const nat_t7 = rt.bus_read8(tm +% 7);
 
             oracle.resetWram();
@@ -197,7 +197,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
             const tm = rt.bus_read32(types.addr.turn_mode_ptr);
             rt.bus_write8(tm +% 9, tc.mask);
             for (tc.s, 0..) |v, i| rt.bus_write8(tm +% 0xA +% @as(u32, @intCast(i)), v);
-            const nat_ready = state.areAllConnectedPlayersReadyNative();
+            const nat_ready = state.link.areAllConnectedPlayersReadyNative();
             const int_ready = (oracle.runInterp(0x0803085C, .{ 0, 0, 0, 0 }) & 1) != 0;
             try std.testing.expectEqual(int_ready, nat_ready);
         }
@@ -206,7 +206,7 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
             oracle.resetWram();
             const tm = rt.bus_read32(types.addr.turn_mode_ptr);
             rt.bus_write8(tm +% 6, slot_byte);
-            const nat_slot = state.getLocalLinkPlayerSlotNative();
+            const nat_slot = state.link.getLocalLinkPlayerSlotNative();
             const int_raw = oracle.runInterp(0x080308AC, .{ 0, 0, 0, 0 });
             const int_slot: i8 = @bitCast(@as(u8, @truncate(int_raw)));
             try std.testing.expectEqual(@as(i32, int_slot), @as(i32, nat_slot));
@@ -217,14 +217,14 @@ test "oracle 9I.4-b1: SIO timer, timeout, watchdog, slot masks & link state pred
             oracle.resetWram();
             const tm = rt.bus_read32(types.addr.turn_mode_ptr);
             rt.bus_write8(tm +% 1, submode);
-            const nat_rep = state.isLinkReplayInputActiveNative();
+            const nat_rep = state.link.isLinkReplayInputActiveNative();
             const int_rep = (oracle.runInterp(0x080316B4, .{ 0, 0, 0, 0 }) & 1) != 0;
             try std.testing.expectEqual(int_rep, nat_rep);
         }
 
         oracle.resetWram();
         const tm_p5 = rt.bus_read32(types.addr.turn_mode_ptr);
-        state.setLinkStateToPhase5Native();
+        state.link.setLinkStateToPhase5Native();
         const nat_p5 = rt.bus_read16(tm_p5 +% 4);
         oracle.resetWram();
         _ = oracle.runInterp(0x08031870, .{ 0, 0, 0, 0 });
@@ -268,8 +268,8 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
         }.f;
 
         dirtyEnv();
-        state.resetLinkSessionStateNative();
-        state.initLinkSessionAfterHandshakeNative();
+        state.link.resetLinkSessionStateNative();
+        state.link.initLinkSessionAfterHandshakeNative();
         const tm = rt.bus_read32(types.addr.turn_mode_ptr);
         var nat_tm: [0x1AB0]u8 = undefined;
         oracle.readBytes(tm, &nat_tm);
@@ -312,7 +312,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
             rt.bus_write16(types.addr.link_send_tail_idx, tc.tail);
             var j: u32 = 0;
             while (j < tc.len) : (j += 1) rt.bus_write8(pkt_src +% j, @truncate(0x10 + j));
-            const nat_ret = state.enqueueLinkSendPacketNative(pkt_src, tc.len);
+            const nat_ret = state.link.enqueueLinkSendPacketNative(pkt_src, tc.len);
             const nat_tail = rt.bus_read16(types.addr.link_send_tail_idx);
             var nat_ring: [0x400]u8 = undefined;
             oracle.readBytes(types.addr.link_send_ring_buf, &nat_ring);
@@ -340,7 +340,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
                 rt.bus_write16(types.addr.link_send_tail_idx, 0);
                 const payload = [_]u8{ 0x3F, 0x01, 0x02, 0x00, 0xAA, 0xBB, 0xCC, 0xDD };
                 oracle.writeBytes(pkt_src, &payload);
-                _ = state.enqueueLinkSendPacketNative(pkt_src, payload.len);
+                _ = state.link.enqueueLinkSendPacketNative(pkt_src, payload.len);
                 const count = rt.bus_read16(types.addr.link_send_tail_idx);
                 rt.bus_write16(types.addr.link_recv_read_idx +% (slot << 1), start_rd);
                 var idx: u16 = 0;
@@ -360,7 +360,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
             .{ .slot = 1, .start_rd = 5, .corrupt = true }, // bad checksum -> -3
         }) |tc| {
             seedRecvFromSend(@intCast(tc.slot), tc.start_rd, tc.corrupt);
-            const nat_len = state.dequeueLinkRecvPacketNative(tc.slot, out_buf);
+            const nat_len = state.link.dequeueLinkRecvPacketNative(tc.slot, out_buf);
             const nat_rd = rt.bus_read16(types.addr.link_recv_read_idx +% (@as(u32, @intCast(tc.slot)) << 1));
             var nat_out: [16]u8 = undefined;
             oracle.readBytes(out_buf, &nat_out);
@@ -395,7 +395,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
             }.f;
 
             seedWordsEnv(mode_case);
-            const nat_r = state.readLinkRecvFrameWordsNative(0, out_buf);
+            const nat_r = state.link.readLinkRecvFrameWordsNative(0, out_buf);
             var nat_w: [8]u8 = undefined;
             oracle.readBytes(out_buf, &nat_w);
 
@@ -435,7 +435,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
             }.f;
 
             seedSendEnv(tc);
-            const nat_r = state.sendLinkSyncWordNative(word_ptr, tc.start_tm3);
+            const nat_r = state.link.sendLinkSyncWordNative(word_ptr, tc.start_tm3);
             const nat_tm3l = rt.bus_read16(types.addr.reg_tm3cnt_l);
             const nat_sio = rt.bus_read16(types.addr.reg_siocnt);
             const nat_s88 = rt.bus_read32(types.addr.link_sio_state_88);
@@ -485,7 +485,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
             }.f;
 
             seedIrqEnv(tc);
-            state.onLinkMultiplayIrqNative();
+            state.link.onLinkMultiplayIrqNative();
             var nat_tm: [0x30]u8 = undefined;
             oracle.readBytes(rt.bus_read32(types.addr.turn_mode_ptr), &nat_tm);
             var nat_rb: [0x218]u8 = undefined;
@@ -523,7 +523,7 @@ test "oracle 9I.4-b1: session reset, multiplay IRQ, packet ring-buffer & save me
             }.f;
 
             seedMerge(slot);
-            state.mergeLinkArmySaveRecordsNative(slot, pkt_ptr);
+            state.link.mergeLinkArmySaveRecordsNative(slot, pkt_ptr);
             var nat_buf: [0x200]u8 = undefined;
             oracle.readBytes(types.addr.link_merged_save_buf, &nat_buf);
 
@@ -556,7 +556,7 @@ test "oracle 9I.4-b1: input sync buffers, frame replay & packet dispatcher" {
             resetSioIo();
             const rb = rt.bus_read32(types.addr.link_ring_buf_ptr);
             rt.bus_write16(rb, init_seq);
-            state.resetLinkInputSyncBuffersNative();
+            state.link.resetLinkInputSyncBuffersNative();
             var nat_rb: [0x14]u8 = undefined;
             oracle.readBytes(rb, &nat_rb);
             const nat_ime = rt.bus_read16(types.addr.reg_ime);
@@ -580,7 +580,7 @@ test "oracle 9I.4-b1: input sync buffers, frame replay & packet dispatcher" {
             for (0..4) |p| {
                 rt.bus_write16(rb +% 8 +% (@as(u32, rd) << 3) +% (@as(u32, @intCast(p)) << 1), @truncate(0x8001 + p));
             }
-            state.pushLinkInputFrameNative();
+            state.link.pushLinkInputFrameNative();
             const nat_rd = rt.bus_read8(rb +% 5);
             var nat_out: [8]u8 = undefined;
             oracle.readBytes(rb +% 0x208, &nat_out);
@@ -622,7 +622,7 @@ test "oracle 9I.4-b1: input sync buffers, frame replay & packet dispatcher" {
             }.f;
 
             seedApply(tc);
-            state.applyLinkInputFrameToPlayersNative();
+            state.link.applyLinkInputFrameToPlayersNative();
             var nat_fis: [80]u8 = undefined;
             oracle.readBytes(types.addr.frame_input_state, &nat_fis);
             const nat_1b = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x1B);
@@ -665,7 +665,7 @@ test "oracle 9I.4-b1: input sync buffers, frame replay & packet dispatcher" {
             }.f;
 
             seedPoll(tc);
-            const nat_keys = state.pollAndSyncLinkInputFrameNative();
+            const nat_keys = state.link.pollAndSyncLinkInputFrameNative();
             const nat_210 = rt.bus_read16(rt.bus_read32(types.addr.link_ring_buf_ptr) +% 0x210);
             const nat_1b = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x1B);
 
@@ -688,7 +688,7 @@ test "oracle 9I.4-b1: input sync buffers, frame replay & packet dispatcher" {
                 rt.bus_write16(types.addr.link_send_head_idx, 0);
                 rt.bus_write16(types.addr.link_send_tail_idx, 0);
                 oracle.writeBytes(tmp, pkt_bytes);
-                _ = state.enqueueLinkSendPacketNative(tmp, @intCast(pkt_bytes.len));
+                _ = state.link.enqueueLinkSendPacketNative(tmp, @intCast(pkt_bytes.len));
                 const cnt = rt.bus_read16(types.addr.link_send_tail_idx);
                 rt.bus_write16(types.addr.link_recv_read_idx +% (slot << 1), 0);
                 var idx: u16 = 0;
@@ -737,7 +737,7 @@ test "oracle 9I.4-b1: input sync buffers, frame replay & packet dispatcher" {
             }.f;
 
             seedDisp(case_id, enqueueIntoRecvSlot);
-            state.processLinkIncomingPacketsNative();
+            state.link.processLinkIncomingPacketsNative();
             var nat_tm: [0x1C0]u8 = undefined;
             oracle.readBytes(rt.bus_read32(types.addr.turn_mode_ptr), &nat_tm);
             const nat_ready = rt.bus_read8(types.addr.link_player_ready_mask);
@@ -3085,7 +3085,7 @@ test "oracle 9I.4-u4: map anim slots, camera pan, anim descriptors, move SFX, an
 test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI tilemaps/procs, SFX procs, day-limit tiebreak)" {
     oracle.ensureInit();
 
-    // 1. state.processLinkIncomingPacketsNative (0x08030DF8):
+    // 1. state.link.processLinkIncomingPacketsNative (0x08030DF8):
     //    - 2 queued 0x3F packets in slot 1 (first matches seq, second mismatches) -> tail == 5 (1 packet/slot)
     //    - 2 queued 0x2C packets in slot 1 (tm+4 == 5 -> 0x36, tm+4 == 6 -> 0x35, disconnected) -> tail == 5, full ring/scratch/names parity
     //    - 0x3B save-merge (pkt_len == 0x84) -> link_merged_save_buf & link_player_ack_mask parity
@@ -3099,7 +3099,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
                 rt.bus_write16(types.addr.link_send_head_idx, 0);
                 rt.bus_write16(types.addr.link_send_tail_idx, 0);
                 oracle.writeBytes(tmp, pkt_bytes);
-                _ = state.enqueueLinkSendPacketNative(tmp, @intCast(pkt_bytes.len));
+                _ = state.link.enqueueLinkSendPacketNative(tmp, @intCast(pkt_bytes.len));
                 const cnt = rt.bus_read16(types.addr.link_send_tail_idx);
                 var w_idx = rt.bus_read16(types.addr.link_recv_write_idx +% (slot << 1));
                 var idx: u16 = 0;
@@ -3145,7 +3145,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seed3f(appendToRecvSlot);
-            state.processLinkIncomingPacketsNative();
+            state.link.processLinkIncomingPacketsNative();
             const nat_tail = rt.bus_read16(types.addr.link_send_tail_idx);
             const nat_read1 = rt.bus_read16(types.addr.link_recv_read_idx +% 2);
             var nat_tm: [0x1C0]u8 = undefined;
@@ -3201,7 +3201,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seed2c(appendToRecvSlot, tm4_val);
-            state.processLinkIncomingPacketsNative();
+            state.link.processLinkIncomingPacketsNative();
             const nat_tail = rt.bus_read16(types.addr.link_send_tail_idx);
             var nat_scratch: [4]u8 = undefined;
             oracle.readBytes(types.addr.link_pkt_scratch_buf, &nat_scratch);
@@ -3256,7 +3256,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seed3b(appendToRecvSlot);
-            state.processLinkIncomingPacketsNative();
+            state.link.processLinkIncomingPacketsNative();
             const nat_ack = rt.bus_read8(types.addr.link_player_ack_mask);
             var nat_save: [0x120]u8 = undefined;
             oracle.readBytes(types.addr.link_merged_save_buf, &nat_save);
@@ -3291,7 +3291,7 @@ test "oracle 9I.4-reg: M2.4 remediation regressions (RX loop, 0x3B merge, UI til
             }.f;
 
             seed3e(appendToRecvSlot);
-            state.processLinkIncomingPacketsNative();
+            state.link.processLinkIncomingPacketsNative();
             const nat_1c = rt.bus_read8(rt.bus_read32(types.addr.turn_mode_ptr) +% 0x1C);
             const nat_read1 = rt.bus_read16(types.addr.link_recv_read_idx +% 2);
 

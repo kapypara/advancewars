@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1549,7 +1548,7 @@ pub fn func_0804E67C() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(state.animateTitleBannerTiles, 0x0804E775)) return;
+            if (!abi.call(state.loop.animateTitleBannerTiles, 0x0804E775)) return;
             continue :blk 21;
         },
         14 => {
@@ -5099,7 +5098,7 @@ pub fn func_08051E68() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08051EE9)) return;
+            if (!abi.call(ai.actions.clearAiMapOverlayBuffer, 0x08051EE9)) return;
             continue :blk 8;
         },
         8 => {
@@ -5910,7 +5909,7 @@ pub fn func_08053068() callconv(.c) void {
         21 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 22;
@@ -6298,7 +6297,7 @@ pub fn func_08053838() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -6690,7 +6689,7 @@ pub fn func_08053A08() callconv(.c) void {
         18 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 19;
@@ -6953,7 +6952,7 @@ pub fn func_08053D80() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -7500,7 +7499,7 @@ pub fn func_08054520() callconv(.c) void {
         15 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 16;
@@ -7763,7 +7762,7 @@ pub fn func_08054988() callconv(.c) void {
         11 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 12;
@@ -8413,7 +8412,7 @@ pub fn func_0805585C() callconv(.c) void {
         17 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 18;
@@ -8839,7 +8838,7 @@ pub fn func_08055AE8() callconv(.c) void {
         17 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 18;
@@ -10195,7 +10194,7 @@ pub fn func_08056828() callconv(.c) void {
         18 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 19;
@@ -10605,7 +10604,7 @@ pub fn func_08056C3C() callconv(.c) void {
         14 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 15;
@@ -10966,7 +10965,7 @@ pub fn func_08056DAC() callconv(.c) void {
         17 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 18;
@@ -11307,7 +11306,7 @@ pub fn func_0805716C() callconv(.c) void {
         14 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 15;
@@ -12185,7 +12184,7 @@ pub fn func_08058A60() callconv(.c) void {
         13 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 14;
@@ -13245,7 +13244,7 @@ pub fn func_08059EB8() callconv(.c) void {
         25 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 22; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 26;
@@ -13678,7 +13677,7 @@ pub fn func_0805A198() callconv(.c) void {
         35 => {
             abi.fetches(4);
             rt.r[14] = 0x0805A2CB;
-            rt.g_ret = 0; state.func_080385BC();
+            rt.g_ret = 0; state.legacy_wrap.func_080385BC();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 29; }
             if (!rt.recompCalled(0x0805A2CB)) return;
             continue :blk 40;
@@ -13686,7 +13685,7 @@ pub fn func_0805A198() callconv(.c) void {
         36 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 29; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 37;
@@ -14024,7 +14023,7 @@ pub fn func_0805AEF4() callconv(.c) void {
         19 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 20;
@@ -14745,7 +14744,7 @@ pub fn func_0805BF1C() callconv(.c) void {
         19 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 20;
@@ -15168,7 +15167,7 @@ pub fn func_0805C548() callconv(.c) void {
         28 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 24; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 29;
@@ -15978,7 +15977,7 @@ pub fn func_0805C82C() callconv(.c) void {
         30 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 31;
@@ -16467,7 +16466,7 @@ pub fn func_0805CC24() callconv(.c) void {
         28 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 29;
@@ -16899,7 +16898,7 @@ pub fn func_0805CCD6() callconv(.c) void {
         23 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 24;
@@ -17185,7 +17184,7 @@ pub fn func_0805CECC() callconv(.c) void {
         17 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 18;
@@ -17553,7 +17552,7 @@ pub fn func_0805D200() callconv(.c) void {
         20 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 21;
@@ -17843,7 +17842,7 @@ pub fn func_0805D2A6() callconv(.c) void {
         13 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 14;
@@ -18220,7 +18219,7 @@ pub fn func_0805E414() callconv(.c) void {
         24 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 25;
@@ -18516,7 +18515,7 @@ pub fn func_0805E5F0() callconv(.c) void {
         21 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 22;
@@ -18621,7 +18620,7 @@ pub fn func_0805E5F0() callconv(.c) void {
         30 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 31;
@@ -18879,7 +18878,7 @@ pub fn func_0805E6A8() callconv(.c) void {
         16 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 17;
@@ -19199,7 +19198,7 @@ pub fn func_0805EA78() callconv(.c) void {
         13 => {
             abi.fetches(4);
             rt.r[14] = 0x080643E1;
-            rt.g_ret = 0; ai_actions.dispatchAiUnitByRole();
+            rt.g_ret = 0; ai.actions.dispatchAiUnitByRole();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x080643E1)) return;
             continue :blk 14;

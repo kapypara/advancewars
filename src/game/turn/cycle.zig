@@ -4,7 +4,6 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
-const ai_actions = @import("../ai_actions.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -1506,7 +1505,7 @@ pub fn enterLinkLobbyHostWaitModeNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU16(tm +% 4, 0);
     mem.writeU8(tm +% 1, 0);
-    state.resetLinkSessionStateNative();
+    state.link.resetLinkSessionStateNative();
 
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0x88);
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0x88);
@@ -1537,7 +1536,7 @@ pub fn enterLinkLobbyHostWaitMode() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x4, @truncate(rt.r[0]));
             _ = abi.read8(rt.r[1] +% 0x1);
             abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[2]));
-            if (!abi.call(state.resetLinkSessionState, 0x0803190F)) return;
+            if (!abi.call(state.link.resetLinkSessionState, 0x0803190F)) return;
             continue :blk 1;
         },
         1 => {
@@ -1597,7 +1596,7 @@ pub fn enterLinkLobbyClientWaitModeNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU16(tm +% 4, 0);
     mem.writeU8(tm +% 1, 0);
-    state.resetLinkSessionStateNative();
+    state.link.resetLinkSessionStateNative();
     _ = shared.callAbiPreservingLr(sound.func_0803D968, 0x0803197F);
 
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0x26);
@@ -1629,7 +1628,7 @@ pub fn enterLinkLobbyClientWaitMode() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x4, @truncate(rt.r[0]));
             _ = abi.read8(rt.r[1] +% 0x1);
             abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[2]));
-            if (!abi.call(state.resetLinkSessionState, 0x0803197B)) return;
+            if (!abi.call(state.link.resetLinkSessionState, 0x0803197B)) return;
             continue :blk 1;
         },
         1 => {
@@ -1693,7 +1692,7 @@ pub fn enterLinkResumeSyncModeNative() void {
 
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0xA);
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0);
-    _ = state.sendLinkSyncWordValueNative(0x7FFF, 1);
+    _ = state.link.sendLinkSyncWordValueNative(0x7FFF, 1);
 
     shared.syncLinkRingCursorsNative();
     mem.writeU16(mem.readU32(types.addr.link_ring_buf_ptr) +% 0x212, 0);
@@ -1732,7 +1731,7 @@ pub fn enterLinkResumeSyncMode() callconv(.c) void {
             abi.write16(rt.r[1] +% 0xA, @truncate(rt.r[4]));
             rt.r[0] = rt.r[13];
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(state.sendLinkSyncWord, 0x080319FF)) return;
+            if (!abi.call(state.link.sendLinkSyncWord, 0x080319FF)) return;
             continue :blk 2;
         },
         2 => {
@@ -1780,7 +1779,7 @@ pub fn enterLinkResumeSyncMode() callconv(.c) void {
 pub fn exitLinkModeAndClearFlagsNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU8(tm +% 1, 0);
-    _ = state.sendLinkSyncWordValueNative(0x7FFF, 1);
+    _ = state.link.sendLinkSyncWordValueNative(0x7FFF, 1);
     shared.syncLinkRingCursorsNative();
     mem.writeU8(0x0300_4448, 0);
     mem.writeU8(types.addr.link_player_ready_mask, 0);
@@ -1810,7 +1809,7 @@ pub fn exitLinkModeAndClearFlags() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
             rt.r[0] = rt.r[13];
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(state.sendLinkSyncWord, 0x08031A75)) return;
+            if (!abi.call(state.link.sendLinkSyncWord, 0x08031A75)) return;
             continue :blk 1;
         },
         1 => {
@@ -2063,7 +2062,7 @@ pub fn dequeueRemoteActionCommandPacket() callconv(.c) void {
             abi.setRegNz(&rt.r[4], 0x0);
             abi.write16(rt.r[0] +% 0x2, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[1], 0x4);
-            if (!abi.call(state.enqueueLinkSendPacket, 0x08031D09)) return;
+            if (!abi.call(state.link.enqueueLinkSendPacket, 0x08031D09)) return;
             continue :blk 8;
         },
         7 => {
@@ -2232,7 +2231,7 @@ pub fn dequeueExtendedRemoteActionCommandPacket() callconv(.c) void {
             abi.setRegNz(&rt.r[4], 0x0);
             abi.write16(rt.r[0] +% 0x2, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[1], 0x4);
-            if (!abi.call(state.enqueueLinkSendPacket, 0x08031DF5)) return;
+            if (!abi.call(state.link.enqueueLinkSendPacket, 0x08031DF5)) return;
             continue :blk 8;
         },
         7 => {
@@ -2318,7 +2317,7 @@ pub fn stepLinkAbortCheckProcNative() void {
     mem.writeU8(tm +% 0x1E, 0);
     mem.writeU16(tm +% 4, 5);
     mem.writeU8(types.addr.battle_ui_state +% 0x32, 1);
-    _ = state.sendLinkSyncWordNative(types.addr.frame_gate_mask, 1);
+    _ = state.link.sendLinkSyncWordNative(types.addr.frame_gate_mask, 1);
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
     _ = shared.callAbiPreservingLr(low_peel_1.func_08013BD0, 0x08031F25);
 }
@@ -2373,7 +2372,7 @@ pub fn stepLinkAbortCheckProc() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[3]));
             rt.r[0] = types.addr.frame_gate_mask;
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(state.sendLinkSyncWord, 0x08031F1D)) return;
+            if (!abi.call(state.link.sendLinkSyncWord, 0x08031F1D)) return;
             continue :blk 4;
         },
         4 => {
@@ -2440,7 +2439,7 @@ pub fn sendLinkResultSummaryPacketNative() void {
     const tm2 = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU8(pkt +% 1, mem.readU8(tm2 +% 6));
     mem.writeU16(pkt +% 2, mem.readU8(tm2));
-    _ = state.enqueueLinkSendPacketNative(pkt, 0x1A);
+    _ = state.link.enqueueLinkSendPacketNative(pkt, 0x1A);
     mem.writeU8(mem.readU32(types.addr.turn_mode_ptr) +% 0x1E, 0);
 }
 
@@ -2473,7 +2472,7 @@ pub fn sendLinkResultSummaryPacket() callconv(.c) void {
     abi.write16(pkt +% 2, abi.read8(tm));
     rt.r[0] = pkt;
     abi.setRegNz(&rt.r[1], 0x1A);
-    if (!abi.call(state.enqueueLinkSendPacket, 0x08031FEB)) return;
+    if (!abi.call(state.link.enqueueLinkSendPacket, 0x08031FEB)) return;
     abi.fetches(5 +% 5);
     const tm2 = abi.read32(types.addr.turn_mode_ptr);
     _ = abi.read8(tm2 +% 0x1E);
@@ -2486,7 +2485,7 @@ pub fn sendLinkResultSummaryPacket() callconv(.c) void {
 pub fn populateArmyAliveTableFromLinkNative() void {
     for (0..4) |i| {
         const idx: u32 = @intCast(i);
-        const val: u8 = if (state.isLinkPlayerConnectedNative(@intCast(i))) @intCast(idx +% 3) else 0;
+        const val: u8 = if (state.link.isLinkPlayerConnectedNative(@intCast(i))) @intCast(idx +% 3) else 0;
         mem.writeU8(types.addr.army_alive_table +% 1 +% idx, val);
     }
     const local_slot: i8 = @bitCast(mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 6));
@@ -2515,7 +2514,7 @@ pub fn populateArmyAliveTableFromLink() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.isLinkPlayerConnected, 0x0803200F)) return;
+            if (!abi.call(state.link.isLinkPlayerConnected, 0x0803200F)) return;
             continue :blk 2;
         },
         2 => {
@@ -2577,7 +2576,7 @@ pub fn snapshotConnectedArmiesForBattleNative() void {
     mem.writeU8(tm +% 0x1AB3, 0);
     mem.writeU8(tm +% 0x1AB2, 0);
     for (0..4) |i| {
-        if (state.isLinkPlayerConnectedNative(@intCast(i))) {
+        if (state.link.isLinkPlayerConnectedNative(@intCast(i))) {
             const tm_cur = mem.readU32(types.addr.turn_mode_ptr);
             mem.writeU8(tm_cur +% 0x1AB3, mem.readU8(tm_cur +% 0x1AB3) +% 1);
             mem.writeU8(tm_cur +% 0x1AB2, mem.readU8(tm_cur +% 0x1AB2) | @as(u8, @truncate(@as(u32, 1) << @intCast(i))));
@@ -2623,7 +2622,7 @@ pub fn snapshotConnectedArmiesForBattle() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.isLinkPlayerConnected, 0x08032087)) return;
+            if (!abi.call(state.link.isLinkPlayerConnected, 0x08032087)) return;
             continue :blk 2;
         },
         2 => {
@@ -2900,9 +2899,9 @@ pub fn switchTurnOverlayStage() callconv(.c) void {
 /// Main Link Lobby handshake state machine (`0x08032B98`).
 pub fn stepLinkLobbyHandshakeProcNative() void {
     var stalled_cnt: u32 = 0;
-    const stage_ok = (state.countConnectedLinkPlayersNative() > 1) and
-        (state.buildConnectedLinkMaskFrom8Native() > 1) and
-        state.areAllConnectedPlayersReadyNative() and
+    const stage_ok = (state.link.countConnectedLinkPlayersNative() > 1) and
+        (state.link.buildConnectedLinkMaskFrom8Native() > 1) and
+        state.link.areAllConnectedPlayersReadyNative() and
         (mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 6) == 0);
     const next_stage: u16 = if (stage_ok) 2 else 1;
     const ov = mem.readU32(types.addr.map_overlay_ptr);
@@ -2915,7 +2914,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
         }
     }
 
-    const watchdog_ok = state.tickLinkConnectionWatchdogNative();
+    const watchdog_ok = state.link.tickLinkConnectionWatchdogNative();
     const tm2 = mem.readU32(types.addr.turn_mode_ptr);
     if (watchdog_ok == 0 or mem.readU8(tm2 +% 0x1A) > 0x3C or stalled_cnt != 0) {
         mem.writeU16(tm2 +% 4, 7);
@@ -2939,7 +2938,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
         _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08032C65);
     }
 
-    const all_ready = state.areAllConnectedPlayersReadyNative();
+    const all_ready = state.link.areAllConnectedPlayersReadyNative();
     const tm3 = mem.readU32(types.addr.turn_mode_ptr);
     const cur_slot = mem.readU8(tm3 +% 6);
     if (all_ready and cur_slot == 0 and (keys & 9) != 0) {
@@ -2962,7 +2961,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
     if (@as(i16, @truncate(dq)) != -1) {
         const tm4 = mem.readU32(types.addr.turn_mode_ptr);
         const ls: i8 = @bitCast(mem.readU8(tm4 +% 6));
-        if (state.isLinkPlayerConnectedNative(ls) and mem.readU8(types.addr.link_recv_staging_buf) == 0xFF) {
+        if (state.link.isLinkPlayerConnectedNative(ls) and mem.readU8(types.addr.link_recv_staging_buf) == 0xFF) {
             mem.writeU16(types.addr.link_send_tail_idx, mem.readU16(types.addr.link_send_head_idx));
             mem.writeU16(tm4 +% 4, 6);
             mem.writeU8(tm4 +% 0x1A, 0);
@@ -2994,7 +2993,7 @@ pub fn stepLinkLobbyHandshakeProc() callconv(.c) void {
             abi.fetches(6);
             shared.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[5], 0x0);
-            if (!abi.call(state.countConnectedLinkPlayers, 0x08032BA1)) return;
+            if (!abi.call(state.link.countConnectedLinkPlayers, 0x08032BA1)) return;
             continue :blk 1;
         },
         1 => {
@@ -3015,7 +3014,7 @@ pub fn stepLinkLobbyHandshakeProc() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(state.buildConnectedLinkMaskFrom8, 0x08032BAD)) return;
+            if (!abi.call(state.link.buildConnectedLinkMaskFrom8, 0x08032BAD)) return;
             continue :blk 5;
         },
         4 => {
@@ -3044,7 +3043,7 @@ pub fn stepLinkLobbyHandshakeProc() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(state.areAllConnectedPlayersReady, 0x08032BB9)) return;
+            if (!abi.call(state.link.areAllConnectedPlayersReady, 0x08032BB9)) return;
             continue :blk 9;
         },
         8 => {
@@ -3085,7 +3084,7 @@ pub fn stepLinkLobbyHandshakeProc() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(state.tickLinkConnectionWatchdog, 0x08032C0D)) return;
+            if (!abi.call(state.link.tickLinkConnectionWatchdog, 0x08032C0D)) return;
             continue :blk 15;
         },
         14 => {
@@ -3181,7 +3180,7 @@ pub fn stepLinkLobbyHandshakeProc() callconv(.c) void {
         },
         26 => {
             abi.fetches(4);
-            if (!abi.call(state.areAllConnectedPlayersReady, 0x08032C69)) return;
+            if (!abi.call(state.link.areAllConnectedPlayersReady, 0x08032C69)) return;
             continue :blk 27;
         },
         27 => {
@@ -3251,7 +3250,7 @@ pub fn stepLinkLobbyHandshakeProc() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x6);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.isLinkPlayerConnected, 0x08032CF3)) return;
+            if (!abi.call(state.link.isLinkPlayerConnected, 0x08032CF3)) return;
             continue :blk 36;
         },
         34 => {
@@ -3369,7 +3368,7 @@ pub fn packLocalSaveFlagsAndRecordsNative() void {
         const s_u32: u32 = @intCast(slot);
         const slot_off = s_u32 << 5;
         rt.r[0] = s_u32;
-        _ = shared.callAbiPreservingLr(campaign.func_0803F148, 0x08032DCF);
+        _ = shared.callAbiPreservingLr(campaign.save_flags.func_0803F148, 0x08032DCF);
         mem.writeU8(buf +% slot_off +% 0x35, @truncate(rt.r[0]));
 
         rt.r[0] = s_u32;
@@ -3484,7 +3483,7 @@ pub fn packLocalSaveFlagsAndRecords() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[6] << 24);
             abi.setRegNz(&rt.r[4], rt.r[4] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.func_0803F148, 0x08032DCF)) return;
+            if (!abi.call(campaign.save_flags.func_0803F148, 0x08032DCF)) return;
             continue :blk 8;
         },
         8 => {
@@ -3611,7 +3610,7 @@ pub fn resetLinkLobbyPlayersAndStage3Native() void {
     mem.writeU8(types.addr.link_player_ack_mask, 0);
     for (0..4) |i| {
         const idx: u32 = @intCast(i);
-        if (!state.isLinkPlayerConnectedNative(@intCast(i))) {
+        if (!state.link.isLinkPlayerConnectedNative(@intCast(i))) {
             mem.writeU8(mem.readU32(types.addr.turn_mode_ptr) +% 0xA +% idx, 0);
         }
         mem.writeU8(types.addr.link_player_ready_counts +% idx, 0);
@@ -3644,7 +3643,7 @@ pub fn resetLinkLobbyPlayersAndStage3() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.isLinkPlayerConnected, 0x08032E8B)) return;
+            if (!abi.call(state.link.isLinkPlayerConnected, 0x08032E8B)) return;
             continue :blk 2;
         },
         2 => {
@@ -3713,7 +3712,7 @@ pub fn syncLinkLobbyStage2HostAckNative() bool {
         mem.writeU8(pkt, 0x3B);
         mem.writeU8(pkt +% 1, mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 6));
         mem.writeU16(pkt +% 2, 0);
-        _ = state.enqueueLinkSendPacketNative(pkt, 0x84);
+        _ = state.link.enqueueLinkSendPacketNative(pkt, 0x84);
     }
     const conn = mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 9);
     if (conn == mem.readU8(types.addr.link_player_ack_mask)) {
@@ -3745,7 +3744,7 @@ pub fn syncLinkLobbyStage2HostAck() callconv(.c) void {
         abi.write16(pkt +% 2, 0);
         rt.r[0] = pkt;
         abi.setRegNz(&rt.r[1], 0x84);
-        if (!abi.call(state.enqueueLinkSendPacket, 0x08032F09)) return;
+        if (!abi.call(state.link.enqueueLinkSendPacket, 0x08032F09)) return;
     }
     abi.fetches(9);
     const conn = abi.read8(abi.read32(types.addr.turn_mode_ptr) +% 9);
@@ -3774,13 +3773,13 @@ pub fn syncLinkLobbyClientAckNative() bool {
         mem.writeU8(pkt1, 0x3B);
         mem.writeU8(pkt1 +% 1, slot);
         mem.writeU16(pkt1 +% 2, 0);
-        _ = state.enqueueLinkSendPacketNative(pkt1, 0x84);
+        _ = state.link.enqueueLinkSendPacketNative(pkt1, 0x84);
 
         const pkt2 = types.addr.link_pkt_scratch_buf;
         mem.writeU8(pkt2, 0x3A);
         mem.writeU8(pkt2 +% 1, mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 6));
         mem.writeU16(pkt2 +% 2, 0);
-        _ = state.enqueueLinkSendPacketNative(pkt2, 4);
+        _ = state.link.enqueueLinkSendPacketNative(pkt2, 4);
     }
     const conn = mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 9);
     if (conn == mem.readU8(types.addr.link_player_ready_mask)) {
@@ -3810,7 +3809,7 @@ pub fn syncLinkLobbyClientAck() callconv(.c) void {
         abi.write16(pkt1 +% 2, 0);
         rt.r[0] = pkt1;
         abi.setRegNz(&rt.r[1], 0x84);
-        if (!abi.call(state.enqueueLinkSendPacket, 0x08032F75)) return;
+        if (!abi.call(state.link.enqueueLinkSendPacket, 0x08032F75)) return;
         abi.fetches(12);
         const pkt2 = types.addr.link_pkt_scratch_buf;
         abi.write8(pkt2, 0x3A);
@@ -3818,7 +3817,7 @@ pub fn syncLinkLobbyClientAck() callconv(.c) void {
         abi.write16(pkt2 +% 2, 0);
         rt.r[0] = pkt2;
         abi.setRegNz(&rt.r[1], 0x4);
-        if (!abi.call(state.enqueueLinkSendPacket, 0x08032F89)) return;
+        if (!abi.call(state.link.enqueueLinkSendPacket, 0x08032F89)) return;
     }
     abi.fetches(9);
     const conn = abi.read8(abi.read32(types.addr.turn_mode_ptr) +% 9);
@@ -3978,7 +3977,7 @@ pub fn countReadyLinkPlayersProcNative() void {
     var total_ready: i32 = 0;
     for (0..4) |p| {
         const p_i8: i8 = @intCast(p);
-        if (!state.isLinkPlayerConnectedNative(p_i8)) continue;
+        if (!state.link.isLinkPlayerConnectedNative(p_i8)) continue;
         const p_u32: u32 = @intCast(p);
         var slot_ptr = types.addr.link_merged_save_buf +% (p_u32 *% 96) +% 0x35;
         const cnt_ptr = types.addr.link_player_ready_counts +% p_u32;
@@ -4016,7 +4015,7 @@ pub fn countReadyLinkPlayersProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.isLinkPlayerConnected, 0x0803351F)) return;
+            if (!abi.call(state.link.isLinkPlayerConnected, 0x0803351F)) return;
             continue :blk 2;
         },
         2 => {
@@ -4113,8 +4112,8 @@ pub fn resetLinkTurnSessionIfState7ProcNative() void {
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1D, 0);
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1E, 0);
     _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x080336A5);
-    state.resetLinkSessionStateNative();
-    state.initLinkSessionAfterHandshakeNative();
+    state.link.resetLinkSessionStateNative();
+    state.link.initLinkSessionAfterHandshakeNative();
     mem.writeU16(types.addr.reg_rcnt, 0x8000);
     mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
 }
@@ -4181,12 +4180,12 @@ pub fn resetLinkTurnSessionIfState7Proc() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(state.resetLinkSessionState, 0x080336A9)) return;
+            if (!abi.call(state.link.resetLinkSessionState, 0x080336A9)) return;
             continue :blk 4;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(state.initLinkSessionAfterHandshake, 0x080336AD)) return;
+            if (!abi.call(state.link.initLinkSessionAfterHandshake, 0x080336AD)) return;
             continue :blk 5;
         },
         5 => {
@@ -4429,7 +4428,7 @@ pub fn stepLinkLobbySlotCursorNative() void {
     const ov_ptr = types.addr.map_overlay_ptr;
     const orig_slot: u16 = mem.readU16(mem.readU32(ov_ptr) +% 4);
     var slot: i16 = @bitCast(orig_slot);
-    const max_cnt: i16 = state.countConnectedLinkPlayersNative();
+    const max_cnt: i16 = state.link.countConnectedLinkPlayersNative();
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 0x40) != 0) {
         while (true) {
@@ -4476,7 +4475,7 @@ pub fn stepLinkLobbySlotCursor() callconv(.c) void {
             rt.r[0] = types.addr.map_overlay_ptr;
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[4] = abi.read16(rt.r[0] +% 0x4);
-            if (!abi.call(state.countConnectedLinkPlayers, 0x080337B5)) return;
+            if (!abi.call(state.link.countConnectedLinkPlayers, 0x080337B5)) return;
             continue :blk 1;
         },
         1 => {
@@ -4625,7 +4624,7 @@ pub fn initLinkLobbySlotSelectionProcNative() void {
     mem.writeU16(mem.readU32(ov_ptr) +% 0xA, 0);
     var s: i32 = 3;
     while (s >= 0) : (s -= 1) {
-        if (!state.isLinkPlayerConnectedNative(@intCast(s))) continue;
+        if (!state.link.isLinkPlayerConnectedNative(@intCast(s))) continue;
         if (mem.readU8(types.addr.link_player_ready_counts +% @as(u32, @intCast(s))) == 0) continue;
         const ov = mem.readU32(ov_ptr);
         mem.writeU16(ov +% 6, @intCast(s));
@@ -4657,7 +4656,7 @@ pub fn initLinkLobbySlotSelectionProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.isLinkPlayerConnected, 0x0803388D)) return;
+            if (!abi.call(state.link.isLinkPlayerConnected, 0x0803388D)) return;
             continue :blk 2;
         },
         2 => {

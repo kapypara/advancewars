@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -3619,7 +3618,7 @@ pub fn focusCursorAndPanCameraNative(tx: i16, ty: i16) void {
 
     mem.writeU16(pan_proc +% types.ProcSlot.param_22_off, @bitCast(@as(i16, goal_tx *% 16)));
     mem.writeU16(pan_proc +% types.ProcSlot.param_24_off, @bitCast(@as(i16, goal_ty *% 16)));
-    _ = shared.callAbiPreservingLr(state_mod.func_08035220, 0x080293DB);
+    _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x080293DB);
 }
 
 
@@ -3969,7 +3968,7 @@ pub fn focusCursorAndPanCamera() callconv(.c) void {
             abi.write16(rt.r[3] +% 0x22, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], rt.r[6] << 4);
             abi.write16(rt.r[3] +% 0x24, @truncate(rt.r[0]));
-            if (!abi.call(state_mod.func_08035220, 0x080293DB)) return;
+            if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x080293DB)) return;
             continue :blk 20;
         },
         else => unreachable,
@@ -7101,7 +7100,7 @@ pub fn drawHudUnitPreviewTextNative(x: i16, y: i16, side: i16) void {
     rt.r[1] = @bitCast(text_y);
     rt.r[2] = @bitCast(@as(i32, dmg_pct));
     rt.r[3] = 0x127;
-    _ = shared.callAbiPreservingLr(campaign.func_08038D60, 0x0802B865);
+    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_08038D60, 0x0802B865);
 }
 
 
@@ -7216,7 +7215,7 @@ pub fn drawHudUnitPreviewText() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x14);
             rt.r[2] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
             rt.r[3] = abi.read32(0x0802B890);
-            if (!abi.call(campaign.func_08038D60, 0x0802B865)) return;
+            if (!abi.call(campaign.legacy_wrap.func_08038D60, 0x0802B865)) return;
             continue :blk 3;
         },
         else => unreachable,

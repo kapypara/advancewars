@@ -3,16 +3,16 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const abi = @import("abi.zig");
-const ai = @import("ai.zig");
-const ai_actions = @import("ai_actions.zig");
-const dispatch = @import("dispatch.zig");
-const hal = @import("hal.zig");
-const main_loop = @import("main_loop.zig");
-const math = @import("math.zig");
-const mem = @import("mem.zig");
-const pathfinding = @import("pathfinding.zig");
-const types = @import("types.zig");
+const abi = @import("../abi.zig");
+const scoring = @import("scoring.zig");
+const actions = @import("actions.zig");
+const dispatch = @import("../dispatch.zig");
+const hal = @import("../hal.zig");
+const main_loop = @import("../main_loop.zig");
+const math = @import("../math.zig");
+const mem = @import("../mem.zig");
+const pathfinding = @import("../pathfinding.zig");
+const types = @import("../types.zig");
 
 fn callExternalVoidAbi(addr_thumb: u32, ret_addr: u32) bool {
     const f = dispatch.recompLookupFn(addr_thumb & ~@as(u32, 1)) orelse
@@ -26,7 +26,7 @@ fn callExternalVoidAbi(addr_thumb: u32, ret_addr: u32) bool {
 fn finishAbiLongjmpOrReturn(fetches_count: u32, did_longjmp: bool) void {
     if (comptime !hal.config.is_native) abi.fetches(fetches_count);
     if (did_longjmp) {
-        ai.aiLongjmp(types.addr.ai_jmp_buf, 1);
+        scoring.aiLongjmp(types.addr.ai_jmp_buf, 1);
     } else {
         abi.retLr();
     }
@@ -111,17 +111,17 @@ pub fn planEmptyApcUnitActionNative() bool {
     defer rt.r[13] +%= 4;
     const out_ptr = rt.r[13];
     mem.writeU16(out_ptr, 0x270F);
-    ai.findNearestInfantryPickupTileForTransportNative(0, out_ptr);
+    scoring.findNearestInfantryPickupTileForTransportNative(0, out_ptr);
 
     const px = mem.readU16(out_ptr);
     if (px != 0x270F) {
-        if (ai_actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2))) return true;
+        if (actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2))) return true;
     } else {
         const max_loss_ptr = mem.readU32(types.addr.ai_max_counter_loss_ptr);
         const cur_unit = mem.readU32(types.addr.active_unit_ptr);
         const hp_mod_1: u8 = @truncate(mem.readU8(cur_unit +% 0x0A) % 100);
         if (mem.readU8(max_loss_ptr +% 1) > hp_mod_1) {
-            if (ai.retreatFromDangerOrPickCoverNative()) return true;
+            if (scoring.retreatFromDangerOrPickCoverNative()) return true;
         }
 
         const max_loss_0 = mem.readU8(mem.readU32(types.addr.ai_max_counter_loss_ptr));
@@ -133,11 +133,11 @@ pub fn planEmptyApcUnitActionNative() bool {
             try_attack = active_flag != 0;
         }
         if (try_attack) {
-            if (ai_actions.selectAndCommitBestAiAttackNative()) return true;
+            if (actions.selectAndCommitBestAiAttackNative()) return true;
         }
     }
 
-    ai.pickBestCoverStopTileAndWaitNative();
+    scoring.pickBestCoverStopTileAndWaitNative();
     return true;
 }
 
@@ -166,21 +166,21 @@ pub fn planEmptyTCopterUnitActionNative() bool {
     defer rt.r[13] +%= 4;
     const out_ptr = rt.r[13];
     mem.writeU16(out_ptr, 0x270F);
-    ai.findNearestInfantryPickupTileForTransportNative(1, out_ptr);
+    scoring.findNearestInfantryPickupTileForTransportNative(1, out_ptr);
 
     const px = mem.readU16(out_ptr);
     if (px != 0x270F) {
-        if (ai_actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2))) return true;
+        if (actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2))) return true;
     } else {
         const max_loss_ptr = mem.readU32(types.addr.ai_max_counter_loss_ptr);
         const cur_unit = mem.readU32(types.addr.active_unit_ptr);
         const hp_mod: u8 = @truncate(mem.readU8(cur_unit +% 0x0A) % 100);
         if (mem.readU8(max_loss_ptr +% 1) > hp_mod) {
-            if (ai.retreatFromDangerOrPickCoverNative()) return true;
+            if (scoring.retreatFromDangerOrPickCoverNative()) return true;
         }
     }
 
-    return ai_actions.approachNearestEnemyTransportOrPropertyNative();
+    return actions.approachNearestEnemyTransportOrPropertyNative();
 }
 
 /// Plan empty T-Copter action from GBA ABI (`0x08060670`).
@@ -193,7 +193,7 @@ pub fn planEmptyTCopterUnitAction() callconv(.c) void {
 /// Plan loaded APC (`0x07`) action: unload cargo, advance to capturable zone target, board Lander if flagged, or wait in cover; always `longjmp`s (`0x08060708`).
 pub fn planLoadedApcUnitActionNative() bool {
     const node_list = mem.readU32(types.addr.ai_node_list_ptr);
-    if (ai_actions.unloadCargoUnitNative()) return true;
+    if (actions.unloadCargoUnitNative()) return true;
 
     const ws = mem.cameraStateAddr();
     pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
@@ -205,27 +205,27 @@ pub fn planLoadedApcUnitActionNative() bool {
         0x78,
         0,
     );
-    _ = ai.collectReachableCapturablePropertiesNative(node_list);
-    const class1_cnt = ai.countActiveArmyUnitsByClassNative(1);
+    _ = scoring.collectReachableCapturablePropertiesNative(node_list);
+    const class1_cnt = scoring.countActiveArmyUnitsByClassNative(1);
     const target_cnt = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0B);
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     const out_ptr = rt.r[13];
     mem.writeU16(out_ptr, 0x270F);
-    ai.assignAiZoneTargetFromNodeListNative(@bitCast(class1_cnt), @intCast(target_cnt), 0, node_list, out_ptr);
+    scoring.assignAiZoneTargetFromNodeListNative(@bitCast(class1_cnt), @intCast(target_cnt), 0, node_list, out_ptr);
 
     const px = mem.readU16(out_ptr);
     if (px != 0x270F) {
-        if (ai_actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2))) return true;
+        if (actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2))) return true;
     } else if (mem.readU8(types.addr.ai_flags_50e4) == 2) {
         const cur_unit = mem.readU32(types.addr.active_unit_ptr);
         mem.writeU8(cur_unit +% 9, (mem.readU8(cur_unit +% 9) & 0xC7) | 0x18);
-        if (ai_actions.findAndCommitTransportLoadNative()) return true;
-        if (ai_actions.moveInfantryTowardAvailableLanderNative()) return true;
+        if (actions.findAndCommitTransportLoadNative()) return true;
+        if (actions.moveInfantryTowardAvailableLanderNative()) return true;
     }
 
-    ai.pickBestCoverStopTileAndWaitNative();
+    scoring.pickBestCoverStopTileAndWaitNative();
     return true;
 }
 
@@ -239,7 +239,7 @@ pub fn planLoadedApcUnitAction() callconv(.c) void {
 /// Plan loaded T-Copter (`0x14`) action: unload cargo, advance to capturable zone target, or wait in cover; always `longjmp`s (`0x080607C4`).
 pub fn planLoadedTCopterUnitActionNative() bool {
     const node_list = mem.readU32(types.addr.ai_node_list_ptr);
-    if (ai_actions.unloadCargoUnitNative()) return true;
+    if (actions.unloadCargoUnitNative()) return true;
 
     const ws = mem.cameraStateAddr();
     pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
@@ -251,22 +251,22 @@ pub fn planLoadedTCopterUnitActionNative() bool {
         0x78,
         0,
     );
-    _ = ai.collectReachableCapturablePropertiesNative(node_list);
-    const class1_cnt = ai.countActiveArmyUnitsByClassNative(1);
+    _ = scoring.collectReachableCapturablePropertiesNative(node_list);
+    const class1_cnt = scoring.countActiveArmyUnitsByClassNative(1);
     const target_cnt = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0A);
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     const out_ptr = rt.r[13];
     mem.writeU16(out_ptr, 0x270F);
-    ai.assignAiZoneTargetFromNodeListNative(@bitCast(class1_cnt), @intCast(target_cnt), 0, node_list, out_ptr);
+    scoring.assignAiZoneTargetFromNodeListNative(@bitCast(class1_cnt), @intCast(target_cnt), 0, node_list, out_ptr);
 
     const px = mem.readU16(out_ptr);
     if (px == 0x270F) {
-        ai.pickBestCoverStopTileAndWaitNative();
+        scoring.pickBestCoverStopTileAndWaitNative();
         return true;
     }
-    return ai_actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2));
+    return actions.moveToLowestThreatReachableTileNative(px, mem.readU16(out_ptr +% 2));
 }
 
 /// Plan loaded T-Copter action from GBA ABI (`0x080607C4`).
@@ -278,14 +278,14 @@ pub fn planLoadedTCopterUnitAction() callconv(.c) void {
 
 /// Lander dropoff evaluator for unallied terrain-`0x08` strategic route targets (`0x08061EA8`).
 pub fn planLanderDropoffTerrain8Native() bool {
-    const group_idx = ai.getAiTransportMoveDomainCategoryNative();
+    const group_idx = scoring.getAiTransportMoveDomainCategoryNative();
     rt.r[13] -%= 8;
     defer rt.r[13] +%= 8;
     const tx_ptr = rt.r[13];
     const ty_ptr = rt.r[13] +% 4;
 
-    if (ai.findUnalliedTerrain8InStrategicRouteNative(group_idx, tx_ptr, ty_ptr) == 0) {
-        ai.pickBestCoverStopTileAndWaitNative();
+    if (scoring.findUnalliedTerrain8InStrategicRouteNative(group_idx, tx_ptr, ty_ptr) == 0) {
+        scoring.pickBestCoverStopTileAndWaitNative();
         return true;
     }
 
@@ -301,7 +301,7 @@ pub fn planLanderDropoffTerrain8Native() bool {
         0,
     );
     markReachableShoalsAndPortsForDropoff(ws);
-    return ai_actions.planCargoUnloadActionNative();
+    return actions.planCargoUnloadActionNative();
 }
 
 /// Lander dropoff terrain-8 evaluator from GBA ABI (`0x08061EA8`).
@@ -320,14 +320,14 @@ pub fn planLanderDropoffReinforceArmedNative() bool {
     const tx_ptr = rt.r[13] +% 8;
     const ty_ptr = rt.r[13] +% 12;
 
-    mem.writeU32(group_ptr, ai.getAiTransportMoveDomainCategoryNative());
+    mem.writeU32(group_ptr, scoring.getAiTransportMoveDomainCategoryNative());
     mem.writeU32(slot_ptr, 0xFFFF_FFFF);
 
     const ws = mem.cameraStateAddr();
     while (true) {
         mem.writeU32(slot_ptr, mem.readU32(slot_ptr) +% 1);
-        if (ai.findNextUnalliedStrategicRouteTargetNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
-            return ai_actions.planTransportPickupOrApproachNative();
+        if (scoring.findNextUnalliedStrategicRouteTargetNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
+            return actions.planTransportPickupOrApproachNative();
         }
         const max_mp: i16 = @intCast(mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0F));
         pathfinding.computeReachableTilesNative(
@@ -337,12 +337,12 @@ pub fn planLanderDropoffReinforceArmedNative() bool {
             max_mp,
             0,
         );
-        const armed: i32 = @bitCast(ai.countReachableAlliedRole2ArmedNative());
-        const inf: i32 = @bitCast(ai.countReachableAlliedInfantryNative());
+        const armed: i32 = @bitCast(scoring.countReachableAlliedRole2ArmedNative());
+        const inf: i32 = @bitCast(scoring.countReachableAlliedInfantryNative());
         if (armed >= inf) continue;
 
         markReachableShoalsAndPortsForDropoff(ws);
-        if (ai_actions.planCargoUnloadActionNative()) return true;
+        if (actions.planCargoUnloadActionNative()) return true;
     }
 }
 
@@ -362,13 +362,13 @@ pub fn planLanderDropoffAntiArmorNative() bool {
     const tx_ptr = rt.r[13] +% 8;
     const ty_ptr = rt.r[13] +% 12;
 
-    mem.writeU32(group_ptr, ai.getAiTransportMoveDomainCategoryNative());
+    mem.writeU32(group_ptr, scoring.getAiTransportMoveDomainCategoryNative());
     mem.writeU32(slot_ptr, 0xFFFF_FFFF);
 
     const ws = mem.cameraStateAddr();
     while (true) {
         mem.writeU32(slot_ptr, mem.readU32(slot_ptr) +% 1);
-        if (ai.readStrategicRouteWaypointNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
+        if (scoring.readStrategicRouteWaypointNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
             return false;
         }
         const unit_type: u8 = @truncate(mem.readU32(types.addr.ai_prod_denom_5104));
@@ -380,13 +380,13 @@ pub fn planLanderDropoffAntiArmorNative() bool {
             max_mp,
             0,
         );
-        const enemy_role2: i32 = @bitCast(ai.countReachableEnemyRole2Native());
+        const enemy_role2: i32 = @bitCast(scoring.countReachableEnemyRole2Native());
         if (enemy_role2 == 0) continue;
-        const allied_low: i32 = @bitCast(ai.countReachableAlliedRole2LowTypeNative());
+        const allied_low: i32 = @bitCast(scoring.countReachableAlliedRole2LowTypeNative());
         if (allied_low >= enemy_role2 +% 5) continue;
 
         markReachableShoalsAndPortsForDropoff(ws);
-        if (ai_actions.planCargoUnloadActionNative()) return true;
+        if (actions.planCargoUnloadActionNative()) return true;
     }
 }
 
@@ -406,13 +406,13 @@ pub fn planLanderDropoffCaptureNative() bool {
     const tx_ptr = rt.r[13] +% 8;
     const ty_ptr = rt.r[13] +% 12;
 
-    mem.writeU32(group_ptr, ai.getAiTransportMoveDomainCategoryNative());
+    mem.writeU32(group_ptr, scoring.getAiTransportMoveDomainCategoryNative());
     mem.writeU32(slot_ptr, 0xFFFF_FFFF);
 
     const ws = mem.cameraStateAddr();
     while (true) {
         mem.writeU32(slot_ptr, mem.readU32(slot_ptr) +% 1);
-        if (ai.findNextUnalliedStrategicRouteTargetNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
+        if (scoring.findNextUnalliedStrategicRouteTargetNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
             return false;
         }
         const unit_type: u8 = @truncate(mem.readU32(types.addr.ai_prod_denom_5104));
@@ -424,13 +424,13 @@ pub fn planLanderDropoffCaptureNative() bool {
             max_mp,
             0,
         );
-        const cap_score: i32 = @bitCast(ai.scoreReachableCapturablePropertiesNative());
+        const cap_score: i32 = @bitCast(scoring.scoreReachableCapturablePropertiesNative());
         if (cap_score == 0) continue;
-        const allied_inf: i32 = @bitCast(ai.countReachableAlliedInfantryNative());
+        const allied_inf: i32 = @bitCast(scoring.countReachableAlliedInfantryNative());
         if (allied_inf >= cap_score +% 2) continue;
 
         markReachableShoalsAndPortsForDropoff(ws);
-        if (ai_actions.planCargoUnloadActionNative()) return true;
+        if (actions.planCargoUnloadActionNative()) return true;
     }
 }
 
@@ -450,14 +450,14 @@ pub fn planLanderDropoffArtilleryNative() bool {
     const tx_ptr = rt.r[13] +% 8;
     const ty_ptr = rt.r[13] +% 12;
 
-    mem.writeU32(group_ptr, ai.getAiTransportMoveDomainCategoryNative());
+    mem.writeU32(group_ptr, scoring.getAiTransportMoveDomainCategoryNative());
     mem.writeU32(slot_ptr, 0xFFFF_FFFF);
 
     const ws = mem.cameraStateAddr();
     while (true) {
         mem.writeU32(slot_ptr, mem.readU32(slot_ptr) +% 1);
-        if (ai.readStrategicRouteWaypointNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
-            return ai_actions.planTransportPickupOrApproachNative();
+        if (scoring.readStrategicRouteWaypointNative(group_ptr, slot_ptr, tx_ptr, ty_ptr) == 0) {
+            return actions.planTransportPickupOrApproachNative();
         }
         const unit_type: u8 = @truncate(mem.readU32(types.addr.ai_prod_denom_5104));
         const max_mp: i16 = @intCast(mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0x0F));
@@ -468,10 +468,10 @@ pub fn planLanderDropoffArtilleryNative() bool {
             max_mp,
             0,
         );
-        if (ai.countReachableActiveRole2Flag1Native() == 0) continue;
+        if (scoring.countReachableActiveRole2Flag1Native() == 0) continue;
 
         markReachableShoalsAndPortsForDropoff(ws);
-        if (ai_actions.planCargoUnloadActionNative()) return true;
+        if (actions.planCargoUnloadActionNative()) return true;
     }
 }
 
@@ -491,7 +491,7 @@ pub fn planLoadedLanderCargoDropoffNative() bool {
     default_role_lut[9] = 9;
 
     const ws = mem.cameraStateAddr();
-    ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+    scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
     pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
 
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
@@ -517,7 +517,7 @@ pub fn planLoadedLanderCargoDropoffNative() bool {
         0x0806_1EA4 => false,
         0x0806_1EA8 => planLanderDropoffTerrain8Native(),
         0x0806_1FA4 => planLanderDropoffReinforceArmedNative(),
-        0x0806_20B0 => ai_actions.planTransportPickupOrApproachNative(),
+        0x0806_20B0 => actions.planTransportPickupOrApproachNative(),
         0x0806_21D0 => planLanderDropoffAntiArmorNative(),
         0x0806_22F4 => planLanderDropoffCaptureNative(),
         0x0806_2418 => planLanderDropoffArtilleryNative(),
@@ -623,33 +623,33 @@ pub fn processAiUnitQueueNative() void {
 
         const rng = math.nextRngNative();
         mem.writeU8(active_unit +% 0x0A, @truncate(rng % 100));
-        ai.updateAiActiveUnitRoleNative();
+        scoring.updateAiActiveUnitRoleNative();
     }
 
     var did_longjmp = false;
     if (mem.readU8(mem.readU32(types.addr.ai_unit_queue_cursor)) != 0x40) {
-        did_longjmp = ai_actions.dispatchAiUnitByRoleNative();
+        did_longjmp = actions.dispatchAiUnitByRoleNative();
     }
 
     if (!did_longjmp) {
         mem.writeU8(types.addr.ai_flags_5008, mem.readU8(types.addr.ai_flags_5008) & ~@as(u8, 2));
         const handler_ptr = mem.readU32(types.addr.ai_phase_handler_ptr);
         switch (handler_ptr & ~@as(u32, 1)) {
-            0x0806_46B0 => _ = ai_actions.captureBestPropertyOrWaitNative(),
-            0x0806_4820 => _ = ai_actions.resupplyAdjacentUnitNative(),
-            0x0806_48A8 => _ = ai_actions.guardPropertyOrCommitAiAttackNative(),
-            0x0806_48EC => _ = ai_actions.guardEmptyFriendlyPropertyNative() or
-                ai_actions.selectAndCommitBestAiAttackNative() or
-                ai_actions.advanceAiUnitByStateNative(),
-            0x0806_4900 => ai.clearAiUnitAssignedFlagsNative(),
-            0x0806_490C => ai_actions.tryActivateAiCoPowerNative(),
-            0x0806_4980 => _ = ai_actions.planEmptyTransportUnitActionNative(),
-            0x0806_49B0 => _ = ai_actions.unloadCargoUnitNative(),
-            0x0806_4C58 => _ = ai_actions.planLoadedTransportUnitActionNative(),
-            0x0806_4C88 => _ = ai_actions.advanceAiUnitByStateNative(),
-            0x0806_4C94 => _ = ai_actions.planInfantryUnitActionNative(),
-            0x0806_4DF4 => _ = ai_actions.planLanderUnitActionNative(),
-            0x0806_5034 => _ = ai_actions.resupplyOrApproachUnitNative(),
+            0x0806_46B0 => _ = actions.captureBestPropertyOrWaitNative(),
+            0x0806_4820 => _ = actions.resupplyAdjacentUnitNative(),
+            0x0806_48A8 => _ = actions.guardPropertyOrCommitAiAttackNative(),
+            0x0806_48EC => _ = actions.guardEmptyFriendlyPropertyNative() or
+                actions.selectAndCommitBestAiAttackNative() or
+                actions.advanceAiUnitByStateNative(),
+            0x0806_4900 => scoring.clearAiUnitAssignedFlagsNative(),
+            0x0806_490C => actions.tryActivateAiCoPowerNative(),
+            0x0806_4980 => _ = actions.planEmptyTransportUnitActionNative(),
+            0x0806_49B0 => _ = actions.unloadCargoUnitNative(),
+            0x0806_4C58 => _ = actions.planLoadedTransportUnitActionNative(),
+            0x0806_4C88 => _ = actions.advanceAiUnitByStateNative(),
+            0x0806_4C94 => _ = actions.planInfantryUnitActionNative(),
+            0x0806_4DF4 => _ = actions.planLanderUnitActionNative(),
+            0x0806_5034 => _ = actions.resupplyOrApproachUnitNative(),
             else => |addr| {
                 if (addr != 0) {
                     if (dispatch.recompLookupFn(addr)) |f| {
@@ -837,7 +837,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
         10 => {
             abi.fetches(5);
             abi.write8(rt.r[4] +% 0xA, @truncate(rt.r[0]));
-            switch (callCheckJumpTarget(ai.updateAiActiveUnitRole, 0x080643AF, 0x080643CF)) {
+            switch (callCheckJumpTarget(scoring.updateAiActiveUnitRole, 0x080643AF, 0x080643CF)) {
                 .jumped => continue :blk 14,
                 .ret => return,
                 .next => continue :blk 11,
@@ -874,7 +874,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            switch (callCheckJumpTarget(ai_actions.dispatchAiUnitByRole, 0x080643E1, 0x080643CF)) {
+            switch (callCheckJumpTarget(actions.dispatchAiUnitByRole, 0x080643E1, 0x080643CF)) {
                 .jumped => continue :blk 14,
                 .ret => return,
                 .next => continue :blk 17,

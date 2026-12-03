@@ -2089,12 +2089,12 @@ pub fn func_08005300() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005319)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005319)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005341)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005341)) return;
             continue :blk 6;
         },
         5 => {
@@ -2184,12 +2184,12 @@ pub fn func_08005302() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005319)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005319)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005341)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005341)) return;
             continue :blk 5;
         },
         4 => {
@@ -2280,12 +2280,12 @@ pub fn func_0800537C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x080053BD)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x080053BD)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005395)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005395)) return;
             continue :blk 5;
         },
         4 => {
@@ -2376,12 +2376,12 @@ pub fn func_080053F8() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005439)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005439)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_0803F2BC, 0x08005411)) return;
+            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005411)) return;
             continue :blk 5;
         },
         4 => {
@@ -11691,7 +11691,7 @@ pub fn func_08018400() callconv(.c) void {
             abi.fetches(6);
             pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
-            if (!abi.call(state.func_08018C9C, 0x08018409)) return;
+            if (!abi.call(state.legacy_wrap.func_08018C9C, 0x08018409)) return;
             continue :blk 1;
         },
         1 => {

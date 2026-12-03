@@ -1676,5 +1676,5 @@ pub fn func_0801BD20() callconv(.c) void {
 
 test "low_peel_1 exports are callable" {
     try std.testing.expect(@TypeOf(func_080001FC) == fn () callconv(.c) void);
-    try std.testing.expect(@TypeOf(campaign.func_08036DB4) == fn () callconv(.c) void);
+    try std.testing.expect(@TypeOf(campaign.tutorials.func_08036DB4) == fn () callconv(.c) void);
 }

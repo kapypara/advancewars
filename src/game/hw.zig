@@ -72,18 +72,18 @@ pub fn pollKeypadInput() callconv(.c) void {
     var poll_hw = (mode == 0);
     if (!poll_hw) {
         abi.fetches(4);
-        if (!abi.call(state_mod.isLinkReplayInputActive, 0x0801123D)) return;
+        if (!abi.call(state_mod.link.isLinkReplayInputActive, 0x0801123D)) return;
         abi.fetches(6);
         const is_replay: u8 = @truncate(rt.r[0]);
         abi.setRegNz(&rt.r[0], is_replay);
         rt.cpuSub(null, is_replay, 1, true);
         if (is_replay == 1) {
             abi.fetches(4);
-            if (!abi.call(state_mod.pollAndSyncLinkInputFrame, 0x08011249)) return;
+            if (!abi.call(state_mod.link.pollAndSyncLinkInputFrame, 0x08011249)) return;
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
-            if (!abi.call(state_mod.applyLinkInputFrameToPlayers, 0x08011251)) return;
+            if (!abi.call(state_mod.link.applyLinkInputFrameToPlayers, 0x08011251)) return;
             abi.fetches(3);
             poll_hw = false;
         } else {
@@ -1340,7 +1340,7 @@ pub fn func_0807AD10() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(func_0807AD00, 0x0807AD17)) return;
     abi.fetches(4);
-    if (!abi.call(state.gbaEntryPointMain, 0x0807AD1B)) return;
+    if (!abi.call(state.loop.gbaEntryPointMain, 0x0807AD1B)) return;
     abi.fetches(3);
     popReturnPcHw();
 }

@@ -7,8 +7,8 @@ const oracle = @import("oracle_test.zig");
 
 const types = game.types;
 const ai = game.ai;
-const ai_actions = game.ai_actions;
-const ai_turn = game.ai_turn;
+const ai_actions = game.ai.actions;
+const ai_turn = game.ai.turn;
 const map = game.map;
 const pathfinding = game.pathfinding;
 
@@ -2146,7 +2146,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
     {
         // (a) Found unallied HQ (0x08) at (2,2) -> marks Shoal (4,2) & calls planCargoUnloadAction
         _ = setupDropoffScene(ws, unit_list, route_base, 1, 0, 1, 0x08, 0x40);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0x2222_1111);
@@ -2156,7 +2156,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         const nat_drop = rt.bus_read8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_dropoff_layer_off, @as(u32, r2) +% 4));
 
         _ = setupDropoffScene(ws, unit_list, route_base, 1, 0, 1, 0x08, 0x40);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         seedAiJmpBuf();
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
@@ -2184,7 +2184,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         _ = setupDropoffScene(ws, unit_list, route_base, 6, 0, 1, 0x01, 0);
         _ = writeUnitFull(unit_list, 3, 1, 0, 3, 2, 100, 99, 0, 0, 0, 0); // allied Infantry -> armed(0) < inf(1)
         setTile(ws, 3, 2, 0x01, 0, 3, 0, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0x2222_2222);
@@ -2194,7 +2194,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         _ = setupDropoffScene(ws, unit_list, route_base, 6, 0, 1, 0x01, 0);
         _ = writeUnitFull(unit_list, 3, 1, 0, 3, 2, 100, 99, 0, 0, 0, 0);
         setTile(ws, 3, 2, 0x01, 0, 3, 0, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         seedAiJmpBuf();
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
@@ -2213,7 +2213,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
     {
         // (a) No enemy role 2 -> returns false
         _ = setupDropoffScene(ws, unit_list, route_base, 6, 0, 1, 0x01, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         try std.testing.expect(!ai_turn.planLanderDropoffAntiArmorNative());
         seedAiJmpBuf();
@@ -2225,7 +2225,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         _ = setupDropoffScene(ws, unit_list, route_base, 6, 0, 1, 0x01, 0);
         _ = writeUnitFull(unit_list, 65, 6, 0, 3, 2, 100, 70, 9, 0, 0, 0);
         setTile(ws, 3, 2, 0x01, 0, 65, 0, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0x2222_3333);
@@ -2235,7 +2235,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         _ = setupDropoffScene(ws, unit_list, route_base, 6, 0, 1, 0x01, 0);
         _ = writeUnitFull(unit_list, 65, 6, 0, 3, 2, 100, 70, 9, 0, 0, 0);
         setTile(ws, 3, 2, 0x01, 0, 65, 0, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         seedAiJmpBuf();
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
@@ -2254,7 +2254,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
 
         // (b) Unallied city at (2,2) -> marks Shoal & commits unload
         _ = setupDropoffScene(ws, unit_list, route_base, 1, 0, 1, 0x0A, 0x40);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0x2222_4444);
@@ -2262,7 +2262,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         oracle.readBytes(types.addr.ai_scratch_50f0, &nat_scr);
 
         _ = setupDropoffScene(ws, unit_list, route_base, 1, 0, 1, 0x0A, 0x40);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         seedAiJmpBuf();
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
@@ -2277,7 +2277,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         _ = setupDropoffScene(ws, unit_list, route_base, 9, 0, 1, 0x01, 0);
         _ = writeUnitFull(unit_list, 3, 6, 0, 3, 2, 100, 70, 9, 0, 0, 1); // active unit with role_flags & 1 != 0
         setTile(ws, 3, 2, 0x01, 0, 3, 0, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);
         rt.bus_write32(types.addr.rng_seed, 0x2222_5555);
@@ -2287,7 +2287,7 @@ test "oracle 9H.17: Lander dropoff evaluators and dispatcher match interpreter" 
         _ = setupDropoffScene(ws, unit_list, route_base, 9, 0, 1, 0x01, 0);
         _ = writeUnitFull(unit_list, 3, 6, 0, 3, 2, 100, 70, 9, 0, 0, 1);
         setTile(ws, 3, 2, 0x01, 0, 3, 0, 0);
-        ai.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
+        ai.scoring.fillAiMapByteGridNative(ws +% types.MapWorkspace.ai_dropoff_layer_off, 0);
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         seedAiJmpBuf();
         oracle.writeBytes(types.addr.ai_scratch_50f0, &scratch_sentinel);

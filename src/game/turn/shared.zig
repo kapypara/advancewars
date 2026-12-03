@@ -4,7 +4,6 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
-const ai_actions = @import("../ai_actions.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -393,7 +392,7 @@ pub fn dequeueRemoteActionCommandPacketSizedNative(out_buf: u32, comptime payloa
             mem.writeU8(types.addr.link_pkt_scratch_buf, 0x3E);
             mem.writeU8(types.addr.link_pkt_scratch_buf +% 1, mem.readU8(tm +% 6));
             mem.writeU16(types.addr.link_pkt_scratch_buf +% 2, expected_seq);
-            _ = state.enqueueLinkSendPacketNative(types.addr.link_pkt_scratch_buf, 4);
+            _ = state.link.enqueueLinkSendPacketNative(types.addr.link_pkt_scratch_buf, 4);
             mem.writeU8(entry, 0);
             const tm_cur = mem.readU32(types.addr.turn_mode_ptr);
             mem.writeU8(tm_cur +% 0x1AAE, (mem.readU8(tm_cur +% 0x1AAE) +% 1) & 0xF);

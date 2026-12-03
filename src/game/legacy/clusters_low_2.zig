@@ -193,7 +193,7 @@ fn enter_0800F164(start_block: u32) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(state.func_08016F44, 0x080182EB)) return;
+            if (!abi.call(state.legacy_wrap.func_08016F44, 0x080182EB)) return;
             continue :blk 3;
         },
         3 => {
@@ -1125,12 +1125,12 @@ fn enter_08018290(start_block: u32) void {
             abi.fetches(6);
             pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(state.func_08018AAC, 0x08018299)) return;
+            if (!abi.call(state.legacy_wrap.func_08018AAC, 0x08018299)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(state.func_08018CB4, 0x0801829D)) return;
+            if (!abi.call(state.legacy_wrap.func_08018CB4, 0x0801829D)) return;
             continue :blk 2;
         },
         2 => {

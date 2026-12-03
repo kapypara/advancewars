@@ -2,19 +2,19 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const abi = @import("abi.zig");
-const ai = @import("ai.zig");
-const battle = @import("battle.zig");
-const co = @import("co.zig");
-const dispatch = @import("dispatch.zig");
-const hal = @import("hal.zig");
-const map = @import("map.zig");
-const math = @import("math.zig");
-const mem = @import("mem.zig");
-const pathfinding = @import("pathfinding.zig");
-const turn = @import("turn.zig");
-const types = @import("types.zig");
-const unit = @import("unit.zig");
+const abi = @import("../abi.zig");
+const scoring = @import("scoring.zig");
+const battle = @import("../battle.zig");
+const co = @import("../co.zig");
+const dispatch = @import("../dispatch.zig");
+const hal = @import("../hal.zig");
+const map = @import("../map.zig");
+const math = @import("../math.zig");
+const mem = @import("../mem.zig");
+const pathfinding = @import("../pathfinding.zig");
+const turn = @import("../turn.zig");
+const types = @import("../types.zig");
+const unit = @import("../unit.zig");
 
 const ActionDispatchResult = enum {
     no_action,
@@ -80,22 +80,22 @@ fn finishActionDispatchAbi(fetches_count: u32, outcome: ActionDispatchResult) vo
                 abi.fetches(fetches_count);
                 rt.r[13] +%= 4;
             }
-            ai.aiLongjmp(types.addr.ai_jmp_buf, 1);
+            scoring.aiLongjmp(types.addr.ai_jmp_buf, 1);
         },
         .already_unwound => return,
     }
 }
 
-/// Execute `ai.commitAiUnitActionNative` and return `true` (ROM `commitAiUnitAction` always exits via `longjmp`).
+/// Execute `scoring.commitAiUnitActionNative` and return `true` (ROM `commitAiUnitAction` always exits via `longjmp`).
 fn commitAiActionRunsLongjmp(dest_x: u16, dest_y: u16, action_id: u8, param_a: u8, param_b: u8) bool {
-    ai.commitAiUnitActionNative(dest_x, dest_y, action_id, param_a, param_b);
+    scoring.commitAiUnitActionNative(dest_x, dest_y, action_id, param_a, param_b);
     return true;
 }
 
 fn finishAbiLongjmpOrReturn(fetches_count: u32, did_longjmp: bool) void {
     if (comptime !hal.config.is_native) abi.fetches(fetches_count);
     if (did_longjmp) {
-        ai.aiLongjmp(types.addr.ai_jmp_buf, 1);
+        scoring.aiLongjmp(types.addr.ai_jmp_buf, 1);
     } else {
         abi.retLr();
     }
@@ -150,7 +150,7 @@ pub fn moveToLowestThreatReachableTileNative(tx: u16, ty: u16) bool {
     const hp_mod: u8 = @truncate(mem.readU8(active_unit +% 0x0A) % 100);
     var threat_mask: u32 = 0;
     if (max_loss >= hp_mod) {
-        ai.rebuildAiEnemyDangerMapNative();
+        scoring.rebuildAiEnemyDangerMapNative();
         threat_mask = mem.readU8(types.UnitStats.entryAddr(mem.readU8(active_unit)) +% types.UnitStats.threat_mask_off);
     }
 
@@ -179,7 +179,7 @@ pub fn moveToLowestThreatReachableTileNative(tx: u16, ty: u16) bool {
             const tile_dist: i32 = @intCast(mem.readU8(ws +% types.MapWorkspace.ai_target_dist_layer_off +% cell));
             if (tile_dist > best_score) continue;
             if ((threat_mask & mem.readU8(ws +% types.MapWorkspace.ai_threat_layer_off +% cell)) != 0) continue;
-            if (ai.canActiveUnitStopOnTileNative(@intCast(xi), @intCast(yi)) == 0) continue;
+            if (scoring.canActiveUnitStopOnTileNative(@intCast(xi), @intCast(yi)) == 0) continue;
             if (move_dom != 0x20) {
                 const tid = mem.readU8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell)) & 0x1F;
                 if (tid == 0x0B) continue;
@@ -199,10 +199,10 @@ pub fn moveToLowestThreatReachableTileNative(tx: u16, ty: u16) bool {
     if ((mem.readU8(types.addr.ai_flags_5008) & 2) != 0) {
         const cur_hp_mod: u8 = @truncate(mem.readU8(mem.readU32(types.addr.active_unit_ptr) +% 0x0A) % 100);
         if (mem.readU8(mem.readU32(types.addr.ai_max_counter_loss_ptr) +% 1) > cur_hp_mod) {
-            if (ai.retreatFromDangerOrPickCoverNative()) return true;
+            if (scoring.retreatFromDangerOrPickCoverNative()) return true;
         }
     }
-    ai.pickBestCoverStopTileAndWaitNative();
+    scoring.pickBestCoverStopTileAndWaitNative();
     return true;
 }
 
@@ -217,10 +217,10 @@ pub fn moveToLowestThreatReachableTile() callconv(.c) void {
 
 /// Evaluate attack candidates and commit the highest-scoring attack, returning `true` if `longjmp` occurred (`0x08065300`).
 pub fn selectAndCommitBestAiAttackNative() bool {
-    ai.rebuildAiEnemyDangerMapNative();
-    const is_indirect = ai.buildActiveUnitAttackableGridNative();
-    if (ai.collectAiAttackCandidatesNative(is_indirect) == 0) return false;
-    const cand = ai.selectBestAiAttackCandidateNative();
+    scoring.rebuildAiEnemyDangerMapNative();
+    const is_indirect = scoring.buildActiveUnitAttackableGridNative();
+    if (scoring.collectAiAttackCandidatesNative(is_indirect) == 0) return false;
+    const cand = scoring.selectBestAiAttackCandidateNative();
     if (cand == 0) return false;
     const dx = mem.readU16(cand +% 4);
     const dy = mem.readU16(cand +% 6);
@@ -304,9 +304,9 @@ pub fn moveActiveUnitToFriendlyRepairNative() bool {
     while (iter <= 1) : (iter += 1) {
         pathfinding.bindReachabilityGridNative(ws +% types.MapWorkspace.ai_reach_layer_off);
         pathfinding.computeReachableTilesNative(mem.readU8(active_unit +% 2), mem.readU8(active_unit +% 3), mem.readU8(active_unit), 0x78, 1);
-        ai.collectReachableFriendlyRepairFacilitiesNative(node_list);
+        scoring.collectReachableFriendlyRepairFacilitiesNative(node_list);
         mem.writeU16(out_ptr, 0x270F);
-        _ = ai.popLowestScoreTileIntoOutNative(node_list, out_ptr);
+        _ = scoring.popLowestScoreTileIntoOutNative(node_list, out_ptr);
         const px = mem.readU16(out_ptr);
         if (px == 0x270F) {
             mem.writeU8(max_loss_ptr +% 1, saved_loss);
@@ -317,7 +317,7 @@ pub fn moveActiveUnitToFriendlyRepairNative() bool {
 
         const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, py) << 2));
         const cost: i32 = mem.readI8(reach_row +% px);
-        const move_range: i32 = @intCast(ai.getUnitEffectiveMoveRangeNative(active_unit));
+        const move_range: i32 = @intCast(scoring.getUnitEffectiveMoveRangeNative(active_unit));
         if (cost <= move_range) {
             if (commitAiActionRunsLongjmp(px, py, 2, 0, 0)) {
                 return true;
@@ -344,7 +344,7 @@ pub fn loadOrApproachSupplyOrRepairNative() bool {
     var node_list = mem.readU32(types.addr.ai_node_list_ptr);
     pathfinding.computeUnitReachableTilesNative(active_unit);
     pathfinding.expandReachableFrontierNative(0x79);
-    ai.collectReachableSupplyUnitsNative(node_list);
+    scoring.collectReachableSupplyUnitsNative(node_list);
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
@@ -355,12 +355,12 @@ pub fn loadOrApproachSupplyOrRepairNative() bool {
     var attempt: i32 = 1;
     while (attempt >= 0) {
         mem.writeU16(out_ptr, 0x270F);
-        _ = ai.popLowestScoreTileIntoOutNative(node_list, out_ptr);
+        _ = scoring.popLowestScoreTileIntoOutNative(node_list, out_ptr);
         const px = mem.readU16(out_ptr);
         if (px == 0x270F) {
             pathfinding.computeReachableTilesNative(mem.readU8(active_unit +% 2), mem.readU8(active_unit +% 3), mem.readU8(active_unit), 0x78, 1);
             node_list = mem.readU32(types.addr.ai_node_list_ptr);
-            ai.collectReachableFriendlyRepairOrCarrierTilesNative(node_list);
+            scoring.collectReachableFriendlyRepairOrCarrierTilesNative(node_list);
             attempt -%= 1;
             continue;
         }
@@ -373,7 +373,7 @@ pub fn loadOrApproachSupplyOrRepairNative() bool {
         const target_unit = unit_list +% @as(u32, uid) *% @as(u32, types.unit_record_stride);
         const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, py) << 2));
         const cost: i32 = mem.readI8(reach_row +% px);
-        const move_range: i32 = @intCast(ai.getUnitEffectiveMoveRangeNative(active_unit));
+        const move_range: i32 = @intCast(scoring.getUnitEffectiveMoveRangeNative(active_unit));
         if (cost > move_range) {
             return moveToLowestThreatReachableTileNative(px, py);
         }
@@ -439,7 +439,7 @@ pub fn findAndCommitTransportLoadNative() bool {
     const out_ptr = rt.r[13];
     mem.writeU16(out_ptr, 0x270F);
 
-    ai.findReachableTransportToLoadActiveUnitNative(out_ptr);
+    scoring.findReachableTransportToLoadActiveUnitNative(out_ptr);
 
     const px = mem.readU16(out_ptr);
     if (px == 0x270F) return false;
@@ -499,9 +499,9 @@ pub fn tryBoardTransportOrApproach() callconv(.c) void {
     finishAbiLongjmpOrReturn(24, did_lj);
 }
 
-/// Pick best-cover stop tile (`always longjmp`) helper matching `ai.pickBestCoverStopTileAndWait` ABI.
+/// Pick best-cover stop tile (`always longjmp`) helper matching `scoring.pickBestCoverStopTileAndWait` ABI.
 fn pickBestCoverAlwaysLongjmp() bool {
-    ai.pickBestCoverStopTileAndWaitNative();
+    scoring.pickBestCoverStopTileAndWaitNative();
     return true;
 }
 
@@ -520,11 +520,11 @@ pub fn moveInfantryTowardAvailableLanderNative() bool {
     if (findAndCommitTransportLoadNative()) return true;
 
     const node_list = mem.readU32(types.addr.ai_node_list_ptr);
-    if (ai.collectActiveArmyAvailableLandersNative(node_list) == 0) {
+    if (scoring.collectActiveArmyAvailableLandersNative(node_list) == 0) {
         return pickBestCoverAlwaysLongjmp();
     }
 
-    ai.buildLanderDropoffDistanceLayerNative(node_list);
+    scoring.buildLanderDropoffDistanceLayerNative(node_list);
     pathfinding.computeReachableTilesNative(mem.readU8(active_unit +% 2), mem.readU8(active_unit +% 3), active_type, 0x78, 0);
 
     const ws = mem.cameraStateAddr();
@@ -560,7 +560,7 @@ pub fn moveInfantryTowardAvailableLanderNative() bool {
 
     const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, best_y) << 2));
     const cost_to_best: i32 = mem.readI8(reach_row +% best_x);
-    const move_range: i32 = @intCast(ai.getUnitEffectiveMoveRangeNative(active_unit));
+    const move_range: i32 = @intCast(scoring.getUnitEffectiveMoveRangeNative(active_unit));
     if (cost_to_best > move_range) {
         return moveToLowestThreatReachableTileNative(best_x, best_y);
     }
@@ -571,7 +571,7 @@ pub fn moveInfantryTowardAvailableLanderNative() bool {
     const pos_ptr = rt.r[13];
     mem.writeU16(pos_ptr, best_x);
     mem.writeU16(pos_ptr +% 2, best_y);
-    if (ai.findAdjacentOpenNonPropertyTileNative(pos_ptr) == 0) {
+    if (scoring.findAdjacentOpenNonPropertyTileNative(pos_ptr) == 0) {
         return pickBestCoverAlwaysLongjmp();
     }
     return commitAiActionRunsLongjmp(mem.readU16(pos_ptr), mem.readU16(pos_ptr +% 2), 2, 0, 0);
@@ -588,7 +588,7 @@ pub fn moveInfantryTowardAvailableLander() callconv(.c) void {
 pub fn executeAiDropoffSelectionNative() bool {
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(mem.readU8(active_unit +% 2), mem.readU8(active_unit +% 3), mem.readU8(active_unit), 0x78, 0);
-    ai.collectReachableDropoffLayerTilesNative();
+    scoring.collectReachableDropoffLayerTilesNative();
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
@@ -597,7 +597,7 @@ pub fn executeAiDropoffSelectionNative() bool {
 
     while (true) {
         mem.writeU16(out_ptr, 0x270F);
-        _ = ai.popLowestScoreTileIntoOutNative(node_list, out_ptr);
+        _ = scoring.popLowestScoreTileIntoOutNative(node_list, out_ptr);
         const px = mem.readU16(out_ptr);
         if (px == 0x270F) {
             return pickBestCoverAlwaysLongjmp();
@@ -605,7 +605,7 @@ pub fn executeAiDropoffSelectionNative() bool {
         const py = mem.readU16(out_ptr +% 2);
         const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, py) << 2));
         const cost: i32 = mem.readI8(reach_row +% px);
-        const move_range: i32 = @intCast(ai.getUnitEffectiveMoveRangeNative(mem.readU32(types.addr.active_unit_ptr)));
+        const move_range: i32 = @intCast(scoring.getUnitEffectiveMoveRangeNative(mem.readU32(types.addr.active_unit_ptr)));
         if (cost > move_range) {
             return moveToLowestThreatReachableTileNative(px, py);
         }
@@ -639,14 +639,14 @@ pub fn commitCargoUnloadAtTileNative(pos_ptr: u32) bool {
     const pos1_ptr = rt.r[13];
     const pos2_ptr = rt.r[13] +% 4;
 
-    if (ai.findCargoUnloadTileAtNative(@as(i16, @bitCast(px)), @as(i16, @bitCast(py)), pos1_ptr) == 0) {
+    if (scoring.findCargoUnloadTileAtNative(@as(i16, @bitCast(px)), @as(i16, @bitCast(py)), pos1_ptr) == 0) {
         return false;
     }
 
     const dir1 = dirFromDelta(px, py, mem.readU16(pos1_ptr), mem.readU16(pos1_ptr +% 2));
     mem.writeU32(types.addr.ai_build_cursor_5004, dir1);
 
-    if (ai.tryEvaluateSecondCargoUnloadAtTileNative(@as(i16, @bitCast(px)), @as(i16, @bitCast(py)), pos2_ptr) == 1) {
+    if (scoring.tryEvaluateSecondCargoUnloadAtTileNative(@as(i16, @bitCast(px)), @as(i16, @bitCast(py)), pos2_ptr) == 1) {
         const dir2 = dirFromDelta(px, py, mem.readU16(pos2_ptr), mem.readU16(pos2_ptr +% 2));
         adjustActiveUnitCargoCount(-2);
         return commitAiActionRunsLongjmp(px, py, 7, dir1, dir2);
@@ -668,12 +668,12 @@ pub fn commitCargoUnloadAtTile() callconv(.c) void {
 pub fn planCargoUnloadActionNative() bool {
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeUnitReachableTilesNative(active_unit);
-    ai.collectReachableDropoffLayerTilesNative();
+    scoring.collectReachableDropoffLayerTilesNative();
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     const out_ptr = rt.r[13];
-    if (ai.findReachableLanderUnloadTileNative(out_ptr) == 1) {
+    if (scoring.findReachableLanderUnloadTileNative(out_ptr) == 1) {
         if (commitCargoUnloadAtTileNative(out_ptr)) return true;
     }
     return executeAiDropoffSelectionNative();
@@ -696,12 +696,12 @@ pub fn planTransportPickupOrApproachNative() bool {
     const out_y_ptr = rt.r[13] +% 12;
 
     mem.writeU32(slot_ptr, 0xFFFF_FFFF);
-    mem.writeU32(group_ptr, ai.getAiTransportMoveDomainCategoryNative());
+    mem.writeU32(group_ptr, scoring.getAiTransportMoveDomainCategoryNative());
 
     const ws = mem.cameraStateAddr();
     while (true) {
         mem.writeU32(slot_ptr, mem.readU32(slot_ptr) +% 1);
-        if (ai.findNextUnalliedStrategicRouteTargetNative(group_ptr, slot_ptr, out_x_ptr, out_y_ptr) == 0) {
+        if (scoring.findNextUnalliedStrategicRouteTargetNative(group_ptr, slot_ptr, out_x_ptr, out_y_ptr) == 0) {
             return false;
         }
         const tx = mem.readU32(out_x_ptr);
@@ -711,8 +711,8 @@ pub fn planTransportPickupOrApproachNative() bool {
         const move_cap = mem.readU8(profile +% 0x0F);
         pathfinding.computeReachableTilesNative(@truncate(tx), @truncate(ty), unit_type, move_cap, 0);
 
-        const armed = ai.countReachableAlliedRole2ArmedNative();
-        const cap_score = ai.scoreReachableCapturablePropertiesNative();
+        const armed = scoring.countReachableAlliedRole2ArmedNative();
+        const cap_score = scoring.scoreReachableCapturablePropertiesNative();
         if (armed >= cap_score + 5) continue;
 
         const map_w: usize = @intCast(mem.readU16(ws));
@@ -758,18 +758,18 @@ pub fn dispatchAiPhaseQueueBuilderNative() void {
     const entry = mem.readU32(table_base +% (idx << 2)) & ~@as(u32, 1);
 
     switch (entry) {
-        0x0806_38A4 => ai.queueAiPhaseInfantryCaptureNative(),
-        0x0806_3964 => ai.queueAiPhaseArtilleryHoldNative(),
-        0x0806_3A1C => ai.queueAiPhaseTransportLoadNative(),
-        0x0806_3ADC => ai.queueAiPhaseAirFightersBombersNative(),
-        0x0806_3B8C => ai.queueAiPhaseNavalCombatNative(),
-        0x0806_3CAC => ai.queueAiPhaseDirectCombatANative(),
-        0x0806_3D6C => ai.queueAiPhaseInfantryAdvanceNative(),
-        0x0806_3E24 => ai.queueAiPhaseDirectCombatBNative(),
-        0x0806_3EE4 => ai.queueAiPhaseDirectCombatCNative(),
-        0x0806_3FA4 => ai.queueAiPhaseTransportUnloadNative(),
-        0x0806_4064 => ai.queueAiPhaseLandersNative(),
-        0x0806_411C => ai.queueAiPhaseApcSupplyNative(),
+        0x0806_38A4 => scoring.queueAiPhaseInfantryCaptureNative(),
+        0x0806_3964 => scoring.queueAiPhaseArtilleryHoldNative(),
+        0x0806_3A1C => scoring.queueAiPhaseTransportLoadNative(),
+        0x0806_3ADC => scoring.queueAiPhaseAirFightersBombersNative(),
+        0x0806_3B8C => scoring.queueAiPhaseNavalCombatNative(),
+        0x0806_3CAC => scoring.queueAiPhaseDirectCombatANative(),
+        0x0806_3D6C => scoring.queueAiPhaseInfantryAdvanceNative(),
+        0x0806_3E24 => scoring.queueAiPhaseDirectCombatBNative(),
+        0x0806_3EE4 => scoring.queueAiPhaseDirectCombatCNative(),
+        0x0806_3FA4 => scoring.queueAiPhaseTransportUnloadNative(),
+        0x0806_4064 => scoring.queueAiPhaseLandersNative(),
+        0x0806_411C => scoring.queueAiPhaseApcSupplyNative(),
         0x0806_3C4C => armEmptyQueuePhase(0x0806_4901),
         0x0806_3C7C => armEmptyQueuePhase(0x0806_490D),
         0x0806_41C0 => mem.writeU16(types.addr.ai_state_51b0, 5),
@@ -801,12 +801,12 @@ pub fn resupplyAdjacentUnitNative() bool {
     const target_idx_ptr = rt.r[13];
     const pos_ptr = rt.r[13] +% 4;
 
-    ai.findBestResupplyTargetUnitNative(target_idx_ptr);
+    scoring.findBestResupplyTargetUnitNative(target_idx_ptr);
     const target_idx = mem.readU32(target_idx_ptr);
     if (target_idx == 0xFFFF_FFFF) return false;
 
     mem.writeU16(pos_ptr, 0x270F);
-    _ = ai.findBestAdjacentAttackTileNative(@truncate(target_idx), pos_ptr);
+    _ = scoring.findBestAdjacentAttackTileNative(@truncate(target_idx), pos_ptr);
     const dest_x = mem.readU16(pos_ptr);
     if (dest_x == 0x270F) return false;
     const dest_y = mem.readU16(pos_ptr +% 2);
@@ -840,7 +840,7 @@ pub fn resupplyOrApproachUnitNative() bool {
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     const target_idx_ptr = rt.r[13];
-    ai.findBestResupplyTargetUnitNative(target_idx_ptr);
+    scoring.findBestResupplyTargetUnitNative(target_idx_ptr);
     const target_idx = mem.readU32(target_idx_ptr);
     if (target_idx == 0xFFFF_FFFF) {
         return pickBestCoverAlwaysLongjmp();
@@ -895,7 +895,7 @@ pub fn unloadCargoUnitNative() bool {
             const tile_idx = @as(u32, row_off) +% @as(u32, @intCast(x));
             if (mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% tile_idx) != 0) continue;
             if (reach <= best_cost) continue;
-            if (ai.findAdjacentPassableTileNative(x, y, adj_pos_ptr) == 0) {
+            if (scoring.findAdjacentPassableTileNative(x, y, adj_pos_ptr) == 0) {
                 best_x = x;
                 best_y = y;
                 best_adj_x = mem.readU16(adj_pos_ptr);
@@ -929,7 +929,7 @@ pub fn unloadCargoUnitNative() bool {
             const supply_val: i32 = mem.readU8(cam +% types.MapWorkspace.ai_supply_layer_off +% tile_idx);
             if (supply_val <= best_cost) continue;
             if (mem.readU8(cam +% types.MapWorkspace.unit_layer_off +% tile_idx) != 0) continue;
-            if (ai.findAdjacentPassableTileNative(x, y, adj_pos_ptr) == 0) {
+            if (scoring.findAdjacentPassableTileNative(x, y, adj_pos_ptr) == 0) {
                 best_x = x;
                 best_y = y;
                 best_adj_x = mem.readU16(adj_pos_ptr);
@@ -1181,7 +1181,7 @@ pub fn advanceUnitRole2TransportNative() bool {
     const max_mp_ptr = rt.r[13];
     const pos_ptr = rt.r[13] +% 4;
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     const u_type = mem.readU8(active_unit +% 0x0);
     pathfinding.computeReachableTilesNative(
@@ -1191,16 +1191,16 @@ pub fn advanceUnitRole2TransportNative() bool {
         mem.readU8(max_mp_ptr),
         0,
     );
-    ai.expandReachabilityByActiveUnitRangeNative();
+    scoring.expandReachabilityByActiveUnitRangeNative();
 
     if (mem.readU8(types.addr.unit_stats_table +% (@as(u32, u_type) * 0x70) +% 0x14) == 0x20) {
-        ai.collectReachableActiveArmyLanderTilesNative(node_list_ptr);
+        scoring.collectReachableActiveArmyLanderTilesNative(node_list_ptr);
     } else {
-        ai.collectReachableActiveArmyInfantryTilesNative(node_list_ptr);
+        scoring.collectReachableActiveArmyInfantryTilesNative(node_list_ptr);
     }
 
     mem.writeU16(pos_ptr, 0x270F);
-    _ = ai.popLowestScoreTileIntoOutNative(node_list_ptr, pos_ptr);
+    _ = scoring.popLowestScoreTileIntoOutNative(node_list_ptr, pos_ptr);
     const tx = mem.readU16(pos_ptr);
     if (tx == 0x270F) {
         if (moveInfantryTowardAvailableLanderNative()) return true;
@@ -1225,14 +1225,14 @@ pub fn advanceUnitRole2Transport() callconv(.c) void {
 }
 
 fn pickZoneTargetFromCapturablesAndMove(node_list_ptr: u32) bool {
-    _ = ai.collectReachableCapturablePropertiesNative(node_list_ptr);
+    _ = scoring.collectReachableCapturablePropertiesNative(node_list_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     const u_type: u32 = mem.readU8(active_unit +% 0x0);
     const stat10 = mem.readU8(types.addr.unit_stats_table +% (u_type * 0x70) +% 0x10);
     const count: u32 = if (stat10 <= 1)
-        ai.countActiveArmyUnitsByClassNative(5)
+        scoring.countActiveArmyUnitsByClassNative(5)
     else
-        ai.countActiveArmyUnitsByClassNative(4);
+        scoring.countActiveArmyUnitsByClassNative(4);
     const role_val: u8 = if (stat10 <= 1) 2 else 1;
     const max_per_zone: i32 = mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 0xC);
 
@@ -1240,7 +1240,7 @@ fn pickZoneTargetFromCapturablesAndMove(node_list_ptr: u32) bool {
     defer rt.r[13] +%= 4;
     const pos_ptr = rt.r[13];
     mem.writeU16(pos_ptr, 0x270F);
-    ai.assignAiZoneTargetFromNodeListNative(@bitCast(count), max_per_zone, role_val, node_list_ptr, pos_ptr);
+    scoring.assignAiZoneTargetFromNodeListNative(@bitCast(count), max_per_zone, role_val, node_list_ptr, pos_ptr);
 
     const tx = mem.readU16(pos_ptr);
     if (tx == 0x270F) {
@@ -1259,7 +1259,7 @@ pub fn advanceUnitRole3CaptureNative() bool {
     defer rt.r[13] +%= 4;
     const max_mp_ptr = rt.r[13];
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(
         mem.readU8(active_unit +% 0x2),
@@ -1268,7 +1268,7 @@ pub fn advanceUnitRole3CaptureNative() bool {
         mem.readU8(max_mp_ptr),
         0,
     );
-    ai.expandReachabilityByActiveUnitRangeNative();
+    scoring.expandReachabilityByActiveUnitRangeNative();
     return pickZoneTargetFromCapturablesAndMove(node_list_ptr);
 }
 
@@ -1301,7 +1301,7 @@ pub fn advanceUnitRole5SupplyNative() bool {
     const max_mp_ptr = rt.r[13];
     const pos_ptr = rt.r[13] +% 4;
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(
         mem.readU8(active_unit +% 0x2),
@@ -1310,11 +1310,11 @@ pub fn advanceUnitRole5SupplyNative() bool {
         mem.readU8(max_mp_ptr),
         0,
     );
-    ai.expandReachabilityByActiveUnitRangeNative();
-    ai.collectReachableFriendlyRepairOrSupplyTilesNative(node_list_ptr);
+    scoring.expandReachabilityByActiveUnitRangeNative();
+    scoring.collectReachableFriendlyRepairOrSupplyTilesNative(node_list_ptr);
 
     mem.writeU16(pos_ptr, 0x270F);
-    _ = ai.popLowestScoreTileIntoOutNative(node_list_ptr, pos_ptr);
+    _ = scoring.popLowestScoreTileIntoOutNative(node_list_ptr, pos_ptr);
     const tx = mem.readU16(pos_ptr);
     if (tx == 0x270F) {
         if (assignZoneTargetAndApproachNative()) return true;
@@ -1340,7 +1340,7 @@ pub fn advanceUnitRole6SectorNative() bool {
     defer rt.r[13] +%= 4;
     const max_mp_ptr = rt.r[13];
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(
         mem.readU8(active_unit +% 0x2),
@@ -1429,7 +1429,7 @@ pub fn advanceUnitRole7HqNative() bool {
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     const max_mp_ptr = rt.r[13];
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
 
     pathfinding.bindReachabilityGridNative(cam +% types.MapWorkspace.ai_reach_layer_off);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
@@ -1544,7 +1544,7 @@ pub fn retreatOrMoveTowardTargetDistNative() bool {
 
     var threat_mask: u8 = 0;
     if (max_loss >= hp_mod) {
-        ai.rebuildAiEnemyDangerMapNative();
+        scoring.rebuildAiEnemyDangerMapNative();
         const u_type: u32 = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
         threat_mask = mem.readU8(types.addr.unit_stats_table +% (u_type * 0x70) +% 0x17);
     }
@@ -1576,7 +1576,7 @@ pub fn retreatOrMoveTowardTargetDistNative() bool {
             const cand_dist: i16 = mem.readU8(cam +% types.MapWorkspace.ai_target_dist_layer_off +% tile_idx);
             if (cand_dist > best_dist) continue;
             if ((mem.readU8(cam +% types.MapWorkspace.ai_threat_layer_off +% tile_idx) & threat_mask) != 0) continue;
-            if (ai.canActiveUnitStopOnTileNative(@intCast(x), @intCast(y)) == 0) continue;
+            if (scoring.canActiveUnitStopOnTileNative(@intCast(x), @intCast(y)) == 0) continue;
             if ((mem.readU8(cam +% types.MapWorkspace.fog_overlay_layer_off +% tile_idx) & 0x1F) == 0x0B) continue;
 
             best_dist = @as(i8, @bitCast(mem.readU8(cam +% types.MapWorkspace.ai_target_dist_layer_off +% tile_idx)));
@@ -1593,7 +1593,7 @@ pub fn retreatOrMoveTowardTargetDistNative() bool {
         const cur_max = mem.readU8(mem.readU32(types.addr.ai_max_counter_loss_ptr) +% 1);
         const cur_hp_mod = mem.readU8(mem.readU32(types.addr.active_unit_ptr) +% 0xA) % 100;
         if (cur_max > cur_hp_mod) {
-            if (ai.retreatFromDangerOrPickCoverNative()) return true;
+            if (scoring.retreatFromDangerOrPickCoverNative()) return true;
         }
     }
     return pickBestCoverAlwaysLongjmp();
@@ -1618,7 +1618,7 @@ pub fn advanceUnitRole1HqNative() bool {
     const max_mp_ptr = rt.r[13];
     const pos_ptr = rt.r[13] +% 4;
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     pathfinding.computeReachableTilesNative(
         mem.readU8(active_unit +% 0x2),
         mem.readU8(active_unit +% 0x3),
@@ -1626,9 +1626,9 @@ pub fn advanceUnitRole1HqNative() bool {
         mem.readU8(max_mp_ptr),
         0,
     );
-    ai.expandReachabilityByActiveUnitRangeNative();
+    scoring.expandReachabilityByActiveUnitRangeNative();
 
-    if (ai.findNearestEnemyHqTileNative(pos_ptr) == -1) {
+    if (scoring.findNearestEnemyHqTileNative(pos_ptr) == -1) {
         if (moveInfantryTowardAvailableLanderNative()) return true;
         return pickBestCoverAlwaysLongjmp();
     }
@@ -1658,7 +1658,7 @@ pub fn advanceUnitRole4AttackNative() bool {
     const max_mp_ptr = rt.r[13];
     const pos_ptr = rt.r[13] +% 4;
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(
         mem.readU8(active_unit +% 0x2),
@@ -1667,11 +1667,11 @@ pub fn advanceUnitRole4AttackNative() bool {
         mem.readU8(max_mp_ptr),
         0,
     );
-    ai.expandReachabilityByActiveUnitRangeNative();
-    ai.collectReachableHighDamageTargetsNative(node_list_ptr);
+    scoring.expandReachabilityByActiveUnitRangeNative();
+    scoring.collectReachableHighDamageTargetsNative(node_list_ptr);
 
     mem.writeU16(pos_ptr, 0x270F);
-    _ = ai.popLowestScoreTileIntoOutNative(node_list_ptr, pos_ptr);
+    _ = scoring.popLowestScoreTileIntoOutNative(node_list_ptr, pos_ptr);
     const tx = mem.readU16(pos_ptr);
     const ty = mem.readU16(pos_ptr +% 2);
     if (tx == 0x270F) {
@@ -1812,9 +1812,9 @@ fn tryActivateAiCoPowerImpl() bool {
 
     const check_ret: u8 = switch (handler_ptr & ~@as(u32, 1)) {
         0x0806_3298 => @intFromBool(mem.readU32(types.addr.ai_co_power_counter) <= 1),
-        0x0806_32AC => ai.consumeAiCoPowerDelayFlagNative(),
-        0x0806_32C4 => ai.shouldAiUseHealCoPowerNative(),
-        0x0806_3324 => ai.shouldAiUseWeatherCoPowerNative(),
+        0x0806_32AC => scoring.consumeAiCoPowerDelayFlagNative(),
+        0x0806_32C4 => scoring.shouldAiUseHealCoPowerNative(),
+        0x0806_3324 => scoring.shouldAiUseWeatherCoPowerNative(),
         else => blk: {
             const saved_lr = rt.r[14];
             dispatch.awre_cpu_bx(handler_ptr);
@@ -1915,7 +1915,7 @@ pub fn planInfantryUnitActionNative() bool {
     const max_mp_ptr = rt.r[13];
     const pos_ptr = rt.r[13] +% 4;
 
-    ai.initAiAttackRangeCapNative(max_mp_ptr);
+    scoring.initAiAttackRangeCapNative(max_mp_ptr);
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(
         mem.readU8(active_unit +% 2),
@@ -1926,10 +1926,10 @@ pub fn planInfantryUnitActionNative() bool {
     );
     _ = callExternalVoidAbi(0x0802_5DFD, 0x0806_4CF1);
 
-    const unit_cnt: i32 = @bitCast(ai.countActiveArmyUnitsByClassNative(1));
+    const unit_cnt: i32 = @bitCast(scoring.countActiveArmyUnitsByClassNative(1));
     const denom: i32 = @intCast(mem.readU8(mem.readU32(types.addr.ai_profile_ptr) +% 9));
     const limit = math.divSigned32(unit_cnt, denom);
-    const target_ptr = ai.popNextAvailableAiTargetGroupNative(limit, 0);
+    const target_ptr = scoring.popNextAvailableAiTargetGroupNative(limit, 0);
 
     if (target_ptr != 0) {
         const cur_unit = mem.readU32(types.addr.active_unit_ptr);
@@ -1954,7 +1954,7 @@ pub fn planInfantryUnitActionNative() bool {
 
     const u_for_air = mem.readU32(types.addr.active_unit_ptr);
     pathfinding.computeReachableTilesNative(mem.readU8(u_for_air +% 2), mem.readU8(u_for_air +% 3), 0x14, 0x78, 0);
-    if (ai.collectReachableCapturablePropertiesNative(mem.readU32(types.addr.ai_node_list_ptr)) == 0) {
+    if (scoring.collectReachableCapturablePropertiesNative(mem.readU32(types.addr.ai_node_list_ptr)) == 0) {
         return moveInfantryTowardAvailableLanderNative();
     }
 
@@ -1967,7 +1967,7 @@ pub fn planInfantryUnitActionNative() bool {
         0xFFFF,
     );
     mem.writeU16(pos_ptr, 0x270F);
-    ai.findReachableEmptyTransportCopterTileNative(pos_ptr);
+    scoring.findReachableEmptyTransportCopterTileNative(pos_ptr);
     const px = mem.readU16(pos_ptr);
     if (px == 0x270F) {
         return moveInfantryTowardAvailableLanderNative();
@@ -1992,7 +1992,7 @@ pub fn moveLanderTowardTargetPropertyOrCoverNative() bool {
     var best_dist: i16 = 0x7FFF;
     mem.writeU16(pos_ptr, 0x270F);
 
-    const cnt = ai.buildAiProductionFacilityQueueNative();
+    const cnt = scoring.buildAiProductionFacilityQueueNative();
     const active_unit = mem.readU32(types.addr.active_unit_ptr);
     const ux = mem.readU8(active_unit +% 2);
     const uy = mem.readU8(active_unit +% 3);
@@ -2053,7 +2053,7 @@ fn planLanderUnitActionImpl() ActionDispatchResult {
         1,
     );
     pathfinding.expandReachableFrontierNative(0x79);
-    ai.collectReachableCargoPickupUnitsNative(node_list);
+    scoring.collectReachableCargoPickupUnitsNative(node_list);
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
@@ -2061,7 +2061,7 @@ fn planLanderUnitActionImpl() ActionDispatchResult {
 
     while (true) {
         mem.writeU16(pos_ptr, 0x270F);
-        _ = ai.popLowestScoreTileIntoOutNative(node_list, pos_ptr);
+        _ = scoring.popLowestScoreTileIntoOutNative(node_list, pos_ptr);
         const px = mem.readU16(pos_ptr);
         if (px == 0x270F) {
             _ = moveLanderTowardTargetPropertyOrCoverNative();
@@ -2073,7 +2073,7 @@ fn planLanderUnitActionImpl() ActionDispatchResult {
         const assigned_addr = types.addr.ai_unit_assigned_flags +% (uid & 0x3F);
         mem.writeU8(assigned_addr, mem.readU8(assigned_addr) +% 1);
 
-        const found = ai.findAdjacentShoreOrPortTileNative(@intCast(px), @intCast(py), pos_ptr);
+        const found = scoring.findAdjacentShoreOrPortTileNative(@intCast(px), @intCast(py), pos_ptr);
         if (found != 1) continue;
 
         const sx = mem.readU16(pos_ptr);
@@ -2084,7 +2084,7 @@ fn planLanderUnitActionImpl() ActionDispatchResult {
         const uy = mem.readU8(cur_unit +% 3);
         const reach_row = mem.readU32(types.addr.reachability_rows +% (@as(u32, uy) << 2));
         const reach_cost: i32 = mem.readI8(reach_row +% ux);
-        const move_range: i32 = @intCast(ai.getUnitEffectiveMoveRangeNative(cur_unit));
+        const move_range: i32 = @intCast(scoring.getUnitEffectiveMoveRangeNative(cur_unit));
         if (reach_cost > move_range) {
             _ = moveToLowestThreatReachableTileNative(sx, sy);
         } else {
@@ -2396,7 +2396,7 @@ fn executeAiScratchActionPhaseImpl() bool {
             if (!callAbiPreservingLr(battle.legacy_wrap.func_08066E98, 0x0806_6AA3)) return false;
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
-        0xC => ai.restoreAiTurnScratchAndResetActedNative(),
+        0xC => scoring.restoreAiTurnScratchAndResetActedNative(),
         0xD => {
             if (!callAbiPreservingLr(battle.legacy_wrap.func_08066AE8, 0x0806_6A53)) return false;
         },
@@ -2442,7 +2442,7 @@ fn dispatchAiUnitActionSubstateImpl() bool {
         4 => panCameraToAiTargetUnitImpl(),
         5 => finalizeAiUnitMoveSubstateImpl(),
         6 => blk: {
-            ai.finishAiUnitActionSubstateNative();
+            scoring.finishAiUnitActionSubstateNative();
             break :blk true;
         },
         else => unreachable,
@@ -2480,13 +2480,13 @@ fn purchaseAndDeployAiUnitImpl() bool {
     if (total_cost > mem.readU32(entity +% @offsetOf(types.UnitEntity, "gold"))) return true;
     if (@as(i32, @bitCast(mem.readU32(types.addr.ai_total_units))) > 63) return true;
 
-    const tier = ai.rollAiProductionTierNative(u_type -% 1);
+    const tier = scoring.rollAiProductionTierNative(u_type -% 1);
     mem.writeU8(scratch +% 7, tier);
 
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     const pos_ptr = rt.r[13];
-    if (ai.pickAiProductionFacilityForSelectedUnitNative(pos_ptr) == 0) return true;
+    if (scoring.pickAiProductionFacilityForSelectedUnitNative(pos_ptr) == 0) return true;
 
     const fx = mem.readU16(pos_ptr);
     const fy = mem.readU16(pos_ptr +% 2);
@@ -2547,12 +2547,12 @@ fn planAiFacilityProductionImpl(mech_chance: i16) bool {
         }
     }
 
-    mem.writeU32(types.addr.ai_prod_denom_5104, ai.countActiveArmyUnitsByClassNative(1));
-    ai.evaluateAiInfantryNeedNative(mech_chance);
-    ai.evaluateAiTransportProductionNeedsNative();
-    ai.evaluateAiCounterUnitProductionNative();
-    ai.evaluateAiSubmarineNeedNative();
-    ai.chooseAiCompositionBuildUnitNative();
+    mem.writeU32(types.addr.ai_prod_denom_5104, scoring.countActiveArmyUnitsByClassNative(1));
+    scoring.evaluateAiInfantryNeedNative(mech_chance);
+    scoring.evaluateAiTransportProductionNeedsNative();
+    scoring.evaluateAiCounterUnitProductionNative();
+    scoring.evaluateAiSubmarineNeedNative();
+    scoring.chooseAiCompositionBuildUnitNative();
 
     if (mem.readU8(types.addr.ai_scratch_50f0 +% 6) != 0) {
         return purchaseAndDeployAiUnitImpl();
@@ -2578,10 +2578,10 @@ fn evaluateAiProductionQueueImpl() bool {
     defer rt.r[13] +%= 4;
     const score_ptr = rt.r[13];
     mem.writeU16(score_ptr, 0);
-    ai.addAiDayAggressionBonusNative(score_ptr);
+    scoring.addAiDayAggressionBonusNative(score_ptr);
 
-    var count = ai.buildAiProductionFacilityQueueNative();
-    mem.writeU32(types.addr.ai_sub_target_count_5014, ai.countEnemyUnitsByTypeNative(0x15));
+    var count = scoring.buildAiProductionFacilityQueueNative();
+    mem.writeU32(types.addr.ai_sub_target_count_5014, scoring.countEnemyUnitsByTypeNative(0x15));
 
     while (count > 0) : (count -= 1) {
         if (!planAiFacilityProductionImpl(mem.readI16(score_ptr))) return false;
@@ -2630,7 +2630,7 @@ fn stepAiTurnStateMachineImpl() bool {
     if (@as(u32, @bitCast(@as(i32, state_val))) > 5) return true;
     return switch (state_val) {
         0 => blk: {
-            ai.initAiTurnStateNative();
+            scoring.initAiTurnStateNative();
             break :blk true;
         },
         1 => blk: {

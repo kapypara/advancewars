@@ -3,7 +3,6 @@
 const std = @import("std");
 const ai = @import("../ai.zig");
 const rt = @import("runtime");
-const ai_actions = @import("../ai_actions.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -2287,7 +2286,7 @@ pub fn func_0806D8E8() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806D92D)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806D92D)) return;
             continue :blk 7;
         },
         6 => {
@@ -2370,7 +2369,7 @@ pub fn func_0806D95C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806D9A5)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806D9A5)) return;
             continue :blk 6;
         },
         6 => {
@@ -2734,7 +2733,7 @@ pub fn func_0806DE9C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806DEEF)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806DEEF)) return;
             continue :blk 7;
         },
         7 => {
@@ -2790,7 +2789,7 @@ pub fn func_0806DF64() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806DF95)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806DF95)) return;
             continue :blk 4;
         },
         4 => {
@@ -2872,7 +2871,7 @@ pub fn func_0806DFDC() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E033)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E033)) return;
             continue :blk 7;
         },
         7 => {
@@ -2991,7 +2990,7 @@ pub fn func_0806E180() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E1B9)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E1B9)) return;
             continue :blk 4;
         },
         4 => {
@@ -3059,7 +3058,7 @@ pub fn func_0806E1D8() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E215)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E215)) return;
             continue :blk 4;
         },
         4 => {
@@ -3142,7 +3141,7 @@ pub fn func_0806E24C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E295)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E295)) return;
             continue :blk 6;
         },
         6 => {
@@ -3192,7 +3191,7 @@ pub fn func_0806E338() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E363)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E363)) return;
             continue :blk 4;
         },
         3 => {
@@ -3275,7 +3274,7 @@ pub fn func_0806E39C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E3E5)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E3E5)) return;
             continue :blk 6;
         },
         6 => {
@@ -3352,7 +3351,7 @@ pub fn func_0806E41C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806E465)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806E465)) return;
             continue :blk 6;
         },
         6 => {
@@ -3779,7 +3778,7 @@ pub fn func_0806FA18() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.resetLinkInputSyncBuffers, 0x0806FA6F)) return;
+            if (!abi.call(state.link.resetLinkInputSyncBuffers, 0x0806FA6F)) return;
             continue :blk 7;
         },
         10 => {
@@ -7165,7 +7164,7 @@ pub fn func_08072E3C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_08038C44, 0x08072E6F)) return;
+            if (!abi.call(campaign.legacy_wrap.func_08038C44, 0x08072E6F)) return;
             continue :blk 4;
         },
         4 => {
@@ -7234,7 +7233,7 @@ pub fn func_08072F6C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.func_08038C44, 0x08072F85)) return;
+            if (!abi.call(campaign.legacy_wrap.func_08038C44, 0x08072F85)) return;
             continue :blk 5;
         },
         3 => {
@@ -7292,7 +7291,7 @@ pub fn func_08072F6C() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08072FAF)) return;
+            if (!abi.call(ai.actions.clearAiMapOverlayBuffer, 0x08072FAF)) return;
             continue :blk 11;
         },
         11 => {
@@ -7885,7 +7884,7 @@ pub fn func_08075194() callconv(.c) void {
             abi.fetches(6);
             pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(state.func_0803A128, 0x0807519D)) return;
+            if (!abi.call(state.legacy_wrap.func_0803A128, 0x0807519D)) return;
             continue :blk 1;
         },
         1 => {

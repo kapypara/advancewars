@@ -14267,7 +14267,7 @@ pub fn func_08012BB8() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(state.getMainLoopCallback, 0x08012C25)) return;
+            if (!abi.call(state.loop.getMainLoopCallback, 0x08012C25)) return;
             continue :blk 18;
         },
         18 => {
@@ -17253,7 +17253,7 @@ pub fn func_08015E70() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.r[4] << 24);
             abi.setRegNz(&rt.r[4], rt.asrConst(rt.r[5], 24));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.func_08015E10, 0x08015E99)) return;
+            if (!abi.call(state.legacy_wrap.func_08015E10, 0x08015E99)) return;
             continue :blk 5;
         },
         5 => {
@@ -17269,7 +17269,7 @@ pub fn func_08015E70() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(state.func_08015E24, 0x08015EA7)) return;
+            if (!abi.call(state.legacy_wrap.func_08015E24, 0x08015EA7)) return;
             continue :blk 7;
         },
         7 => {
@@ -18328,7 +18328,7 @@ pub fn func_08017680() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(state.func_08016F44, 0x080177D5)) return;
+            if (!abi.call(state.legacy_wrap.func_08016F44, 0x080177D5)) return;
             continue :blk 11;
         },
         11 => {

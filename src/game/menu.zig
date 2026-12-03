@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const ai_actions = @import("ai_actions.zig");
+const ai = @import("ai.zig");
 const abi = @import("abi.zig");
 const battle = @import("battle.zig");
 const bios = @import("bios.zig");
@@ -1206,7 +1206,7 @@ pub fn func_080045EC() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080045F3)) return;
     abi.fetches(4);
-    if (!abi.call(campaign.func_080381C4, 0x080045F7)) return;
+    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x080045F7)) return;
     abi.fetches(4);
     if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x080045FB)) return;
     abi.fetches(4);
@@ -1630,7 +1630,7 @@ pub fn func_08004C38() callconv(.c) void {
     rt.r[0] = abi.read8(abi.read32(rt.r[4]) +% 0x10);
     rt.r[5] = abi.read32(0x08004C84);
     rt.r[1] = rt.r[5];
-    if (!abi.call(campaign.func_0803F2C8, 0x08004C49)) return;
+    if (!abi.call(campaign.legacy_wrap.func_0803F2C8, 0x08004C49)) return;
 
     abi.fetches(4);
     if (!abi.call(low_peel_10.func_0800C580, 0x08004C4D)) return;
@@ -1987,10 +1987,10 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
     };
 
     rt.r[0] = abi.read32(pools.c0);
-    if (!abi.call(state.setVBlankCallback, pools.rets_pre[0])) return;
+    if (!abi.call(state.loop.setVBlankCallback, pools.rets_pre[0])) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(pools.c1);
-    if (!abi.call(state.func_08038260, pools.rets_pre[1])) return;
+    if (!abi.call(state.legacy_wrap.func_08038260, pools.rets_pre[1])) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(pools.c2);
     if (!abi.call(low_peel_14.func_08010D00, pools.rets_pre[2])) return;
@@ -2235,7 +2235,7 @@ fn initModeMenuSubscreen(comptime cfg: ModeMenuCfg) void {
 
     inline for ([_]fn () callconv(.c) void{
         low_peel_3.func_08011910, low_peel_3.func_0801193C, low_peel_3.func_08011968,
-        ai_actions.clearAiMapOverlayBuffer, low_peel_1.func_08011804, low_peel_1.func_08011814,
+        ai.actions.clearAiMapOverlayBuffer, low_peel_1.func_08011804, low_peel_1.func_08011814,
         low_peel_1.func_08011824, low_peel_1.func_08011834,
     }, 0..) |fn_ptr, i| {
         const ret = switch (i) {
@@ -2473,7 +2473,7 @@ pub fn func_08071B54() callconv(.c) void {
     if (!hw.fillTileRectCall(0x08071BA7)) return;
 
     abi.fetches(4);
-    if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08071BAB)) return;
+    if (!abi.call(ai.actions.clearAiMapOverlayBuffer, 0x08071BAB)) return;
 
     abi.fetches(20);
     const disp_ptr = abi.read32(0x08071CC0);
@@ -2668,7 +2668,7 @@ pub fn func_0807217C() callconv(.c) void {
     if (!hw.fillTileRectCall(0x08072245)) return;
 
     abi.fetches(4);
-    if (!abi.call(ai_actions.clearAiMapOverlayBuffer, 0x08072249)) return;
+    if (!abi.call(ai.actions.clearAiMapOverlayBuffer, 0x08072249)) return;
 
     abi.fetches(24);
     const disp_ptr = abi.read32(0x080723C0);

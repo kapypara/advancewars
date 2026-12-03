@@ -220,7 +220,7 @@ pub fn func_08038F9C() callconv(.c) void {
     abi.pushLr();
     const table = abi.read32(0x08038FB0);
     rt.r[0] = abi.read8((rt.r[0] & 0xFF) +% table);
-    if (!abi.call(campaign.populateAvailableMapsForMode, 0x08038FAD)) return;
+    if (!abi.call(campaign.minimap.populateAvailableMapsForMode, 0x08038FAD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -332,7 +332,7 @@ pub fn func_080193E4() callconv(.c) void {
     rt.r[4] = a4;
     rt.updateNz(a4);
     abi.write32(rt.r[13] +% 4, a3);
-    if (!abi.call(state.func_08019A0C, 0x0801940B)) return;
+    if (!abi.call(state.legacy_wrap.func_08019A0C, 0x0801940B)) return;
 
     abi.fetches(9);
     abi.write32(rt.r[13], a4);
@@ -386,7 +386,7 @@ pub fn func_080195AC() callconv(.c) void {
     rt.r[5] = a2;
     rt.r[6] = a3;
     rt.updateNz(a3);
-    if (!abi.call(state.func_08019A0C, 0x080195CD)) return;
+    if (!abi.call(state.legacy_wrap.func_08019A0C, 0x080195CD)) return;
 
     abi.fetches(10);
     abi.write32(rt.r[13], 0);
@@ -644,7 +644,7 @@ pub fn func_0801F058() callconv(.c) void {
     abi.fetches(8);
     abi.write32(abi.read32(0x0801F0B8), 0);
     abi.write32(abi.read32(0x0801F0BC), 0);
-    if (!abi.call(state.func_08035240, 0x0801F07B)) return;
+    if (!abi.call(state.legacy_wrap.func_08035240, 0x0801F07B)) return;
 
     abi.fetches(18);
     abi.write16(abi.read32(0x0801F0C0), 0);
@@ -699,9 +699,9 @@ pub fn func_0801F0FC() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(facade.terrain.recountAllArmyProperties, 0x0801F107)) return;
     abi.fetches(4);
-    if (!abi.call(ai.computeAiMapTerrainDomainFlags, 0x0801F10B)) return;
+    if (!abi.call(ai.scoring.computeAiMapTerrainDomainFlags, 0x0801F10B)) return;
     abi.fetches(4);
-    if (!abi.call(ai.rebuildAllArmiesAiStrategicRoutes, 0x0801F10F)) return;
+    if (!abi.call(ai.scoring.rebuildAllArmiesAiStrategicRoutes, 0x0801F10F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -900,10 +900,10 @@ pub fn func_08039730() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803977C);
-    if (!abi.call(campaign.renderMinimapPreviewTiles, 0x0803973F)) return;
+    if (!abi.call(campaign.minimap.renderMinimapPreviewTiles, 0x0803973F)) return;
 
     abi.fetches(4);
-    if (!abi.call(campaign.renderWorldMapMinimapBg, 0x08039743)) return;
+    if (!abi.call(campaign.minimap.renderWorldMapMinimapBg, 0x08039743)) return;
 
     abi.fetches(28);
     const cam = abi.read32(abi.read32(0x08039784));
