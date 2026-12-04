@@ -359,7 +359,7 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     mem.writeU32(rt.r[13], 0x0300_3314);
     if (!abi.call(legacy_wrap.func_0801A768, 0x08038751)) return;
     if (!abi.call(sprite_anim.spritePoolCloneToSlotAbi, 0x08038755)) return;
-    if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08038759)) return;
+    if (!abi.call(campaign.scoring.campaignMissionEntryWrapAbi, 0x08038759)) return;
     rt.r[0] = 0x0A6B_99CD;
     if (!abi.call(proc.fadeStatusFlagWriteAbi, 0x0803875F)) return;
     if (!abi.call(proc.fadeBlendRegsInitAbi, 0x08038763)) return;
@@ -794,7 +794,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
         _ = abi.call(sprite_anim.spritePoolTickCallbacksAbi, 0x08039FF5);
         rt.r[0] = @as(u32, @bitCast(@as(i32, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))))));
         rt.r[1] = 0x0803_DE29;
-        _ = abi.call(campaign.legacy_wrap.func_0803FB84, 0x08039FFF);
+        _ = abi.call(campaign.scoring.campaignSaveAudioCueAndProcAbi, 0x08039FFF);
     }
 }
 /// Advance Field Training mission index and transition (`0x08039F5C`).

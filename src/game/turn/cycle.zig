@@ -3354,12 +3354,12 @@ pub fn packLocalSaveFlagsAndRecordsNative() void {
         const s_u32: u32 = @intCast(slot);
         const slot_off = s_u32 << 5;
         rt.r[0] = s_u32;
-        _ = shared.callAbiPreservingLr(campaign.save_flags.func_0803F148, 0x08032DCF);
+        _ = shared.callAbiPreservingLr(campaign.save_flags.campaignSaveSlotReadByte15Abi, 0x08032DCF);
         mem.writeU8(buf +% slot_off +% 0x35, @truncate(rt.r[0]));
 
         rt.r[0] = s_u32;
         rt.r[1] = tmp_name_buf;
-        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803F0FC, 0x08032DDF);
+        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08032DDF);
         if (@as(u8, @truncate(rt.r[0])) == 1) {
             for (0..0x11) |i| {
                 const off: u32 = @intCast(i);
@@ -3469,7 +3469,7 @@ pub fn packLocalSaveFlagsAndRecords() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[6] << 24);
             abi.setRegNz(&rt.r[4], rt.r[4] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.save_flags.func_0803F148, 0x08032DCF)) return;
+            if (!abi.call(campaign.save_flags.campaignSaveSlotReadByte15Abi, 0x08032DCF)) return;
             continue :blk 8;
         },
         8 => {
@@ -3480,7 +3480,7 @@ pub fn packLocalSaveFlagsAndRecords() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08032DDF)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08032DDF)) return;
             continue :blk 9;
         },
         9 => {

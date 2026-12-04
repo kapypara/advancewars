@@ -986,7 +986,7 @@ pub fn callAbiPreservingLr(func: *const fn () callconv(.c) void, ret_addr: u32) 
 
 pub inline fn callCampaignFlagQuery(flag_id: u32, ret_addr: u32) u8 {
     rt.r[0] = flag_id;
-    _ = callAbiPreservingLr(campaign.save_flags.func_0803F048, ret_addr);
+    _ = callAbiPreservingLr(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, ret_addr);
     return @truncate(rt.r[0]);
 }
 

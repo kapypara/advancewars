@@ -3279,7 +3279,7 @@ pub fn refreshBuyMenuScrollAndDescNative(proc_ptr: u32) void {
     drawBuyMenuVisibleRowsNative(mem.readI16(proc_ptr +% 0x1E));
     const final_cursor = mem.readI16(proc_ptr +% 0x20);
     rt.r[0] = mem.readU8(types.addr.buy_menu_unit_list +% @as(u32, @bitCast(@as(i32, final_cursor) << 2)));
-    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803CD40, 0x0802ED31);
+    _ = shared.callAbiPreservingLr(campaign.scoring.campaignOpenDefaultMissionCardAbi, 0x0802ED31);
 }
 
 
@@ -3376,7 +3376,7 @@ pub fn refreshBuyMenuScrollAndDesc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803CD40, 0x0802ED31)) return;
+            if (!abi.call(campaign.scoring.campaignOpenDefaultMissionCardAbi, 0x0802ED31)) return;
             continue :blk 10;
         },
         10 => {
@@ -3452,7 +3452,7 @@ pub fn stepProductionBuyMenuProcNative() void {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0802EE2D);
         clearBuyMenuBgTilemapNative();
-        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803C878, 0x0802EE35);
+        _ = shared.callAbiPreservingLr(campaign.scoring.campaignSpawnChildProcsPairAbi, 0x0802EE35);
         return;
     }
 
@@ -3715,7 +3715,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
         },
         23 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803C878, 0x0802EE35)) return;
+            if (!abi.call(campaign.scoring.campaignSpawnChildProcsPairAbi, 0x0802EE35)) return;
             continue :blk 30;
         },
         24 => {
@@ -5564,7 +5564,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
     mem.writeU16(types.addr.active_army_slot_4870, mem.readU16(types.addr.active_cursor_state));
     map.cursor_fog.showReachabilityOverlayNative(@as(u16, @bitCast(tx)), @as(u16, @bitCast(ty)), 0);
     mem.writeU16(types.addr.battle_substate, 1);
-    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803AC5C, 0x0802F921);
+    _ = shared.callAbiPreservingLr(campaign.scoring.campaignFlowRouteDmaSetupAbi, 0x0802F921);
     rt.r[0] = 0x69;
     _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F927);
 }
@@ -5834,7 +5834,7 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802F948);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[6]));
-            if (!abi.call(campaign.legacy_wrap.func_0803AC5C, 0x0802F921)) return;
+            if (!abi.call(campaign.scoring.campaignFlowRouteDmaSetupAbi, 0x0802F921)) return;
             continue :blk 28;
         },
         28 => {
@@ -5891,7 +5891,7 @@ pub fn stepBattleIdleStateNative() void {
                 const cell2 = @as(u32, row_off2) +% cx2;
                 const uidx = mem.readU8(types.MapWorkspace.tileAddrU8(ws2, types.MapWorkspace.unit_layer_off, cell2));
                 rt.r[0] = mem.unitRecordAddr(mem.unitListBase(), uidx);
-                _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803CBC4, 0x0802F0A7);
+                _ = shared.callAbiPreservingLr(campaign.scoring.campaignSpawnProcSfxAndRefreshAbi, 0x0802F0A7);
                 return;
             } else {
                 rt.r[0] = 0xC;
@@ -6260,7 +6260,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
             rt.r[0] = abi.read32(rt.r[3] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
-            if (!abi.call(campaign.legacy_wrap.func_0803CBC4, 0x0802F0A7)) return;
+            if (!abi.call(campaign.scoring.campaignSpawnProcSfxAndRefreshAbi, 0x0802F0A7)) return;
             continue :blk 43;
         },
         39 => {
@@ -6366,7 +6366,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
     const reach_val = mem.readI8(ws +% types.MapWorkspace.ai_reach_layer_off +% @as(u32, row_off) +% cx);
     rt.r[0] = 1;
     _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, if (reach_val >= 0) 0x0802F1E3 else 0x0802F1C9);
-    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803B350, 0x0802F1E7);
+    _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapSummaryFinishAbi, 0x0802F1E7);
 
     if (!isCameraAndCursorTileAlignedNative()) return;
 
@@ -6463,7 +6463,7 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803B350, 0x0802F1E7)) return;
+            if (!abi.call(campaign.scoring.campaignMapSummaryFinishAbi, 0x0802F1E7)) return;
             continue :blk 8;
         },
         7 => {

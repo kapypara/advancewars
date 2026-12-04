@@ -27894,7 +27894,7 @@ pub fn sceneDispatchFlaggedDrawAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_08040310, 0x0805217D)) return;
+            if (!abi.call(campaign.save_flags.campaignMissionEntryField08Abi, 0x0805217D)) return;
             continue :blk 8;
         },
         7 => {

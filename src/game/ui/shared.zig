@@ -382,7 +382,7 @@ pub fn callUIStep3DD24(comptime step: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], step);
-    if (!abi.call(campaign.legacy_wrap.func_0803DD24, ret_addr)) return;
+    if (!abi.call(campaign.scoring.campaignWorldSceneHelperWrapAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

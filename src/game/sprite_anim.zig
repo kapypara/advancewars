@@ -3044,7 +3044,7 @@ pub fn spritePoolSpawnPrimaryAbi() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803EC50, 0x08015C7D)) return;
+            if (!abi.call(campaign.scoring.campaignUnlockBitUpdateAllAAbi, 0x08015C7D)) return;
             continue :blk 15;
         },
         15 => {
@@ -3198,7 +3198,7 @@ pub fn spritePoolSpawnVariantAAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803EC50, 0x08015C7D)) return;
+            if (!abi.call(campaign.scoring.campaignUnlockBitUpdateAllAAbi, 0x08015C7D)) return;
             continue :blk 14;
         },
         14 => {
@@ -3352,7 +3352,7 @@ pub fn spritePoolSpawnVariantBAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803EC50, 0x08015C7D)) return;
+            if (!abi.call(campaign.scoring.campaignUnlockBitUpdateAllAAbi, 0x08015C7D)) return;
             continue :blk 14;
         },
         14 => {
@@ -3506,7 +3506,7 @@ pub fn spritePoolSpawnVariantCAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803EC50, 0x08015C7D)) return;
+            if (!abi.call(campaign.scoring.campaignUnlockBitUpdateAllAAbi, 0x08015C7D)) return;
             continue :blk 14;
         },
         14 => {
@@ -3794,7 +3794,7 @@ pub fn spritePoolFrameUpdateAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[0], 0x3);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803F360, 0x08015EC3)) return;
+            if (!abi.call(campaign.scoring.campaignWarRoomSetupAndDispatchAbi, 0x08015EC3)) return;
             continue :blk 9;
         },
         9 => {
@@ -6886,7 +6886,7 @@ pub fn spritePoolTeardownAndClearAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x08015F40);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(campaign.legacy_wrap.func_0803F314, 0x08015F2D)) return;
+            if (!abi.call(campaign.scoring.campaignWarRoomSlotResetAndBuildAbi, 0x08015F2D)) return;
             continue :blk 6;
         },
         6 => {

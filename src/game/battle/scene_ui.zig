@@ -667,7 +667,7 @@ pub fn battleUpdateTacticalHudAndCursorAbi() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x0802E717)) return;
     abi.fetches(4);
-    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x0802E71B)) return;
+    if (!abi.call(campaign.scoring.campaignWorldBgLayersInitAbi, 0x0802E71B)) return;
     abi.fetches(4);
     if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E71F)) return;
     abi.fetches(4);
@@ -1429,7 +1429,7 @@ pub fn battleInitRangePreviewOverlaysAbi() callconv(.c) void {
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0802ECBC));
-    if (!abi.call(campaign.legacy_wrap.func_0803CC90, 0x0802EC9D)) return;
+    if (!abi.call(campaign.scoring.campaignLoadMissionAndPopulateAbi, 0x0802EC9D)) return;
 
     abi.fetches(5);
     rt.r[0] = 1;

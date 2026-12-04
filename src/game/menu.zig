@@ -1201,7 +1201,7 @@ pub fn func_080045EC() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x080045F3)) return;
     abi.fetches(4);
-    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x080045F7)) return;
+    if (!abi.call(campaign.scoring.campaignWorldBgLayersInitAbi, 0x080045F7)) return;
     abi.fetches(4);
     if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x080045FB)) return;
     abi.fetches(4);
@@ -1625,7 +1625,7 @@ pub fn func_08004C38() callconv(.c) void {
     rt.r[0] = abi.read8(abi.read32(rt.r[4]) +% 0x10);
     rt.r[5] = abi.read32(0x08004C84);
     rt.r[1] = rt.r[5];
-    if (!abi.call(campaign.legacy_wrap.func_0803F2C8, 0x08004C49)) return;
+    if (!abi.call(campaign.scoring.campaignWarRoomCoTurnCardApplyAbi, 0x08004C49)) return;
 
     abi.fetches(4);
     if (!abi.call(map.render.mapMinimapColorLookupAbi, 0x08004C4D)) return;
@@ -7737,7 +7737,7 @@ pub fn func_08004D4C() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F360, 0x08004D79)) return;
+            if (!abi.call(campaign.scoring.campaignWarRoomSetupAndDispatchAbi, 0x08004D79)) return;
             continue :blk 3;
         },
         3 => {
@@ -7914,7 +7914,7 @@ pub fn func_08004E38() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F360, 0x08004E65)) return;
+            if (!abi.call(campaign.scoring.campaignWarRoomSetupAndDispatchAbi, 0x08004E65)) return;
             continue :blk 3;
         },
         3 => {
@@ -8064,7 +8064,7 @@ pub fn func_08004FA4() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read8(rt.r[0] +% 0x10);
             rt.r[1] = abi.read32(0x08004FFC);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08004FC1)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08004FC1)) return;
             continue :blk 1;
         },
         1 => {
@@ -8193,7 +8193,7 @@ pub fn func_08005058() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read8(rt.r[0] +% 0x10);
             rt.r[1] = abi.read32(0x080050B0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08005077)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08005077)) return;
             continue :blk 1;
         },
         1 => {
@@ -8322,7 +8322,7 @@ pub fn func_0800510C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read8(rt.r[0] +% 0x10);
             rt.r[1] = abi.read32(0x08005164);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x0800512B)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x0800512B)) return;
             continue :blk 1;
         },
         1 => {
@@ -8443,7 +8443,7 @@ pub fn func_080051C0() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = abi.read32(0x080051E8);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x080051CF)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x080051CF)) return;
             continue :blk 1;
         },
         1 => {
@@ -8623,7 +8623,7 @@ pub fn func_08005474() callconv(.c) void {
             rt.r[4] = abi.read32(0x08005494);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08005481)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08005481)) return;
             continue :blk 1;
         },
         1 => {
@@ -8656,7 +8656,7 @@ pub fn func_08005474() callconv(.c) void {
             rt.r[4] = abi.read32(0x080054C0);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x080054AD)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x080054AD)) return;
             continue :blk 6;
         },
         5 => {
@@ -8697,7 +8697,7 @@ pub fn func_08005474() callconv(.c) void {
             rt.r[4] = abi.read32(0x080054EC);
             abi.setRegNz(&rt.r[0], 0x2);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x080054D9)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x080054D9)) return;
             continue :blk 11;
         },
         11 => {
@@ -8766,7 +8766,7 @@ pub fn func_080055AC() callconv(.c) void {
             rt.r[4] = abi.read32(0x080055CC);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x080055BB)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x080055BB)) return;
             continue :blk 1;
         },
         1 => {
@@ -8799,7 +8799,7 @@ pub fn func_080055AC() callconv(.c) void {
             rt.r[4] = abi.read32(0x080055F8);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x080055E5)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x080055E5)) return;
             continue :blk 6;
         },
         5 => {
@@ -8840,7 +8840,7 @@ pub fn func_080055AC() callconv(.c) void {
             rt.r[4] = abi.read32(0x08005624);
             abi.setRegNz(&rt.r[0], 0x2);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08005611)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08005611)) return;
             continue :blk 11;
         },
         11 => {
@@ -10636,7 +10636,7 @@ pub fn func_08000340() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x5A);
             abi.write16(rt.r[2] +% 0x2, @truncate(rt.r[0]));
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x0800042F)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x0800042F)) return;
             continue :blk 15;
         },
         9 => {
@@ -10733,7 +10733,7 @@ pub fn func_08000340() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x2, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F244, 0x080003E5)) return;
+            if (!abi.call(campaign.scoring.campaignWarRoomBadgePopulateAbi, 0x080003E5)) return;
             continue :blk 28;
         },
         20 => {
@@ -11497,7 +11497,7 @@ pub fn func_08000AC4() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x08000BA5)) return;
+            if (!abi.call(campaign.scoring.campaignWorldBgLayersInitAbi, 0x08000BA5)) return;
             continue :blk 18;
         },
         17 => {
@@ -37077,7 +37077,7 @@ pub fn func_08004BF4() callconv(.c) void {
             rt.r[4] = abi.read32(0x08004C2C);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08004C01)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08004C01)) return;
             continue :blk 1;
         },
         1 => {
@@ -37099,7 +37099,7 @@ pub fn func_08004BF4() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08004C11)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08004C11)) return;
             continue :blk 5;
         },
         4 => {
@@ -37122,7 +37122,7 @@ pub fn func_08004BF4() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x2);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08004C21)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08004C21)) return;
             continue :blk 7;
         },
         7 => {
@@ -37337,7 +37337,7 @@ pub fn func_08005300() callconv(.c) void {
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x08005334);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x0800530D)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x0800530D)) return;
             continue :blk 2;
         },
         2 => {
@@ -37352,12 +37352,12 @@ pub fn func_08005300() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005319)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005319)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005341)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005341)) return;
             continue :blk 6;
         },
         5 => {
@@ -37398,7 +37398,7 @@ pub fn func_08005300() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE);
             abi.setRegNz(&rt.r[1], 0x4);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F1DC, 0x08005361)) return;
+            if (!abi.call(campaign.scoring.campaignMapOverviewDrawBAbi, 0x08005361)) return;
             continue :blk 10;
         },
         9 => {
@@ -37432,7 +37432,7 @@ pub fn func_08005302() callconv(.c) void {
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x08005334);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x0800530D)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x0800530D)) return;
             continue :blk 1;
         },
         1 => {
@@ -37447,12 +37447,12 @@ pub fn func_08005302() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005319)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005319)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005341)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005341)) return;
             continue :blk 5;
         },
         4 => {
@@ -37493,7 +37493,7 @@ pub fn func_08005302() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE);
             abi.setRegNz(&rt.r[1], 0x4);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F1DC, 0x08005361)) return;
+            if (!abi.call(campaign.scoring.campaignMapOverviewDrawBAbi, 0x08005361)) return;
             continue :blk 9;
         },
         8 => {
@@ -37528,7 +37528,7 @@ pub fn func_0800537C() callconv(.c) void {
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x080053B0);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08005389)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08005389)) return;
             continue :blk 1;
         },
         1 => {
@@ -37543,12 +37543,12 @@ pub fn func_0800537C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x080053BD)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x080053BD)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005395)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005395)) return;
             continue :blk 5;
         },
         4 => {
@@ -37584,7 +37584,7 @@ pub fn func_0800537C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE);
             abi.setRegNz(&rt.r[1], 0x4);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803F1DC, 0x080053DD)) return;
+            if (!abi.call(campaign.scoring.campaignMapOverviewDrawBAbi, 0x080053DD)) return;
             continue :blk 8;
         },
         7 => {
@@ -37624,7 +37624,7 @@ pub fn func_080053F8() callconv(.c) void {
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x0800542C);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0FC, 0x08005405)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08005405)) return;
             continue :blk 1;
         },
         1 => {
@@ -37639,12 +37639,12 @@ pub fn func_080053F8() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005439)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005439)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.save_flags.func_0803F2BC, 0x08005411)) return;
+            if (!abi.call(campaign.save_flags.campaignMapStateSyncSaveAbi, 0x08005411)) return;
             continue :blk 5;
         },
         4 => {
@@ -37680,7 +37680,7 @@ pub fn func_080053F8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE);
             abi.setRegNz(&rt.r[1], 0x4);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(campaign.legacy_wrap.func_0803F1DC, 0x08005459)) return;
+            if (!abi.call(campaign.scoring.campaignMapOverviewDrawBAbi, 0x08005459)) return;
             continue :blk 8;
         },
         7 => {

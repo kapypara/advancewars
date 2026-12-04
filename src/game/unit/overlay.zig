@@ -210,7 +210,7 @@ pub fn unitMarkerIconSpawnBAbi() callconv(.c) void {
     rt.r[1] &= 0xFF;
     rt.r[2] = abi.read32(0x0801CCEC);
     abi.setRegNz(&rt.r[3], 5);
-    if (!abi.call(campaign.legacy_wrap.func_0803BCC0, 0x0801CCE7)) return;
+    if (!abi.call(campaign.scoring.campaignCoFactionProcAndSfxAbi, 0x0801CCE7)) return;
     abi.fetches(4);
     abi.popReturn();
 }

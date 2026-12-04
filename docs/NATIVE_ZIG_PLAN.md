@@ -69,7 +69,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
   - [x] **9J.3d — CO & Link/Cutscene Relocation (`165` entries):** Converted `src/game/co.zig` (`61` -> `co*`) and `src/game/link.zig` (`104` -> `link*`/`linkFx*`/`linkRot3d*`/`linkHud*`) into clean, hex-free named functions.
 
 - **Group 4 — Campaign, State & System Menus (`813` entries):**
-  - [ ] **9J.4a — Campaign Save Flags, Tutorials & Flow (`369` entries):** Convert `src/game/campaign/save_flags.zig` (`41`), `src/game/campaign/tutorials.zig` (`115`), and `src/game/campaign/legacy_wrap.zig` (`213`, splitting into `flow.zig`/`briefings.zig`/`scoring.zig` and deleting `legacy_wrap.zig`).
+  - [x] **9J.4a — Campaign Save Flags, Tutorials & Flow (`369` entries):** Converted `src/game/campaign/save_flags.zig` (`41`), `src/game/campaign/tutorials.zig` (`115`), and `src/game/campaign/legacy_wrap.zig` (`213` -> `campaign/scoring.zig`, deleted `legacy_wrap.zig`) into clean, hex-free named functions.
   - [ ] **9J.4b — State `legacy_wrap` (`193` entries):** Convert `src/game/state/legacy_wrap.zig` (`191` `func_08*` + `2` `run*`) into `state/loop.zig` / `state/link.zig` / `state/init.zig` and delete `state/legacy_wrap.zig`.
   - [ ] **9J.4c — System Menus & Core UI Setup (`251` entries):** Convert `src/game/menu.zig` (`251`), splitting into `src/game/menu/` (`system.zig`, `setup.zig`) and relocating non-menu boot/display/map helpers into `hw.zig`/`map/`/`ui/`.
 

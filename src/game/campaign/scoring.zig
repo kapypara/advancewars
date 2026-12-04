@@ -94,11 +94,11 @@ fn setCampaignModeAndUnlock(
 }
 
 /// Complete map summary `0x0803AE0C` and set overlay flag `[0x0803B364]` via `0x08015824(..., 2)` (`0x0803B350`).
-pub fn func_0803B350() callconv(.c) void {
+pub fn campaignMapSummaryFinishAbi() callconv(.c) void {
     if (!abi.enter(0x0803B350)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0803AE0C, 0x0803B357)) return;
+    if (!abi.call(campaignFlowPathReconstructAbi, 0x0803B357)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803B364);
     abi.setRegNz(&rt.r[1], 2);
@@ -108,12 +108,12 @@ pub fn func_0803B350() callconv(.c) void {
 }
 
 /// Look up CO display metric `0x08040310([0x0803B390])`, offset/mask, and draw label via `0x0801B888` (`0x0803B368`).
-pub fn func_0803B368() callconv(.c) void {
+pub fn campaignCoDisplayMetricDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0803B368)) return;
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x0803B390));
-    if (!abi.call(save_flags.func_08040310, 0x0803B373)) return;
+    if (!abi.call(save_flags.campaignMissionEntryField08Abi, 0x0803B373)) return;
 
     abi.fetches(14);
     const val = (abi.read16(abi.read32(0x0803B394)) +% rt.r[0]) & abi.read32(0x0803B398);
@@ -127,7 +127,7 @@ pub fn func_0803B368() callconv(.c) void {
 }
 
 /// Show/hide animator `[0x0803B4F4]` via `0x080147B8` and `0x080148DC` (`0x0803B4D8`).
-pub fn func_0803B4D8() callconv(.c) void {
+pub fn campaignAnimatorShowHideAbi() callconv(.c) void {
     if (!abi.enter(0x0803B4D8)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -151,7 +151,7 @@ pub fn func_0803B4D8() callconv(.c) void {
 }
 
 /// Sync CO portrait via `0x0801BF50` and apply CO color palette `[CO * 292 + 0x10]` via `0x0807B44C` (`0x0803BAA0`).
-pub fn func_0803BAA0() callconv(.c) void {
+pub fn campaignCoPortraitAndColorApplyAbi() callconv(.c) void {
     if (!abi.enter(0x0803BAA0)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -181,7 +181,7 @@ pub fn func_0803BAA0() callconv(.c) void {
 }
 
 /// Enable campaign flags `[0x0803C708]` and `[0x0803C70C]` via `0x08015824(..., 1)` (`0x0803C6F0`).
-pub fn func_0803C6F0() callconv(.c) void {
+pub fn campaignEnableOverlayFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x0803C6F0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -197,7 +197,7 @@ pub fn func_0803C6F0() callconv(.c) void {
 }
 
 /// Spawn campaign sub-procs `[0x0803C88C]` and `[0x0803C890]` via `0x0801329C` (`0x0803C878`).
-pub fn func_0803C878() callconv(.c) void {
+pub fn campaignSpawnChildProcsPairAbi() callconv(.c) void {
     if (!abi.enter(0x0803C878)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -211,7 +211,7 @@ pub fn func_0803C878() callconv(.c) void {
 }
 
 /// Load campaign mission `[0x0803CCC0]` via `0x080241DC(u8(r0))`, spawn `[0x0803CCC4]`, and populate `[0x0803CCC8]` (`0x0803CC90`).
-pub fn func_0803CC90() callconv(.c) void {
+pub fn campaignLoadMissionAndPopulateAbi() callconv(.c) void {
     if (!abi.enter(0x0803CC90)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -244,7 +244,7 @@ pub fn func_0803CC90() callconv(.c) void {
 }
 
 /// Clear tileset `0x0800F894` and spawn proc `[0x0803D014]` via `0x0801320C` (`0x0803D000`).
-pub fn func_0803D000() callconv(.c) void {
+pub fn campaignClearTilesetSpawnProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803D000)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -258,7 +258,7 @@ pub fn func_0803D000() callconv(.c) void {
 }
 
 /// Reset field sprites `0x0801B57C` and cursor shadow `0x08015FB4` (`0x0803D2E4`).
-pub fn func_0803D2E4() callconv(.c) void {
+pub fn campaignResetFieldSpritesShadowAbi() callconv(.c) void {
     if (!abi.enter(0x0803D2E4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -270,17 +270,17 @@ pub fn func_0803D2E4() callconv(.c) void {
 }
 
 /// Focus proc `[0x0803DB94]` (`0x0801329C`) and spawn proc `[0x0803DB98]` (`0x0801320C`) (`0x0803DB80`).
-pub fn func_0803DB80() callconv(.c) void {
+pub fn campaignFocusAndSpawnChildProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803DB80)) return;
     spawnCampaignProcPair(0x0803DB94, true, 0x0803DB89, 0x0803DB91);
 }
 
 /// Reset CO screen `0x0803E37C` and upload background layer via `0x08011060` (`0x0803DBE0`).
-pub fn func_0803DBE0() callconv(.c) void {
+pub fn campaignResetCoScreenAndUploadBgAbi() callconv(.c) void {
     if (!abi.enter(0x0803DBE0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(save_flags.func_0803E37C, 0x0803DBE7)) return;
+    if (!abi.call(save_flags.campaignSaveFlagsSnapshotAbi, 0x0803DBE7)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x0803DBF4);
     rt.r[1] = abi.read32(0x0803DBF8);
@@ -291,7 +291,7 @@ pub fn func_0803DBE0() callconv(.c) void {
 }
 
 /// Stop/release War Room sound (`0x0803D968`) and return to menu `0x08000C54(0)` (`0x0803DDFC`).
-pub fn func_0803DDFC() callconv(.c) void {
+pub fn campaignStopWarRoomMusicToMenuAbi() callconv(.c) void {
     if (!abi.enter(0x0803DDFC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -304,19 +304,19 @@ pub fn func_0803DDFC() callconv(.c) void {
 }
 
 /// Set campaign mode `0` (`[0x0803DE50]`) and select active mission map from `[0x0803DE54] + 4` (`0x0803DE28`).
-pub fn func_0803DE28() callconv(.c) void {
+pub fn campaignSelectMissionMode0Abi() callconv(.c) void {
     if (!abi.enter(0x0803DE28)) return;
     setCampaignModeAndUnlock(0, 0x0803DE50, 0x0803DE54, 0x0803DE58, true, 0x0803DE5C, 0x0803DE35, 0x0803DE4B);
 }
 
 /// Set campaign mode `1` (`[0x0803DF2C]`) and select active War Room map from `[0x0803DF30] + 4` (`0x0803DF00`).
-pub fn func_0803DF00() callconv(.c) void {
+pub fn campaignSelectWarRoomMode1Abi() callconv(.c) void {
     if (!abi.enter(0x0803DF00)) return;
     setCampaignModeAndUnlock(1, 0x0803DF2C, 0x0803DF30, 0x0803DF34, false, 0x0803DF38, 0x0803DF0D, 0x0803DF25);
 }
 
 /// Exit submenu (`0x08019608`, `0x080347A8`) and mark completion halfword `[0x0803E498] = 1` (`0x0803E484`).
-pub fn func_0803E484() callconv(.c) void {
+pub fn campaignSubmenuExitMarkCompleteAbi() callconv(.c) void {
     if (!abi.enter(0x0803E484)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -331,7 +331,7 @@ pub fn func_0803E484() callconv(.c) void {
 }
 
 /// Resolve bitflag `0x0801DE88(r0)` in `[0x0803F010] + 3` bitset (`0x0803EFE8`).
-pub fn func_0803EFE8() callconv(.c) void {
+pub fn campaignTileInfoBitTestPlus3Abi() callconv(.c) void {
     if (!abi.enter(0x0803EFE8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -356,22 +356,22 @@ pub fn func_0803EFE8() callconv(.c) void {
 }
 
 /// Update War Room slot `0x0803F314(u8(r0))` and commit `[0x0803F35C]` via `0x0803F628` (`0x0803F348`).
-pub fn func_0803F348() callconv(.c) void {
+pub fn campaignWarRoomSlotUpdateCommitAbi() callconv(.c) void {
     if (!abi.enter(0x0803F348)) return;
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] &= 0xFF;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(func_0803F314, 0x0803F353)) return;
+    if (!abi.call(campaignWarRoomSlotResetAndBuildAbi, 0x0803F353)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803F35C);
-    if (!abi.call(func_0803F628, 0x0803F359)) return;
+    if (!abi.call(campaignScoringApplyRankAndUnitsAbi, 0x0803F359)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Record mission result via `0x0803F6D8`, apply rank `0x0803F628(r1)`, and finalize `0x0803F7D4` (`0x0803F7BC`).
-pub fn func_0803F7BC() callconv(.c) void {
+pub fn campaignMissionResultCommitAbi() callconv(.c) void {
     if (!abi.enter(0x0803F7BC)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -379,12 +379,12 @@ pub fn func_0803F7BC() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
     const saved = rt.r[1];
     rt.r[4] = saved;
-    if (!abi.call(func_0803F6D8, 0x0803F7C5)) return;
+    if (!abi.call(campaignMissionResultRecordAbi, 0x0803F7C5)) return;
     abi.fetches(5);
     rt.r[0] = saved;
-    if (!abi.call(func_0803F628, 0x0803F7CB)) return;
+    if (!abi.call(campaignScoringApplyRankAndUnitsAbi, 0x0803F7CB)) return;
     abi.fetches(4);
-    if (!abi.call(func_0803F7D4, 0x0803F7CF)) return;
+    if (!abi.call(campaignMissionResultFinalizeMapAbi, 0x0803F7CF)) return;
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
@@ -392,7 +392,7 @@ pub fn func_0803F7BC() callconv(.c) void {
 }
 
 /// Invoke `0x0807B44C` on object handle `read32(r0 + 0x18)` (`0x0803FCEC`).
-pub fn func_0803FCEC() callconv(.c) void {
+pub fn campaignObjHandleCallR0Abi() callconv(.c) void {
     if (!abi.enter(0x0803FCEC)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -403,7 +403,7 @@ pub fn func_0803FCEC() callconv(.c) void {
 }
 
 /// Invoke `0x08015DA8` on object byte `read8(r0 + 0x10)` (`0x0803FCF8`).
-pub fn func_0803FCF8() callconv(.c) void {
+pub fn campaignObjSpritePoolSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0803FCF8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -414,7 +414,7 @@ pub fn func_0803FCF8() callconv(.c) void {
 }
 
 /// Trigger sound effect `0x85` via `0x0803D880` (`0x0803FD04`).
-pub fn func_0803FD04() callconv(.c) void {
+pub fn campaignPlaySfx85Abi() callconv(.c) void {
     if (!abi.enter(0x0803FD04)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -424,7 +424,7 @@ pub fn func_0803FD04() callconv(.c) void {
 }
 
 /// Trigger sound effect `0x86` via `0x0803D880` (`0x0803FD10`).
-pub fn func_0803FD10() callconv(.c) void {
+pub fn campaignPlaySfx86Abi() callconv(.c) void {
     if (!abi.enter(0x0803FD10)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -434,7 +434,7 @@ pub fn func_0803FD10() callconv(.c) void {
 }
 
 /// Prepare campaign sub-screen via `0x080385CC`, `0x08038674`, spawn proc `[0x080386B0]`, and flush `0x080385BC` (`0x08038694`).
-pub fn func_08038694() callconv(.c) void {
+pub fn campaignSubScreenPrepareAbi() callconv(.c) void {
     if (!abi.enter(0x08038694)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -452,7 +452,7 @@ pub fn func_08038694() callconv(.c) void {
 }
 
 /// Tear down campaign child procs `[0x08038C64..0x08038C6C]` after `0x08014980` and flush `0x080385BC` (`0x08038C44`).
-pub fn func_08038C44() callconv(.c) void {
+pub fn campaignChildProcsTeardownAbi() callconv(.c) void {
     if (!abi.enter(0x08038C44)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -469,7 +469,7 @@ pub fn func_08038C44() callconv(.c) void {
 }
 
 /// Draw masked icon via `0x0801B888` at wrapped coordinates and apply `[0x08038D5C]` before `0x08038C90` (`0x08038D0C`).
-pub fn func_08038D0C() callconv(.c) void {
+pub fn campaignDrawMaskedIconAndStepAbi() callconv(.c) void {
     if (!abi.enter(0x08038D0C)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -519,7 +519,7 @@ pub fn func_08038D0C() callconv(.c) void {
 }
 
 /// Apply campaign cursor `0x08038C90`, then draw secondary sprite `0x0801B888` with `(-0x18, -8)` offset (`0x08038D60`).
-pub fn func_08038D60() callconv(.c) void {
+pub fn campaignApplyCursorAndDrawSpriteAbi() callconv(.c) void {
     if (!abi.enter(0x08038D60)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -588,19 +588,19 @@ fn syncCampaignPanelScreen(
 }
 
 /// Sync campaign overview screen panel and exit via `pop {r0}` (`0x080398EC`).
-pub fn func_080398EC() callconv(.c) void {
+pub fn campaignOverviewSyncPopR0Abi() callconv(.c) void {
     if (!abi.enter(0x080398EC)) return;
     syncCampaignPanelScreen(0x0803990C, 0x08039910, 0x08039914, 0x080398F7, 0x080398FB, 0x08039901, 0x08039907, false);
 }
 
 /// Sync campaign overview screen panel and exit via `pop {r1}; bx r1` (`0x08039918`).
-pub fn func_08039918() callconv(.c) void {
+pub fn campaignOverviewSyncPopR1Abi() callconv(.c) void {
     if (!abi.enter(0x08039918)) return;
     syncCampaignPanelScreen(0x08039938, 0x0803993C, 0x08039940, 0x08039923, 0x08039927, 0x0803992D, 0x08039933, true);
 }
 
 /// Populate two campaign map row strips (rows `7` and `0xD`) via `0x08012A68` from `[0x0803C640]` (`0x0803C5CC`).
-pub fn func_0803C5CC() callconv(.c) void {
+pub fn campaignMapRowStripsPopulateAbi() callconv(.c) void {
     if (!abi.enter(0x0803C5CC)) return;
     abi.fetches(36);
     abi.pushLr();
@@ -662,7 +662,7 @@ pub fn func_0803C5CC() callconv(.c) void {
 }
 
 /// Enable BG2, upload palette `0x3E0` from `[0x0803C6EC]`, flush `0x080117EC(0)`, and sync `0x080221D0` (`0x0803C6CC`).
-pub fn func_0803C6CC() callconv(.c) void {
+pub fn campaignEnableBg2AndUploadPalAbi() callconv(.c) void {
     if (!abi.enter(0x0803C6CC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -686,7 +686,7 @@ pub fn func_0803C6CC() callconv(.c) void {
 }
 
 /// Open campaign mission card slot `u8(r0)` using active step `0x08013B70` and row table `[0x0803CD3C]` (`0x0803CCD0`).
-pub fn func_0803CCD0() callconv(.c) void {
+pub fn campaignOpenMissionCardSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0803CCD0)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -718,12 +718,12 @@ pub fn func_0803CCD0() callconv(.c) void {
     const row_ptr = abi.read32(0x0803CD3C) +% (@as(u32, @bitCast(slot_i32 *% 3)) << 5) +% 0x18;
     rt.r[0] = abi.read8(ui_state);
     rt.r[1] = abi.read32(row_ptr);
-    if (!abi.call(func_0803C348, 0x0803CD15)) return;
+    if (!abi.call(campaignScoringUploadCoPortraitsAbi, 0x0803CD15)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read8(abi.read32(state_ref));
     rt.r[1] = abi.read32(row_ptr);
-    if (!abi.call(func_0803C5CC, 0x0803CD21)) return;
+    if (!abi.call(campaignMapRowStripsPopulateAbi, 0x0803CD21)) return;
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
@@ -742,8 +742,8 @@ pub fn func_0803CCD0() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Open default campaign card `u8(r0)` with `[0x0803CD80]` and refresh banner `func_0803C5CC` (`0x0803CD40`).
-pub fn func_0803CD40() callconv(.c) void {
+/// Open default campaign card `u8(r0)` with `[0x0803CD80]` and refresh banner `campaignMapRowStripsPopulateAbi` (`0x0803CD40`).
+pub fn campaignOpenDefaultMissionCardAbi() callconv(.c) void {
     if (!abi.enter(0x0803CD40)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -768,13 +768,13 @@ pub fn func_0803CD40() callconv(.c) void {
     abi.write32(ui_state +% 4, ctx);
     rt.r[0] = abi.read8(ui_state);
     rt.r[1] = ctx;
-    if (!abi.call(func_0803C348, 0x0803CD67)) return;
+    if (!abi.call(campaignScoringUploadCoPortraitsAbi, 0x0803CD67)) return;
 
     abi.fetches(7);
     const st2 = abi.read32(state_ref);
     rt.r[0] = abi.read8(st2);
     rt.r[1] = abi.read32(st2 +% 4);
-    if (!abi.call(func_0803C5CC, 0x0803CD71)) return;
+    if (!abi.call(campaignMapRowStripsPopulateAbi, 0x0803CD71)) return;
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
@@ -789,7 +789,7 @@ pub fn func_0803CD40() callconv(.c) void {
 }
 
 /// Draw animated campaign prompt badge at computed bobbing Y offset (`0x0803D5B0`).
-pub fn func_0803D5B0() callconv(.c) void {
+pub fn campaignDrawBobbingPromptBadgeAbi() callconv(.c) void {
     if (!abi.enter(0x0803D5B0)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -827,13 +827,13 @@ pub fn func_0803D5B0() callconv(.c) void {
 }
 
 /// Reset campaign map transition (`0x0803E37C`, `0x0803E3BC`, `0x08042E24`) and set window `0x08011060` (`0x0803DB9C`).
-pub fn func_0803DB9C() callconv(.c) void {
+pub fn campaignResetMapTransitionWinAbi() callconv(.c) void {
     if (!abi.enter(0x0803DB9C)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(save_flags.func_0803E37C, 0x0803DBA3)) return;
+    if (!abi.call(save_flags.campaignSaveFlagsSnapshotAbi, 0x0803DBA3)) return;
     abi.fetches(4);
-    if (!abi.call(func_0803E3BC, 0x0803DBA7)) return;
+    if (!abi.call(campaignSaveShadowClearAAbi, 0x0803DBA7)) return;
     abi.fetches(4);
     if (!abi.call(ui.legacy_wrap_1.func_08042E24, 0x0803DBAB)) return;
     abi.fetches(7);
@@ -846,7 +846,7 @@ pub fn func_0803DB9C() callconv(.c) void {
 }
 
 /// Enter campaign theater scene: clear tiles `[0x0803E534]`, reset map/CO layers, fade `0x080399CC`, `0x08012A4C(0)` (`0x0803E514`).
-pub fn func_0803E514() callconv(.c) void {
+pub fn campaignTheaterSceneEnterAbi() callconv(.c) void {
     if (!abi.enter(0x0803E514)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -867,7 +867,7 @@ pub fn func_0803E514() callconv(.c) void {
 }
 
 /// Populate War Room / campaign map badge via `0x0803F3AC`, `0x080395A8`, `0x0803FB18`, and `0x0803902C` (`0x0803F244`).
-pub fn func_0803F244() callconv(.c) void {
+pub fn campaignWarRoomBadgePopulateAbi() callconv(.c) void {
     if (!abi.enter(0x0803F244)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -885,7 +885,7 @@ pub fn func_0803F244() callconv(.c) void {
     rt.r[0] = abi.read32(0x0803F28C);
     rt.r[1] = buf;
     abi.setRegNz(&rt.r[2], 1);
-    if (!abi.call(func_0803F3AC, 0x0803F259)) return;
+    if (!abi.call(campaignWarRoomEvalPassAAbi, 0x0803F259)) return;
 
     abi.fetches(5);
     rt.r[0] = buf;
@@ -915,7 +915,7 @@ pub fn func_0803F244() callconv(.c) void {
 }
 
 /// Apply War Room CO/turn card `r0`/`r1` via `0x0801AC1C`, `0x0803F7BC`, `0x080246E4`, and `0x08021DF8` (`0x0803F2C8`).
-pub fn func_0803F2C8() callconv(.c) void {
+pub fn campaignWarRoomCoTurnCardApplyAbi() callconv(.c) void {
     if (!abi.enter(0x0803F2C8)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -934,7 +934,7 @@ pub fn func_0803F2C8() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = a1;
     rt.r[1] = buf;
-    if (!abi.call(func_0803F7BC, 0x0803F2E7)) return;
+    if (!abi.call(campaignMissionResultCommitAbi, 0x0803F2E7)) return;
 
     abi.fetches(16);
     const cfg = abi.read32(0x0803F310);
@@ -973,7 +973,7 @@ fn uploadDmaBatch0800(comptime pairs: []const CampaignDmaPair) bool {
 }
 
 /// Initialize world/campaign screen background layer descriptors (`0x080381C4`).
-pub fn func_080381C4() callconv(.c) void {
+pub fn campaignWorldBgLayersInitAbi() callconv(.c) void {
     if (!abi.enter(0x080381C4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1010,7 +1010,7 @@ pub fn func_080381C4() callconv(.c) void {
 }
 
 /// Set up CO/campaign battle summary screen VRAM, palettes, and UI (`0x08038864`).
-pub fn func_08038864() callconv(.c) void {
+pub fn campaignBattleSummaryScreenInitAbi() callconv(.c) void {
     if (!abi.enter(0x08038864)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1068,7 +1068,7 @@ pub fn func_08038864() callconv(.c) void {
 }
 
 /// Populate two-side CO/campaign pre-battle comparison state and trigger sound/UI (`0x08038A70`).
-pub fn func_08038A70() callconv(.c) void {
+pub fn campaignPreBattleCompareSetupAbi() callconv(.c) void {
     if (!abi.enter(0x08038A70)) return;
     abi.fetches(144);
     abi.pushLr();
@@ -1177,7 +1177,7 @@ pub fn func_08038A70() callconv(.c) void {
 }
 
 /// Set up secondary campaign map/overview screen VRAM and sprite pools (`0x08039948`).
-pub fn func_08039948() callconv(.c) void {
+pub fn campaignSecondaryOverviewInitAbi() callconv(.c) void {
     if (!abi.enter(0x08039948)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1301,7 +1301,7 @@ fn initCampaignCardDisplay(comptime cfg: CampaignCardCfg) void {
     const ui_state = abi.read32(state_ptr_ref);
     rt.r[0] = abi.read8(ui_state);
     rt.r[1] = abi.read32(ui_state +% 4);
-    if (!abi.call(func_0803C348, cfg.ret_card)) return;
+    if (!abi.call(campaignScoringUploadCoPortraitsAbi, cfg.ret_card)) return;
 
     if (cfg.portrait_args) |pa| {
         abi.fetches(5);
@@ -1334,7 +1334,7 @@ fn initCampaignCardDisplay(comptime cfg: CampaignCardCfg) void {
         const cur_state = abi.read32(state_ptr_ref);
         rt.r[0] = abi.read8(cur_state);
         rt.r[1] = abi.read32(cur_state +% 4);
-        if (!abi.call(func_0803C5CC, cfg.ret_tail2)) return;
+        if (!abi.call(campaignMapRowStripsPopulateAbi, cfg.ret_tail2)) return;
         abi.fetches(6);
     }
 
@@ -1347,7 +1347,7 @@ fn initCampaignCardDisplay(comptime cfg: CampaignCardCfg) void {
 }
 
 /// Reset campaign map state, setup BG3 window `(7, 1, 15, 16)`, query unlock byte into `[r0 + 0x20]` (`0x0803A480`).
-pub fn func_0803A480() callconv(.c) void {
+pub fn campaignFlowResetMapAndQueryUnlockAbi() callconv(.c) void {
     if (!abi.enter(0x0803A480)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1387,10 +1387,10 @@ pub fn func_0803A480() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = ctx;
-    if (!abi.call(func_0803A38C, 0x0803A4BD)) return;
+    if (!abi.call(campaignFlowBlendAndSpawnAnimAbi, 0x0803A4BD)) return;
 
     abi.fetches(4);
-    if (!abi.call(func_0803A2E8, 0x0803A4C1)) return;
+    if (!abi.call(campaignFlowRouteStepAAbi, 0x0803A4C1)) return;
 
     abi.fetches(9);
     const res = (rt.r[0] & 0xFF) -% 1;
@@ -1401,7 +1401,7 @@ pub fn func_0803A480() callconv(.c) void {
 }
 
 /// Spawn campaign animator slot via `0x080133C0`, pack OAM attributes from `[sp+4..8]` (`0x0803B548`).
-pub fn func_0803B548() callconv(.c) void {
+pub fn campaignAnimatorSlotSpawnPackAbi() callconv(.c) void {
     if (!abi.enter(0x0803B548)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -1479,7 +1479,7 @@ pub fn func_0803B548() callconv(.c) void {
 }
 
 /// Initialize campaign card screen without fade (`0x0803C644`).
-pub fn func_0803C644() callconv(.c) void {
+pub fn campaignCardScreenInitNoFadeAbi() callconv(.c) void {
     if (!abi.enter(0x0803C644)) return;
     initCampaignCardDisplay(.{
         .stack_bytes = 4,
@@ -1508,7 +1508,7 @@ pub fn func_0803C644() callconv(.c) void {
 }
 
 /// Initialize campaign unlock/portrait screen with fade-in (`0x0803C758`).
-pub fn func_0803C758() callconv(.c) void {
+pub fn campaignUnlockPortraitScreenFadeAbi() callconv(.c) void {
     if (!abi.enter(0x0803C758)) return;
     initCampaignCardDisplay(.{
         .stack_bytes = 8,
@@ -1542,7 +1542,7 @@ pub fn func_0803C758() callconv(.c) void {
 }
 
 /// Set up campaign map backdrop tilesets via 4 `0x800`-byte transfers and initialize world layers (`0x0803DA20`).
-pub fn func_0803DA20() callconv(.c) void {
+pub fn campaignWorldMapBackdropInitAbi() callconv(.c) void {
     if (!abi.enter(0x0803DA20)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1584,7 +1584,7 @@ pub fn func_0803DA20() callconv(.c) void {
 }
 
 /// Spawn campaign cursor/icon animator slot at `(0xAA, 0x20)` with OAM flags `0x4074` (`0x0803D680`).
-pub fn func_0803D680() callconv(.c) void {
+pub fn campaignSpawnCursorIconAnimatorAbi() callconv(.c) void {
     if (!abi.enter(0x0803D680)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -1649,16 +1649,16 @@ pub fn func_0803D680() callconv(.c) void {
 }
 
 
-pub fn func_0803FD0C() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x0803FD0C); }
+pub fn campaignPlaySfxHelperAbi() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x0803FD0C); }
 
-pub fn func_0803F008() callconv(.c) void {
+pub fn campaignSaveFlagClearBitAbi() callconv(.c) void {
     if (!abi.enter(0x0803F008)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
     legacy_clusters.popReturnTo(1);
 }
 
-pub fn func_0803D6DC() callconv(.c) void {
+pub fn campaignAnimatorSetCoordsDirectAbi() callconv(.c) void {
     if (!abi.enter(0x0803D6DC)) return;
     abi.fetches(4);
     if (!abi.call(sprite_anim.animSetCoordXAbi, 0x0803D6E1)) return;
@@ -1672,7 +1672,7 @@ pub fn func_0803D6DC() callconv(.c) void {
     legacy_clusters.popReturnTo(0);
 }
 
-pub fn func_0803A00C() callconv(.c) void {
+pub fn campaignFlowScoringHelperAAbi() callconv(.c) void {
     if (!abi.enter(0x0803A00C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1793,7 +1793,7 @@ pub fn func_0803A00C() callconv(.c) void {
     }
 }
 
-pub fn func_0803A140() callconv(.c) void {
+pub fn campaignFlowBonusMapUnlockStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803A140)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1803,7 +1803,7 @@ pub fn func_0803A140() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 7 });
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[8] = rt.r[0];
-            if (!abi.call(func_0803A664, 0x0803A14F)) return;
+            if (!abi.call(campaignFlowCheckArmyAliveAbi, 0x0803A14F)) return;
             continue :blk 1;
         },
         1 => {
@@ -1855,7 +1855,7 @@ pub fn func_0803A140() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x9A, true);
             rt.r[2] = abi.read16(rt.r[2] +% 0x0);
-            if (!abi.call(func_0803A00C, 0x0803A18B)) return;
+            if (!abi.call(campaignFlowScoringHelperAAbi, 0x0803A18B)) return;
             continue :blk 7;
         },
         6 => {
@@ -1892,7 +1892,7 @@ pub fn func_0803A140() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x20, true);
             abi.write8(rt.r[4] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(func_0803A0A4, 0x0803A19F)) return;
+            if (!abi.call(campaignFlowScoringHelperBAbi, 0x0803A19F)) return;
             continue :blk 13;
         },
         11 => {
@@ -1904,7 +1904,7 @@ pub fn func_0803A140() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
             rt.r[1] = abi.read32(0x0803A220);
-            if (!abi.call(func_0803FB84, 0x0803A213)) return;
+            if (!abi.call(campaignSaveAudioCueAndProcAbi, 0x0803A213)) return;
             continue :blk 14;
         },
         13 => {
@@ -1933,7 +1933,7 @@ pub fn func_0803A140() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[8] = rt.r[0];
-            if (!abi.call(func_0803A0E8, 0x0803A1B1)) return;
+            if (!abi.call(campaignFlowScoringDivAbi, 0x0803A1B1)) return;
             continue :blk 17;
         },
         17 => {
@@ -1990,7 +1990,7 @@ pub fn func_0803A140() callconv(.c) void {
     }
 }
 
-pub fn func_0803A38C() callconv(.c) void {
+pub fn campaignFlowBlendAndSpawnAnimAbi() callconv(.c) void {
     if (!abi.enter(0x0803A38C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2092,7 +2092,7 @@ pub fn func_0803A38C() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.r[0] = rt.r[9];
-            if (!abi.call(func_0803A318, 0x0803A405)) return;
+            if (!abi.call(campaignFlowRouteStepBAbi, 0x0803A405)) return;
             continue :blk 8;
         },
         8 => {
@@ -2161,7 +2161,7 @@ pub fn func_0803A38C() callconv(.c) void {
     }
 }
 
-pub fn func_0803A6C8() callconv(.c) void {
+pub fn campaignFlowRouteBoundsCheckAbi() callconv(.c) void {
     if (!abi.enter(0x0803A6C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2363,7 +2363,7 @@ pub fn func_0803A6C8() callconv(.c) void {
     }
 }
 
-pub fn func_0803A828() callconv(.c) void {
+pub fn campaignFlowRouteStepEvalAbi() callconv(.c) void {
     if (!abi.enter(0x0803A828)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2509,7 +2509,7 @@ pub fn func_0803A828() callconv(.c) void {
     }
 }
 
-pub fn func_0803A9B8() callconv(.c) void {
+pub fn campaignFlowRouteDispatchEvalAbi() callconv(.c) void {
     if (!abi.enter(0x0803A9B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2636,14 +2636,14 @@ pub fn func_0803A9B8() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 24));
-            if (!abi.call(func_0803A828, 0x0803AA5B)) return;
+            if (!abi.call(campaignFlowRouteStepEvalAbi, 0x0803AA5B)) return;
             continue :blk 10;
         },
         9 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 24));
-            if (!abi.call(func_0803A828, 0x0803AAAB)) return;
+            if (!abi.call(campaignFlowRouteStepEvalAbi, 0x0803AAAB)) return;
             continue :blk 11;
         },
         10 => {
@@ -2658,7 +2658,7 @@ pub fn func_0803A9B8() callconv(.c) void {
     }
 }
 
-pub fn func_0803B1DC() callconv(.c) void {
+pub fn campaignScoringDrawDigitsAAbi() callconv(.c) void {
     if (!abi.enter(0x0803B1DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2706,7 +2706,7 @@ pub fn func_0803B1DC() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4, true);
             abi.setRegNz(&rt.r[2], 0x8);
             abi.setRegNz(&rt.r[3], 0x8);
-            if (!abi.call(func_0803B194, 0x0803B21F)) return;
+            if (!abi.call(campaignScoringTableStepCAbi, 0x0803B21F)) return;
             continue :blk 3;
         },
         3 => {
@@ -2763,7 +2763,7 @@ pub fn func_0803B1DC() callconv(.c) void {
     }
 }
 
-pub fn func_0803B284() callconv(.c) void {
+pub fn campaignScoringDrawSummaryRowAbi() callconv(.c) void {
     if (!abi.enter(0x0803B284)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2829,7 +2829,7 @@ pub fn func_0803B284() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x10);
             abi.setRegNz(&rt.r[3], 0x10);
-            if (!abi.call(func_0803B194, 0x0803B2D1)) return;
+            if (!abi.call(campaignScoringTableStepCAbi, 0x0803B2D1)) return;
             continue :blk 5;
         },
         5 => {
@@ -2859,7 +2859,7 @@ pub fn func_0803B284() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[6] & rt.r[0]);
             abi.setRegNz(&rt.r[5], rt.r[5] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0803B124, 0x0803B2FB)) return;
+            if (!abi.call(campaignScoringTableStepBAbi, 0x0803B2FB)) return;
             continue :blk 8;
         },
         7 => {
@@ -2876,7 +2876,7 @@ pub fn func_0803B284() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0803B0C0, 0x0803B303)) return;
+            if (!abi.call(campaignScoringTableStepAAbi, 0x0803B303)) return;
             continue :blk 9;
         },
         9 => {
@@ -2905,7 +2905,7 @@ pub fn func_0803B284() callconv(.c) void {
     }
 }
 
-pub fn func_0803B690() callconv(.c) void {
+pub fn campaignScoringCopyAndWinFrameAbi() callconv(.c) void {
     if (!abi.enter(0x0803B690)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3050,7 +3050,7 @@ pub fn func_0803B690() callconv(.c) void {
     }
 }
 
-pub fn func_0803BB30() callconv(.c) void {
+pub fn campaignFactionDialogDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x0803BB30)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3235,7 +3235,7 @@ pub fn func_0803BB30() callconv(.c) void {
     }
 }
 
-pub fn func_0803BCC0() callconv(.c) void {
+pub fn campaignCoFactionProcAndSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0803BCC0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3328,7 +3328,7 @@ pub fn func_0803BCC0() callconv(.c) void {
     }
 }
 
-pub fn func_0803BDE0() callconv(.c) void {
+pub fn campaignScoringTrigAnimateAbi() callconv(.c) void {
     if (!abi.enter(0x0803BDE0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3538,7 +3538,7 @@ pub fn func_0803BDE0() callconv(.c) void {
     }
 }
 
-pub fn func_0803BF00() callconv(.c) void {
+pub fn campaignScoringClearAllAndDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0803BF00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3662,7 +3662,7 @@ pub fn func_0803BF00() callconv(.c) void {
     }
 }
 
-pub fn func_0803CBC4() callconv(.c) void {
+pub fn campaignSpawnProcSfxAndRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x0803CBC4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3813,7 +3813,7 @@ pub fn func_0803CBC4() callconv(.c) void {
     }
 }
 
-pub fn func_0803CD88() callconv(.c) void {
+pub fn campaignBriefingDrawHelperAbi() callconv(.c) void {
     if (!abi.enter(0x0803CD88)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3945,7 +3945,7 @@ pub fn func_0803CD88() callconv(.c) void {
     }
 }
 
-pub fn func_0803CE80() callconv(.c) void {
+pub fn campaignBriefingDrawWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803CE80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4047,7 +4047,7 @@ pub fn func_0803CE80() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(func_0803CD88, 0x0803CF01)) return;
+            if (!abi.call(campaignBriefingDrawHelperAbi, 0x0803CF01)) return;
             continue :blk 11;
         },
         10 => {
@@ -4092,7 +4092,7 @@ pub fn func_0803CE80() callconv(.c) void {
     }
 }
 
-pub fn func_0803CF20() callconv(.c) void {
+pub fn campaignScoringDrawResultDigitsAbi() callconv(.c) void {
     if (!abi.enter(0x0803CF20)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4101,7 +4101,7 @@ pub fn func_0803CF20() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(save_flags.func_0803F064, 0x0803CF2D)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803CF2D)) return;
             continue :blk 1;
         },
         1 => {
@@ -4195,7 +4195,7 @@ pub fn func_0803CF20() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EFA0, 0x0803CFAB)) return;
+            if (!abi.call(campaignMissionFlagReadSlotAbi, 0x0803CFAB)) return;
             continue :blk 14;
         },
         12 => {
@@ -4221,7 +4221,7 @@ pub fn func_0803CF20() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(func_0803EFA0, 0x0803CFBF)) return;
+            if (!abi.call(campaignMissionFlagReadSlotAbi, 0x0803CFBF)) return;
             continue :blk 18;
         },
         16 => {
@@ -4296,7 +4296,7 @@ pub fn func_0803CF20() callconv(.c) void {
     }
 }
 
-pub fn func_0803E0C8() callconv(.c) void {
+pub fn campaignSpritePoolFindAndStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803E0C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4478,7 +4478,7 @@ pub fn func_0803E0C8() callconv(.c) void {
     }
 }
 
-pub fn func_0803E170() callconv(.c) void {
+pub fn campaignSaveCallbackInvokeR0Abi() callconv(.c) void {
     if (!abi.enter(0x0803E170)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4638,7 +4638,7 @@ pub fn func_0803E170() callconv(.c) void {
     }
 }
 
-pub fn func_0803E820() callconv(.c) void {
+pub fn campaignSaveTableScanHelperAbi() callconv(.c) void {
     if (!abi.enter(0x0803E820)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4834,7 +4834,7 @@ pub fn func_0803E820() callconv(.c) void {
     }
 }
 
-pub fn func_0803EC50() callconv(.c) void {
+pub fn campaignUnlockBitUpdateAllAAbi() callconv(.c) void {
     if (!abi.enter(0x0803EC50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4847,7 +4847,7 @@ pub fn func_0803EC50() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF1C, 0x0803EC5D)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus0Abi, 0x0803EC5D)) return;
             continue :blk 2;
         },
         2 => {
@@ -4870,7 +4870,7 @@ pub fn func_0803EC50() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EEBC, 0x0803EC71)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus3Abi, 0x0803EC71)) return;
             continue :blk 5;
         },
         5 => {
@@ -4893,7 +4893,7 @@ pub fn func_0803EC50() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF48, 0x0803EC85)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus1AAbi, 0x0803EC85)) return;
             continue :blk 8;
         },
         8 => {
@@ -4916,7 +4916,7 @@ pub fn func_0803EC50() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EF74, 0x0803EC99)) return;
+            if (!abi.call(campaignMissionFlagQueryPairAbi, 0x0803EC99)) return;
             continue :blk 11;
         },
         11 => {
@@ -4939,7 +4939,7 @@ pub fn func_0803EC50() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EFA0, 0x0803ECAD)) return;
+            if (!abi.call(campaignMissionFlagReadSlotAbi, 0x0803ECAD)) return;
             continue :blk 14;
         },
         14 => {
@@ -4976,7 +4976,7 @@ pub fn func_0803EC50() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x5);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF1C, 0x0803ED05)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus0Abi, 0x0803ED05)) return;
             continue :blk 19;
         },
         18 => {
@@ -5024,7 +5024,7 @@ pub fn func_0803EC50() callconv(.c) void {
     }
 }
 
-pub fn func_0803EC5C() callconv(.c) void {
+pub fn campaignUnlockBitUpdateAllBAbi() callconv(.c) void {
     if (!abi.enter(0x0803EC5C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5042,7 +5042,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF1C, 0x0803EC5D)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus0Abi, 0x0803EC5D)) return;
             continue :blk 0;
         },
         2 => {
@@ -5054,7 +5054,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EEBC, 0x0803EC71)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus3Abi, 0x0803EC71)) return;
             continue :blk 4;
         },
         4 => {
@@ -5077,7 +5077,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF48, 0x0803EC85)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus1AAbi, 0x0803EC85)) return;
             continue :blk 7;
         },
         7 => {
@@ -5100,7 +5100,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EF74, 0x0803EC99)) return;
+            if (!abi.call(campaignMissionFlagQueryPairAbi, 0x0803EC99)) return;
             continue :blk 10;
         },
         10 => {
@@ -5123,7 +5123,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EFA0, 0x0803ECAD)) return;
+            if (!abi.call(campaignMissionFlagReadSlotAbi, 0x0803ECAD)) return;
             continue :blk 13;
         },
         13 => {
@@ -5160,7 +5160,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x5);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF1C, 0x0803ED05)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus0Abi, 0x0803ED05)) return;
             continue :blk 18;
         },
         17 => {
@@ -5208,7 +5208,7 @@ pub fn func_0803EC5C() callconv(.c) void {
     }
 }
 
-pub fn func_0803EC70() callconv(.c) void {
+pub fn campaignUnlockBitUpdateAllCAbi() callconv(.c) void {
     if (!abi.enter(0x0803EC70)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5226,7 +5226,7 @@ pub fn func_0803EC70() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EEBC, 0x0803EC71)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus3Abi, 0x0803EC71)) return;
             continue :blk 0;
         },
         2 => {
@@ -5238,7 +5238,7 @@ pub fn func_0803EC70() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF48, 0x0803EC85)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus1AAbi, 0x0803EC85)) return;
             continue :blk 4;
         },
         4 => {
@@ -5261,7 +5261,7 @@ pub fn func_0803EC70() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EF74, 0x0803EC99)) return;
+            if (!abi.call(campaignMissionFlagQueryPairAbi, 0x0803EC99)) return;
             continue :blk 7;
         },
         7 => {
@@ -5284,7 +5284,7 @@ pub fn func_0803EC70() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EFA0, 0x0803ECAD)) return;
+            if (!abi.call(campaignMissionFlagReadSlotAbi, 0x0803ECAD)) return;
             continue :blk 10;
         },
         10 => {
@@ -5321,7 +5321,7 @@ pub fn func_0803EC70() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x5);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(save_flags.func_0803EF1C, 0x0803ED05)) return;
+            if (!abi.call(save_flags.campaignUnlockBitSetPlus0Abi, 0x0803ED05)) return;
             continue :blk 15;
         },
         14 => {
@@ -5369,7 +5369,7 @@ pub fn func_0803EC70() callconv(.c) void {
     }
 }
 
-pub fn func_0803ED44() callconv(.c) void {
+pub fn campaignSaveDataTransformViaR1Abi() callconv(.c) void {
     if (!abi.enter(0x0803ED44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5457,7 +5457,7 @@ pub fn func_0803ED44() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            if (!abi.call(func_0803ED10, 0x0803ED99)) return;
+            if (!abi.call(campaignSaveDataTransformCoreAbi, 0x0803ED99)) return;
             continue :blk 9;
         },
         8 => {
@@ -5507,7 +5507,7 @@ pub fn func_0803ED44() callconv(.c) void {
     }
 }
 
-pub fn func_0803F628() callconv(.c) void {
+pub fn campaignScoringApplyRankAndUnitsAbi() callconv(.c) void {
     if (!abi.enter(0x0803F628)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5634,7 +5634,7 @@ pub fn func_0803F628() callconv(.c) void {
     }
 }
 
-pub fn func_0803F6D8() callconv(.c) void {
+pub fn campaignMissionResultRecordAbi() callconv(.c) void {
     if (!abi.enter(0x0803F6D8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5647,7 +5647,7 @@ pub fn func_0803F6D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.r[2] = abi.read32(0x0803F79C);
             rt.cpuAdd(&rt.r[1], rt.r[6], rt.r[2], true);
-            if (!abi.call(func_0803F0C8, 0x0803F6ED)) return;
+            if (!abi.call(campaignMapWorkspaceResetAbi, 0x0803F6ED)) return;
             continue :blk 1;
         },
         1 => {
@@ -5789,7 +5789,7 @@ pub fn func_0803F6D8() callconv(.c) void {
     }
 }
 
-pub fn func_0803F7D4() callconv(.c) void {
+pub fn campaignMissionResultFinalizeMapAbi() callconv(.c) void {
     if (!abi.enter(0x0803F7D4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5910,7 +5910,7 @@ pub fn func_0803F7D4() callconv(.c) void {
     }
 }
 
-pub fn func_0803F898() callconv(.c) void {
+pub fn campaignMissionEntryLoadAndResetAbi() callconv(.c) void {
     if (!abi.enter(0x0803F898)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5972,7 +5972,7 @@ pub fn func_0803F898() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[5], true);
             rt.r[2] = abi.read32(0x0803F928);
             rt.cpuAdd(&rt.r[1], rt.r[6], rt.r[2], true);
-            if (!abi.call(func_0803F0C8, 0x0803F8E3)) return;
+            if (!abi.call(campaignMapWorkspaceResetAbi, 0x0803F8E3)) return;
             continue :blk 7;
         },
         7 => {
@@ -6030,7 +6030,7 @@ pub fn func_0803F898() callconv(.c) void {
     }
 }
 
-pub fn func_0803F9F2() callconv(.c) void {
+pub fn campaignScoringTailNoopAAbi() callconv(.c) void {
     if (!abi.enter(0x0803F9F2)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6252,7 +6252,7 @@ pub fn func_0803F9F2() callconv(.c) void {
     }
 }
 
-pub fn func_0803F9F6() callconv(.c) void {
+pub fn campaignScoringTailNoopBAbi() callconv(.c) void {
     if (!abi.enter(0x0803F9F6)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6468,7 +6468,7 @@ pub fn func_0803F9F6() callconv(.c) void {
     }
 }
 
-pub fn func_0803FBD4() callconv(.c) void {
+pub fn campaignVictoryScreenInitPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0803FBD4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6607,7 +6607,7 @@ pub fn func_0803FBD4() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(func_0803A664, 0x0803FC73)) return;
+            if (!abi.call(campaignFlowCheckArmyAliveAbi, 0x0803FC73)) return;
             continue :blk 20;
         },
         19 => {
@@ -6635,7 +6635,7 @@ pub fn func_0803FBD4() callconv(.c) void {
     }
 }
 
-pub fn func_0803FBFA() callconv(.c) void {
+pub fn campaignVictoryScreenInitSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x0803FBFA)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6743,7 +6743,7 @@ pub fn func_0803FBFA() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(func_0803A664, 0x0803FC73)) return;
+            if (!abi.call(campaignFlowCheckArmyAliveAbi, 0x0803FC73)) return;
             continue :blk 16;
         },
         15 => {
@@ -6771,7 +6771,7 @@ pub fn func_0803FBFA() callconv(.c) void {
     }
 }
 
-pub fn func_0803A4DC() callconv(.c) void {
+pub fn campaignFlowPathPreviewStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803A4DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6922,7 +6922,7 @@ pub fn func_0803A4DC() callconv(.c) void {
         15 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x1E);
-            if (!abi.call(func_0803A318, 0x0803A57F)) return;
+            if (!abi.call(campaignFlowRouteStepBAbi, 0x0803A57F)) return;
             continue :blk 18;
         },
         16 => {
@@ -6967,7 +6967,7 @@ pub fn func_0803A4DC() callconv(.c) void {
         19 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x1E);
-            if (!abi.call(func_0803A318, 0x0803A5C1)) return;
+            if (!abi.call(campaignFlowRouteStepBAbi, 0x0803A5C1)) return;
             continue :blk 23;
         },
         20 => {
@@ -6992,7 +6992,7 @@ pub fn func_0803A4DC() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(func_0803A354, 0x0803A5AD)) return;
+            if (!abi.call(campaignFlowRouteStepCAbi, 0x0803A5AD)) return;
             continue :blk 16;
         },
         23 => {
@@ -7017,7 +7017,7 @@ pub fn func_0803A4DC() callconv(.c) void {
         24 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803A38C, 0x0803A5F9)) return;
+            if (!abi.call(campaignFlowBlendAndSpawnAnimAbi, 0x0803A5F9)) return;
             continue :blk 25;
         },
         25 => {
@@ -7047,14 +7047,14 @@ pub fn func_0803A4DC() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(func_0803A354, 0x0803A5EF)) return;
+            if (!abi.call(campaignFlowRouteStepCAbi, 0x0803A5EF)) return;
             continue :blk 20;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0803AC5C() callconv(.c) void {
+pub fn campaignFlowRouteDmaSetupAbi() callconv(.c) void {
     if (!abi.enter(0x0803AC5C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7217,7 +7217,7 @@ pub fn func_0803AC5C() callconv(.c) void {
         8 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0803A6C8, 0x0803ADCD)) return;
+            if (!abi.call(campaignFlowRouteBoundsCheckAbi, 0x0803ADCD)) return;
             continue :blk 11;
         },
         9 => {
@@ -7245,7 +7245,7 @@ pub fn func_0803AC5C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x3);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 24));
-            if (!abi.call(func_0803A828, 0x0803ADDF)) return;
+            if (!abi.call(campaignFlowRouteStepEvalAbi, 0x0803ADDF)) return;
             continue :blk 13;
         },
         12 => {
@@ -7274,12 +7274,12 @@ pub fn func_0803AC5C() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[1] = abi.read32(0x0803AE08);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(func_0803A6B8, 0x0803ADF5)) return;
+            if (!abi.call(campaignFlowRouteTailBAbi, 0x0803ADF5)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(func_0803AE0C, 0x0803ADF9)) return;
+            if (!abi.call(campaignFlowPathReconstructAbi, 0x0803ADF9)) return;
             continue :blk 15;
         },
         15 => {
@@ -7292,7 +7292,7 @@ pub fn func_0803AC5C() callconv(.c) void {
     }
 }
 
-pub fn func_0803AE0C() callconv(.c) void {
+pub fn campaignFlowPathReconstructAbi() callconv(.c) void {
     if (!abi.enter(0x0803AE0C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7321,7 +7321,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(func_0803A6B8, 0x0803AE3F)) return;
+            if (!abi.call(campaignFlowRouteTailBAbi, 0x0803AE3F)) return;
             continue :blk 3;
         },
         2 => {
@@ -7360,7 +7360,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             rt.r[0] = rt.sext8(abi.read8(rt.r[4] +% rt.r[0]));
             abi.setRegNz(&rt.r[1], 0x2);
             rt.r[1] = rt.sext8(abi.read8(rt.r[4] +% rt.r[1]));
-            if (!abi.call(func_0803A948, 0x0803AE59)) return;
+            if (!abi.call(campaignFlowRouteMaskCheckAbi, 0x0803AE59)) return;
             continue :blk 8;
         },
         7 => {
@@ -7387,7 +7387,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 17);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(func_0803A6C8, 0x0803AE71)) return;
+            if (!abi.call(campaignFlowRouteBoundsCheckAbi, 0x0803AE71)) return;
             continue :blk 11;
         },
         10 => {
@@ -7625,7 +7625,7 @@ pub fn func_0803AE0C() callconv(.c) void {
         24 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0803A6C8, 0x0803B041)) return;
+            if (!abi.call(campaignFlowRouteBoundsCheckAbi, 0x0803B041)) return;
             continue :blk 25;
         },
         25 => {
@@ -7643,7 +7643,7 @@ pub fn func_0803AE0C() callconv(.c) void {
             rt.r[0] = rt.sext8(abi.read8(rt.r[3] +% rt.r[0]));
             abi.setRegNz(&rt.r[1], 0x2);
             rt.r[1] = rt.sext8(abi.read8(rt.r[3] +% rt.r[1]));
-            if (!abi.call(func_0803A828, 0x0803AFF7)) return;
+            if (!abi.call(campaignFlowRouteStepEvalAbi, 0x0803AFF7)) return;
             continue :blk 30;
         },
         27 => {
@@ -7738,7 +7738,7 @@ pub fn func_0803AE0C() callconv(.c) void {
         },
         37 => {
             abi.fetches(4);
-            if (!abi.call(func_0803A9B8, 0x0803B093)) return;
+            if (!abi.call(campaignFlowRouteDispatchEvalAbi, 0x0803B093)) return;
             continue :blk 39;
         },
         38 => {
@@ -7773,7 +7773,7 @@ pub fn func_0803AE0C() callconv(.c) void {
     }
 }
 
-pub fn func_0803B75C() callconv(.c) void {
+pub fn campaignCoPortraitAndPaletteSetupAbi() callconv(.c) void {
     if (!abi.enter(0x0803B75C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7853,7 +7853,7 @@ pub fn func_0803B75C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 22);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(func_0803B690, 0x0803B7D9)) return;
+            if (!abi.call(campaignScoringCopyAndWinFrameAbi, 0x0803B7D9)) return;
             continue :blk 6;
         },
         6 => {
@@ -8202,7 +8202,7 @@ pub fn func_0803B75C() callconv(.c) void {
     }
 }
 
-pub fn func_0803BFF4() callconv(.c) void {
+pub fn campaignScoringDrawHudDigitsAbi() callconv(.c) void {
     if (!abi.enter(0x0803BFF4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8517,7 +8517,7 @@ pub fn func_0803BFF4() callconv(.c) void {
     }
 }
 
-pub fn func_0803C1BC() callconv(.c) void {
+pub fn campaignScoringDrawCoRosterDigitsAbi() callconv(.c) void {
     if (!abi.enter(0x0803C1BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8732,7 +8732,7 @@ pub fn func_0803C1BC() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(func_0803CE80, 0x0803C2F3)) return;
+            if (!abi.call(campaignBriefingDrawWrapAbi, 0x0803C2F3)) return;
             continue :blk 15;
         },
         15 => {
@@ -8748,7 +8748,7 @@ pub fn func_0803C1BC() callconv(.c) void {
     }
 }
 
-pub fn func_0803C348() callconv(.c) void {
+pub fn campaignScoringUploadCoPortraitsAbi() callconv(.c) void {
     if (!abi.enter(0x0803C348)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9164,7 +9164,7 @@ pub fn func_0803C348() callconv(.c) void {
     }
 }
 
-pub fn func_0803C95C() callconv(.c) void {
+pub fn campaignCameraPanAndResetProcsAbi() callconv(.c) void {
     if (!abi.enter(0x0803C95C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9452,7 +9452,7 @@ pub fn func_0803C95C() callconv(.c) void {
         },
         26 => {
             abi.fetches(4);
-            if (!abi.call(func_0803C878, 0x0803CB3D)) return;
+            if (!abi.call(campaignSpawnChildProcsPairAbi, 0x0803CB3D)) return;
             continue :blk 33;
         },
         27 => {
@@ -9555,7 +9555,7 @@ pub fn func_0803C95C() callconv(.c) void {
         },
         37 => {
             abi.fetches(4);
-            if (!abi.call(func_0803C878, 0x0803CB75)) return;
+            if (!abi.call(campaignSpawnChildProcsPairAbi, 0x0803CB75)) return;
             continue :blk 40;
         },
         38 => {
@@ -9636,7 +9636,7 @@ pub fn func_0803C95C() callconv(.c) void {
     }
 }
 
-pub fn func_0803D098() callconv(.c) void {
+pub fn campaignScoringUpdateAndDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0803D098)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9645,7 +9645,7 @@ pub fn func_0803D098() callconv(.c) void {
             rt.r[7] = rt.r[8];
             legacy_clusters.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(save_flags.func_0803CF1C, 0x0803D0A5)) return;
+            if (!abi.call(save_flags.campaignFlowNoopCallbackAbi, 0x0803D0A5)) return;
             continue :blk 1;
         },
         1 => {
@@ -9931,7 +9931,7 @@ pub fn func_0803D098() callconv(.c) void {
         },
         27 => {
             abi.fetches(4);
-            if (!abi.call(func_0803EC50, 0x0803D1B9)) return;
+            if (!abi.call(campaignUnlockBitUpdateAllAAbi, 0x0803D1B9)) return;
             continue :blk 31;
         },
         28 => {
@@ -9992,14 +9992,14 @@ pub fn func_0803D098() callconv(.c) void {
     }
 }
 
-pub fn func_0803D2F4() callconv(.c) void {
+pub fn campaignFadeOutAndAudioStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803D2F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
-            if (!abi.call(save_flags.func_0803CF1C, 0x0803D2FD)) return;
+            if (!abi.call(save_flags.campaignFlowNoopCallbackAbi, 0x0803D2FD)) return;
             continue :blk 1;
         },
         1 => {
@@ -10267,7 +10267,7 @@ pub fn func_0803D2F4() callconv(.c) void {
         },
         31 => {
             abi.fetches(4);
-            if (!abi.call(func_0803D2E4, 0x0803D3E5)) return;
+            if (!abi.call(campaignResetFieldSpritesShadowAbi, 0x0803D3E5)) return;
             continue :blk 34;
         },
         32 => {
@@ -10306,7 +10306,7 @@ pub fn func_0803D2F4() callconv(.c) void {
     }
 }
 
-pub fn func_0803E608() callconv(.c) void {
+pub fn campaignResolveCoAndMapMetaAbi() callconv(.c) void {
     if (!abi.enter(0x0803E608)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10725,7 +10725,7 @@ pub fn func_0803E608() callconv(.c) void {
     }
 }
 
-pub fn func_0803F3AC() callconv(.c) void {
+pub fn campaignWarRoomEvalPassAAbi() callconv(.c) void {
     if (!abi.enter(0x0803F3AC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10744,7 +10744,7 @@ pub fn func_0803F3AC() callconv(.c) void {
             rt.r[1] = abi.read32(0x0803F454);
             rt.cpuAdd(&rt.r[0], rt.r[7], rt.r[1], true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(func_0803F0C8, 0x0803F3CD)) return;
+            if (!abi.call(campaignMapWorkspaceResetAbi, 0x0803F3CD)) return;
             continue :blk 1;
         },
         1 => {
@@ -11151,7 +11151,7 @@ pub fn func_0803F3AC() callconv(.c) void {
     }
 }
 
-pub fn func_0803F3F0() callconv(.c) void {
+pub fn campaignWarRoomEvalPassBAbi() callconv(.c) void {
     if (!abi.enter(0x0803F3F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11536,7 +11536,7 @@ pub fn func_0803F3F0() callconv(.c) void {
     }
 }
 
-pub fn func_0803F4E4() callconv(.c) void {
+pub fn campaignWarRoomEvalPassCAbi() callconv(.c) void {
     if (!abi.enter(0x0803F4E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11838,7 +11838,7 @@ pub fn func_0803F4E4() callconv(.c) void {
     }
 }
 
-pub fn func_0803F940() callconv(.c) void {
+pub fn campaignScoringCalcTotalsAbi() callconv(.c) void {
     if (!abi.enter(0x0803F940)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12206,7 +12206,7 @@ pub fn func_0803F940() callconv(.c) void {
     }
 }
 
-pub fn func_0803FEFC() callconv(.c) void {
+pub fn campaignScoringPowerCostDrawAAbi() callconv(.c) void {
     if (!abi.enter(0x0803FEFC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12632,7 +12632,7 @@ pub fn func_0803FEFC() callconv(.c) void {
     }
 }
 
-pub fn func_0803FF00() callconv(.c) void {
+pub fn campaignScoringPowerCostDrawBAbi() callconv(.c) void {
     if (!abi.enter(0x0803FF00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13052,7 +13052,7 @@ pub fn func_0803FF00() callconv(.c) void {
     }
 }
 
-pub fn func_0803FE00() callconv(.c) void {
+pub fn campaignScoringDrawRankCardEAbi() callconv(.c) void {
     if (!abi.enter(0x0803FE00)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -13668,7 +13668,7 @@ pub fn func_0803FE00() callconv(.c) void {
     }
 }
 
-pub fn func_0803FD88() callconv(.c) void {
+pub fn campaignScoringDrawRankCardAAbi() callconv(.c) void {
     if (!abi.enter(0x0803FD88)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -14386,7 +14386,7 @@ pub fn func_0803FD88() callconv(.c) void {
     }
 }
 
-pub fn func_0803FDF6() callconv(.c) void {
+pub fn campaignScoringDrawRankCardBAbi() callconv(.c) void {
     if (!abi.enter(0x0803FDF6)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -15018,7 +15018,7 @@ pub fn func_0803FDF6() callconv(.c) void {
     }
 }
 
-pub fn func_0803FDFA() callconv(.c) void {
+pub fn campaignScoringDrawRankCardCAbi() callconv(.c) void {
     if (!abi.enter(0x0803FDFA)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -15645,7 +15645,7 @@ pub fn func_0803FDFA() callconv(.c) void {
     }
 }
 
-pub fn func_0803FDFC() callconv(.c) void {
+pub fn campaignScoringDrawRankCardDAbi() callconv(.c) void {
     if (!abi.enter(0x0803FDFC)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -16267,13 +16267,13 @@ pub fn func_0803FDFC() callconv(.c) void {
     }
 }
 
-pub fn func_0803A6B4() callconv(.c) void {
+pub fn campaignFlowRouteTailAAbi() callconv(.c) void {
     if (!abi.enter(0x0803A6B4)) return;
     abi.fetches(3);
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0803A6B8() callconv(.c) void {
+pub fn campaignFlowRouteTailBAbi() callconv(.c) void {
     if (!abi.enter(0x0803A6B8)) return;
     abi.fetches(8);
     rt.r[3] = abi.read32(0x0803A6C4);
@@ -16284,7 +16284,7 @@ pub fn func_0803A6B8() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0803D598() callconv(.c) void {
+pub fn campaignBriefingStateHelperAbi() callconv(.c) void {
     if (!abi.enter(0x0803D598)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16312,7 +16312,7 @@ pub fn func_0803D598() callconv(.c) void {
     }
 }
 
-pub fn func_0803DFA0() callconv(.c) void {
+pub fn campaignSelectStateStepAAbi() callconv(.c) void {
     if (!abi.enter(0x0803DFA0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16345,7 +16345,7 @@ pub fn func_0803DFA0() callconv(.c) void {
     }
 }
 
-pub fn func_0803E008() callconv(.c) void {
+pub fn campaignSelectStateStepDAbi() callconv(.c) void {
     if (!abi.enter(0x0803E008)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16378,7 +16378,7 @@ pub fn func_0803E008() callconv(.c) void {
     }
 }
 
-pub fn func_0803E024() callconv(.c) void {
+pub fn campaignSelectStateStepEAbi() callconv(.c) void {
     if (!abi.enter(0x0803E024)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16409,7 +16409,7 @@ pub fn func_0803E024() callconv(.c) void {
     }
 }
 
-pub fn func_0803E060() callconv(.c) void {
+pub fn campaignSelectStateStepFAbi() callconv(.c) void {
     if (!abi.enter(0x0803E060)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16440,7 +16440,7 @@ pub fn func_0803E060() callconv(.c) void {
     }
 }
 
-pub fn func_0803EFCC() callconv(.c) void {
+pub fn campaignMissionFlagSetSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0803EFCC)) return;
     abi.fetches(13);
     rt.r[1] = abi.read32(0x0803EFE4);
@@ -16456,7 +16456,7 @@ pub fn func_0803EFCC() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0803F02C() callconv(.c) void {
+pub fn campaignUnlockMapIdLookupAbi() callconv(.c) void {
     if (!abi.enter(0x0803F02C)) return;
     abi.fetches(13);
     rt.r[1] = abi.read32(0x0803F044);
@@ -16472,7 +16472,7 @@ pub fn func_0803F02C() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0803F128() callconv(.c) void {
+pub fn campaignSaveSlotMetaReadAbi() callconv(.c) void {
     if (!abi.enter(0x0803F128)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16507,7 +16507,7 @@ pub fn func_0803F128() callconv(.c) void {
     }
 }
 
-pub fn func_0803FB00() callconv(.c) void {
+pub fn campaignSaveRecordSlotWriteAbi() callconv(.c) void {
     if (!abi.enter(0x0803FB00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16536,7 +16536,7 @@ pub fn func_0803FB00() callconv(.c) void {
     }
 }
 
-pub fn func_0803A244() callconv(.c) void {
+pub fn campaignFlowRestoreUiAndSettingsAbi() callconv(.c) void {
     if (!abi.enter(0x0803A244)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16558,7 +16558,7 @@ pub fn func_0803A244() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(save_flags.func_0803E39C, 0x0803A265)) return;
+            if (!abi.call(save_flags.campaignSaveFlagsRestoreAbi, 0x0803A265)) return;
             continue :blk 4;
         },
         3 => {
@@ -16589,7 +16589,7 @@ pub fn func_0803A244() callconv(.c) void {
     }
 }
 
-pub fn func_0803A2E8() callconv(.c) void {
+pub fn campaignFlowRouteStepAAbi() callconv(.c) void {
     if (!abi.enter(0x0803A2E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16636,7 +16636,7 @@ pub fn func_0803A2E8() callconv(.c) void {
     }
 }
 
-pub fn func_0803A318() callconv(.c) void {
+pub fn campaignFlowRouteStepBAbi() callconv(.c) void {
     if (!abi.enter(0x0803A318)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16695,7 +16695,7 @@ pub fn func_0803A318() callconv(.c) void {
     }
 }
 
-pub fn func_0803A354() callconv(.c) void {
+pub fn campaignFlowRouteStepCAbi() callconv(.c) void {
     if (!abi.enter(0x0803A354)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16753,7 +16753,7 @@ pub fn func_0803A354() callconv(.c) void {
     }
 }
 
-pub fn func_0803A61C() callconv(.c) void {
+pub fn campaignFlowKillProcCallbackAbi() callconv(.c) void {
     if (!abi.enter(0x0803A61C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16797,7 +16797,7 @@ pub fn func_0803A61C() callconv(.c) void {
     }
 }
 
-pub fn func_0803BC0C() callconv(.c) void {
+pub fn campaignClearProcSlotStatusAbi() callconv(.c) void {
     if (!abi.enter(0x0803BC0C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16828,7 +16828,7 @@ pub fn func_0803BC0C() callconv(.c) void {
     }
 }
 
-pub fn func_0803D450() callconv(.c) void {
+pub fn campaignBriefingTilemapCopyAbi() callconv(.c) void {
     if (!abi.enter(0x0803D450)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16872,7 +16872,7 @@ pub fn func_0803D450() callconv(.c) void {
     }
 }
 
-pub fn func_0803D4FC() callconv(.c) void {
+pub fn campaignBriefingRngDmaSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0803D4FC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16923,14 +16923,14 @@ pub fn func_0803D4FC() callconv(.c) void {
     }
 }
 
-pub fn func_0803DB50() callconv(.c) void {
+pub fn campaignWorldTransitionChainAbi() callconv(.c) void {
     if (!abi.enter(0x0803DB50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x15);
-            if (!abi.call(func_0803E244, 0x0803DB59)) return;
+            if (!abi.call(campaignSaveSyncStepAAbi, 0x0803DB59)) return;
             continue :blk 1;
         },
         1 => {
@@ -16950,19 +16950,19 @@ pub fn func_0803DB50() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x15);
-            if (!abi.call(func_0803E280, 0x0803DB65)) return;
+            if (!abi.call(campaignSaveSyncStepBAbi, 0x0803DB65)) return;
             continue :blk 4;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_0803E2F0, 0x0803DB69)) return;
+            if (!abi.call(campaignSaveSyncStepCAbi, 0x0803DB69)) return;
             continue :blk 2;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0803DC6C() callconv(.c) void {
+pub fn campaignWorldSceneStepAAbi() callconv(.c) void {
     if (!abi.enter(0x0803DC6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17002,7 +17002,7 @@ pub fn func_0803DC6C() callconv(.c) void {
     }
 }
 
-pub fn func_0803DC90() callconv(.c) void {
+pub fn campaignWorldSceneStepBAbi() callconv(.c) void {
     if (!abi.enter(0x0803DC90)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17020,7 +17020,7 @@ pub fn func_0803DC90() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0803DE28, 0x0803DCB9)) return;
+            if (!abi.call(campaignSelectMissionMode0Abi, 0x0803DCB9)) return;
             continue :blk 3;
         },
         2 => {
@@ -17050,7 +17050,7 @@ pub fn func_0803DC90() callconv(.c) void {
     }
 }
 
-pub fn func_0803DCF8() callconv(.c) void {
+pub fn campaignWorldSceneStepDAbi() callconv(.c) void {
     if (!abi.enter(0x0803DCF8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17098,7 +17098,7 @@ pub fn func_0803DCF8() callconv(.c) void {
     }
 }
 
-pub fn func_0803DE60() callconv(.c) void {
+pub fn campaignMissionCheckUnlockFlagAbi() callconv(.c) void {
     if (!abi.enter(0x0803DE60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17125,7 +17125,7 @@ pub fn func_0803DE60() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0803EF74, 0x0803DE89)) return;
+            if (!abi.call(campaignMissionFlagQueryPairAbi, 0x0803DE89)) return;
             continue :blk 2;
         },
         2 => {
@@ -17147,14 +17147,14 @@ pub fn func_0803DE60() callconv(.c) void {
     }
 }
 
-pub fn func_0803DE9C() callconv(.c) void {
+pub fn campaignMissionCheckPlus21FlagAbi() callconv(.c) void {
     if (!abi.enter(0x0803DE9C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(save_flags.func_0803F064, 0x0803DEA5)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803DEA5)) return;
             continue :blk 1;
         },
         1 => {
@@ -17198,18 +17198,18 @@ pub fn func_0803DE9C() callconv(.c) void {
     }
 }
 
-pub fn func_0803DEC8() callconv(.c) void {
+pub fn campaignSelectWarRoomUnlockCheckedAbi() callconv(.c) void {
     if (!abi.enter(0x0803DEC8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803DE60, 0x0803DECF)) return;
+            if (!abi.call(campaignMissionCheckUnlockFlagAbi, 0x0803DECF)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0803DE9C, 0x0803DED3)) return;
+            if (!abi.call(campaignMissionCheckPlus21FlagAbi, 0x0803DED3)) return;
             continue :blk 2;
         },
         2 => {
@@ -17243,7 +17243,7 @@ pub fn func_0803DEC8() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_0803DF00, 0x0803DEF7)) return;
+            if (!abi.call(campaignSelectWarRoomMode1Abi, 0x0803DEF7)) return;
             continue :blk 7;
         },
         7 => {
@@ -17255,13 +17255,13 @@ pub fn func_0803DEC8() callconv(.c) void {
     }
 }
 
-pub fn func_0803DF40() callconv(.c) void {
+pub fn campaignSelectHelperAAbi() callconv(.c) void {
     if (!abi.enter(0x0803DF40)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803E008, 0x0803DF47)) return;
+            if (!abi.call(campaignSelectStateStepDAbi, 0x0803DF47)) return;
             continue :blk 1;
         },
         1 => {
@@ -17293,13 +17293,13 @@ pub fn func_0803DF40() callconv(.c) void {
     }
 }
 
-pub fn func_0803DF58() callconv(.c) void {
+pub fn campaignSelectHelperBAbi() callconv(.c) void {
     if (!abi.enter(0x0803DF58)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803DFA0, 0x0803DF5F)) return;
+            if (!abi.call(campaignSelectStateStepAAbi, 0x0803DF5F)) return;
             continue :blk 1;
         },
         1 => {
@@ -17331,13 +17331,13 @@ pub fn func_0803DF58() callconv(.c) void {
     }
 }
 
-pub fn func_0803DF70() callconv(.c) void {
+pub fn campaignSelectHelperCAbi() callconv(.c) void {
     if (!abi.enter(0x0803DF70)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803DFB8, 0x0803DF77)) return;
+            if (!abi.call(campaignSelectStateStepBAbi, 0x0803DF77)) return;
             continue :blk 1;
         },
         1 => {
@@ -17369,13 +17369,13 @@ pub fn func_0803DF70() callconv(.c) void {
     }
 }
 
-pub fn func_0803DF88() callconv(.c) void {
+pub fn campaignSelectHelperDAbi() callconv(.c) void {
     if (!abi.enter(0x0803DF88)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803DFE0, 0x0803DF8F)) return;
+            if (!abi.call(campaignSelectStateStepCAbi, 0x0803DF8F)) return;
             continue :blk 1;
         },
         1 => {
@@ -17407,7 +17407,7 @@ pub fn func_0803DF88() callconv(.c) void {
     }
 }
 
-pub fn func_0803DFB8() callconv(.c) void {
+pub fn campaignSelectStateStepBAbi() callconv(.c) void {
     if (!abi.enter(0x0803DFB8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17455,7 +17455,7 @@ pub fn func_0803DFB8() callconv(.c) void {
     }
 }
 
-pub fn func_0803DFE0() callconv(.c) void {
+pub fn campaignSelectStateStepCAbi() callconv(.c) void {
     if (!abi.enter(0x0803DFE0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17503,14 +17503,14 @@ pub fn func_0803DFE0() callconv(.c) void {
     }
 }
 
-pub fn func_0803E038() callconv(.c) void {
+pub fn campaignSelectStateCheckBit21Abi() callconv(.c) void {
     if (!abi.enter(0x0803E038)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x6);
-            if (!abi.call(save_flags.func_0803F064, 0x0803E041)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803E041)) return;
             continue :blk 1;
         },
         1 => {
@@ -17551,7 +17551,7 @@ pub fn func_0803E038() callconv(.c) void {
     }
 }
 
-pub fn func_0803E3BC() callconv(.c) void {
+pub fn campaignSaveShadowClearAAbi() callconv(.c) void {
     if (!abi.enter(0x0803E3BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17606,7 +17606,7 @@ pub fn func_0803E3BC() callconv(.c) void {
     }
 }
 
-pub fn func_0803E3C4() callconv(.c) void {
+pub fn campaignSaveShadowClearBAbi() callconv(.c) void {
     if (!abi.enter(0x0803E3C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17653,13 +17653,13 @@ pub fn func_0803E3C4() callconv(.c) void {
     }
 }
 
-pub fn func_0803E960() callconv(.c) void {
+pub fn campaignTileInfoBitQueryAAbi() callconv(.c) void {
     if (!abi.enter(0x0803E960)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803EFE8, 0x0803E967)) return;
+            if (!abi.call(campaignTileInfoBitTestPlus3Abi, 0x0803E967)) return;
             continue :blk 1;
         },
         1 => {
@@ -17691,13 +17691,13 @@ pub fn func_0803E960() callconv(.c) void {
     }
 }
 
-pub fn func_0803E978() callconv(.c) void {
+pub fn campaignTileInfoBitQueryBAbi() callconv(.c) void {
     if (!abi.enter(0x0803E978)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803EFE8, 0x0803E97F)) return;
+            if (!abi.call(campaignTileInfoBitTestPlus3Abi, 0x0803E97F)) return;
             continue :blk 1;
         },
         1 => {
@@ -17729,7 +17729,7 @@ pub fn func_0803E978() callconv(.c) void {
     }
 }
 
-pub fn func_0803EA50() callconv(.c) void {
+pub fn campaignUnlockBitCheck21AAbi() callconv(.c) void {
     if (!abi.enter(0x0803EA50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17746,7 +17746,7 @@ pub fn func_0803EA50() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(save_flags.func_0803F064, 0x0803EA6B)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803EA6B)) return;
             continue :blk 3;
         },
         2 => {
@@ -17783,13 +17783,13 @@ pub fn func_0803EA50() callconv(.c) void {
     }
 }
 
-pub fn func_0803EA7C() callconv(.c) void {
+pub fn campaignUnlockBitCheck00Abi() callconv(.c) void {
     if (!abi.enter(0x0803EA7C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(save_flags.func_0803F014, 0x0803EA83)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus0Abi, 0x0803EA83)) return;
             continue :blk 1;
         },
         1 => {
@@ -17821,13 +17821,13 @@ pub fn func_0803EA7C() callconv(.c) void {
     }
 }
 
-pub fn func_0803EB04() callconv(.c) void {
+pub fn campaignUnlockResolveMapCAbi() callconv(.c) void {
     if (!abi.enter(0x0803EB04)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EB0B)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EB0B)) return;
             continue :blk 1;
         },
         1 => {
@@ -17874,13 +17874,13 @@ pub fn func_0803EB04() callconv(.c) void {
     }
 }
 
-pub fn func_0803EC38() callconv(.c) void {
+pub fn campaignUnlockBitCheck1DAbi() callconv(.c) void {
     if (!abi.enter(0x0803EC38)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(save_flags.func_0803F048, 0x0803EC3F)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus1DAbi, 0x0803EC3F)) return;
             continue :blk 1;
         },
         1 => {
@@ -17912,7 +17912,7 @@ pub fn func_0803EC38() callconv(.c) void {
     }
 }
 
-pub fn func_0803ED10() callconv(.c) void {
+pub fn campaignSaveDataTransformCoreAbi() callconv(.c) void {
     if (!abi.enter(0x0803ED10)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17983,7 +17983,7 @@ pub fn func_0803ED10() callconv(.c) void {
     }
 }
 
-pub fn func_0803EF74() callconv(.c) void {
+pub fn campaignMissionFlagQueryPairAbi() callconv(.c) void {
     if (!abi.enter(0x0803EF74)) return;
     abi.fetches(22);
     legacy_clusters.pushRegs(&.{ 4, 14 });
@@ -18008,7 +18008,7 @@ pub fn func_0803EF74() callconv(.c) void {
     rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
 }
 
-pub fn func_0803EFA0() callconv(.c) void {
+pub fn campaignMissionFlagReadSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0803EFA0)) return;
     abi.fetches(22);
     legacy_clusters.pushRegs(&.{ 4, 14 });
@@ -18033,7 +18033,7 @@ pub fn func_0803EFA0() callconv(.c) void {
     rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
 }
 
-pub fn func_0803F080() callconv(.c) void {
+pub fn campaignSaveSlotDivCalcAbi() callconv(.c) void {
     if (!abi.enter(0x0803F080)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18079,7 +18079,7 @@ pub fn func_0803F080() callconv(.c) void {
     }
 }
 
-pub fn func_0803F0A8() callconv(.c) void {
+pub fn campaignTileCategoryQueryAbi() callconv(.c) void {
     if (!abi.enter(0x0803F0A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18127,7 +18127,7 @@ pub fn func_0803F0A8() callconv(.c) void {
     }
 }
 
-pub fn func_0803F0C8() callconv(.c) void {
+pub fn campaignMapWorkspaceResetAbi() callconv(.c) void {
     if (!abi.enter(0x0803F0C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18179,7 +18179,7 @@ pub fn func_0803F0C8() callconv(.c) void {
     }
 }
 
-pub fn func_0803F0E6() callconv(.c) void {
+pub fn campaignMapWorkspaceStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803F0E6)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18218,7 +18218,7 @@ pub fn func_0803F0E6() callconv(.c) void {
     }
 }
 
-pub fn func_0803F0FC() callconv(.c) void {
+pub fn campaignMapWorkspaceInitWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803F0FC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18246,7 +18246,7 @@ pub fn func_0803F0FC() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], rt.r[1], true);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(func_0803F0C8, 0x0803F119)) return;
+            if (!abi.call(campaignMapWorkspaceResetAbi, 0x0803F119)) return;
             continue :blk 4;
         },
         3 => {
@@ -18263,7 +18263,7 @@ pub fn func_0803F0FC() callconv(.c) void {
     }
 }
 
-pub fn func_0803F314() callconv(.c) void {
+pub fn campaignWarRoomSlotResetAndBuildAbi() callconv(.c) void {
     if (!abi.enter(0x0803F314)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18285,7 +18285,7 @@ pub fn func_0803F314() callconv(.c) void {
             abi.fetches(6);
             rt.r[1] = abi.read32(0x0803F344);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803F6D8, 0x0803F33B)) return;
+            if (!abi.call(campaignMissionResultRecordAbi, 0x0803F33B)) return;
             continue :blk 3;
         },
         2 => {
@@ -18307,7 +18307,7 @@ pub fn func_0803F314() callconv(.c) void {
     }
 }
 
-pub fn func_0803F5FE() callconv(.c) void {
+pub fn campaignWarRoomRankClampAbi() callconv(.c) void {
     if (!abi.enter(0x0803F5FE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18344,7 +18344,7 @@ pub fn func_0803F5FE() callconv(.c) void {
     }
 }
 
-pub fn func_0803F87C() callconv(.c) void {
+pub fn campaignMissionEntryWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803F87C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18356,7 +18356,7 @@ pub fn func_0803F87C() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803F898, 0x0803F887)) return;
+            if (!abi.call(campaignMissionEntryLoadAndResetAbi, 0x0803F887)) return;
             continue :blk 2;
         },
         2 => {
@@ -18380,7 +18380,7 @@ pub fn func_0803F87C() callconv(.c) void {
     }
 }
 
-pub fn func_0803F8F2() callconv(.c) void {
+pub fn campaignMissionNoopReturnAAbi() callconv(.c) void {
     if (!abi.enter(0x0803F8F2)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18432,7 +18432,7 @@ pub fn func_0803F8F2() callconv(.c) void {
     }
 }
 
-pub fn func_0803F8F4() callconv(.c) void {
+pub fn campaignMissionNoopReturnBAbi() callconv(.c) void {
     if (!abi.enter(0x0803F8F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18479,7 +18479,7 @@ pub fn func_0803F8F4() callconv(.c) void {
     }
 }
 
-pub fn func_0803FB44() callconv(.c) void {
+pub fn campaignSaveRecordSlotQueryAbi() callconv(.c) void {
     if (!abi.enter(0x0803FB44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18514,7 +18514,7 @@ pub fn func_0803FB44() callconv(.c) void {
     }
 }
 
-pub fn func_0803FB6C() callconv(.c) void {
+pub fn campaignSaveAudioCueAAbi() callconv(.c) void {
     if (!abi.enter(0x0803FB6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18545,7 +18545,7 @@ pub fn func_0803FB6C() callconv(.c) void {
     }
 }
 
-pub fn func_0803FB84() callconv(.c) void {
+pub fn campaignSaveAudioCueAndProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803FB84)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18588,7 +18588,7 @@ pub fn func_0803FB84() callconv(.c) void {
     }
 }
 
-pub fn func_0803A0A4() callconv(.c) void {
+pub fn campaignFlowScoringHelperBAbi() callconv(.c) void {
     if (!abi.enter(0x0803A0A4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18662,7 +18662,7 @@ pub fn func_0803A0A4() callconv(.c) void {
     }
 }
 
-pub fn func_0803A0E8() callconv(.c) void {
+pub fn campaignFlowScoringDivAbi() callconv(.c) void {
     if (!abi.enter(0x0803A0E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18726,7 +18726,7 @@ pub fn func_0803A0E8() callconv(.c) void {
     }
 }
 
-pub fn func_0803A270() callconv(.c) void {
+pub fn campaignFlowScoringTransitionAbi() callconv(.c) void {
     if (!abi.enter(0x0803A270)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18806,7 +18806,7 @@ pub fn func_0803A270() callconv(.c) void {
     }
 }
 
-pub fn func_0803A664() callconv(.c) void {
+pub fn campaignFlowCheckArmyAliveAbi() callconv(.c) void {
     if (!abi.enter(0x0803A664)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18895,7 +18895,7 @@ pub fn func_0803A664() callconv(.c) void {
     }
 }
 
-pub fn func_0803A948() callconv(.c) void {
+pub fn campaignFlowRouteMaskCheckAbi() callconv(.c) void {
     if (!abi.enter(0x0803A948)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18993,7 +18993,7 @@ pub fn func_0803A948() callconv(.c) void {
     }
 }
 
-pub fn func_0803B032() callconv(.c) void {
+pub fn campaignFlowRoutePathLoopAbi() callconv(.c) void {
     if (!abi.enter(0x0803B032)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19009,7 +19009,7 @@ pub fn func_0803B032() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0803A6C8, 0x0803B041)) return;
+            if (!abi.call(campaignFlowRouteBoundsCheckAbi, 0x0803B041)) return;
             continue :blk 2;
         },
         2 => {
@@ -19065,7 +19065,7 @@ pub fn func_0803B032() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(func_0803A9B8, 0x0803B093)) return;
+            if (!abi.call(campaignFlowRouteDispatchEvalAbi, 0x0803B093)) return;
             continue :blk 10;
         },
         9 => {
@@ -19106,7 +19106,7 @@ pub fn func_0803B032() callconv(.c) void {
     }
 }
 
-pub fn func_0803B0C0() callconv(.c) void {
+pub fn campaignScoringTableStepAAbi() callconv(.c) void {
     if (!abi.enter(0x0803B0C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19210,7 +19210,7 @@ pub fn func_0803B0C0() callconv(.c) void {
     }
 }
 
-pub fn func_0803B124() callconv(.c) void {
+pub fn campaignScoringTableStepBAbi() callconv(.c) void {
     if (!abi.enter(0x0803B124)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19319,7 +19319,7 @@ pub fn func_0803B124() callconv(.c) void {
     }
 }
 
-pub fn func_0803B194() callconv(.c) void {
+pub fn campaignScoringTableStepCAbi() callconv(.c) void {
     if (!abi.enter(0x0803B194)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19393,7 +19393,7 @@ pub fn func_0803B194() callconv(.c) void {
     }
 }
 
-pub fn func_0803B41C() callconv(.c) void {
+pub fn campaignCursorOamQueueStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803B41C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19471,7 +19471,7 @@ pub fn func_0803B41C() callconv(.c) void {
     }
 }
 
-pub fn func_0803B464() callconv(.c) void {
+pub fn campaignAnimatorStepAndClearAAbi() callconv(.c) void {
     if (!abi.enter(0x0803B464)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19568,7 +19568,7 @@ pub fn func_0803B464() callconv(.c) void {
     }
 }
 
-pub fn func_0803B4F8() callconv(.c) void {
+pub fn campaignAnimatorStepAndClearBAbi() callconv(.c) void {
     if (!abi.enter(0x0803B4F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19636,7 +19636,7 @@ pub fn func_0803B4F8() callconv(.c) void {
     }
 }
 
-pub fn func_0803B5E4() callconv(.c) void {
+pub fn campaignAnimatorSlotSpawnWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803B5E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19719,7 +19719,7 @@ pub fn func_0803B5E4() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0x24);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
-            if (!abi.call(func_0803B548, 0x0803B62D)) return;
+            if (!abi.call(campaignAnimatorSlotSpawnPackAbi, 0x0803B62D)) return;
             continue :blk 9;
         },
         9 => {
@@ -19739,7 +19739,7 @@ pub fn func_0803B5E4() callconv(.c) void {
     }
 }
 
-pub fn func_0803B64C() callconv(.c) void {
+pub fn campaignScoringSpawnProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803B64C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19800,7 +19800,7 @@ pub fn func_0803B64C() callconv(.c) void {
     }
 }
 
-pub fn func_0803B9DC() callconv(.c) void {
+pub fn campaignScoringSpawnProcWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803B9DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19857,7 +19857,7 @@ pub fn func_0803B9DC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(func_0803B64C, 0x0803BA29)) return;
+            if (!abi.call(campaignScoringSpawnProcAbi, 0x0803BA29)) return;
             continue :blk 5;
         },
         4 => {
@@ -19878,7 +19878,7 @@ pub fn func_0803B9DC() callconv(.c) void {
     }
 }
 
-pub fn func_0803BA54() callconv(.c) void {
+pub fn campaignBgLayersTeardownAbi() callconv(.c) void {
     if (!abi.enter(0x0803BA54)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19945,7 +19945,7 @@ pub fn func_0803BA54() callconv(.c) void {
     }
 }
 
-pub fn func_0803BD74() callconv(.c) void {
+pub fn campaignTrigOrbitAnimStepAbi() callconv(.c) void {
     if (!abi.enter(0x0803BD74)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20036,7 +20036,7 @@ pub fn func_0803BD74() callconv(.c) void {
     }
 }
 
-pub fn func_0803C710() callconv(.c) void {
+pub fn campaignRefreshViewportAndDisplayAAbi() callconv(.c) void {
     if (!abi.enter(0x0803C710)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20100,7 +20100,7 @@ pub fn func_0803C710() callconv(.c) void {
     }
 }
 
-pub fn func_0803C82C() callconv(.c) void {
+pub fn campaignRefreshViewportAndDisplayBAbi() callconv(.c) void {
     if (!abi.enter(0x0803C82C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20169,7 +20169,7 @@ pub fn func_0803C82C() callconv(.c) void {
     }
 }
 
-pub fn func_0803C894() callconv(.c) void {
+pub fn campaignDrawCursorBracketsAbi() callconv(.c) void {
     if (!abi.enter(0x0803C894)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20265,7 +20265,7 @@ pub fn func_0803C894() callconv(.c) void {
     }
 }
 
-pub fn func_0803D248() callconv(.c) void {
+pub fn campaignBriefingSaveAndScoreAbi() callconv(.c) void {
     if (!abi.enter(0x0803D248)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20296,7 +20296,7 @@ pub fn func_0803D248() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x28);
             abi.write32(rt.r[5] +% 0x14, rt.r[0]);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(func_0803A0A4, 0x0803D277)) return;
+            if (!abi.call(campaignFlowScoringHelperBAbi, 0x0803D277)) return;
             continue :blk 3;
         },
         2 => {
@@ -20315,7 +20315,7 @@ pub fn func_0803D248() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_0803EE5C, 0x0803D281)) return;
+            if (!abi.call(campaignSaveCommitViaR2Abi, 0x0803D281)) return;
             continue :blk 5;
         },
         5 => {
@@ -20359,7 +20359,7 @@ pub fn func_0803D248() callconv(.c) void {
     }
 }
 
-pub fn func_0803D398() callconv(.c) void {
+pub fn campaignBriefingStepTransitionAAbi() callconv(.c) void {
     if (!abi.enter(0x0803D398)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20488,7 +20488,7 @@ pub fn func_0803D398() callconv(.c) void {
     }
 }
 
-pub fn func_0803D47C() callconv(.c) void {
+pub fn campaignBriefingStepTransitionBAbi() callconv(.c) void {
     if (!abi.enter(0x0803D47C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20550,7 +20550,7 @@ pub fn func_0803D47C() callconv(.c) void {
     }
 }
 
-pub fn func_0803D628() callconv(.c) void {
+pub fn campaignAnimatorCoordOffsetSetAbi() callconv(.c) void {
     if (!abi.enter(0x0803D628)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20622,7 +20622,7 @@ pub fn func_0803D628() callconv(.c) void {
     }
 }
 
-pub fn func_0803DCBC() callconv(.c) void {
+pub fn campaignWorldSceneStepCAbi() callconv(.c) void {
     if (!abi.enter(0x0803DCBC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20657,7 +20657,7 @@ pub fn func_0803DCBC() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_0803DF00, 0x0803DCF3)) return;
+            if (!abi.call(campaignSelectWarRoomMode1Abi, 0x0803DCF3)) return;
             continue :blk 6;
         },
         5 => {
@@ -20695,7 +20695,7 @@ pub fn func_0803DCBC() callconv(.c) void {
     }
 }
 
-pub fn func_0803DD24() callconv(.c) void {
+pub fn campaignWorldSceneHelperWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803DD24)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20795,7 +20795,7 @@ pub fn func_0803DD24() callconv(.c) void {
     }
 }
 
-pub fn func_0803E074() callconv(.c) void {
+pub fn campaignSelectCallbackInvokeR0Abi() callconv(.c) void {
     if (!abi.enter(0x0803E074)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20867,7 +20867,7 @@ pub fn func_0803E074() callconv(.c) void {
     }
 }
 
-pub fn func_0803E244() callconv(.c) void {
+pub fn campaignSaveSyncStepAAbi() callconv(.c) void {
     if (!abi.enter(0x0803E244)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20876,7 +20876,7 @@ pub fn func_0803E244() callconv(.c) void {
             rt.r[13] -%= 0x10;
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(func_0803E334, 0x0803E251)) return;
+            if (!abi.call(campaignSaveSyncStepDAbi, 0x0803E251)) return;
             continue :blk 1;
         },
         1 => {
@@ -20902,7 +20902,7 @@ pub fn func_0803E244() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[1] = rt.r[13];
-            if (!abi.call(func_0803E170, 0x0803E269)) return;
+            if (!abi.call(campaignSaveCallbackInvokeR0Abi, 0x0803E269)) return;
             continue :blk 5;
         },
         4 => {
@@ -20930,7 +20930,7 @@ pub fn func_0803E244() callconv(.c) void {
     }
 }
 
-pub fn func_0803E280() callconv(.c) void {
+pub fn campaignSaveSyncStepBAbi() callconv(.c) void {
     if (!abi.enter(0x0803E280)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20938,7 +20938,7 @@ pub fn func_0803E280() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(func_0803E334, 0x0803E28B)) return;
+            if (!abi.call(campaignSaveSyncStepDAbi, 0x0803E28B)) return;
             continue :blk 1;
         },
         1 => {
@@ -20953,7 +20953,7 @@ pub fn func_0803E280() callconv(.c) void {
             abi.write32(rt.r[3] +% 0x0, rt.r[0]);
             rt.r[4] = abi.read32(0x0803E2C8);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803E170, 0x0803E2A3)) return;
+            if (!abi.call(campaignSaveCallbackInvokeR0Abi, 0x0803E2A3)) return;
             continue :blk 2;
         },
         2 => {
@@ -20974,7 +20974,7 @@ pub fn func_0803E280() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(func_0803E244, 0x0803E2B1)) return;
+            if (!abi.call(campaignSaveSyncStepAAbi, 0x0803E2B1)) return;
             continue :blk 6;
         },
         5 => {
@@ -20995,7 +20995,7 @@ pub fn func_0803E280() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(func_0803E280, 0x0803E2BD)) return;
+            if (!abi.call(campaignSaveSyncStepBAbi, 0x0803E2BD)) return;
             continue :blk 9;
         },
         8 => {
@@ -21013,7 +21013,7 @@ pub fn func_0803E280() callconv(.c) void {
     }
 }
 
-pub fn func_0803E2F0() callconv(.c) void {
+pub fn campaignSaveSyncStepCAbi() callconv(.c) void {
     if (!abi.enter(0x0803E2F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21033,7 +21033,7 @@ pub fn func_0803E2F0() callconv(.c) void {
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
             rt.r[4] = abi.read32(0x0803E330);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803E170, 0x0803E30F)) return;
+            if (!abi.call(campaignSaveCallbackInvokeR0Abi, 0x0803E30F)) return;
             continue :blk 3;
         },
         2 => {
@@ -21060,7 +21060,7 @@ pub fn func_0803E2F0() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(func_0803E244, 0x0803E31D)) return;
+            if (!abi.call(campaignSaveSyncStepAAbi, 0x0803E31D)) return;
             continue :blk 7;
         },
         6 => {
@@ -21079,14 +21079,14 @@ pub fn func_0803E2F0() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(func_0803E2F0, 0x0803E327)) return;
+            if (!abi.call(campaignSaveSyncStepCAbi, 0x0803E327)) return;
             continue :blk 6;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0803E334() callconv(.c) void {
+pub fn campaignSaveSyncStepDAbi() callconv(.c) void {
     if (!abi.enter(0x0803E334)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21159,7 +21159,7 @@ pub fn func_0803E334() callconv(.c) void {
     }
 }
 
-pub fn func_0803E4A0() callconv(.c) void {
+pub fn campaignSubmenuCompletionCheckAbi() callconv(.c) void {
     if (!abi.enter(0x0803E4A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21260,7 +21260,7 @@ pub fn func_0803E4A0() callconv(.c) void {
     }
 }
 
-pub fn func_0803E990() callconv(.c) void {
+pub fn campaignUnlockBitSyncVariantAAbi() callconv(.c) void {
     if (!abi.enter(0x0803E990)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21268,7 +21268,7 @@ pub fn func_0803E990() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(save_flags.func_0803F014, 0x0803E99B)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus0Abi, 0x0803E99B)) return;
             continue :blk 1;
         },
         1 => {
@@ -21283,7 +21283,7 @@ pub fn func_0803E990() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803EFE8, 0x0803E9AB)) return;
+            if (!abi.call(campaignTileInfoBitTestPlus3Abi, 0x0803E9AB)) return;
             continue :blk 4;
         },
         3 => {
@@ -21321,7 +21321,7 @@ pub fn func_0803E990() callconv(.c) void {
     }
 }
 
-pub fn func_0803E9C0() callconv(.c) void {
+pub fn campaignUnlockBitSyncVariantBAbi() callconv(.c) void {
     if (!abi.enter(0x0803E9C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21329,7 +21329,7 @@ pub fn func_0803E9C0() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x7);
-            if (!abi.call(save_flags.func_0803F014, 0x0803E9CB)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus0Abi, 0x0803E9CB)) return;
             continue :blk 1;
         },
         1 => {
@@ -21344,7 +21344,7 @@ pub fn func_0803E9C0() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803EFE8, 0x0803E9DB)) return;
+            if (!abi.call(campaignTileInfoBitTestPlus3Abi, 0x0803E9DB)) return;
             continue :blk 4;
         },
         3 => {
@@ -21382,7 +21382,7 @@ pub fn func_0803E9C0() callconv(.c) void {
     }
 }
 
-pub fn func_0803E9F0() callconv(.c) void {
+pub fn campaignUnlockBitSyncVariantCAbi() callconv(.c) void {
     if (!abi.enter(0x0803E9F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21390,7 +21390,7 @@ pub fn func_0803E9F0() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(save_flags.func_0803F014, 0x0803E9FB)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus0Abi, 0x0803E9FB)) return;
             continue :blk 1;
         },
         1 => {
@@ -21405,7 +21405,7 @@ pub fn func_0803E9F0() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803EFE8, 0x0803EA0B)) return;
+            if (!abi.call(campaignTileInfoBitTestPlus3Abi, 0x0803EA0B)) return;
             continue :blk 4;
         },
         3 => {
@@ -21443,7 +21443,7 @@ pub fn func_0803E9F0() callconv(.c) void {
     }
 }
 
-pub fn func_0803EA20() callconv(.c) void {
+pub fn campaignUnlockBitSyncVariantDAbi() callconv(.c) void {
     if (!abi.enter(0x0803EA20)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21451,7 +21451,7 @@ pub fn func_0803EA20() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(save_flags.func_0803F014, 0x0803EA2B)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus0Abi, 0x0803EA2B)) return;
             continue :blk 1;
         },
         1 => {
@@ -21466,7 +21466,7 @@ pub fn func_0803EA20() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803EFE8, 0x0803EA3B)) return;
+            if (!abi.call(campaignTileInfoBitTestPlus3Abi, 0x0803EA3B)) return;
             continue :blk 4;
         },
         3 => {
@@ -21504,13 +21504,13 @@ pub fn func_0803EA20() callconv(.c) void {
     }
 }
 
-pub fn func_0803EA94() callconv(.c) void {
+pub fn campaignUnlockResolveMapAAbi() callconv(.c) void {
     if (!abi.enter(0x0803EA94)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EA9B)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EA9B)) return;
             continue :blk 1;
         },
         1 => {
@@ -21525,7 +21525,7 @@ pub fn func_0803EA94() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xB);
-            if (!abi.call(func_0803F02C, 0x0803EAAD)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EAAD)) return;
             continue :blk 4;
         },
         3 => {
@@ -21572,13 +21572,13 @@ pub fn func_0803EA94() callconv(.c) void {
     }
 }
 
-pub fn func_0803EACC() callconv(.c) void {
+pub fn campaignUnlockResolveMapBAbi() callconv(.c) void {
     if (!abi.enter(0x0803EACC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EAD3)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EAD3)) return;
             continue :blk 1;
         },
         1 => {
@@ -21593,7 +21593,7 @@ pub fn func_0803EACC() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(save_flags.func_0803F064, 0x0803EAE5)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803EAE5)) return;
             continue :blk 4;
         },
         3 => {
@@ -21640,13 +21640,13 @@ pub fn func_0803EACC() callconv(.c) void {
     }
 }
 
-pub fn func_0803EB30() callconv(.c) void {
+pub fn campaignUnlockResolveMapDAbi() callconv(.c) void {
     if (!abi.enter(0x0803EB30)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EB37)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EB37)) return;
             continue :blk 1;
         },
         1 => {
@@ -21661,7 +21661,7 @@ pub fn func_0803EB30() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(save_flags.func_0803F064, 0x0803EB49)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803EB49)) return;
             continue :blk 4;
         },
         3 => {
@@ -21708,13 +21708,13 @@ pub fn func_0803EB30() callconv(.c) void {
     }
 }
 
-pub fn func_0803EB68() callconv(.c) void {
+pub fn campaignUnlockResolveMapEAbi() callconv(.c) void {
     if (!abi.enter(0x0803EB68)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EB6F)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EB6F)) return;
             continue :blk 1;
         },
         1 => {
@@ -21729,7 +21729,7 @@ pub fn func_0803EB68() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(save_flags.func_0803F064, 0x0803EB81)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803EB81)) return;
             continue :blk 4;
         },
         3 => {
@@ -21776,13 +21776,13 @@ pub fn func_0803EB68() callconv(.c) void {
     }
 }
 
-pub fn func_0803EBA0() callconv(.c) void {
+pub fn campaignUnlockResolveMapFAbi() callconv(.c) void {
     if (!abi.enter(0x0803EBA0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EBA7)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EBA7)) return;
             continue :blk 1;
         },
         1 => {
@@ -21797,7 +21797,7 @@ pub fn func_0803EBA0() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(save_flags.func_0803F064, 0x0803EBB9)) return;
+            if (!abi.call(save_flags.campaignUnlockBitTestPlus21Abi, 0x0803EBB9)) return;
             continue :blk 4;
         },
         3 => {
@@ -21844,13 +21844,13 @@ pub fn func_0803EBA0() callconv(.c) void {
     }
 }
 
-pub fn func_0803EBD8() callconv(.c) void {
+pub fn campaignUnlockResolveMapGAbi() callconv(.c) void {
     if (!abi.enter(0x0803EBD8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0803F02C, 0x0803EBDF)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EBDF)) return;
             continue :blk 1;
         },
         1 => {
@@ -21865,7 +21865,7 @@ pub fn func_0803EBD8() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(func_0803F02C, 0x0803EBF1)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EBF1)) return;
             continue :blk 4;
         },
         3 => {
@@ -21891,7 +21891,7 @@ pub fn func_0803EBD8() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x6);
-            if (!abi.call(func_0803F02C, 0x0803EBFD)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EBFD)) return;
             continue :blk 8;
         },
         7 => {
@@ -21911,7 +21911,7 @@ pub fn func_0803EBD8() callconv(.c) void {
         9 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x7);
-            if (!abi.call(func_0803F02C, 0x0803EC09)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EC09)) return;
             continue :blk 10;
         },
         10 => {
@@ -21926,7 +21926,7 @@ pub fn func_0803EBD8() callconv(.c) void {
         11 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x8);
-            if (!abi.call(func_0803F02C, 0x0803EC15)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EC15)) return;
             continue :blk 12;
         },
         12 => {
@@ -21941,7 +21941,7 @@ pub fn func_0803EBD8() callconv(.c) void {
         13 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x9);
-            if (!abi.call(func_0803F02C, 0x0803EC21)) return;
+            if (!abi.call(campaignUnlockMapIdLookupAbi, 0x0803EC21)) return;
             continue :blk 14;
         },
         14 => {
@@ -21962,7 +21962,7 @@ pub fn func_0803EBD8() callconv(.c) void {
     }
 }
 
-pub fn func_0803EDE0() callconv(.c) void {
+pub fn campaignSaveDataVerifyViaR1Abi() callconv(.c) void {
     if (!abi.enter(0x0803EDE0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22040,7 +22040,7 @@ pub fn func_0803EDE0() callconv(.c) void {
     }
 }
 
-pub fn func_0803EE5C() callconv(.c) void {
+pub fn campaignSaveCommitViaR2Abi() callconv(.c) void {
     if (!abi.enter(0x0803EE5C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22119,7 +22119,7 @@ pub fn func_0803EE5C() callconv(.c) void {
     }
 }
 
-pub fn func_0803F158() callconv(.c) void {
+pub fn campaignMapOverviewDrawAAbi() callconv(.c) void {
     if (!abi.enter(0x0803F158)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22176,7 +22176,7 @@ pub fn func_0803F158() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0803FB44, 0x0803F18B)) return;
+            if (!abi.call(campaignSaveRecordSlotQueryAbi, 0x0803F18B)) return;
             continue :blk 7;
         },
         7 => {
@@ -22214,7 +22214,7 @@ pub fn func_0803F158() callconv(.c) void {
     }
 }
 
-pub fn func_0803F1DC() callconv(.c) void {
+pub fn campaignMapOverviewDrawBAbi() callconv(.c) void {
     if (!abi.enter(0x0803F1DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22269,7 +22269,7 @@ pub fn func_0803F1DC() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0803FB44, 0x0803F20F)) return;
+            if (!abi.call(campaignSaveRecordSlotQueryAbi, 0x0803F20F)) return;
             continue :blk 7;
         },
         7 => {
@@ -22299,7 +22299,7 @@ pub fn func_0803F1DC() callconv(.c) void {
     }
 }
 
-pub fn func_0803F360() callconv(.c) void {
+pub fn campaignWarRoomSetupAndDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x0803F360)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22312,7 +22312,7 @@ pub fn func_0803F360() callconv(.c) void {
             rt.r[4] = abi.read32(0x0803F3A0);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_0803F3AC, 0x0803F375)) return;
+            if (!abi.call(campaignWarRoomEvalPassAAbi, 0x0803F375)) return;
             continue :blk 1;
         },
         1 => {
@@ -22343,7 +22343,7 @@ pub fn func_0803F360() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_0803F87C, 0x0803F39B)) return;
+            if (!abi.call(campaignMissionEntryWrapAbi, 0x0803F39B)) return;
             continue :blk 6;
         },
         5 => {
@@ -22363,7 +22363,7 @@ pub fn func_0803F360() callconv(.c) void {
     }
 }
 
-pub fn func_0803FD1C() callconv(.c) void {
+pub fn campaignScoringRankBadgeGetAbi() callconv(.c) void {
     if (!abi.enter(0x0803FD1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22506,16 +22506,16 @@ pub fn func_0803FD1C() callconv(.c) void {
     }
 }
 
-pub fn func_0803FCF6() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0803FCF6, 0); }
+pub fn campaignObjBranchTailAAbi() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0803FCF6, 0); }
 
-pub fn func_0803FD02() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0803FD02, 0); }
+pub fn campaignObjBranchTailBAbi() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0803FD02, 0); }
 
-pub fn func_0803FD1A() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0803FD1A, 0); }
+pub fn campaignObjBranchTailCAbi() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0803FD1A, 0); }
 
-pub fn func_0803E9EE() callconv(.c) void {
+pub fn campaignUnlockBitSyncTailEntryAbi() callconv(.c) void {
     if (!abi.enter(0x0803E9EE)) return;
     abi.fetches(3);
     rt.updateNz(rt.r[0]);
-    func_0803E9F0();
+    campaignUnlockBitSyncVariantCAbi();
 }
 

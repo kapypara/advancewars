@@ -2942,7 +2942,7 @@ pub fn applyCampaignFlag1MapVariant() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x080228B9)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x080228B9)) return;
             continue :blk 1;
         },
         1 => {
@@ -3006,7 +3006,7 @@ pub fn applyCampaignFlags234MapVariant() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022935)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022935)) return;
             continue :blk 1;
         },
         1 => {
@@ -3015,7 +3015,7 @@ pub fn applyCampaignFlags234MapVariant() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 24);
             abi.setRegNz(&rt.r[4], rt.r[4] >> 24);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022941)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022941)) return;
             continue :blk 2;
         },
         2 => {
@@ -3023,7 +3023,7 @@ pub fn applyCampaignFlags234MapVariant() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x0802294B)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x0802294B)) return;
             continue :blk 3;
         },
         3 => {
@@ -3102,7 +3102,7 @@ pub fn applyCampaignFlag18MapVariant() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             abi.setRegNz(&rt.r[0], 0x12);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022985)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022985)) return;
             continue :blk 1;
         },
         1 => {
@@ -3146,7 +3146,7 @@ pub fn unlockCampaignClearedBonusMapsNative() void {
     if (shared.callCampaignFlagQuery(0, 0x080229B1) != 0) {
         rt.r[0] = 1;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803EFA0, 0x080229BF);
+        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x080229BF);
     }
     const flag_14 = shared.callCampaignFlagQuery(0x0E, 0x080229C5);
     const flag_15 = shared.callCampaignFlagQuery(0x0F, 0x080229CF);
@@ -3155,12 +3155,12 @@ pub fn unlockCampaignClearedBonusMapsNative() void {
     if (flag_14 != 0 and flag_15 != 0 and flag_16 != 0 and flag_17 != 0) {
         rt.r[0] = 5;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803EFA0, 0x080229FF);
+        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x080229FF);
     }
     if (shared.callCampaignFlagQuery(5, 0x08022A05) != 0) {
         rt.r[0] = 3;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803EFA0, 0x08022A13);
+        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x08022A13);
     }
     const flag_6 = shared.callCampaignFlagQuery(6, 0x08022A19);
     const flag_7 = shared.callCampaignFlagQuery(7, 0x08022A23);
@@ -3169,7 +3169,7 @@ pub fn unlockCampaignClearedBonusMapsNative() void {
     if (flag_6 != 0 and flag_7 != 0 and flag_8 != 0 and flag_9 != 0) {
         rt.r[0] = 4;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803EFA0, 0x08022A53);
+        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x08022A53);
     }
 }
 
@@ -3187,7 +3187,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x080229B1)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x080229B1)) return;
             continue :blk 1;
         },
         1 => {
@@ -3202,14 +3202,14 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xE);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x080229C5)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x080229C5)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFA0, 0x080229BF)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x080229BF)) return;
             continue :blk 2;
         },
         4 => {
@@ -3217,7 +3217,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0xF);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x080229CF)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x080229CF)) return;
             continue :blk 5;
         },
         5 => {
@@ -3225,7 +3225,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0x10);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x080229D9)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x080229D9)) return;
             continue :blk 6;
         },
         6 => {
@@ -3233,7 +3233,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0x11);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x080229E3)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x080229E3)) return;
             continue :blk 7;
         },
         7 => {
@@ -3257,7 +3257,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
         9 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022A05)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022A05)) return;
             continue :blk 11;
         },
         10 => {
@@ -3289,20 +3289,20 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x3);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFA0, 0x08022A13)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x08022A13)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x6);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022A19)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022A19)) return;
             continue :blk 16;
         },
         15 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x5);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFA0, 0x080229FF)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x080229FF)) return;
             continue :blk 9;
         },
         16 => {
@@ -3310,7 +3310,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0x7);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022A23)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022A23)) return;
             continue :blk 17;
         },
         17 => {
@@ -3318,7 +3318,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0x8);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022A2D)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022A2D)) return;
             continue :blk 18;
         },
         18 => {
@@ -3326,7 +3326,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], 0x9);
-            if (!abi.call(campaign.save_flags.func_0803F048, 0x08022A37)) return;
+            if (!abi.call(campaign.save_flags.campaignUnlockBitTestPlus1DAbi, 0x08022A37)) return;
             continue :blk 19;
         },
         19 => {
@@ -3375,7 +3375,7 @@ pub fn unlockCampaignClearedBonusMaps() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x4);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFA0, 0x08022A53)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x08022A53)) return;
             continue :blk 21;
         },
         else => unreachable,

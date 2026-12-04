@@ -6316,7 +6316,7 @@ pub fn coResolveFactionSelectAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0801BD80);
             rt.cpuAdd(&rt.r[4], rt.r[5], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F02C, 0x0801BD4B)) return;
+            if (!abi.call(campaign.scoring.campaignUnlockMapIdLookupAbi, 0x0801BD4B)) return;
             continue :blk 7;
         },
         6 => {

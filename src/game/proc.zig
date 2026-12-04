@@ -9548,7 +9548,7 @@ pub fn winDialogUpdateTickAbi() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[6] >> 16);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0A8, 0x0801275B)) return;
+            if (!abi.call(campaign.scoring.campaignTileCategoryQueryAbi, 0x0801275B)) return;
             continue :blk 4;
         },
         4 => {

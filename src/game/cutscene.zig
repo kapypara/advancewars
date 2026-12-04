@@ -2543,7 +2543,7 @@ pub fn cutsceneSceneTeardownAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F0C8, 0x08016605)) return;
+            if (!abi.call(campaign.scoring.campaignMapWorkspaceResetAbi, 0x08016605)) return;
             continue :blk 22;
         },
         21 => {

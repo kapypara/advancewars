@@ -659,7 +659,7 @@ pub fn func_0803E224() callconv(.c) void {
     abi.write32(abi.read32(0x0803E238), val);
     rt.r[0] = val;
     rt.r[1] = abi.read32(0x0803E240);
-    if (!abi.call(campaign.legacy_wrap.func_0803E170, 0x0803E233)) return;
+    if (!abi.call(campaign.scoring.campaignSaveCallbackInvokeR0Abi, 0x0803E233)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1126,7 +1126,7 @@ pub fn func_08039154() callconv(.c) void {
     if (!abi.call(hw.setVBlankHookAbi, 0x0803916F)) return;
 
     abi.fetches(4);
-    if (!abi.call(campaign.legacy_wrap.func_0803FB00, 0x08039173)) return;
+    if (!abi.call(campaign.scoring.campaignSaveRecordSlotWriteAbi, 0x08039173)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1227,7 +1227,7 @@ pub fn func_0803A224() callconv(.c) void {
     const v: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], v);
     rt.r[1] = abi.read32(0x0803A240);
-    if (!abi.call(campaign.legacy_wrap.func_0803FB84, 0x0803A239)) return;
+    if (!abi.call(campaign.scoring.campaignSaveAudioCueAndProcAbi, 0x0803A239)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1310,7 +1310,7 @@ pub fn func_08015F8C() callconv(.c) void {
     if (!abi.call(func_0801A7A4, 0x08015FA5)) return;
 
     abi.fetches(4);
-    if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08015FA9)) return;
+    if (!abi.call(campaign.scoring.campaignMissionEntryWrapAbi, 0x08015FA9)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1340,7 +1340,7 @@ pub fn func_080168E8() callconv(.c) void {
     if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x080168FF)) return;
 
     abi.fetches(4);
-    if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x08016903)) return;
+    if (!abi.call(campaign.scoring.campaignWorldBgLayersInitAbi, 0x08016903)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read16(abi.read32(0x08016910));

@@ -30,9 +30,9 @@ const unit = @import("../unit.zig");
 const facade = @import("../ui.zig");
 const shared = @import("shared.zig");
 
-/// Typed cross-module bridge drawing a UI panel (`campaign.legacy_wrap.func_0803FD1C`).
+/// Typed cross-module bridge drawing a UI panel (`campaign.scoring.campaignScoringRankBadgeGetAbi`).
 pub inline fn drawUiPanelCall(comptime ret_addr: u32) bool {
-    return abi.call(campaign.legacy_wrap.func_0803FD1C, ret_addr);
+    return abi.call(campaign.scoring.campaignScoringRankBadgeGetAbi, ret_addr);
 }
 
 
@@ -7087,7 +7087,7 @@ pub fn drawHudUnitPreviewTextNative(x: i16, y: i16, side: i16) void {
     rt.r[1] = @bitCast(text_y);
     rt.r[2] = @bitCast(@as(i32, dmg_pct));
     rt.r[3] = 0x127;
-    _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_08038D60, 0x0802B865);
+    _ = shared.callAbiPreservingLr(campaign.scoring.campaignApplyCursorAndDrawSpriteAbi, 0x0802B865);
 }
 
 
@@ -7202,7 +7202,7 @@ pub fn drawHudUnitPreviewText() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x14);
             rt.r[2] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
             rt.r[3] = abi.read32(0x0802B890);
-            if (!abi.call(campaign.legacy_wrap.func_08038D60, 0x0802B865)) return;
+            if (!abi.call(campaign.scoring.campaignApplyCursorAndDrawSpriteAbi, 0x0802B865)) return;
             continue :blk 3;
         },
         else => unreachable,

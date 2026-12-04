@@ -2701,7 +2701,7 @@ pub fn func_08040506() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(campaign.save_flags.func_08040310, 0x080405FF)) return;
+            if (!abi.call(campaign.save_flags.campaignMissionEntryField08Abi, 0x080405FF)) return;
             continue :blk 16;
         },
         15 => {
@@ -3790,7 +3790,7 @@ pub fn func_08042F08() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x08042F3D)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x08042F3D)) return;
             continue :blk 4;
         },
         3 => {
@@ -4126,7 +4126,7 @@ pub fn func_080435A8() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[6], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x0804361B)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x0804361B)) return;
             continue :blk 6;
         },
         6 => {
@@ -4293,7 +4293,7 @@ pub fn func_08043680() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.r[0] +%= rt.r[8];
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x080436ED)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x080436ED)) return;
             continue :blk 10;
         },
         9 => {
@@ -4397,13 +4397,13 @@ pub fn func_08043918() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x08043A0F)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x08043A0F)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803F080, 0x08043941)) return;
+            if (!abi.call(campaign.scoring.campaignSaveSlotDivCalcAbi, 0x08043941)) return;
             continue :blk 4;
         },
         3 => {
@@ -4841,7 +4841,7 @@ pub fn func_08044660() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x080446DF)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x080446DF)) return;
             continue :blk 10;
         },
         8 => {
@@ -7407,7 +7407,7 @@ pub fn func_080403FE() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(campaign.save_flags.func_08040310, 0x080405FF)) return;
+            if (!abi.call(campaign.save_flags.campaignMissionEntryField08Abi, 0x080405FF)) return;
             continue :blk 41;
         },
         40 => {
@@ -7821,7 +7821,7 @@ pub fn func_0804040A() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(campaign.save_flags.func_08040310, 0x080405FF)) return;
+            if (!abi.call(campaign.save_flags.campaignMissionEntryField08Abi, 0x080405FF)) return;
             continue :blk 40;
         },
         39 => {
@@ -12249,7 +12249,7 @@ pub fn func_080448B0() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x0804497F)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x0804497F)) return;
             continue :blk 12;
         },
         9 => {
@@ -12443,7 +12443,7 @@ pub fn func_080448B0() callconv(.c) void {
         30 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803F080, 0x08044A4F)) return;
+            if (!abi.call(campaign.scoring.campaignSaveSlotDivCalcAbi, 0x08044A4F)) return;
             continue :blk 31;
         },
         31 => {
@@ -15547,7 +15547,7 @@ pub fn func_08040328() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(campaign.save_flags.func_08040310, 0x080405FF)) return;
+            if (!abi.call(campaign.save_flags.campaignMissionEntryField08Abi, 0x080405FF)) return;
             continue :blk 56;
         },
         55 => {
@@ -24352,7 +24352,7 @@ pub fn func_08040008() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(campaign.legacy_wrap.func_0803FD1C, 0x08040027)) return;
+            if (!abi.call(campaign.scoring.campaignScoringRankBadgeGetAbi, 0x08040027)) return;
             continue :blk 2;
         },
         2 => {
@@ -24419,7 +24419,7 @@ pub fn func_080400FC() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803FD1C, 0x08040113)) return;
+            if (!abi.call(campaign.scoring.campaignScoringRankBadgeGetAbi, 0x08040113)) return;
             continue :blk 2;
         },
         2 => {
@@ -24478,7 +24478,7 @@ pub fn func_08040100() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(campaign.legacy_wrap.func_0803FD1C, 0x08040113)) return;
+            if (!abi.call(campaign.scoring.campaignScoringRankBadgeGetAbi, 0x08040113)) return;
             continue :blk 1;
         },
         1 => {
@@ -26583,7 +26583,7 @@ pub fn func_08044B98() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(campaign.legacy_wrap.func_0803EFCC, 0x08044BBB)) return;
+            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x08044BBB)) return;
             continue :blk 3;
         },
         3 => {
