@@ -1443,7 +1443,7 @@ pub fn initModeMenuSubscreen(comptime cfg: ModeMenuCfg) void {
     abi.write8(inc_ptr, old_idx +% 1);
     rt.r[0] = old_idx;
     rt.updateNz(old_idx);
-    if (!abi.call(ui.text.func_080702EC, cfg.ret_02ec)) return;
+    if (!abi.call(ui.text.textClearAiOverlayBufferAbi, cfg.ret_02ec)) return;
 
     abi.fetches(if (cfg.pool_clear8 != 0) @as(u32, 9) else 8);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -1675,7 +1675,7 @@ pub fn menuSetupTriLayerShowcaseAAbi() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(ui.text.func_080702EC, 0x08071B6B)) return;
+    if (!abi.call(ui.text.textClearAiOverlayBufferAbi, 0x08071B6B)) return;
 
     abi.fetches(13);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -1791,7 +1791,7 @@ pub fn menuSetupTriLayerShowcaseAAbi() callconv(.c) void {
     if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x08071CA1)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(ui.text.func_08071878, 0x08071CA7)) return;
+    if (!abi.call(ui.text.textClearWindowShadowsAbi, 0x08071CA7)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -1821,7 +1821,7 @@ pub fn menuSetupDualBgShowcaseBAbi() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(ui.text.func_080702EC, 0x0807219B)) return;
+    if (!abi.call(ui.text.textClearAiOverlayBufferAbi, 0x0807219B)) return;
 
     abi.fetches(19);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));
@@ -2076,7 +2076,7 @@ pub fn menuSetupBlendShowcaseCAbi() callconv(.c) void {
     abi.write8(inc_ptr, old_idx +% 1);
     rt.r[0] = old_idx;
     rt.updateNz(old_idx);
-    if (!abi.call(ui.text.func_080702EC, 0x08073455)) return;
+    if (!abi.call(ui.text.textClearAiOverlayBufferAbi, 0x08073455)) return;
 
     abi.fetches(13);
     abi.write16(ui_state +% 0x42, @truncate(rt.r[0]));

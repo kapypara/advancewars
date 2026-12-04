@@ -74,7 +74,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
   - [x] **9J.4c — System Menus & Core UI Setup (`251` entries):** Converted `src/game/menu.zig` (`251` -> `src/game/menu/system.zig` (`114`) + `src/game/menu/setup.zig` (`137`), with `src/game/menu.zig` as barrel facade).
 
 - **Group 5 — UI Panels, Text Renderer & Final Asm-Helper Deletion (`1,008` entries):**
-  - [ ] **9J.5a — Text & Font Renderer (`146` entries):** Convert `src/game/ui/text.zig` (`140` `func_08*` + `1` `enter_*` + `5` `run*`) into named `*Native` text/glyph rendering helpers.
+  - [x] **9J.5a — Text & Font Renderer (`146` entries):** Converted `src/game/ui/text.zig` (`140` `func_08*` + `1` `enter_*` + `5` `run*`) into clean, hex-free `text*`/`run*Body`/`enterCreditsRollSetupBody` functions.
   - [ ] **9J.5b — UI `legacy_wrap_1` (`350` entries):** Convert `src/game/ui/legacy_wrap_1.zig` (`348` `func_08*` + `2` `run*`) into domain submodules under `src/game/ui/` (`screens.zig`, `intel.zig`, `shop.zig`) and delete `legacy_wrap_1.zig`.
   - [ ] **9J.5c — UI `legacy_wrap_2` & `legacy_clusters.zig` Deletion (`512` entries):** Convert `src/game/ui/legacy_wrap_2.zig` (`510` `func_08*` + `2` `run*`) into domain submodules (`dialogs.zig`, `world_map.zig`, `design_maps.zig`, `credits.zig`), delete `legacy_wrap_2.zig` and `src/game/legacy_clusters.zig`, and verify `0` `func_08*`, `enter_*`, `run*`, or `pushRegs`/`popRegsSeq` helpers remain anywhere in `src/game/`.
 

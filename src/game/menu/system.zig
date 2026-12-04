@@ -750,7 +750,7 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         if (!abi.call(ui.legacy_wrap_2.func_08076944, pools.ret_sub)) return;
         abi.fetches(10);
     } else {
-        if (!abi.call(ui.text.func_0806E994, pools.ret_sub)) return;
+        if (!abi.call(ui.text.textResolveCoMetaLinkSlotAbi, pools.ret_sub)) return;
         abi.fetches(6);
         rt.r[0] = abi.read32(0x0806EEA8);
         abi.setRegNz(&rt.r[1], 3);
@@ -792,7 +792,7 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 0);
         const timer_ptr = abi.read32(0x0806EEB8);
         abi.write16(abi.read32(timer_ptr) +% 4, 0x80 << 2);
-        if (!abi.call(ui.text.func_0806E4B8, 0x0806EE37)) return;
+        if (!abi.call(ui.text.textUploadCoPortraitTagsAAbi, 0x0806EE37)) return;
         abi.fetches(16);
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 1);
         rt.r[1] = 0;

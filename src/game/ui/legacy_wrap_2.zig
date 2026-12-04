@@ -3846,7 +3846,7 @@ pub fn func_0806E0E4() callconv(.c) void {
     rt.r[0] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[7] +% 0x28)))) +% 0x20;
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(rt.r[7] +% 0x2A)));
     rt.r[2] = abi.read16(rt.r[7] +% 0x1C);
-    if (!abi.call(text.func_0806E044, 0x0806E0F9)) return;
+    if (!abi.call(text.textDrawEntryDirectAbi, 0x0806E0F9)) return;
 
     abi.fetches(11);
     rt.r[0] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[7] +% 0x28)))) +% 0x20;
@@ -3980,7 +3980,7 @@ pub fn func_08072DB0() callconv(.c) void {
     const step_idx = abi.read8(step_ptr);
     abi.write8(step_ptr, step_idx +% 1);
     rt.r[0] = step_idx;
-    if (!abi.call(text.func_080702EC, 0x08072DCD)) return;
+    if (!abi.call(text.textClearAiOverlayBufferAbi, 0x08072DCD)) return;
 
     abi.fetches(31);
     abi.write16(rt.r[4] +% 0x42, @truncate(rt.r[0]));
@@ -5655,7 +5655,7 @@ pub fn func_080715F4() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(text.func_080702EC, 0x08071615)) return;
+    if (!abi.call(text.textClearAiOverlayBufferAbi, 0x08071615)) return;
 
     abi.fetches(7);
     abi.write16(state +% 0x42, @truncate(rt.r[0]));
@@ -5783,7 +5783,7 @@ pub fn func_08072CE8() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(text.func_080702EC, 0x08072D37)) return;
+    if (!abi.call(text.textClearAiOverlayBufferAbi, 0x08072D37)) return;
 
     abi.fetches(31);
     abi.write16(state +% 0x42, @truncate(rt.r[0]));
@@ -5839,7 +5839,7 @@ pub fn func_080738CC() callconv(.c) void {
     abi.write8(inc_ptr, prev_cnt +% 1);
     rt.r[0] = prev_cnt;
     rt.updateNz(prev_cnt);
-    if (!abi.call(text.func_080702EC, 0x080738EB)) return;
+    if (!abi.call(text.textClearAiOverlayBufferAbi, 0x080738EB)) return;
 
     abi.fetches(19);
     abi.write16(state +% 0x42, @truncate(rt.r[0]));
@@ -6082,7 +6082,7 @@ pub fn func_080764E8() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(card +% 0x28)) +% 0x20);
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(card +% 0x2A)));
     rt.r[2] = abi.read16(card +% 0x1C);
-    if (!abi.call(text.func_0806E044, 0x080764FD)) return;
+    if (!abi.call(text.textDrawEntryDirectAbi, 0x080764FD)) return;
 
     abi.fetches(11);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(card +% 0x28)) +% 0x20);
@@ -35115,7 +35115,7 @@ pub fn func_0807268C() callconv(.c) void {
             abi.write8(rt.r[2] +% 0x0, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(text.func_080702EC, 0x080726B3)) return;
+            if (!abi.call(text.textClearAiOverlayBufferAbi, 0x080726B3)) return;
             continue :blk 4;
         },
         4 => {
@@ -35288,7 +35288,7 @@ pub fn func_08072E8C() callconv(.c) void {
             abi.write8(rt.r[2] +% 0x0, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(text.func_080702EC, 0x08072EB1)) return;
+            if (!abi.call(text.textClearAiOverlayBufferAbi, 0x08072EB1)) return;
             continue :blk 4;
         },
         4 => {
@@ -39001,7 +39001,7 @@ pub fn func_08076688() callconv(.c) void {
             rt.r[1] = rt.r[10];
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(text.func_0806E480, 0x080766CB)) return;
+            if (!abi.call(text.textDivHelperAbi, 0x080766CB)) return;
             continue :blk 5;
         },
         5 => {
