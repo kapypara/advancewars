@@ -28701,25 +28701,25 @@ pub fn func_0805743C() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3B);
-            if (!abi.call(sound.func_080783BC, 0x08057497)) return;
+            if (!abi.call(sound.m4aMPlayFadeOutTemporarilyAbi, 0x08057497)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3B);
-            if (!abi.call(sound.func_080783BC, 0x08057477)) return;
+            if (!abi.call(sound.m4aMPlayFadeOutTemporarilyAbi, 0x08057477)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3C);
-            if (!abi.call(sound.func_080783BC, 0x0805749D)) return;
+            if (!abi.call(sound.m4aMPlayFadeOutTemporarilyAbi, 0x0805749D)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3C);
-            if (!abi.call(sound.func_080783BC, 0x0805747D)) return;
+            if (!abi.call(sound.m4aMPlayFadeOutTemporarilyAbi, 0x0805747D)) return;
             continue :blk 6;
         },
         5 => {

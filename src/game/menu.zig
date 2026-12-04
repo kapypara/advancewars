@@ -555,13 +555,13 @@ pub fn func_08004BE8() callconv(.c) void {
 /// Play menu sound effect `0x85` via `0x0803D880` (`0x08004F8C`).
 pub fn func_08004F8C() callconv(.c) void {
     if (!abi.enter(0x08004F8C)) return;
-    callSingleU32(sound.func_0803D880, 0x85, 6, 0x08004F95, false);
+    callSingleU32(sound.playSignedSfxAbi, 0x85, 6, 0x08004F95, false);
 }
 
 /// Play menu sound effect `0x86` via `0x0803D880` (`0x08004F98`).
 pub fn func_08004F98() callconv(.c) void {
     if (!abi.enter(0x08004F98)) return;
-    callSingleU32(sound.func_0803D880, 0x86, 6, 0x08004FA1, false);
+    callSingleU32(sound.playSignedSfxAbi, 0x86, 6, 0x08004FA1, false);
 }
 
 /// Check save/campaign slot `0` via `0x080051C0` (`0x08005284`).
@@ -3665,7 +3665,7 @@ pub fn func_0800070C() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 10;
         },
         9 => {
@@ -3910,7 +3910,7 @@ pub fn func_08000714() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 8;
         },
         7 => {
@@ -4183,7 +4183,7 @@ pub fn func_08000742() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 12;
         },
         11 => {
@@ -11165,7 +11165,7 @@ pub fn func_0800060E() callconv(.c) void {
         },
         30 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 34;
         },
         31 => {
@@ -18899,7 +18899,7 @@ pub fn func_080004BC() callconv(.c) void {
         },
         72 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 76;
         },
         73 => {
@@ -19695,7 +19695,7 @@ pub fn func_080004E6() callconv(.c) void {
         },
         69 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 73;
         },
         70 => {
@@ -20446,7 +20446,7 @@ pub fn func_0800050C() callconv(.c) void {
         },
         61 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x080007A7)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080007A7)) return;
             continue :blk 65;
         },
         62 => {
@@ -26096,7 +26096,7 @@ pub fn func_08005D44() callconv(.c) void {
         147 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(sound.func_0803D880, 0x080064DB)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080064DB)) return;
             continue :blk 168;
         },
         148 => {
@@ -29252,7 +29252,7 @@ pub fn func_08006300() callconv(.c) void {
         44 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(sound.func_0803D880, 0x080064DB)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x080064DB)) return;
             continue :blk 57;
         },
         45 => {

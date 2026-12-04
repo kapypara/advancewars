@@ -5359,7 +5359,7 @@ pub fn commitActiveUnitLoadActionNative() void {
     const active_type = mem.readU8(mem.readU32(types.addr.active_unit_ptr));
     if (active_type == 1 or active_type == 2) {
         rt.r[0] = 0x4F;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x080263F1);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x080263F1);
     }
 }
 

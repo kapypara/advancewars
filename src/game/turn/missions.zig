@@ -1849,7 +1849,7 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C354, 0x08034FB7);
     }
     noopTurnHookNative();
-    _ = shared.callAbiPreservingLr(sound.func_0803D968, 0x08034FBF);
+    _ = shared.callAbiPreservingLr(sound.startWarRoomMusicProcAbi, 0x08034FBF);
     mem.writeU16(types.addr.turn_phase, 4);
 }
 
@@ -2012,7 +2012,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D968, 0x08034FBF)) return;
+            if (!abi.call(sound.startWarRoomMusicProcAbi, 0x08034FBF)) return;
             continue :blk 21;
         },
         20 => {
@@ -3419,13 +3419,13 @@ pub fn fadeUnitLoopSfxProcNative(proc_ptr: u32) void {
     rt.r[0] = types.addr.m4a_player_sfx_a;
     rt.r[1] = 1;
     rt.r[2] = @bitCast(@as(i32, vol1));
-    _ = shared.callAbiPreservingLr(sound.func_08079244, 0x08035D8B);
+    _ = shared.callAbiPreservingLr(sound.m4aPlyFadeStepAbi, 0x08035D8B);
 
     const vol2: i16 = @bitCast(0 -% mem.readU16(proc_ptr +% 0x1E));
     rt.r[0] = types.addr.m4a_player_sfx_b;
     rt.r[1] = 1;
     rt.r[2] = @bitCast(@as(i32, vol2));
-    _ = shared.callAbiPreservingLr(sound.func_08079244, 0x08035D9B);
+    _ = shared.callAbiPreservingLr(sound.m4aPlyFadeStepAbi, 0x08035D9B);
 }
 
 
@@ -3459,7 +3459,7 @@ pub fn fadeUnitLoopSfxProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sound.func_08079244, 0x08035D8B)) return;
+            if (!abi.call(sound.m4aPlyFadeStepAbi, 0x08035D8B)) return;
             continue :blk 3;
         },
         2 => {
@@ -3476,7 +3476,7 @@ pub fn fadeUnitLoopSfxProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sound.func_08079244, 0x08035D9B)) return;
+            if (!abi.call(sound.m4aPlyFadeStepAbi, 0x08035D9B)) return;
             continue :blk 4;
         },
         4 => {
@@ -4081,7 +4081,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                 const ty: u8 = @truncate(@as(u32, @bitCast(@as(i32, mem.readI16(slot_ptr +% 0x16)) >> 4)));
                 battle.damage.spawnCaptureOrSupplyPopupNative(tx, ty);
                 rt.r[0] = 0x7D;
-                _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0803604B);
+                _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0803604B);
 
                 if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0 and
                     mem.readU16(types.addr.turn_phase) != 0x10 and

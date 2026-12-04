@@ -3839,7 +3839,7 @@ pub fn stepPlayerDpadCursorNative() void {
         mem.writeU16(types.addr.cursor_tile_x, @truncate(@as(u32, @bitCast(next_tx))));
         if (dx != 0) {
             rt.r[0] = 0x6A;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08021141);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08021141);
         }
     }
 
@@ -3851,7 +3851,7 @@ pub fn stepPlayerDpadCursorNative() void {
         mem.writeU16(types.addr.cursor_tile_y, @truncate(@as(u32, @bitCast(next_ty))));
         if (dy != 0) {
             rt.r[0] = 0x6A;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802117B);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802117B);
         }
     }
 }
@@ -4018,7 +4018,7 @@ pub fn stepPathDpadCursorNative() void {
         mem.writeU16(types.addr.cursor_tile_x, @truncate(@as(u32, @bitCast(next_tx))));
         if (dx != 0) {
             rt.r[0] = 0x6A;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08021257);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08021257);
         }
     }
 
@@ -4030,7 +4030,7 @@ pub fn stepPathDpadCursorNative() void {
         mem.writeU16(types.addr.cursor_tile_y, @truncate(@as(u32, @bitCast(next_ty))));
         if (dy != 0) {
             rt.r[0] = 0x6A;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802128F);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802128F);
         }
     }
 }

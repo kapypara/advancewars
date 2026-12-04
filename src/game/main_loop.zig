@@ -35,7 +35,7 @@ pub fn checkSoftResetCombo() callconv(.c) void {
 
     if (isSoftResetComboPressed(keyinput)) {
         abi.fetches(4);
-        if (!abi.call(sound.func_080386D8, 0x0803883D)) return;
+        if (!abi.call(sound.fadeOutAudioFEAbi, 0x0803883D)) return;
     }
 
     abi.fetches(4);
@@ -63,7 +63,7 @@ pub fn runFrameTick() callconv(.c) void {
             .{ .func = proc.func_080138F8, .ret = 0x08038417 },
             .{ .func = hw.flushOamQueueA, .ret = 0x0803841B },
             .{ .func = sprite_anim.func_08015874, .ret = 0x0803841F },
-            .{ .func = sound.func_0803D7A8, .ret = 0x08038423 },
+            .{ .func = sound.audioFrameNoopAbi, .ret = 0x08038423 },
         };
         inline for (frame_steps) |step| {
             abi.fetches(4);
@@ -157,7 +157,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
                 .{ .func = battle.legacy_wrap.func_080224C8, .ret = 0x080384E1 },
                 .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },
                 .{ .func = sprite_anim.func_08015874, .ret = 0x080384E9 },
-                .{ .func = sound.func_0803D7A8, .ret = 0x080384ED },
+                .{ .func = sound.audioFrameNoopAbi, .ret = 0x080384ED },
             };
             inline for (post_steps) |step| {
                 abi.fetches(4);

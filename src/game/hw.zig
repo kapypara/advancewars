@@ -1290,7 +1290,7 @@ pub fn func_08017838() callconv(.c) void {
     if (!abi.call(func_08010AF8, 0x0801784D)) return;
 
     abi.fetches(4);
-    if (!abi.call(sound.func_0803D784, 0x08017851)) return;
+    if (!abi.call(sound.triggerSongStopAbi, 0x08017851)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1304,7 +1304,7 @@ pub fn func_0801785C() callconv(.c) void {
     if (!abi.call(func_08010B18, 0x08017863)) return;
 
     abi.fetches(4);
-    if (!abi.call(sound.func_0803D790, 0x08017867)) return;
+    if (!abi.call(sound.updateM4aFrameAbi, 0x08017867)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -9272,7 +9272,7 @@ pub fn func_08077AA0() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[1] +% 0x2);
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x1, true);
             abi.write8(rt.r[1] +% 0x2, @truncate(rt.r[2]));
-            sound.func_08077A80(); return;
+            sound.decode24BitChannelOffsetAbi(); return;
         },
         else => unreachable,
     }

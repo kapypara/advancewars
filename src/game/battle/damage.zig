@@ -5265,7 +5265,7 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
     drawCoPowerStarMeterNative(slot_u8);
     if (co.tryActivateCoPowerNative(slot_u8) != 0) {
         rt.r[0] = 0x75;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08026E15);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08026E15);
     }
 }
 
@@ -7065,7 +7065,7 @@ pub fn stepCaptureFlashProcNative(proc_ptr: u32) void {
         mem.writeU32(proc_ptr +% 8, 0);
         mem.writeU16(cap, 0);
         rt.r[0] = 0x6E;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x080275C7);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x080275C7);
     } else {
         const y: i16 = @bitCast(@as(u16, @truncate(@as(u32, mem.readU16(cap +% 0x16)) +% val)));
         rt.r[0] = @bitCast(@as(i32, mem.readI8(cap +% 9)));
@@ -7684,7 +7684,7 @@ pub fn initCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitB, 0x0802780F);
 
     rt.r[0] = 0x6F;
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08027815);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08027815);
 
     mem.writeU32(proc_ptr +% 8, 0x0802_7711);
     const cap2 = mem.readU32(types.addr.capture_anim_state_ptr);

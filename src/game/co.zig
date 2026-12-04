@@ -362,7 +362,7 @@ fn callAudioC4ThenVoid(comptime next_fn: fn () callconv(.c) void, comptime ret1:
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0xC4);
-    if (!abi.call(sound.func_0803D880, ret1)) return;
+    if (!abi.call(sound.playSignedSfxAbi, ret1)) return;
     abi.fetches(4);
     if (!abi.call(next_fn, ret2)) return;
     abi.fetches(4);
@@ -394,7 +394,7 @@ pub fn func_0801BE88() callconv(.c) void {
     abi.fetches(6);
     const s: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], s);
-    if (!abi.call(sound.func_0803D890, 0x0801BE9B)) return;
+    if (!abi.call(sound.triggerOrDeferBgmAbi, 0x0801BE9B)) return;
     abi.fetches(4);
     popReturnR1Co();
 }

@@ -4271,7 +4271,7 @@ pub fn stepLinkSlotSlideInProcNative() void {
     mem.writeU16(types.addr.bg0_hofs_shadow, mem.readU16(ov +% 0xE) -% 0x60);
     if (step == 0) {
         rt.r[0] = 0x76;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08033B0B);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08033B0B);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08033B13);
     }
@@ -4749,7 +4749,7 @@ pub fn stepLinkSlotPageSwitchNative() void {
         rt.r[1] = 0;
         _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08033D17);
         rt.r[0] = 0x67;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08033D1D);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08033D1D);
     }
 }
 
@@ -5433,7 +5433,7 @@ pub fn handleLinkSlotConfirmProcNative() void {
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
         rt.r[0] = 0x68;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08034043);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08034043);
     }
     if ((keys & 9) == 0) return;
 
@@ -5458,7 +5458,7 @@ pub fn handleLinkSlotConfirmProcNative() void {
     mem.writeU8(types.addr.link_player_ready_mask, 0);
     mem.writeU8(types.addr.link_player_ack_mask, mem.readU8(types.addr.link_player_ready_mask));
     rt.r[0] = 0x71;
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0803409D);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0803409D);
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
     _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080340A5);
 }

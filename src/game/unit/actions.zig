@@ -1638,7 +1638,7 @@ pub fn canSelectFreeTargetTile() callconv(.c) void {
 pub fn playFootUnitUnloadSfxNative(unit_type: u8) void {
     if (unit_type == 1 or unit_type == 2) {
         rt.r[0] = 0x50;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08029B1D);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08029B1D);
     }
 }
 

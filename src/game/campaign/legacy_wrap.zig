@@ -295,7 +295,7 @@ pub fn func_0803DDFC() callconv(.c) void {
     if (!abi.enter(0x0803DDFC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(sound.func_0803D968, 0x0803DE03)) return;
+    if (!abi.call(sound.startWarRoomMusicProcAbi, 0x0803DE03)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(menu.func_08000C54, 0x0803DE09)) return;
@@ -3279,7 +3279,7 @@ pub fn func_0803BCC0() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[4], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(sound.func_0803D880, 0x0803BD0D)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x0803BD0D)) return;
             continue :blk 2;
         },
         2 => {
@@ -10289,7 +10289,7 @@ pub fn func_0803D2F4() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_080386D8, 0x0803D3E9)) return;
+            if (!abi.call(sound.fadeOutAudioFEAbi, 0x0803D3E9)) return;
             continue :blk 36;
         },
         35 => {

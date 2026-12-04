@@ -3718,7 +3718,7 @@ pub fn spawnMapBattleOutcomeSpriteNative(effect_id: u8) void {
 
     const sfx_id = mem.readI16(types.addr.map_battle_outcome_sfx_table +% (@as(u32, effect_id) << 1));
     rt.r[0] = @bitCast(@as(i32, sfx_id));
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802C3DB);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802C3DB);
 
     mem.writeU32(rt.r[13], 0);
     rt.r[0] = types.addr.map_battle_outcome_oam_meta;
@@ -3867,7 +3867,7 @@ pub fn spawnMapBattleOutcomeSprite() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
-            if (!abi.call(sound.func_0803D880, 0x0802C3DB)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x0802C3DB)) return;
             continue :blk 7;
         },
         7 => {
@@ -4339,7 +4339,7 @@ pub fn waitCombatCameraPanAndInputProcNative() void {
     const input_ptr = mem.readU32(types.addr.ai_input_state_ptr_31b4);
     if ((mem.readU16(input_ptr +% 4) & 0xB) == 0) return;
     rt.r[0] = 0x66;
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802C7E9);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802C7E9);
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
     _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802C7F1);
 }

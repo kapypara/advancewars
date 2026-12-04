@@ -174,7 +174,7 @@ pub fn animateMenuOverlayTiles() callconv(.c) void {
 fn runVBlankCoreNative(immediate_dma: bool, with_sprite_anim: bool) void {
     abi.fetches(14);
     if (immediate_dma) mem.writeU16(types.addr.dma_immediate_flag, 1);
-    if (!abi.call(sound.func_0803D79C, 0x080383A7)) return;
+    if (!abi.call(sound.m4aVSyncWrapperAbi, 0x080383A7)) return;
     link.processLinkIncomingPacketsNative();
     if (!abi.call(hw.func_0800FCD4, 0x080383AF)) return;
     if (!abi.call(hw.func_08015A54, 0x080383B3)) return;
@@ -194,7 +194,7 @@ fn runVBlankCoreNative(immediate_dma: bool, with_sprite_anim: bool) void {
     abi.fetches(12);
     if (!abi.call(hw.flushOamQueueB, 0x080383E3)) return;
     mem.writeU32(types.addr.frame_gate_mask, mem.readU32(types.addr.frame_gate_mask) +% 1);
-    if (!abi.call(sound.func_0803D7AC, 0x080383EF)) return;
+    if (!abi.call(sound.m4aMainWrapperAbi, 0x080383EF)) return;
     if (immediate_dma) mem.writeU16(types.addr.dma_immediate_flag, 0);
 }
 
@@ -249,7 +249,7 @@ pub fn runFrameLoopStepNative() void {
     _ = abi.call(proc.func_080138F8, 0x0803858D);
     _ = abi.call(hw.flushOamQueueA, 0x08038591);
     _ = abi.call(sprite_anim.func_08015874, 0x08038595);
-    _ = abi.call(sound.func_0803D7A8, 0x08038599);
+    _ = abi.call(sound.audioFrameNoopAbi, 0x08038599);
     mem.writeU8(types.addr.frame_tick_done, 1);
 }
 /// Main-loop frame tick (`0x08038564`).
@@ -299,9 +299,9 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(legacy_wrap.func_0801CCF0, 0x08038639);
     _ = abi.call(proc.func_08010A00, 0x0803863D);
     _ = abi.call(proc.func_08010974, 0x08038641);
-    _ = abi.call(sound.func_0803D72C, 0x08038645);
+    _ = abi.call(sound.resetM4aDriverChannelsAbi, 0x08038645);
     rt.r[0] = 3;
-    _ = abi.call(sound.func_0803D760, 0x0803864B);
+    _ = abi.call(sound.playSongTableEntryAbi, 0x0803864B);
     _ = abi.call(turn.legacy_wrap.func_08030708, 0x0803864F);
     _ = abi.call(ui.legacy_wrap_1.func_08042E24, 0x08038653);
 }

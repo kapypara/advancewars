@@ -1454,7 +1454,7 @@ pub fn func_0806BC6C() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D880, 0x0806BCA1)) return;
+            if (!abi.call(sound.playSignedSfxAbi, 0x0806BCA1)) return;
             continue :blk 4;
         },
         7 => {
@@ -1632,7 +1632,7 @@ pub fn func_0806BE2C() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x79);
             rt.r[14] = 0x0806BE7F;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806BE7F)) return;
             continue :blk 10;

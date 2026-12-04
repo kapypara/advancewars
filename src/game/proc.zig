@@ -925,7 +925,7 @@ pub fn func_080140A0() callconv(.c) void {
 /// Proc script opcode: play sound effect `i16(half4)` via `0x0803D880` (`0x080140D0`).
 pub fn func_080140D0() callconv(.c) void {
     if (!abi.enter(0x080140D0)) return;
-    runProcScriptStep(0x080140FC, .sext16_4_r0, sound.func_0803D880, 0, 0x080140ED);
+    runProcScriptStep(0x080140FC, .sext16_4_r0, sound.playSignedSfxAbi, 0, 0x080140ED);
 }
 
 /// Proc script opcode: spawn menu proc `0x0800F71C(half4)` (`0x08014100`).

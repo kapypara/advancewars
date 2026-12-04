@@ -1399,7 +1399,7 @@ pub fn enterLinkBattleInputModeNative() void {
     const tm2 = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU8(tm2 +% 1, 2);
     mem.writeU16(tm2 +% 4, 6);
-    _ = shared.callAbiPreservingLr(sound.func_0803D920, 0x080318D3);
+    _ = shared.callAbiPreservingLr(sound.setAudioConfigWordAbi, 0x080318D3);
     rt.r[0] = 0xCE;
     _ = shared.callAbiPreservingLr(sound.switchBgmAndSyncVolume, 0x080318D9);
 }
@@ -1464,7 +1464,7 @@ pub fn enterLinkBattleInputMode() callconv(.c) void {
             _ = abi.read16(rt.r[1] +% 0x4);
             abi.setRegNz(&rt.r[0], 0x6);
             abi.write16(rt.r[1] +% 0x4, @truncate(rt.r[0]));
-            if (!abi.call(sound.func_0803D920, 0x080318D3)) return;
+            if (!abi.call(sound.setAudioConfigWordAbi, 0x080318D3)) return;
             continue :blk 4;
         },
         4 => {
@@ -1583,7 +1583,7 @@ pub fn enterLinkLobbyClientWaitModeNative() void {
     mem.writeU16(tm +% 4, 0);
     mem.writeU8(tm +% 1, 0);
     state.link.resetLinkSessionStateNative();
-    _ = shared.callAbiPreservingLr(sound.func_0803D968, 0x0803197F);
+    _ = shared.callAbiPreservingLr(sound.startWarRoomMusicProcAbi, 0x0803197F);
 
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0x26);
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0x26);
@@ -1619,7 +1619,7 @@ pub fn enterLinkLobbyClientWaitMode() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D968, 0x0803197F)) return;
+            if (!abi.call(sound.startWarRoomMusicProcAbi, 0x0803197F)) return;
             continue :blk 2;
         },
         2 => {
@@ -2678,7 +2678,7 @@ pub fn stepLinkCancelWaitProcNative() void {
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
         rt.r[0] = 0x66;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x080329BF);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x080329BF);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080329CB);
@@ -2921,7 +2921,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
         rt.r[0] = 0x68;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08032C65);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08032C65);
     }
 
     const all_ready = state.link.areAllConnectedPlayersReadyNative();
@@ -2937,7 +2937,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
         mem.writeU8(types.addr.link_recv_staging_buf, 0xFF);
         enqueueLocalActionCommandPacketNative(types.addr.link_recv_staging_buf);
         rt.r[0] = 0x71;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08032D39);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08032D39);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08032D41);
         return;
@@ -2956,7 +2956,7 @@ pub fn stepLinkLobbyHandshakeProcNative() void {
             }
             mem.writeU16(mem.readU32(types.addr.map_overlay_ptr) +% 2, 2);
             rt.r[0] = 0x71;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08032D39);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08032D39);
             rt.r[0] = mem.readU8(types.addr.active_proc_idx);
             _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08032D41);
             return;
@@ -3878,7 +3878,7 @@ pub fn tickLinkLobbyReadyProcNative() u8 {
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
         rt.r[0] = 0x68;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x080330CD);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x080330CD);
     }
     const rb2 = mem.readU32(types.addr.link_ring_buf_ptr);
     if (mem.readU16(rb2 +% 0x212) == 0) return 1;
@@ -4331,13 +4331,13 @@ pub fn handleLinkSelectInputProcNative() void {
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
         rt.r[0] = 0x68;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08033773);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08033773);
     }
     if ((keys & 9) != 0) {
         const ov = mem.readU32(types.addr.map_overlay_ptr);
         mem.writeU8(ov +% 9, @truncate(mem.readU16(ov +% 4)));
         rt.r[0] = 0x71;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0803378D);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0803378D);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08033795);
     }
@@ -4437,7 +4437,7 @@ pub fn stepLinkLobbySlotCursorNative() void {
     mem.writeU16(ov +% 4, new_slot);
     if (new_slot != prev_slot) {
         rt.r[0] = 0x67;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08033833);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08033833);
     }
     const ov2 = mem.readU32(ov_ptr);
     if (mem.readU16(ov2 +% 4) != mem.readU16(ov2 +% 6)) {
@@ -4800,7 +4800,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         if (mem.readI16(proc_ptr +% 0x1E) == 0) {
             const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
             if ((keys & 2) != 0) {
-                _ = shared.callAbiPreservingLr(sound.func_0803D784, 0x08034285);
+                _ = shared.callAbiPreservingLr(sound.triggerSongStopAbi, 0x08034285);
                 mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
                 rt.r[0] = mem.readU8(types.addr.active_proc_idx);
                 _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08034293);
@@ -5314,7 +5314,7 @@ pub fn stepLinkTransferResultProc() callconv(.c) void {
         },
         45 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D784, 0x08034285)) return;
+            if (!abi.call(sound.triggerSongStopAbi, 0x08034285)) return;
             continue :blk 46;
         },
         46 => {

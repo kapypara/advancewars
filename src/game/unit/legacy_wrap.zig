@@ -988,7 +988,7 @@ pub fn func_08028D64() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = 0x10;
-    if (!abi.call(sound.func_0803D880, 0x08028DF3)) return;
+    if (!abi.call(sound.playSignedSfxAbi, 0x08028DF3)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 0xC;

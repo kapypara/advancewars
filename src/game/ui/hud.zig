@@ -4809,7 +4809,7 @@ pub fn cycleUnloadDirNextNative() void {
 
     if (@as(i32, orig_dir) != @as(i32, final_dir)) {
         rt.r[0] = 0x6A;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x080297FF);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x080297FF);
     }
 }
 
@@ -4926,7 +4926,7 @@ pub fn cycleUnloadDirPrevNative() void {
 
     if (@as(i32, orig_dir) != @as(i32, final_dir)) {
         rt.r[0] = 0x6A;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08029873);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08029873);
     }
 }
 
@@ -5550,7 +5550,7 @@ pub fn initFundsDeltaTickProcNative(proc_ptr: u32) void {
     mem.writeU32(proc_ptr +% 0x2C, step);
 
     rt.r[0] = 0x6B;
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08029F67);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08029F67);
 }
 
 
@@ -5644,7 +5644,7 @@ pub fn stepFundsDeltaTickProcNative(proc_ptr: u32) void {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08029FE7);
         rt.r[0] = 0x6C;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x08029FED);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08029FED);
     } else if (apply_to_army == 1) {
         const army_slot = mem.readU16(types.addr.active_cursor_state);
         const rec_base = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, army_slot) *% 0x68);

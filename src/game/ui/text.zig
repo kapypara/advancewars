@@ -6236,7 +6236,7 @@ pub fn func_0806EEBC() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x64);
             rt.r[14] = 0x0806EF2D;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 18; }
             if (!rt.recompCalled(0x0806EF2D)) return;
             continue :blk 17;
@@ -6525,7 +6525,7 @@ pub fn func_0806EF38() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x64);
             rt.r[14] = 0x0806EFBD;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 18; }
             if (!rt.recompCalled(0x0806EFBD)) return;
             continue :blk 19;
@@ -6724,7 +6724,7 @@ pub fn func_0806F1A8() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x71);
             rt.r[14] = 0x0806F227;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806F227)) return;
             continue :blk 10;
@@ -7266,7 +7266,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x64);
             rt.r[14] = 0x0806F38D;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x0806F38D)) return;
             continue :blk 34;
@@ -7275,7 +7275,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x68);
             rt.r[14] = 0x0806F39B;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x0806F39B)) return;
             continue :blk 35;
@@ -7313,7 +7313,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x64);
             rt.r[14] = 0x0806F409;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x0806F409)) return;
             continue :blk 40;
@@ -7322,7 +7322,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x68);
             rt.r[14] = 0x0806F417;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x0806F417)) return;
             continue :blk 26;
@@ -7735,7 +7735,7 @@ pub fn func_0806F448() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[4]));
             abi.setRegNz(&rt.r[0], 0x71);
             rt.r[14] = 0x0806F52F;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0806F52F)) return;
             continue :blk 13;
@@ -7799,7 +7799,7 @@ pub fn func_0806F448() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x66);
             rt.r[14] = 0x0806F4EB;
-            rt.g_ret = 0; sound.func_0803D880();
+            rt.g_ret = 0; sound.playSignedSfxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0806F4EB)) return;
             continue :blk 31;

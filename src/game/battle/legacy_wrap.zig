@@ -850,7 +850,7 @@ pub fn func_08030DC8() callconv(.c) void {
     rt.r[4] = idx << 1;
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(rt.r[13] +% (idx << 1))));
     rt.r[1] = 0;
-    if (!abi.call(sound.func_0803D880, 0x08030DEB)) return;
+    if (!abi.call(sound.playSignedSfxAbi, 0x08030DEB)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -1425,7 +1425,7 @@ pub fn func_0802EC3C() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = 0x65;
-    if (!abi.call(sound.func_0803D880, 0x0802EC95)) return;
+    if (!abi.call(sound.playSignedSfxAbi, 0x0802EC95)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0802ECBC));
@@ -1497,7 +1497,7 @@ pub fn func_08059E50() callconv(.c) void {
     abi.fetches(5);
     abi.pushLr();
     const steps = .{
-        .{ sound.func_0803D920, @as(u32, 0x08059E57) },
+        .{ sound.setAudioConfigWordAbi, @as(u32, 0x08059E57) },
         .{ scene.func_0805B5E0, @as(u32, 0x08059E5B) },
         .{ scene.func_0805B9CC, @as(u32, 0x08059E5F) },
         .{ scene.func_0805EA78, @as(u32, 0x08059E63) },

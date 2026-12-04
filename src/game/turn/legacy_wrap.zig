@@ -142,7 +142,7 @@ pub fn func_080352D0() callconv(.c) void {
     const idx: u32 = @bitCast(abi.signExtend16(abi.read16(rt.r[0] +% 0x20)));
     const se_id: u32 = @bitCast(abi.signExtend16(abi.read16(tbl +% (idx << 3) +% 4)));
     rt.r[0] = se_id;
-    if (!abi.call(sound.func_0803D880, 0x080352E5)) return;
+    if (!abi.call(sound.playSignedSfxAbi, 0x080352E5)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -212,7 +212,7 @@ pub fn func_08035D34() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(sound.func_08078488, 0x08035D3D)) return;
+    if (!abi.call(sound.forwardChannelCountAbi, 0x08035D3D)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -801,13 +801,13 @@ pub fn func_08035DAC() callconv(.c) void {
     rt.r[0] = abi.read32(0x08035DC8);
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(sound.func_08079244, 0x08035DB9)) return;
+    if (!abi.call(sound.m4aPlyFadeStepAbi, 0x08035DB9)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(0x08035DCC);
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(sound.func_08079244, 0x08035DC3)) return;
+    if (!abi.call(sound.m4aPlyFadeStepAbi, 0x08035DC3)) return;
 
     abi.fetches(4);
     abi.popReturn();

@@ -34,75 +34,75 @@ fn readTrackCmdHandler(comptime field_off: u32, comptime fetches_n: u32, comptim
     abi.retLr();
 }
 
-pub fn func_08079610() callconv(.c) void {
+pub fn m4aCmdSetVarAbi() callconv(.c) void {
     if (!abi.enter(0x08079610)) return;
     readTrackCmdHandler(TrackOffset.param_2c, 11, false);
 }
 
-pub fn func_08079624() callconv(.c) void {
+pub fn m4aCmdAddVarAbi() callconv(.c) void {
     if (!abi.enter(0x08079624)) return;
     readTrackCmdHandler(TrackOffset.param_2d, 11, true);
 }
 
-pub fn func_08079638() callconv(.c) void {
+pub fn m4aCmdSubVarAbi() callconv(.c) void {
     if (!abi.enter(0x08079638)) return;
     readTrackCmdHandler(TrackOffset.param_2e, 11, true);
 }
 
-pub fn func_0807964C() callconv(.c) void {
+pub fn m4aCmdMemAccEqAbi() callconv(.c) void {
     if (!abi.enter(0x0807964C)) return;
     readTrackCmdHandler(TrackOffset.param_2f, 11, true);
 }
 
-pub fn func_08079660() callconv(.c) void {
+pub fn m4aCmdMemAccNeAbi() callconv(.c) void {
     if (!abi.enter(0x08079660)) return;
     readTrackCmdHandler(TrackOffset.mod_type, 8, false);
 }
 
-pub fn func_0807966C() callconv(.c) void {
+pub fn m4aCmdMemAccGtAbi() callconv(.c) void {
     if (!abi.enter(0x0807966C)) return;
     readTrackCmdHandler(TrackOffset.mod_depth, 8, false);
 }
 
-pub fn func_08079678() callconv(.c) void {
+pub fn m4aCmdMemAccGeAbi() callconv(.c) void {
     if (!abi.enter(0x08079678)) return;
     readTrackCmdHandler(TrackOffset.mod_speed, 11, true);
 }
 
-pub fn func_0807968C() callconv(.c) void {
+pub fn m4aCmdMemAccLtAbi() callconv(.c) void {
     if (!abi.enter(0x0807968C)) return;
     readTrackCmdHandler(TrackOffset.mod_delay, 11, true);
 }
 
 /// m4a VSync sound DMA wrapper (`0x0803D79C` -> `0x08077C04`).
-pub fn func_0803D79C() callconv(.c) void {
+pub fn m4aVSyncWrapperAbi() callconv(.c) void {
     if (!abi.enter(0x0803D79C)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_08077C04, 0x0803D7A3)) return;
+    if (!abi.call(m4aSoundVSyncAbi, 0x0803D7A3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// m4a per-frame main mixer wrapper (`0x0803D7AC` -> `0x080782E4`).
-pub fn func_0803D7AC() callconv(.c) void {
+pub fn m4aMainWrapperAbi() callconv(.c) void {
     if (!abi.enter(0x0803D7AC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_080782E4, 0x0803D7B3)) return;
+    if (!abi.call(forwardAudioInitAbi, 0x0803D7B3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// m4a no-op stub (`0x0803D710`).
-pub fn func_0803D710() callconv(.c) void {
+pub fn m4aNoopAbi() callconv(.c) void {
     if (!abi.enter(0x0803D710)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// Write audio status halfword at `0x0300_00E8` (`0x0803D714`).
-pub fn func_0803D714() callconv(.c) void {
+pub fn writeAudioStatus00E8Abi() callconv(.c) void {
     if (!abi.enter(0x0803D714)) return;
     abi.fetches(5);
     const dst = abi.read32(0x0803D71C);
@@ -112,7 +112,7 @@ pub fn func_0803D714() callconv(.c) void {
 }
 
 /// Write audio status halfword at `0x0300_00EA` (`0x0803D720`).
-pub fn func_0803D720() callconv(.c) void {
+pub fn writeAudioStatus00EAAbi() callconv(.c) void {
     if (!abi.enter(0x0803D720)) return;
     abi.fetches(5);
     const dst = abi.read32(0x0803D728);
@@ -122,7 +122,7 @@ pub fn func_0803D720() callconv(.c) void {
 }
 
 /// Reset audio slot halfword `[0x0300_00E6] = 0xFFFF` (`0x0803D954`).
-pub fn func_0803D954() callconv(.c) void {
+pub fn resetAudioSlotFlagAbi() callconv(.c) void {
     if (!abi.enter(0x0803D954)) return;
     abi.fetches(7);
     const dst = abi.read32(0x0803D960);
@@ -135,7 +135,7 @@ pub fn func_0803D954() callconv(.c) void {
 }
 
 /// Zero 64 bytes (`4 x 16`) at `[r0]` (`0x080779D8`).
-pub fn func_080779D8() callconv(.c) void {
+pub fn zero64BytesAbi() callconv(.c) void {
     if (!abi.enter(0x080779D8)) return;
     abi.fetches(13);
     const saved_r4 = rt.r[4];
@@ -155,7 +155,7 @@ pub fn func_080779D8() callconv(.c) void {
 }
 
 /// m4a `ply_tune` / track 32-bit LE command fetch into `track + 0x28`, stepping cursor `+0x40` by 4 (`0x080795B4`).
-pub fn func_080795B4() callconv(.c) void {
+pub fn m4aPlyTuneFetch32Abi() callconv(.c) void {
     if (!abi.enter(0x080795B4)) return;
     abi.fetches(29);
     abi.pushLr();
@@ -191,37 +191,37 @@ fn callSoundCue(comptime target: fn () callconv(.c) void, comptime id: u32, comp
 }
 
 /// Play sound effect `0x68` via `0x0803D880` (`0x08038028`).
-pub fn func_08038028() callconv(.c) void {
+pub fn playSfx68Abi() callconv(.c) void {
     if (!abi.enter(0x08038028)) return;
-    callSoundCue(func_0803D880, 0x68, 0x08038031);
+    callSoundCue(playSignedSfxAbi, 0x68, 0x08038031);
 }
 
 /// Play music track `0xD7` via `0x0803D8C8` (`0x08038034`).
-pub fn func_08038034() callconv(.c) void {
+pub fn playBgmD7Abi() callconv(.c) void {
     if (!abi.enter(0x08038034)) return;
     callSoundCue(switchBgmAndSyncVolume, 0xD7, 0x0803803D);
 }
 
 /// Play music track `0xDC` via `0x0803D8C8` (`0x08038040`).
-pub fn func_08038040() callconv(.c) void {
+pub fn playBgmDCAbi() callconv(.c) void {
     if (!abi.enter(0x08038040)) return;
     callSoundCue(switchBgmAndSyncVolume, 0xDC, 0x08038049);
 }
 
 /// Play music track `0xDD` via `0x0803D8C8` (`0x0803804C`).
-pub fn func_0803804C() callconv(.c) void {
+pub fn playBgmDDAbi() callconv(.c) void {
     if (!abi.enter(0x0803804C)) return;
     callSoundCue(switchBgmAndSyncVolume, 0xDD, 0x08038055);
 }
 
 /// Play music track `0xDE` via `0x0803D8C8` (`0x08038058`).
-pub fn func_08038058() callconv(.c) void {
+pub fn playBgmDEAbi() callconv(.c) void {
     if (!abi.enter(0x08038058)) return;
     callSoundCue(switchBgmAndSyncVolume, 0xDE, 0x08038061);
 }
 
 /// Fade out audio volume using rate `0xFE` via `0x080796F0` (`0x080386D8`).
-pub fn func_080386D8() callconv(.c) void {
+pub fn fadeOutAudioFEAbi() callconv(.c) void {
     if (!abi.enter(0x080386D8)) return;
     callSoundCue(bios.softResetToRomAbi, 0xFE, 0x080386E1);
 }
@@ -235,7 +235,7 @@ fn callSoundVoid(comptime target: fn () callconv(.c) void, comptime ret_addr: u3
 }
 
 /// Stop/end m4a driver helper proc `0x0803D70C` (`0x0803D700`).
-pub fn func_0803D700() callconv(.c) void {
+pub fn stopM4aHelperProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803D700)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -246,49 +246,49 @@ pub fn func_0803D700() callconv(.c) void {
 }
 
 /// Play song table entry `*(0x0803D774 + r0 * 4)` via `0x080787CC` (`0x0803D760`).
-pub fn func_0803D760() callconv(.c) void {
+pub fn playSongTableEntryAbi() callconv(.c) void {
     if (!abi.enter(0x0803D760)) return;
     abi.fetches(9);
     abi.pushLr();
     const tbl = abi.read32(0x0803D774);
     rt.r[0] = abi.read32(tbl +% (rt.r[0] << 2));
-    if (!abi.call(func_080787CC, 0x0803D76F)) return;
+    if (!abi.call(m4aSongNumStartOrChangeAbi, 0x0803D76F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Play/configure song header `r0 << 8` via `0x080787CC` (`0x0803D778`).
-pub fn func_0803D778() callconv(.c) void {
+pub fn playSongHeaderShiftedAbi() callconv(.c) void {
     if (!abi.enter(0x0803D778)) return;
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] <<= 8;
-    if (!abi.call(func_080787CC, 0x0803D781)) return;
+    if (!abi.call(m4aSongNumStartOrChangeAbi, 0x0803D781)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Trigger `m4aSongNumStop` helper `0x08078934` (`0x0803D784`).
-pub fn func_0803D784() callconv(.c) void {
+pub fn triggerSongStopAbi() callconv(.c) void {
     if (!abi.enter(0x0803D784)) return;
-    callSoundVoid(func_08078934, 0x0803D78B);
+    callSoundVoid(m4aSongNumStopAbi, 0x0803D78B);
 }
 
 /// Update m4a sound driver frame `0x080788B8` (`0x0803D790`).
-pub fn func_0803D790() callconv(.c) void {
+pub fn updateM4aFrameAbi() callconv(.c) void {
     if (!abi.enter(0x0803D790)) return;
-    callSoundVoid(func_080788B8, 0x0803D797);
+    callSoundVoid(m4aSoundMainLoopAbi, 0x0803D797);
 }
 
 /// Per-frame audio engine hook (currently no-op on this path) (`0x0803D7A8`).
-pub fn func_0803D7A8() callconv(.c) void {
+pub fn audioFrameNoopAbi() callconv(.c) void {
     if (!abi.enter(0x0803D7A8)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// Trigger BGM track `u16(r0)` or defer to `pending_bgm_id` when BGM is paused (`0x0803D890`).
-pub fn func_0803D890() callconv(.c) void {
+pub fn triggerOrDeferBgmAbi() callconv(.c) void {
     if (!abi.enter(0x0803D890)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -318,7 +318,7 @@ pub fn func_0803D890() callconv(.c) void {
 }
 
 /// Advance audio wait timer at `[r0 + 0x1E]` and clear `[r0 + 0x08]` once > 30 frames (`0x0803D93C`).
-pub fn func_0803D93C() callconv(.c) void {
+pub fn stepAudioWaitTimerAbi() callconv(.c) void {
     if (!abi.enter(0x0803D93C)) return;
     abi.fetches(10);
     const slot = rt.r[0];
@@ -338,14 +338,14 @@ pub fn func_0803D93C() callconv(.c) void {
     abi.retLr();
 }
 
-/// Typed cross-module bridge calling `func_0803D880(sfx_id)` with exact ABI registers.
+/// Typed cross-module bridge calling `playSignedSfxAbi(sfx_id)` with exact ABI registers.
 pub inline fn playSfxCall(sfx_id: u32, comptime ret_addr: u32) bool {
     abi.setRegNz(&rt.r[0], sfx_id);
-    return abi.call(func_0803D880, ret_addr);
+    return abi.call(playSignedSfxAbi, ret_addr);
 }
 
 /// Play signed sound effect `i16(r0)` via `0x0803D830` (`0x0803D880`).
-pub fn func_0803D880() callconv(.c) void {
+pub fn playSignedSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0803D880)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -356,7 +356,7 @@ pub fn func_0803D880() callconv(.c) void {
 }
 
 /// Set audio config word `0x0803D938` into `[0x0803D934]` and init via `0x08078424` (`0x0803D920`).
-pub fn func_0803D920() callconv(.c) void {
+pub fn setAudioConfigWordAbi() callconv(.c) void {
     if (!abi.enter(0x0803D920)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -365,60 +365,60 @@ pub fn func_0803D920() callconv(.c) void {
     rt.r[2] = val;
     rt.cpuAdd(&rt.r[0], val, 0, true);
     abi.write16(rt.r[1], @truncate(rt.r[0]));
-    if (!abi.call(func_08078424, 0x0803D92F)) return;
+    if (!abi.call(m4aMPlayImmInitAbi, 0x0803D92F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Play sound effect `0x84` (`0x080492A0`).
-pub fn func_080492A0() callconv(.c) void {
+pub fn playSfx84Abi() callconv(.c) void {
     if (!abi.enter(0x080492A0)) return;
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0x84);
-    if (!abi.call(func_0803D880, 0x080492A9)) return;
+    if (!abi.call(playSignedSfxAbi, 0x080492A9)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Copy `u8([*(0x0804E51C) + 0x4C])` into `r0+0x1E` and play sound effect `0x74` (`0x0804E504`).
-pub fn func_0804E504() callconv(.c) void {
+pub fn playSfx74WithDelayAbi() callconv(.c) void {
     if (!abi.enter(0x0804E504)) return;
     abi.fetches(11);
     abi.pushLr();
     rt.r[1] = abi.read8(abi.read32(abi.read32(0x0804E51C)) +% 0x4C);
     abi.write16(rt.r[0] +% 0x1E, @truncate(rt.r[1]));
     abi.setRegNz(&rt.r[0], 0x74);
-    if (!abi.call(func_0803D880, 0x0804E517)) return;
+    if (!abi.call(playSignedSfxAbi, 0x0804E517)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Set audio track/channel parameter `4` on `[0x08050C6C]` via `0x08078488` (`0x08050C5C`).
-pub fn func_08050C5C() callconv(.c) void {
+pub fn setAudioTrackParam4Abi() callconv(.c) void {
     if (!abi.enter(0x08050C5C)) return;
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read32(0x08050C6C);
     abi.setRegNz(&rt.r[1], 4);
-    if (!abi.call(func_08078488, 0x08050C67)) return;
+    if (!abi.call(forwardChannelCountAbi, 0x08050C67)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Play sound effect `0xCC` (`0x08051868`).
-pub fn func_08051868() callconv(.c) void {
+pub fn playSfxCCAbi() callconv(.c) void {
     if (!abi.enter(0x08051868)) return;
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0xCC);
-    if (!abi.call(func_0803D880, 0x08051871)) return;
+    if (!abi.call(playSignedSfxAbi, 0x08051871)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Forward audio init to `0x080775B0` (`0x080782E4`).
-pub fn func_080782E4() callconv(.c) void {
+pub fn forwardAudioInitAbi() callconv(.c) void {
     if (!abi.enter(0x080782E4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -428,7 +428,7 @@ pub fn func_080782E4() callconv(.c) void {
 }
 
 /// Look up music track entry `u16(r0)` (`8`-byte header + `12`-byte player slot) and play via `0x080789E8` (`0x080782F0`).
-pub fn func_080782F0() callconv(.c) void {
+pub fn playTrackEntryAbi() callconv(.c) void {
     if (!abi.enter(0x080782F0)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -441,34 +441,34 @@ pub fn func_080782F0() callconv(.c) void {
     rt.r[2] = player_ptr;
     rt.r[1] = abi.read32(entry);
     rt.r[0] = player_ptr;
-    if (!abi.call(func_080789E8, 0x08078311)) return;
+    if (!abi.call(m4aMPlayTrackStepAbi, 0x08078311)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Forward audio reset/stop to `0x0807821C` (`0x08078450`).
-pub fn func_08078450() callconv(.c) void {
+pub fn forwardAudioResetAbi() callconv(.c) void {
     if (!abi.enter(0x08078450)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0807821C, 0x08078457)) return;
+    if (!abi.call(m4aMPlayStopAbi, 0x08078457)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Forward masked channel count `u16(r1)` to `0x08078238` (`0x08078488`).
-pub fn func_08078488() callconv(.c) void {
+pub fn forwardChannelCountAbi() callconv(.c) void {
     if (!abi.enter(0x08078488)) return;
     abi.fetches(7);
     abi.pushLr();
     rt.r[1] &= 0xFFFF;
-    if (!abi.call(func_08078238, 0x08078493)) return;
+    if (!abi.call(m4aMPlayOpenAbi, 0x08078493)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Dispatch audio helper `[0x08078618]` via `0x0807B450` (`0x08078608`).
-pub fn func_08078608() callconv(.c) void {
+pub fn dispatchAudioHelper1Abi() callconv(.c) void {
     if (!abi.enter(0x08078608)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -479,7 +479,7 @@ pub fn func_08078608() callconv(.c) void {
 }
 
 /// Dispatch audio helper `[0x0807862C]` via `0x0807B450` (`0x0807861C`).
-pub fn func_0807861C() callconv(.c) void {
+pub fn dispatchAudioHelper2Abi() callconv(.c) void {
     if (!abi.enter(0x0807861C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -490,7 +490,7 @@ pub fn func_0807861C() callconv(.c) void {
 }
 
 /// Fetch extended MML track command byte from `r1+0x40` and dispatch table `0x0807959C` via `0x0807B454` (`0x08079580`).
-pub fn func_08079580() callconv(.c) void {
+pub fn dispatchMmlExtCmdAbi() callconv(.c) void {
     if (!abi.enter(0x08079580)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -507,7 +507,7 @@ pub fn func_08079580() callconv(.c) void {
 }
 
 /// Invoke DMA/PCM callback `[0x080795B0]` via `0x0807B454` (`0x080795A0`).
-pub fn func_080795A0() callconv(.c) void {
+pub fn invokeDmaPcmCallbackAbi() callconv(.c) void {
     if (!abi.enter(0x080795A0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -518,7 +518,7 @@ pub fn func_080795A0() callconv(.c) void {
 }
 
 /// Reset m4a sound driver channels (`0x0803D714`, `0x0803D720`, `0x08078258`) and sound flags `[0x0803D754]`/`[0x0803D75C]` (`0x0803D72C`).
-pub fn func_0803D72C() callconv(.c) void {
+pub fn resetM4aDriverChannelsAbi() callconv(.c) void {
     if (!abi.enter(0x0803D72C)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -526,14 +526,14 @@ pub fn func_0803D72C() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
     abi.setRegNz(&rt.r[4], @as(u32, 0x80) << 1);
     rt.r[0] = rt.r[4];
-    if (!abi.call(func_0803D714, 0x0803D739)) return;
+    if (!abi.call(writeAudioStatus00E8Abi, 0x0803D739)) return;
 
     abi.fetches(5);
     rt.r[0] = rt.r[4];
-    if (!abi.call(func_0803D720, 0x0803D73F)) return;
+    if (!abi.call(writeAudioStatus00EAAbi, 0x0803D73F)) return;
 
     abi.fetches(4);
-    if (!abi.call(func_08078258, 0x0803D743)) return;
+    if (!abi.call(m4aMPlayStartAbi, 0x0803D743)) return;
 
     abi.fetches(11);
     const val: u16 = @truncate(abi.read32(0x0803D758));
@@ -548,13 +548,13 @@ pub fn func_0803D72C() callconv(.c) void {
 }
 
 /// Start music player `[0x0803D980]` (`0x08078488(..., 2)`) and spawn War Room proc `[0x0803D984]` (`0x0803D968`).
-pub fn func_0803D968() callconv(.c) void {
+pub fn startWarRoomMusicProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803D968)) return;
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0803D980);
     abi.setRegNz(&rt.r[1], 2);
-    if (!abi.call(func_08078488, 0x0803D973)) return;
+    if (!abi.call(forwardChannelCountAbi, 0x0803D973)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803D984);
@@ -566,7 +566,7 @@ pub fn func_0803D968() callconv(.c) void {
 }
 
 /// Upload audio/menu palette (`0x08011330`), spawn fade overlay `0x080123A8`, and tag byte `+0x3A = 9` (`0x0803DAA0`).
-pub fn func_0803DAA0() callconv(.c) void {
+pub fn uploadAudioMenuPaletteAbi() callconv(.c) void {
     if (!abi.enter(0x0803DAA0)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -594,7 +594,7 @@ pub fn func_0803DAA0() callconv(.c) void {
 }
 
 /// Query selected slot `0x08015E3C(read8([0x0803DAF8]+1))` and configure sound/preview table `0x0803FB84` (`0x0803DAE0`).
-pub fn func_0803DAE0() callconv(.c) void {
+pub fn configureSoundPreviewSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0803DAE0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -612,7 +612,7 @@ pub fn func_0803DAE0() callconv(.c) void {
 }
 
 /// Reset state `[0x0804E674]` (`+0x2A = 0x80`, `+0x31 = 0`), spawn proc `[0x0804E678]`, and play SFX `0x74` (`0x0804E650`).
-pub fn func_0804E650() callconv(.c) void {
+pub fn resetStateAndPlaySfx74Abi() callconv(.c) void {
     if (!abi.enter(0x0804E650)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -625,14 +625,14 @@ pub fn func_0804E650() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0x74);
-    if (!abi.call(func_0803D880, 0x0804E66F)) return;
+    if (!abi.call(playSignedSfxAbi, 0x0804E66F)) return;
 
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Play SFX `0xDA` via `0x0803D8C8` and spawn proc `[0x08051CA4]` via `0x0801320C` (`0x08051C90`).
-pub fn func_08051C90() callconv(.c) void {
+pub fn playSfxDAAndSpawnProcAbi() callconv(.c) void {
     if (!abi.enter(0x08051C90)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -649,7 +649,7 @@ pub fn func_08051C90() callconv(.c) void {
 }
 
 /// Commit display regs `0x080104B0`, configure blend `[0x080521E0..0x080521E8]`, and play SFX `0xCF` (`0x080521A4`).
-pub fn func_080521A4() callconv(.c) void {
+pub fn commitDisplayAndPlaySfxCFAbi() callconv(.c) void {
     if (!abi.enter(0x080521A4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -669,7 +669,7 @@ pub fn func_080521A4() callconv(.c) void {
 }
 
 /// Dispatch 7 BGM/SFX track slot updates via `0x080791DC` from pool `[0x0803D80C..0x0803D82C]` (`0x0803D7B8`).
-pub fn func_0803D7B8() callconv(.c) void {
+pub fn dispatchSevenTrackUpdatesAbi() callconv(.c) void {
     if (!abi.enter(0x0803D7B8)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -697,7 +697,7 @@ pub fn func_0803D7B8() callconv(.c) void {
         rt.r[0] = abi.read32(e.pool);
         rt.r[2] = abi.read16(param_ptr);
         rt.r[1] = player_ptr;
-        if (!abi.call(func_080791DC, e.ret)) return;
+        if (!abi.call(m4aPlyTrackUpdateAbi, e.ret)) return;
     }
 
     abi.fetches(5);
@@ -709,7 +709,7 @@ pub fn func_0803D7B8() callconv(.c) void {
 }
 
 /// Dispatch dual sound setup handles from ROM pools (`0x08052200`).
-pub fn func_08052200() callconv(.c) void {
+pub fn dispatchDualSoundSetupAbi() callconv(.c) void {
     if (!abi.enter(0x08052200)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -723,7 +723,7 @@ pub fn func_08052200() callconv(.c) void {
 }
 
 /// Decode big-endian 24-bit channel offset and merge status from `0x08077A58` (`0x08077A80`).
-pub fn func_08077A80() callconv(.c) void {
+pub fn decode24BitChannelOffsetAbi() callconv(.c) void {
     if (!abi.enter(0x08077A80)) return;
     abi.fetches(3);
     abi.pushLr();
@@ -784,7 +784,7 @@ pub fn fadeOutBgmAndSpawnProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0803D9AC);
             abi.setRegNz(&rt.r[1], 0x2);
-            if (!abi.call(func_08078488, 0x0803D99B)) return;
+            if (!abi.call(forwardChannelCountAbi, 0x0803D99B)) return;
             continue :blk 3;
         },
         3 => {
@@ -894,7 +894,7 @@ pub fn resumePendingBgm() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(func_0803D890, 0x0803DA0D)) return;
+            if (!abi.call(triggerOrDeferBgmAbi, 0x0803DA0D)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -935,7 +935,7 @@ pub fn playBgmOrSpawnWait() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(func_080782F0, 0x0803D84B)) return;
+            if (!abi.call(playTrackEntryAbi, 0x0803D84B)) return;
             continue :blk 4;
         },
         4 => {
@@ -1012,7 +1012,7 @@ pub fn switchBgmAndSyncVolume() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[5] >> 16);
-            if (!abi.call(func_080782F0, 0x0803D8E7)) return;
+            if (!abi.call(playTrackEntryAbi, 0x0803D8E7)) return;
             continue :blk 4;
         },
         4 => {
@@ -1035,7 +1035,7 @@ pub fn switchBgmAndSyncVolume() callconv(.c) void {
             rt.r[0] = abi.read32(0x0803D918);
             rt.r[1] = abi.read32(0x0803D91C);
             rt.r[2] = abi.read16(rt.r[2] +% 0x0);
-            if (!abi.call(func_080791DC, 0x0803D903)) return;
+            if (!abi.call(m4aPlyTrackUpdateAbi, 0x0803D903)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -1049,7 +1049,7 @@ pub fn switchBgmAndSyncVolume() callconv(.c) void {
 
 
 
-pub fn func_080781B4() callconv(.c) void {
+pub fn m4aMPlayFadeOutAllAbi() callconv(.c) void {
     if (!abi.enter(0x080781B4)) return;
     abi.fetches(9);
     legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
@@ -1061,12 +1061,12 @@ pub fn func_080781B4() callconv(.c) void {
     legacy_clusters.run08052368(if (!rt.CPU_C or rt.CPU_Z) 3 else 2);
 }
 
-pub fn func_08078728() callconv(.c) void {
+pub fn m4aSongNumStartAbi() callconv(.c) void {
     if (!abi.enter(0x08078728)) return;
-    run08078728(0);
+    m4aSongNumStartHelper(0);
 }
 
-pub fn func_080788B8() callconv(.c) void {
+pub fn m4aSoundMainLoopAbi() callconv(.c) void {
     if (!abi.enter(0x080788B8)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -1077,15 +1077,15 @@ pub fn func_080788B8() callconv(.c) void {
     rt.r[3] = abi.read32(0x0807891C);
     rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[3], true);
     rt.cpuSub(null, rt.r[0], 0x1, true);
-    run08078728(if (rt.CPU_C and !rt.CPU_Z) 15 else 10);
+    m4aSongNumStartHelper(if (rt.CPU_C and !rt.CPU_Z) 15 else 10);
 }
 
-pub fn func_08078934() callconv(.c) void {
+pub fn m4aSongNumStopAbi() callconv(.c) void {
     if (!abi.enter(0x08078934)) return;
-    run08078934(0);
+    m4aSongNumStopHelper(0);
 }
 
-pub fn func_08078970() callconv(.c) void {
+pub fn m4aSongNumContinueAbi() callconv(.c) void {
     if (!abi.enter(0x08078970)) return;
     abi.fetches(9);
     legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
@@ -1094,10 +1094,10 @@ pub fn func_08078970() callconv(.c) void {
     abi.setRegNz(&rt.r[2], rt.r[2] << 24);
     abi.setRegNz(&rt.r[4], rt.r[2] >> 24);
     rt.cpuSub(null, rt.r[4], 0x0, true);
-    run08078728(if (rt.CPU_Z) 24 else 16);
+    m4aSongNumStartHelper(if (rt.CPU_Z) 24 else 16);
 }
 
-pub fn func_08077EB0() callconv(.c) void {
+pub fn m4aSoundClearAbi() callconv(.c) void {
     if (!abi.enter(0x08077EB0)) return;
     abi.fetches(8);
     legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
@@ -1111,7 +1111,7 @@ pub fn func_08077EB0() callconv(.c) void {
     legacy_clusters.enter_0800FBC4(10); return;
 }
 
-pub fn func_08078424() callconv(.c) void {
+pub fn m4aMPlayImmInitAbi() callconv(.c) void {
     if (!abi.enter(0x08078424)) return;
     abi.fetches(8);
     legacy_clusters.pushRegs(&.{ 4, 5, 14 });
@@ -1125,7 +1125,7 @@ pub fn func_08078424() callconv(.c) void {
     legacy_clusters.enter_080139D4(3); return;
 }
 
-pub fn func_08078A9C() callconv(.c) void {
+pub fn m4aMPlayTrackStartAbi() callconv(.c) void {
     if (!abi.enter(0x08078A9C)) return;
     abi.fetches(8);
     legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
@@ -1139,22 +1139,22 @@ pub fn func_08078A9C() callconv(.c) void {
     legacy_clusters.enter_080134D4(8); return;
 }
 
-pub fn func_08078258() callconv(.c) void {
+pub fn m4aMPlayStartAbi() callconv(.c) void {
     if (!abi.enter(0x08078258)) return;
     legacy_clusters.enter_08078258(0);
 }
 
-pub fn func_080784E0() callconv(.c) void {
+pub fn m4aMPlayPitchControlAbi() callconv(.c) void {
     if (!abi.enter(0x080784E0)) return;
     legacy_clusters.enter_080784E0(0);
 }
 
-pub fn func_08078630() callconv(.c) void {
+pub fn m4aMPlayTempoControlAbi() callconv(.c) void {
     if (!abi.enter(0x08078630)) return;
     legacy_clusters.enter_08078630(0);
 }
 
-pub fn func_080787CC() callconv(.c) void {
+pub fn m4aSongNumStartOrChangeAbi() callconv(.c) void {
     if (!abi.enter(0x080787CC)) return;
     abi.fetches(10);
     legacy_clusters.pushRegs(&.{ 4, 5, 14 });
@@ -1170,7 +1170,7 @@ pub fn func_080787CC() callconv(.c) void {
     legacy_clusters.enter_08078258(5); return;
 }
 
-pub fn func_080789E8() callconv(.c) void {
+pub fn m4aMPlayTrackStepAbi() callconv(.c) void {
     if (!abi.enter(0x080789E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1268,13 +1268,13 @@ pub fn func_080789E8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08077EB0, 0x08078A37)) return;
+            if (!abi.call(m4aSoundClearAbi, 0x08078A37)) return;
             continue :blk 12;
         },
         9 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[7] +% 0x3);
-            if (!abi.call(func_080787CC, 0x08078A8B)) return;
+            if (!abi.call(m4aSongNumStartOrChangeAbi, 0x08078A8B)) return;
             continue :blk 10;
         },
         10 => {
@@ -1287,7 +1287,7 @@ pub fn func_080789E8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08077EB0, 0x08078A6D)) return;
+            if (!abi.call(m4aSoundClearAbi, 0x08078A6D)) return;
             continue :blk 13;
         },
         12 => {
@@ -1337,7 +1337,7 @@ pub fn func_080789E8() callconv(.c) void {
     }
 }
 
-pub fn func_08078ADC() callconv(.c) void {
+pub fn m4aTrackStopAbi() callconv(.c) void {
     if (!abi.enter(0x08078ADC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1421,7 +1421,7 @@ pub fn func_08078ADC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08077EB0, 0x08078B17)) return;
+            if (!abi.call(m4aSoundClearAbi, 0x08078B17)) return;
             continue :blk 10;
         },
         9 => {
@@ -1474,7 +1474,7 @@ pub fn func_08078ADC() callconv(.c) void {
     }
 }
 
-pub fn func_08078B5C() callconv(.c) void {
+pub fn m4aChnKillAbi() callconv(.c) void {
     if (!abi.enter(0x08078B5C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1643,7 +1643,7 @@ pub fn func_08078B5C() callconv(.c) void {
     }
 }
 
-pub fn func_08078C10() callconv(.c) void {
+pub fn m4aPlySetBufAbi() callconv(.c) void {
     if (!abi.enter(0x08078C10)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1781,7 +1781,7 @@ pub fn func_08078C10() callconv(.c) void {
     }
 }
 
-pub fn func_08079340() callconv(.c) void {
+pub fn m4aPlyFineAbi() callconv(.c) void {
     if (!abi.enter(0x08079340)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1886,14 +1886,14 @@ pub fn func_08079340() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08079320, 0x08079393)) return;
+            if (!abi.call(m4aPlyEndAbi, 0x08079393)) return;
             continue :blk 7;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080793B4() callconv(.c) void {
+pub fn m4aPlyGotoAbi() callconv(.c) void {
     if (!abi.enter(0x080793B4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1998,14 +1998,14 @@ pub fn func_080793B4() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08079320, 0x08079407)) return;
+            if (!abi.call(m4aPlyEndAbi, 0x08079407)) return;
             continue :blk 7;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08079428() callconv(.c) void {
+pub fn m4aPlyPattAbi() callconv(.c) void {
     if (!abi.enter(0x08079428)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2311,7 +2311,7 @@ pub fn func_08079428() callconv(.c) void {
     }
 }
 
-pub fn func_08077D4A() callconv(.c) void {
+pub fn m4aSoundMixChannelsAbi() callconv(.c) void {
     if (!abi.enter(0x08077D4A)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2504,7 +2504,7 @@ pub fn func_08077D4A() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0xCF, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(func_08077EA0, 0x08077D2F)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077D2F)) return;
             continue :blk 31;
         },
         23 => {
@@ -2583,7 +2583,7 @@ pub fn func_08077D4A() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[3] +% rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08077EA0, 0x08077D4B)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077D4B)) return;
             continue :blk 0;
         },
         33 => {
@@ -2619,13 +2619,13 @@ pub fn func_08077D4A() callconv(.c) void {
         37 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08078608, 0x08077CD9)) return;
+            if (!abi.call(dispatchAudioHelper1Abi, 0x08077CD9)) return;
             continue :blk 43;
         },
         38 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0807861C, 0x08077CED)) return;
+            if (!abi.call(dispatchAudioHelper2Abi, 0x08077CED)) return;
             continue :blk 44;
         },
         39 => {
@@ -2732,7 +2732,7 @@ pub fn func_08077D4A() callconv(.c) void {
             rt.r[9] = rt.r[2];
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08078B5C, 0x08077E05)) return;
+            if (!abi.call(m4aChnKillAbi, 0x08077E05)) return;
             continue :blk 53;
         },
         50 => {
@@ -2791,7 +2791,7 @@ pub fn func_08077D4A() callconv(.c) void {
         57 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08078608, 0x08077E19)) return;
+            if (!abi.call(dispatchAudioHelper1Abi, 0x08077E19)) return;
             continue :blk 59;
         },
         58 => {
@@ -2813,7 +2813,7 @@ pub fn func_08077D4A() callconv(.c) void {
         },
         60 => {
             abi.fetches(4);
-            if (!abi.call(func_08077EF4, 0x08077E2D)) return;
+            if (!abi.call(m4aSoundModeAbi, 0x08077E2D)) return;
             continue :blk 63;
         },
         61 => {
@@ -2882,7 +2882,7 @@ pub fn func_08077D4A() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.r[2] = abi.read8(rt.r[5] +% 0x9);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08077EA0, 0x08077E5F)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077E5F)) return;
             continue :blk 70;
         },
         69 => {
@@ -2890,7 +2890,7 @@ pub fn func_08077D4A() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.r[2] = abi.read8(rt.r[5] +% 0x9);
             rt.r[0] = abi.read32(rt.r[4] +% 0x24);
-            if (!abi.call(func_080781B4, 0x08077E75)) return;
+            if (!abi.call(m4aMPlayFadeOutAllAbi, 0x08077E75)) return;
             continue :blk 71;
         },
         70 => {
@@ -2911,7 +2911,7 @@ pub fn func_08077D4A() callconv(.c) void {
     }
 }
 
-pub fn func_08077F24() callconv(.c) void {
+pub fn m4aSoundInitAbi() callconv(.c) void {
     if (!abi.enter(0x08077F24)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3171,7 +3171,7 @@ pub fn func_08077F24() callconv(.c) void {
         26 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08078608, 0x0807806B)) return;
+            if (!abi.call(dispatchAudioHelper1Abi, 0x0807806B)) return;
             continue :blk 29;
         },
         27 => {
@@ -3286,14 +3286,14 @@ pub fn func_08077F24() callconv(.c) void {
         40 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08078164, 0x0807808B)) return;
+            if (!abi.call(m4aCgbOscZeroAbi, 0x0807808B)) return;
             continue :blk 41;
         },
         41 => {
             abi.fetches(6);
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08078B5C, 0x08078093)) return;
+            if (!abi.call(m4aChnKillAbi, 0x08078093)) return;
             continue :blk 47;
         },
         42 => {
@@ -3346,7 +3346,7 @@ pub fn func_08077F24() callconv(.c) void {
             abi.write32(rt.r[4] +% 0x4, rt.r[0]);
             rt.r[0] = abi.read16(rt.r[5] +% 0x1E);
             abi.write16(rt.r[4] +% 0xC, @truncate(rt.r[0]));
-            if (!abi.call(func_08077EF4, 0x080780B9)) return;
+            if (!abi.call(m4aSoundModeAbi, 0x080780B9)) return;
             continue :blk 49;
         },
         48 => {
@@ -3413,7 +3413,7 @@ pub fn func_08077F24() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[5] +% 0x9);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_080781B4, 0x080780FD)) return;
+            if (!abi.call(m4aMPlayFadeOutAllAbi, 0x080780FD)) return;
             continue :blk 58;
         },
         56 => {
@@ -3449,7 +3449,7 @@ pub fn func_08077F24() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[13] +% 0xC);
             rt.r[3] = abi.read32(rt.r[13] +% 0x4);
             rt.r[3] = abi.read32(rt.r[3] +% 0x30);
-            if (!abi.call(func_08077EA0, 0x080780F1)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x080780F1)) return;
             continue :blk 60;
         },
         60 => {
@@ -3460,7 +3460,7 @@ pub fn func_08077F24() callconv(.c) void {
     }
 }
 
-pub fn func_08077C5E() callconv(.c) void {
+pub fn m4aSoundMainAbi() callconv(.c) void {
     if (!abi.enter(0x08077C5E)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -3494,7 +3494,7 @@ pub fn func_08077C5E() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[0] +% 0x3C);
-            if (!abi.call(func_08077EA0, 0x08077C6D)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077C6D)) return;
             continue :blk 1;
         },
         3 => {
@@ -3507,7 +3507,7 @@ pub fn func_08077C5E() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[8] = rt.r[0];
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_08078ADC, 0x08077C91)) return;
+            if (!abi.call(m4aTrackStopAbi, 0x08077C91)) return;
             continue :blk 6;
         },
         5 => {
@@ -3602,7 +3602,7 @@ pub fn func_08077C5E() callconv(.c) void {
             rt.r[9] = rt.r[2];
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08078B5C, 0x08077E05)) return;
+            if (!abi.call(m4aChnKillAbi, 0x08077E05)) return;
             continue :blk 20;
         },
         17 => {
@@ -3716,13 +3716,13 @@ pub fn func_08077C5E() callconv(.c) void {
         29 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08078608, 0x08077CD9)) return;
+            if (!abi.call(dispatchAudioHelper1Abi, 0x08077CD9)) return;
             continue :blk 37;
         },
         30 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0807861C, 0x08077CED)) return;
+            if (!abi.call(dispatchAudioHelper2Abi, 0x08077CED)) return;
             continue :blk 38;
         },
         31 => {
@@ -3737,7 +3737,7 @@ pub fn func_08077C5E() callconv(.c) void {
         32 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08078608, 0x08077E19)) return;
+            if (!abi.call(dispatchAudioHelper1Abi, 0x08077E19)) return;
             continue :blk 41;
         },
         33 => {
@@ -3827,7 +3827,7 @@ pub fn func_08077C5E() callconv(.c) void {
         },
         42 => {
             abi.fetches(4);
-            if (!abi.call(func_08077EF4, 0x08077E2D)) return;
+            if (!abi.call(m4aSoundModeAbi, 0x08077E2D)) return;
             continue :blk 50;
         },
         43 => {
@@ -3956,7 +3956,7 @@ pub fn func_08077C5E() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0xCF, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(func_08077EA0, 0x08077D2F)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077D2F)) return;
             continue :blk 64;
         },
         59 => {
@@ -3993,7 +3993,7 @@ pub fn func_08077C5E() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.r[2] = abi.read8(rt.r[5] +% 0x9);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08077EA0, 0x08077E5F)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077E5F)) return;
             continue :blk 69;
         },
         63 => {
@@ -4001,7 +4001,7 @@ pub fn func_08077C5E() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.r[2] = abi.read8(rt.r[5] +% 0x9);
             rt.r[0] = abi.read32(rt.r[4] +% 0x24);
-            if (!abi.call(func_080781B4, 0x08077E75)) return;
+            if (!abi.call(m4aMPlayFadeOutAllAbi, 0x08077E75)) return;
             continue :blk 70;
         },
         64 => {
@@ -4019,7 +4019,7 @@ pub fn func_08077C5E() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[3] +% rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08077EA0, 0x08077D4B)) return;
+            if (!abi.call(m4aSoundClearStepAbi, 0x08077D4B)) return;
             continue :blk 71;
         },
         66 => {
@@ -4114,7 +4114,7 @@ pub fn func_08077C5E() callconv(.c) void {
     }
 }
 
-pub fn func_08078D70() callconv(.c) void {
+pub fn m4aPlyStepTracksAbi() callconv(.c) void {
     if (!abi.enter(0x08078D70)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -4341,14 +4341,14 @@ pub fn func_08078D70() callconv(.c) void {
             abi.write8(rt.r[4] +% 0x1D, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x1C, rt.r[3]);
-            if (!abi.call(func_08078D08, 0x08078E6B)) return;
+            if (!abi.call(m4aPlyLfodlSetAbi, 0x08078E6B)) return;
             continue :blk 27;
         },
         24 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[6] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(func_08078CB8, 0x08078F57)) return;
+            if (!abi.call(m4aPlyModSetAbi, 0x08078F57)) return;
             continue :blk 28;
         },
         25 => {
@@ -4583,7 +4583,7 @@ pub fn func_08078D70() callconv(.c) void {
         47 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08078D08, 0x08078FB5)) return;
+            if (!abi.call(m4aPlyLfodlSetAbi, 0x08078FB5)) return;
             continue :blk 60;
         },
         48 => {
@@ -5082,7 +5082,7 @@ pub fn func_08078D70() callconv(.c) void {
     }
 }
 
-pub fn func_08077C50() callconv(.c) void {
+pub fn m4aSoundVSyncOnAbi() callconv(.c) void {
     if (!abi.enter(0x08077C50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5099,7 +5099,7 @@ pub fn func_08077C50() callconv(.c) void {
             abi.fetches(4);
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x1, true);
             abi.write32(rt.r[0] +% 0x34, rt.r[3]);
-            func_08077C5E(); return;
+            m4aSoundMainAbi(); return;
         },
         2 => {
             abi.fetches(3);
@@ -5109,7 +5109,7 @@ pub fn func_08077C50() callconv(.c) void {
     }
 }
 
-pub fn func_08078164() callconv(.c) void {
+pub fn m4aCgbOscZeroAbi() callconv(.c) void {
     if (!abi.enter(0x08078164)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5145,7 +5145,7 @@ pub fn func_08078164() callconv(.c) void {
     }
 }
 
-pub fn func_08078180() callconv(.c) void {
+pub fn m4aMPlayAllStopAbi() callconv(.c) void {
     if (!abi.enter(0x08078180)) return;
     abi.fetches(7);
     rt.r[2] = abi.read32(rt.r[1] +% 0x40);
@@ -5155,13 +5155,13 @@ pub fn func_08078180() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0807818C() callconv(.c) void {
+pub fn m4aMPlayAllContinueAbi() callconv(.c) void {
     if (!abi.enter(0x0807818C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             rt.r[12] = rt.r[14];
-            if (!abi.call(func_08078180, 0x08078193)) return;
+            if (!abi.call(m4aMPlayAllStopAbi, 0x08078193)) return;
             continue :blk 1;
         },
         1 => {
@@ -5179,20 +5179,20 @@ pub fn func_0807818C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_08078164, 0x0807819D)) return;
+            if (!abi.call(m4aCgbOscZeroAbi, 0x0807819D)) return;
             continue :blk 2;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080781A0() callconv(.c) void {
+pub fn m4aSoundVSyncCheckAbi() callconv(.c) void {
     if (!abi.enter(0x080781A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             rt.r[12] = rt.r[14];
-            if (!abi.call(func_08078180, 0x080781A7)) return;
+            if (!abi.call(m4aMPlayAllStopAbi, 0x080781A7)) return;
             continue :blk 1;
         },
         1 => {
@@ -5210,14 +5210,14 @@ pub fn func_080781A0() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_08078164, 0x080781B1)) return;
+            if (!abi.call(m4aCgbOscZeroAbi, 0x080781B1)) return;
             continue :blk 2;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0807821C() callconv(.c) void {
+pub fn m4aMPlayStopAbi() callconv(.c) void {
     if (!abi.enter(0x0807821C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5247,7 +5247,7 @@ pub fn func_0807821C() callconv(.c) void {
     }
 }
 
-pub fn func_08078238() callconv(.c) void {
+pub fn m4aMPlayOpenAbi() callconv(.c) void {
     if (!abi.enter(0x08078238)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5280,7 +5280,7 @@ pub fn func_08078238() callconv(.c) void {
     }
 }
 
-pub fn func_08079320() callconv(.c) void {
+pub fn m4aPlyEndAbi() callconv(.c) void {
     if (!abi.enter(0x08079320)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5318,7 +5318,7 @@ pub fn func_08079320() callconv(.c) void {
     }
 }
 
-pub fn func_080794A4() callconv(.c) void {
+pub fn m4aPlyPendAbi() callconv(.c) void {
     if (!abi.enter(0x080794A4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5336,7 +5336,7 @@ pub fn func_080794A4() callconv(.c) void {
     }
 }
 
-pub fn func_08077EF4() callconv(.c) void {
+pub fn m4aSoundModeAbi() callconv(.c) void {
     if (!abi.enter(0x08077EF4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5390,7 +5390,7 @@ pub fn func_08077EF4() callconv(.c) void {
     }
 }
 
-pub fn func_080783BC() callconv(.c) void {
+pub fn m4aMPlayFadeOutTemporarilyAbi() callconv(.c) void {
     if (!abi.enter(0x080783BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5423,14 +5423,14 @@ pub fn func_080783BC() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(func_08078A9C, 0x080783E3)) return;
+            if (!abi.call(m4aMPlayTrackStartAbi, 0x080783E3)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080783F0() callconv(.c) void {
+pub fn m4aMPlayFadeInAbi() callconv(.c) void {
     if (!abi.enter(0x080783F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5463,14 +5463,14 @@ pub fn func_080783F0() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(func_0807821C, 0x08078417)) return;
+            if (!abi.call(m4aMPlayStopAbi, 0x08078417)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0807845C() callconv(.c) void {
+pub fn m4aMPlayVolumeControlAbi() callconv(.c) void {
     if (!abi.enter(0x0807845C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5500,7 +5500,7 @@ pub fn func_0807845C() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(func_0807821C, 0x08078473)) return;
+            if (!abi.call(m4aMPlayStopAbi, 0x08078473)) return;
             continue :blk 4;
         },
         4 => {
@@ -5517,7 +5517,7 @@ pub fn func_0807845C() callconv(.c) void {
     }
 }
 
-pub fn func_080791B4() callconv(.c) void {
+pub fn m4aPlyNoteStopAbi() callconv(.c) void {
     if (!abi.enter(0x080791B4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5554,7 +5554,7 @@ pub fn func_080791B4() callconv(.c) void {
     }
 }
 
-pub fn func_08077C04() callconv(.c) void {
+pub fn m4aSoundVSyncAbi() callconv(.c) void {
     if (!abi.enter(0x08077C04)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5633,7 +5633,7 @@ pub fn func_08077C04() callconv(.c) void {
     }
 }
 
-pub fn func_08078124() callconv(.c) void {
+pub fn m4aCgbSoundAbi() callconv(.c) void {
     if (!abi.enter(0x08078124)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5725,7 +5725,7 @@ pub fn func_08078124() callconv(.c) void {
     }
 }
 
-pub fn func_0807831C() callconv(.c) void {
+pub fn m4aMPlayContinueAbi() callconv(.c) void {
     if (!abi.enter(0x0807831C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5764,7 +5764,7 @@ pub fn func_0807831C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(func_080789E8, 0x08078345)) return;
+            if (!abi.call(m4aMPlayTrackStepAbi, 0x08078345)) return;
             continue :blk 5;
         },
         3 => {
@@ -5779,7 +5779,7 @@ pub fn func_0807831C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(func_080789E8, 0x08078365)) return;
+            if (!abi.call(m4aMPlayTrackStepAbi, 0x08078365)) return;
             continue :blk 6;
         },
         5 => {
@@ -5795,7 +5795,7 @@ pub fn func_0807831C() callconv(.c) void {
     }
 }
 
-pub fn func_08078368() callconv(.c) void {
+pub fn m4aMPlayFadeOutAbi() callconv(.c) void {
     if (!abi.enter(0x08078368)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5834,14 +5834,14 @@ pub fn func_08078368() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(func_080789E8, 0x08078391)) return;
+            if (!abi.call(m4aMPlayTrackStepAbi, 0x08078391)) return;
             continue :blk 5;
         },
         3 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(func_080789E8, 0x080783AD)) return;
+            if (!abi.call(m4aMPlayTrackStepAbi, 0x080783AD)) return;
             continue :blk 6;
         },
         4 => {
@@ -5863,7 +5863,7 @@ pub fn func_08078368() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(func_0807821C, 0x080783B9)) return;
+            if (!abi.call(m4aMPlayStopAbi, 0x080783B9)) return;
             continue :blk 8;
         },
         8 => {
@@ -5875,7 +5875,7 @@ pub fn func_08078368() callconv(.c) void {
     }
 }
 
-pub fn func_08078498() callconv(.c) void {
+pub fn m4aMPlayPanpotControlAbi() callconv(.c) void {
     if (!abi.enter(0x08078498)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5935,7 +5935,7 @@ pub fn func_08078498() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0807861C, 0x080784BF)) return;
+            if (!abi.call(dispatchAudioHelper2Abi, 0x080784BF)) return;
             continue :blk 7;
         },
         7 => {
@@ -5956,7 +5956,7 @@ pub fn func_08078498() callconv(.c) void {
     }
 }
 
-pub fn func_08078864() callconv(.c) void {
+pub fn m4aSongNumStartOrContinueAbi() callconv(.c) void {
     if (!abi.enter(0x08078864)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6043,7 +6043,7 @@ pub fn func_08078864() callconv(.c) void {
     }
 }
 
-pub fn func_08078CB8() callconv(.c) void {
+pub fn m4aPlyModSetAbi() callconv(.c) void {
     if (!abi.enter(0x08078CB8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6134,7 +6134,7 @@ pub fn func_08078CB8() callconv(.c) void {
     }
 }
 
-pub fn func_08078D08() callconv(.c) void {
+pub fn m4aPlyLfodlSetAbi() callconv(.c) void {
     if (!abi.enter(0x08078D08)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6237,7 +6237,7 @@ pub fn func_08078D08() callconv(.c) void {
     }
 }
 
-pub fn func_080791DC() callconv(.c) void {
+pub fn m4aPlyTrackUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x080791DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6339,7 +6339,7 @@ pub fn func_080791DC() callconv(.c) void {
     }
 }
 
-pub fn func_08079244() callconv(.c) void {
+pub fn m4aPlyFadeStepAbi() callconv(.c) void {
     if (!abi.enter(0x08079244)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6447,7 +6447,7 @@ pub fn func_08079244() callconv(.c) void {
     }
 }
 
-pub fn func_080792B8() callconv(.c) void {
+pub fn m4aPlyVolPanUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x080792B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6549,9 +6549,9 @@ pub fn func_080792B8() callconv(.c) void {
     }
 }
 
-pub fn func_08077EA0() callconv(.c) void { legacy_clusters.bxRegLegacy(0x08077EA0, 3); }
+pub fn m4aSoundClearStepAbi() callconv(.c) void { legacy_clusters.bxRegLegacy(0x08077EA0, 3); }
 
-pub fn func_08077BEC() callconv(.c) void {
+pub fn m4aSoundVSyncOffAbi() callconv(.c) void {
     if (!abi.enter(0x08077BEC)) return;
     abi.fetches(10);
     rt.r[12] = rt.r[14];
@@ -6570,7 +6570,7 @@ pub fn func_08077BEC() callconv(.c) void {
 
 
 
-fn run08078728(start_block: u32) void {
+fn m4aSongNumStartHelper(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(23);
@@ -6621,7 +6621,7 @@ fn run08078728(start_block: u32) void {
             abi.fetches(6);
             legacy_clusters.negNzcv(0, rt.r[0]);
             abi.write16(rt.r[4] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(func_08078934, 0x0807878B)) return;
+            if (!abi.call(m4aSongNumStopAbi, 0x0807878B)) return;
             abi.fetches(3);
             rt.r[1] = abi.read32(0x080787C8);
             while (true) {
@@ -6714,7 +6714,7 @@ fn run08078728(start_block: u32) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x1, true);
             abi.write32(rt.r[5] +% 0x0, rt.r[0]);
             abi.copyRegFlags(&rt.r[0], rt.r[7]);
-            if (!abi.call(func_0807861C, 0x0807899B)) return;
+            if (!abi.call(dispatchAudioHelper2Abi, 0x0807899B)) return;
             abi.fetches(9);
             abi.write32(rt.r[7] +% 0x2C, rt.r[6]);
             abi.write8(rt.r[7] +% 0x8, @truncate(rt.r[4]));
@@ -6739,7 +6739,7 @@ fn run08078728(start_block: u32) void {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x20);
             rt.cpuSub(null, rt.r[0], 0x0, true);
-            run08078934(if (rt.CPU_Z) 4 else 3);
+            m4aSongNumStopHelper(if (rt.CPU_Z) 4 else 3);
         },
         24 => {
             abi.fetches(5);
@@ -6751,7 +6751,7 @@ fn run08078728(start_block: u32) void {
 }
 
 
-fn run08078934(start_block: u32) void {
+fn m4aSongNumStopHelper(start_block: u32) void {
     switch (start_block) {
         0 => {
             abi.fetches(9);
@@ -6795,7 +6795,7 @@ fn run08078934(start_block: u32) void {
             rt.r[0] = abi.read32(0x080789E0);
             abi.write32(rt.r[5] +% 0x0, rt.r[0]);
             abi.write32(rt.r[7] +% 0x34, rt.r[0]);
-            run08078728(24);
+            m4aSongNumStartHelper(24);
         },
         4 => {
             abi.fetches(8);
@@ -6805,7 +6805,7 @@ fn run08078934(start_block: u32) void {
             rt.r[0] = abi.read32(0x080789E0);
             abi.write32(rt.r[5] +% 0x0, rt.r[0]);
             abi.write32(rt.r[7] +% 0x34, rt.r[0]);
-            run08078728(24);
+            m4aSongNumStartHelper(24);
         },
         else => unreachable,
     }

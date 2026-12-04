@@ -449,7 +449,7 @@ pub fn enter_080139D4(start_block: u32) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
-            if (!abi.call(sound.func_08078A9C, 0x0807843B)) return;
+            if (!abi.call(sound.m4aMPlayTrackStartAbi, 0x0807843B)) return;
             continue :blk 5;
         },
         5 => {
@@ -752,7 +752,7 @@ pub fn enter_0800FD54(start_block: u32) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(sound.func_08077EB0, 0x08078AC7)) return;
+            if (!abi.call(sound.m4aSoundClearAbi, 0x08078AC7)) return;
             continue :blk 8;
         },
         8 => {
@@ -1197,7 +1197,7 @@ pub fn enter_08030634(start_block: u32) void {
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read8(rt.r[5] +% 0x8);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(sound.func_08078970, 0x080782A7)) return;
+            if (!abi.call(sound.m4aSongNumContinueAbi, 0x080782A7)) return;
             continue :blk 19;
         },
         19 => {
@@ -1522,7 +1522,7 @@ pub fn enter_080130A0(start_block: u32) void {
             rt.r[3] = abi.read32(0x08077EF0);
             rt.r[3] = abi.read32(rt.r[3] +% 0x0);
             rt.r[3] = abi.read32(rt.r[3] +% 0x2C);
-            if (!abi.call(sound.func_08077EA0, 0x08077EDD)) return;
+            if (!abi.call(sound.m4aSoundClearStepAbi, 0x08077EDD)) return;
             continue :blk 8;
         },
         8 => {
@@ -1813,7 +1813,7 @@ pub fn enter_080784E0(start_block: u32) void {
             abi.write32(rt.r[5] +% 0x34, rt.r[4]);
             abi.setRegNz(&rt.r[0], 0x80);
             abi.setRegNz(&rt.r[0], rt.r[0] << 11);
-            if (!abi.call(sound.func_08078728, 0x080786DD)) return;
+            if (!abi.call(sound.m4aSongNumStartAbi, 0x080786DD)) return;
             continue :blk 8;
         },
         8 => {
@@ -1871,13 +1871,13 @@ pub fn enter_080784E0(start_block: u32) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_080788B8, 0x08078849)) return;
+            if (!abi.call(sound.m4aSoundMainLoopAbi, 0x08078849)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(sound.func_08078728, 0x0807884F)) return;
+            if (!abi.call(sound.m4aSongNumStartAbi, 0x0807884F)) return;
             continue :blk 15;
         },
         15 => {
@@ -2033,19 +2033,19 @@ pub fn enter_08078258(start_block: u32) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080782CC);
-            if (!abi.call(sound.func_08078630, 0x08078275)) return;
+            if (!abi.call(sound.m4aMPlayTempoControlAbi, 0x08078275)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080782D0);
-            if (!abi.call(sound.func_080784E0, 0x0807827B)) return;
+            if (!abi.call(sound.m4aMPlayPitchControlAbi, 0x0807827B)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080782D4);
-            if (!abi.call(sound.func_080787CC, 0x08078281)) return;
+            if (!abi.call(sound.m4aSongNumStartOrChangeAbi, 0x08078281)) return;
             continue :blk 4;
         },
         4 => {

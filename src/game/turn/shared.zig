@@ -182,7 +182,7 @@ pub fn updateTurnHudValue(
     abi.fetches(7);
     abi.write16(abi.read32(dst_ptr_slot), @truncate(rt.r[0]));
     abi.setRegNz(&rt.r[0], 0x6B);
-    if (!abi.call(sound.func_0803D880, r2)) return;
+    if (!abi.call(sound.playSignedSfxAbi, r2)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);

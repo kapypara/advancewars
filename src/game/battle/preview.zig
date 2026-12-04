@@ -330,7 +330,7 @@ pub fn toggleBattleSoundFlagAndRefreshNative() void {
     const next: u8 = 1 -% mem.readU8(flag_addr);
     mem.writeU8(flag_addr, next);
     if (next == 0) {
-        _ = shared.callAbiPreservingLr(sound.func_0803D968, 0x0802DFD9);
+        _ = shared.callAbiPreservingLr(sound.startWarRoomMusicProcAbi, 0x0802DFD9);
     } else if (next == 1) {
         rt.r[0] = mem.readU8(types.addr.active_cursor_state);
         _ = shared.callAbiPreservingLr(co.func_0801BE88, 0x0802DFE3);
@@ -365,7 +365,7 @@ pub fn toggleBattleSoundFlagAndRefresh() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(sound.func_0803D968, 0x0802DFD9)) return;
+            if (!abi.call(sound.startWarRoomMusicProcAbi, 0x0802DFD9)) return;
             continue :blk 3;
         },
         2 => {
@@ -3408,11 +3408,11 @@ pub fn stepProductionBuyMenuProcNative() void {
         const entry_addr = types.addr.buy_menu_unit_list +% @as(u32, @bitCast(cursor << 2));
         if (mem.readU8(entry_addr +% 1) == 2) {
             rt.r[0] = 0x68;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802ED85);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802ED85);
             return;
         }
         rt.r[0] = 0x65;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802ED9F);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802ED9F);
 
         const utype = mem.readU8(types.addr.buy_menu_unit_list +% @as(u32, @bitCast(@as(i32, mem.readI16(proc_ptr +% 0x20)) << 2)));
         if (utype == 0x2B) {
@@ -3444,7 +3444,7 @@ pub fn stepProductionBuyMenuProcNative() void {
     const new_keys2 = mem.readU16(input_ptr2 +% 4);
     if ((new_keys2 & 2) != 0) {
         rt.r[0] = 0x66;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802EE19);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802EE19);
     }
 
     const input_ptr3 = mem.readU32(types.addr.ai_input_state_ptr_31b4);
@@ -3463,7 +3463,7 @@ pub fn stepProductionBuyMenuProcNative() void {
             mem.writeU16(proc_ptr +% 0x20, @bitCast(cur +% 1));
             refreshBuyMenuScrollAndDescNative(proc_ptr);
             rt.r[0] = 0x67;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802EE75);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802EE75);
         }
     }
 
@@ -3474,7 +3474,7 @@ pub fn stepProductionBuyMenuProcNative() void {
             mem.writeU16(proc_ptr +% 0x20, @bitCast(cur -% 1));
             refreshBuyMenuScrollAndDescNative(proc_ptr);
             rt.r[0] = 0x67;
-            _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802EE9D);
+            _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802EE9D);
         }
     }
 
@@ -4481,7 +4481,7 @@ pub fn startEnemyAttackRangePreviewNative(tx: i16, ty: i16) bool {
     const can_indirect = co.canIndirectUnitFireNative(mem.readU32(types.addr.active_unit_ptr));
     if (!can_direct and !can_indirect) {
         rt.r[0] = 0x68;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F6D9);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F6D9);
         return false;
     }
 
@@ -4525,7 +4525,7 @@ pub fn startEnemyAttackRangePreviewNative(tx: i16, ty: i16) bool {
     map.cursor_fog.showReachabilityOverlayNative(@as(u16, @bitCast(tx)), @as(u16, @bitCast(ty)), 1);
     mem.writeU16(types.addr.battle_substate, 6);
     rt.r[0] = 0x69;
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F7B3);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F7B3);
     return true;
 }
 
@@ -5357,7 +5357,7 @@ pub fn validateAndTruncatePath() callconv(.c) void {
 pub fn confirmUnitMovePathNative(tx: i16, ty: i16) void {
     if (!canActiveUnitStopAtTileNative(tx, ty)) {
         rt.r[0] = 0x68;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F96B);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F96B);
         return;
     }
 
@@ -5566,7 +5566,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
     mem.writeU16(types.addr.battle_substate, 1);
     _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803AC5C, 0x0802F921);
     rt.r[0] = 0x69;
-    _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F927);
+    _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F927);
 }
 
 
@@ -6395,7 +6395,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
         _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080203E8, 0x0802F251);
         mem.writeU16(types.addr.battle_substate, 0);
         rt.r[0] = 0x66;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F25B);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F25B);
     }
 }
 
@@ -6599,7 +6599,7 @@ pub fn stepBattleUnloadTargetStateNative() void {
     const new_keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((new_keys & 2) != 0) {
         rt.r[0] = 0x66;
-        _ = shared.callAbiPreservingLr(sound.func_0803D880, 0x0802F2A3);
+        _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F2A3);
         mem.writeU16(types.addr.battle_substate, 0);
         return;
     }
