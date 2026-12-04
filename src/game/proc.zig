@@ -2814,7 +2814,7 @@ pub fn winPanelDrawAndInitAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = rt.r[10];
-            if (!abi.call(unit.legacy_wrap.func_0801BAB4, 0x08012AF3)) return;
+            if (!abi.call(unit.overlay.unitCursorStepAdvanceAbi, 0x08012AF3)) return;
             continue :blk 8;
         },
         7 => {

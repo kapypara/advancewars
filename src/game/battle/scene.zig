@@ -2838,7 +2838,7 @@ pub fn func_080570C4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[2] = rt.r[9];
-            if (!abi.call(unit.legacy_wrap.func_080573B4, 0x08057153)) return;
+            if (!abi.call(unit.overlay.unitUploadCompactCardTilesetAbi, 0x08057153)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -2944,7 +2944,7 @@ pub fn func_080572F4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[2] = rt.r[9];
-            if (!abi.call(unit.legacy_wrap.func_080573B4, 0x08057383)) return;
+            if (!abi.call(unit.overlay.unitUploadCompactCardTilesetAbi, 0x08057383)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -5749,7 +5749,7 @@ pub fn func_0805B494() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(unit.legacy_wrap.func_08057E7C, 0x0805B595)) return;
+            if (!abi.call(unit.overlay.unitUpdateCombatPreviewGaugeAbi, 0x0805B595)) return;
             continue :blk 11;
         },
         8 => {
@@ -5845,7 +5845,7 @@ pub fn func_0805BAC0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_0805E930, 0x0805BAD1)) return;
+            if (!abi.call(unit.overlay.unitResetPreviewPanelsAndOamAbi, 0x0805BAD1)) return;
             continue :blk 2;
         },
         2 => {
@@ -7219,7 +7219,7 @@ pub fn func_0805E7B4() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.r[14] = 0x0805E7F1;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E848();
+            rt.g_ret = 0; unit.overlay.unitDrawInfoPanelBadgeSlotAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0805E7F1)) return;
             continue :blk 5;
@@ -10635,7 +10635,7 @@ pub fn func_0805585C() callconv(.c) void {
             rt.r[0] = rt.r[8];
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[14] = 0x08055917;
-            rt.g_ret = 0; unit.legacy_wrap.func_080559B8();
+            rt.g_ret = 0; unit.overlay.unitUploadFullCardTilesetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x08055917)) return;
             continue :blk 10;
@@ -10686,7 +10686,7 @@ pub fn func_0805585C() callconv(.c) void {
             rt.r[0] = rt.r[8];
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[14] = 0x08055961;
-            rt.g_ret = 0; unit.legacy_wrap.func_08055A50();
+            rt.g_ret = 0; unit.overlay.unitUploadBadgeCardTilesetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x08055961)) return;
             continue :blk 13;
@@ -13188,7 +13188,7 @@ pub fn func_08056DAC() callconv(.c) void {
             rt.r[0] = rt.r[8];
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[14] = 0x08056E67;
-            rt.g_ret = 0; unit.legacy_wrap.func_080559B8();
+            rt.g_ret = 0; unit.overlay.unitUploadFullCardTilesetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x08056E67)) return;
             continue :blk 10;
@@ -13239,7 +13239,7 @@ pub fn func_08056DAC() callconv(.c) void {
             rt.r[0] = rt.r[8];
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[14] = 0x08056EB1;
-            rt.g_ret = 0; unit.legacy_wrap.func_08055A50();
+            rt.g_ret = 0; unit.overlay.unitUploadBadgeCardTilesetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x08056EB1)) return;
             continue :blk 13;
@@ -20428,7 +20428,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
             rt.r[14] = 0x0805E4CD;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E558();
+            rt.g_ret = 0; unit.overlay.unitDrawCoPortraitEmblemStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805E4CD)) return;
             continue :blk 15;
@@ -20439,7 +20439,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
             rt.r[14] = 0x0805E513;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E558();
+            rt.g_ret = 0; unit.overlay.unitDrawCoPortraitEmblemStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805E513)) return;
             continue :blk 17;
@@ -20450,7 +20450,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[14] = 0x0805E537;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E558();
+            rt.g_ret = 0; unit.overlay.unitDrawCoPortraitEmblemStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805E537)) return;
             continue :blk 18;
@@ -20461,7 +20461,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.r[1] = rt.r[9];
             abi.setRegNz(&rt.r[2], 0x1);
             rt.r[14] = 0x0805E4D7;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E558();
+            rt.g_ret = 0; unit.overlay.unitDrawCoPortraitEmblemStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805E4D7)) return;
             continue :blk 19;
@@ -20480,7 +20480,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.r[1] = rt.r[9];
             abi.setRegNz(&rt.r[2], 0x2);
             rt.r[14] = 0x0805E51D;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E558();
+            rt.g_ret = 0; unit.overlay.unitDrawCoPortraitEmblemStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805E51D)) return;
             continue :blk 22;
@@ -20491,7 +20491,7 @@ pub fn func_0805E414() callconv(.c) void {
             rt.r[1] = rt.r[9];
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[14] = 0x0805E541;
-            rt.g_ret = 0; unit.legacy_wrap.func_0805E558();
+            rt.g_ret = 0; unit.overlay.unitDrawCoPortraitEmblemStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 16; }
             if (!rt.recompCalled(0x0805E541)) return;
             continue :blk 23;
@@ -29703,7 +29703,7 @@ pub fn func_0805A4EC() callconv(.c) void {
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            if (!abi.call(unit.legacy_wrap.func_0805DE84, 0x0805A527)) return;
+            if (!abi.call(unit.overlay.unitDrawPrimaryDetailRowsAbi, 0x0805A527)) return;
             continue :blk 4;
         },
         4 => {
@@ -29763,7 +29763,7 @@ pub fn func_0805A4EC() callconv(.c) void {
             rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
             abi.write16(rt.r[0] +% 0x2, @truncate(rt.r[1]));
             rt.r[0] = abi.read16(rt.r[0] +% 0x2);
-            if (!abi.call(unit.legacy_wrap.func_0805E0AC, 0x0805A55F)) return;
+            if (!abi.call(unit.overlay.unitDrawSecondaryDetailRowsAbi, 0x0805A55F)) return;
             continue :blk 11;
         },
         11 => {
@@ -30397,7 +30397,7 @@ pub fn func_0805B3FC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_08057E7C, 0x0805B479)) return;
+            if (!abi.call(unit.overlay.unitUpdateCombatPreviewGaugeAbi, 0x0805B479)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -31333,7 +31333,7 @@ pub fn func_0805E740() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_0805E558, 0x0805E78D)) return;
+            if (!abi.call(unit.overlay.unitDrawCoPortraitEmblemStripAbi, 0x0805E78D)) return;
             continue :blk 3;
         },
         2 => {

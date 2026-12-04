@@ -87,7 +87,7 @@ pub fn func_0803B3DC() callconv(.c) void {
     abi.pushReg(4);
 
     rt.r[4] = rt.r[0];
-    if (!abi.call(map.legacy_wrap.func_0803B3A8, 0x0803B3E5)) return;
+    if (!abi.call(map.overlay.mapQueueCursorOamEntryAbi, 0x0803B3E5)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[1], 0x1E);
@@ -128,7 +128,7 @@ pub fn func_0803B3F8() callconv(.c) void {
 
     abi.fetches(5);
     rt.cpuAdd(&rt.r[0], rt.r[1], 0, true);
-    if (!abi.call(map.legacy_wrap.func_0803B3A8, 0x0803B419)) return;
+    if (!abi.call(map.overlay.mapQueueCursorOamEntryAbi, 0x0803B419)) return;
 
     abi.fetches(4);
     abi.popReturn();

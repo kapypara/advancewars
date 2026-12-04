@@ -417,11 +417,11 @@ pub fn finishUnitActionWaitAndAdvanceNative() void {
         rt.r[1] = 0;
         rt.r[2] = mem.readU8(types.addr.active_cursor_state);
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E073);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E073);
     }
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801C120, 0x0802E07B);
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802E07F);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitClearByte24AndRefreshAbi, 0x0802E07B);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E07F);
 }
 
 
@@ -459,7 +459,7 @@ pub fn finishUnitActionWaitAndAdvance() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802E090);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(unit.legacy_wrap.func_0801C120, 0x0802E07B)) return;
+            if (!abi.call(unit.overlay.unitClearByte24AndRefreshAbi, 0x0802E07B)) return;
             continue :blk 4;
         },
         3 => {
@@ -469,12 +469,12 @@ pub fn finishUnitActionWaitAndAdvance() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E073)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E073)) return;
             continue :blk 2;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E07F)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E07F)) return;
             continue :blk 5;
         },
         5 => {
@@ -749,12 +749,12 @@ pub fn commitMenuWaitActionNative() void {
             rt.r[1] = unit_idx;
             rt.r[2] = 0;
             rt.r[3] = 0;
-            _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E189);
+            _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E189);
         } else {
             rt.r[0] = unit_idx;
             rt.r[1] = dir_x;
             rt.r[2] = dir_y;
-            _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08034904, 0x0802E1A9);
+            _ = shared.callAbiPreservingLr(unit.overlay.unitActionCommand7DispatchAbi, 0x0802E1A9);
         }
     }
 }
@@ -837,7 +837,7 @@ pub fn commitMenuWaitAction() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             rt.r[2] = abi.read8(rt.r[2] +% 0x1);
-            if (!abi.call(unit.legacy_wrap.func_08034904, 0x0802E1A9)) return;
+            if (!abi.call(unit.overlay.unitActionCommand7DispatchAbi, 0x0802E1A9)) return;
             continue :blk 5;
         },
         9 => {
@@ -847,7 +847,7 @@ pub fn commitMenuWaitAction() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x2);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E189)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E189)) return;
             continue :blk 10;
         },
         10 => {
@@ -872,7 +872,7 @@ pub fn commitMenuCaptureActionNative() void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E1E5);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E1E5);
     }
 }
 
@@ -940,7 +940,7 @@ pub fn commitMenuCaptureAction() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x3);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E1E5)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E1E5)) return;
             continue :blk 6;
         },
         else => unreachable,
@@ -961,7 +961,7 @@ pub fn commitMenuLoadActionNative() void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E229);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E229);
     }
 }
 
@@ -1029,7 +1029,7 @@ pub fn commitMenuLoadAction() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x6);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E229)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E229)) return;
             continue :blk 6;
         },
         else => unreachable,
@@ -1053,7 +1053,7 @@ pub fn commitMenuJoinActionNative() void {
             rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
             rt.r[2] = 0;
             rt.r[3] = 0;
-            _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E279);
+            _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E279);
         }
     }
     unit.actions.saveUnitMoveOriginNative();
@@ -1147,7 +1147,7 @@ pub fn commitMenuJoinAction() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x9);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E279)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E279)) return;
             continue :blk 2;
         },
         10 => {
@@ -1173,7 +1173,7 @@ pub fn startMenuUnloadSlot0Native() void {
     const dir0 = mem.readU8(types.addr.action_selected_dir_pair);
     mem.writeU8(types.addr.action_cursor_slot_0070, if (dir0 == 0) 0 else 1);
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08029BEC, 0x0802E2DB);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitCaptureProcSpawnAbi, 0x0802E2DB);
     _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E2DF);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E2E3);
 }
@@ -1215,7 +1215,7 @@ pub fn startMenuUnloadSlot0() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(unit.legacy_wrap.func_08029BEC, 0x0802E2DB)) return;
+            if (!abi.call(unit.overlay.unitCaptureProcSpawnAbi, 0x0802E2DB)) return;
             continue :blk 4;
         },
         4 => {
@@ -1251,7 +1251,7 @@ pub fn commitMenuSupplyActionNative() void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E339);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E339);
     }
 }
 
@@ -1309,7 +1309,7 @@ pub fn commitMenuSupplyAction() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xA);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E339)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E339)) return;
             continue :blk 4;
         },
         else => unreachable,
@@ -1328,7 +1328,7 @@ pub fn commitMenuHideOrSurfaceActionNative() void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802E375);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E375);
     }
 }
 
@@ -1386,7 +1386,7 @@ pub fn commitMenuHideOrSurfaceAction() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xB);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802E375)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802E375)) return;
             continue :blk 4;
         },
         else => unreachable,
@@ -1523,7 +1523,7 @@ pub fn enterAttackTargetSelectCallbackNative(key_flags: u8) void {
     rt.r[1] = 1;
     _ = shared.callAbiPreservingLr(proc.procSpawnRootAbi, 0x0802E46B);
     _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E46F);
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08022074, 0x0802E473);
+    _ = shared.callAbiPreservingLr(map.overlay.mapConfigTacticalBlendMode2Abi, 0x0802E473);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E477);
 }
 
@@ -1589,7 +1589,7 @@ pub fn enterAttackTargetSelectCallback() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_08022074, 0x0802E473)) return;
+            if (!abi.call(map.overlay.mapConfigTacticalBlendMode2Abi, 0x0802E473)) return;
             continue :blk 7;
         },
         7 => {
@@ -2162,12 +2162,12 @@ pub fn openMapOrUnitActionMenuNative() void {
     _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802E60B);
     if (rt.r[0] == 2) return;
     const col = shared.menuLeftOrRightColumn();
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802E62F);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E62F);
     rt.r[0] = types.addr.map_action_menu_def;
     rt.r[1] = col;
     rt.r[2] = 1;
     rt.r[3] = 1;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080195AC, 0x0802E63B);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPrepareTileWindowDefaultAbi, 0x0802E63B);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E63F);
 }
 
@@ -2241,7 +2241,7 @@ pub fn openMapOrUnitActionMenu() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E62F)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E62F)) return;
             continue :blk 8;
         },
         8 => {
@@ -2250,7 +2250,7 @@ pub fn openMapOrUnitActionMenu() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(map.legacy_wrap.func_080195AC, 0x0802E63B)) return;
+            if (!abi.call(map.overlay.mapPrepareTileWindowDefaultAbi, 0x0802E63B)) return;
             continue :blk 9;
         },
         9 => {
@@ -2322,7 +2322,7 @@ pub fn openBattleSubmenuFallback() callconv(.c) void {
 /// Open field options menu with initial cursor from `field_options_menu_cursor` (`0x0300_4890`) (`0x0802E668`).
 pub fn openFieldOptionsMenuNative() void {
     const col = shared.menuLeftOrRightColumn();
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802E68F);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E68F);
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     abi.write32(rt.r[13], mem.readU16(types.addr.field_options_menu_cursor));
@@ -2383,7 +2383,7 @@ pub fn openFieldOptionsMenu() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E68F)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E68F)) return;
             continue :blk 5;
         },
         5 => {
@@ -2420,7 +2420,7 @@ pub fn openFieldOptionsMenu() callconv(.c) void {
 /// Open CO command submenu with initial cursor from `co_command_menu_cursor` (`0x0300_447C`) (`0x0802E6BC`).
 pub fn openCoCommandMenuNative() void {
     const col = shared.menuLeftOrRightColumn();
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802E6E3);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E6E3);
     rt.r[13] -%= 4;
     defer rt.r[13] +%= 4;
     abi.write32(rt.r[13], mem.readU16(types.addr.co_command_menu_cursor));
@@ -2481,7 +2481,7 @@ pub fn openCoCommandMenu() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E6E3)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E6E3)) return;
             continue :blk 5;
         },
         5 => {
@@ -2518,12 +2518,12 @@ pub fn openCoCommandMenu() callconv(.c) void {
 /// Open unit action menu (`0x0828_BA7C`) on left or right column (`0x0802E730`).
 pub fn openUnitActionMenuNative() void {
     const col = shared.menuLeftOrRightColumn();
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802E755);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E755);
     rt.r[0] = types.addr.unit_action_menu_def;
     rt.r[1] = col;
     rt.r[2] = 1;
     rt.r[3] = 1;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080195AC, 0x0802E761);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPrepareTileWindowDefaultAbi, 0x0802E761);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E765);
 }
 
@@ -2575,7 +2575,7 @@ pub fn openUnitActionMenu() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E755)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E755)) return;
             continue :blk 5;
         },
         5 => {
@@ -2584,7 +2584,7 @@ pub fn openUnitActionMenu() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(map.legacy_wrap.func_080195AC, 0x0802E761)) return;
+            if (!abi.call(map.overlay.mapPrepareTileWindowDefaultAbi, 0x0802E761)) return;
             continue :blk 6;
         },
         6 => {
@@ -2969,7 +2969,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[1] = 2;
         rt.r[2] = @as(u16, @bitCast(tile_y));
         rt.r[3] = icon_utype;
-        _ = shared.callAbiPreservingLr(map.legacy_wrap.func_0801FD54, 0x0802EC03);
+        _ = shared.callAbiPreservingLr(map.overlay.mapWritePackedTilemapDefaultAbi, 0x0802EC03);
     }
     _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x0802EC23);
 }
@@ -3233,7 +3233,7 @@ pub fn drawBuyMenuVisibleRows() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802EC34);
             abi.setRegNz(&rt.r[1], 0x2);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(map.legacy_wrap.func_0801FD54, 0x0802EC03)) return;
+            if (!abi.call(map.overlay.mapWritePackedTilemapDefaultAbi, 0x0802EC03)) return;
             continue :blk 18;
         },
         18 => {
@@ -3436,7 +3436,7 @@ pub fn stepProductionBuyMenuProcNative() void {
             rt.r[1] = net_utype;
             rt.r[2] = 0;
             rt.r[3] = 0;
-            _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802EE05);
+            _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802EE05);
         }
     }
 
@@ -3491,13 +3491,13 @@ pub fn stepProductionBuyMenuProcNative() void {
         rt.r[0] = 0x44;
         rt.r[1] = 0x2A;
         rt.r[2] = 4;
-        _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020414, 0x0802EECF);
+        _ = shared.callAbiPreservingLr(map.overlay.mapSpawnJitteredParticleAbi, 0x0802EECF);
     }
     if (@as(i32, mem.readI16(proc_ptr +% 0x1E)) + 7 < @as(i32, mem.readI16(types.addr.buy_menu_unit_count))) {
         rt.r[0] = 0x44;
         rt.r[1] = 0x96;
         rt.r[2] = 5;
-        _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020414, 0x0802EEE9);
+        _ = shared.callAbiPreservingLr(map.overlay.mapSpawnJitteredParticleAbi, 0x0802EEE9);
     }
 }
 
@@ -3835,7 +3835,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x44);
             abi.setRegNz(&rt.r[1], 0x2A);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(map.legacy_wrap.func_08020414, 0x0802EECF)) return;
+            if (!abi.call(map.overlay.mapSpawnJitteredParticleAbi, 0x0802EECF)) return;
             continue :blk 38;
         },
         38 => {
@@ -3862,7 +3862,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x1);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802EE05)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802EE05)) return;
             continue :blk 6;
         },
         40 => {
@@ -3870,7 +3870,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x44);
             abi.setRegNz(&rt.r[1], 0x96);
             abi.setRegNz(&rt.r[2], 0x5);
-            if (!abi.call(map.legacy_wrap.func_08020414, 0x0802EEE9)) return;
+            if (!abi.call(map.overlay.mapSpawnJitteredParticleAbi, 0x0802EEE9)) return;
             continue :blk 7;
         },
         else => unreachable,
@@ -5361,7 +5361,7 @@ pub fn confirmUnitMovePathNative(tx: i16, ty: i16) void {
         return;
     }
 
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080203E8, 0x0802F971);
+    _ = shared.callAbiPreservingLr(map.overlay.mapClearOverlaysAndFocusAbi, 0x0802F971);
     const active_u = mem.readU32(types.addr.active_unit_ptr);
     mem.writeU16(types.addr.unit_move_origin, mem.readU8(active_u +% 2));
     mem.writeU16(types.addr.unit_move_origin +% 2, mem.readU8(active_u +% 3));
@@ -5417,7 +5417,7 @@ pub fn confirmUnitMovePath() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_080203E8, 0x0802F971)) return;
+            if (!abi.call(map.overlay.mapClearOverlaysAndFocusAbi, 0x0802F971)) return;
             continue :blk 4;
         },
         3 => {
@@ -5510,7 +5510,7 @@ pub fn confirmUnitMovePath() callconv(.c) void {
 /// Select tile or unit at `(tx, ty)`: open production buy menu, map/unit action menu, or compute reachability (`0x0802F7E4`).
 pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x0802F803);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitBgVramTilesUploadAbi, 0x0802F803);
     mem.writeU8(types.addr.ai_turn_active_flag, 0);
     mem.writeU8(types.addr.action_selected_dir_pair, 0);
     mem.writeU8(types.addr.action_selected_dir_pair +% 1, 0);
@@ -5853,7 +5853,7 @@ pub fn stepBattleIdleStateNative() void {
     map.cursor_fog.stepPlayerDpadCursorNative();
     map.cursor_fog.updateCameraFollowCursorNative();
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x0802EFFD);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802EFFD);
 
     if (isCameraAndCursorTileAlignedNative()) {
         const input_ptr = mem.readU32(types.addr.ai_input_state_ptr_31b4);
@@ -5866,7 +5866,7 @@ pub fn stepBattleIdleStateNative() void {
             }
             if ((new_keys & 0x4) != 0) {
                 rt.r[0] = 0;
-                _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x0802F03B);
+                _ = shared.callAbiPreservingLr(unit.overlay.unitBgVramTilesUploadAbi, 0x0802F03B);
                 openMapOrUnitActionMenuNative();
                 return;
             }
@@ -5883,7 +5883,7 @@ pub fn stepBattleIdleStateNative() void {
                 _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F075);
                 if (rt.r[0] == 2) return;
                 rt.r[0] = 0;
-                _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x0802F081);
+                _ = shared.callAbiPreservingLr(unit.overlay.unitBgVramTilesUploadAbi, 0x0802F081);
                 const ws2 = mem.cameraStateAddr();
                 const cx2 = mem.readU16(types.addr.cursor_tile_x);
                 const cy2 = mem.readU16(types.addr.cursor_tile_y);
@@ -5898,7 +5898,7 @@ pub fn stepBattleIdleStateNative() void {
                 _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F0BF);
                 if (rt.r[0] == 2) return;
                 rt.r[0] = 0;
-                _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x0802F0C9);
+                _ = shared.callAbiPreservingLr(unit.overlay.unitBgVramTilesUploadAbi, 0x0802F0C9);
                 const ws2 = mem.cameraStateAddr();
                 const cx2 = mem.readU16(types.addr.cursor_tile_x);
                 const cy2 = mem.readU16(types.addr.cursor_tile_y);
@@ -5979,7 +5979,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0802EFFD)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802EFFD)) return;
             continue :blk 4;
         },
         4 => {
@@ -6365,7 +6365,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
     const row_off = mem.readU16(ws +% types.MapWorkspace.row_table_off +% (@as(u32, cy) << 1));
     const reach_val = mem.readI8(ws +% types.MapWorkspace.ai_reach_layer_off +% @as(u32, row_off) +% cx);
     rt.r[0] = 1;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020D14, if (reach_val >= 0) 0x0802F1E3 else 0x0802F1C9);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, if (reach_val >= 0) 0x0802F1E3 else 0x0802F1C9);
     _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803B350, 0x0802F1E7);
 
     if (!isCameraAndCursorTileAlignedNative()) return;
@@ -6384,7 +6384,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
             rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
             rt.r[2] = 0;
             rt.r[3] = 0;
-            _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802F239);
+            _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802F239);
         }
         const active_u = mem.readU32(types.addr.active_unit_ptr);
         rt.r[0] = mem.readU8(active_u +% 2);
@@ -6392,7 +6392,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
         _ = shared.callAbiPreservingLr(ui.hud.focusCursorAndPanCamera, 0x0802F245);
         _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802F249);
         map.cursor_fog.refreshMapFogAndDisplayNative();
-        _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080203E8, 0x0802F251);
+        _ = shared.callAbiPreservingLr(map.overlay.mapClearOverlaysAndFocusAbi, 0x0802F251);
         mem.writeU16(types.addr.battle_substate, 0);
         rt.r[0] = 0x66;
         _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F25B);
@@ -6452,13 +6452,13 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0802F1E3)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F1E3)) return;
             continue :blk 6;
         },
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0802F1C9)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F1C9)) return;
             continue :blk 7;
         },
         6 => {
@@ -6547,7 +6547,7 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xF);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802F239)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802F239)) return;
             continue :blk 17;
         },
         17 => {
@@ -6571,7 +6571,7 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_080203E8, 0x0802F251)) return;
+            if (!abi.call(map.overlay.mapClearOverlaysAndFocusAbi, 0x0802F251)) return;
             continue :blk 21;
         },
         21 => {
@@ -6592,7 +6592,7 @@ pub fn stepBattleUnloadTargetStateNative() void {
     map.cursor_fog.stepPlayerDpadCursorNative();
     map.cursor_fog.updateCameraFollowCursorNative();
     rt.r[0] = 5;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x0802F285);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F285);
 
     if (!isCameraAndCursorTileAlignedNative()) return;
 
@@ -6623,10 +6623,10 @@ pub fn stepBattleUnloadTargetStateNative() void {
         rt.r[1] = unit_idx;
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802F315);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802F315);
     }
     rt.r[0] = unit_ptr;
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802AAF8, 0x0802F31B);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x0802F31B);
     mem.writeU16(types.addr.battle_substate, 0);
 }
 
@@ -6659,7 +6659,7 @@ pub fn stepBattleUnloadTargetState() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0802F285)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F285)) return;
             continue :blk 4;
         },
         4 => {
@@ -6787,13 +6787,13 @@ pub fn stepBattleUnloadTargetState() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x10);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802F315)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802F315)) return;
             continue :blk 16;
         },
         16 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x0802F31B)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x0802F31B)) return;
             continue :blk 17;
         },
         17 => {
@@ -6813,14 +6813,14 @@ pub fn stepBattleEnemyRangePreviewStateNative() void {
     map.cursor_fog.stepPathDpadCursorNative();
     map.cursor_fog.updateCameraFollowCursorNative();
     rt.r[0] = 1;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x0802F355);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F355);
 
     const held_keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4));
     if ((held_keys & 2) != 0) return;
 
     _ = shared.callAbiPreservingLr(turn.missions.spawnBattleUnitAnimSlotAndUnlock, 0x0802F36B);
     map.cursor_fog.refreshMapFogAndDisplayNative();
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080203E8, 0x0802F373);
+    _ = shared.callAbiPreservingLr(map.overlay.mapClearOverlaysAndFocusAbi, 0x0802F373);
     mem.writeU16(types.addr.battle_substate, 0);
 }
 
@@ -6853,7 +6853,7 @@ pub fn stepBattleEnemyRangePreviewState() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0802F355)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F355)) return;
             continue :blk 4;
         },
         4 => {
@@ -6891,7 +6891,7 @@ pub fn stepBattleEnemyRangePreviewState() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_080203E8, 0x0802F373)) return;
+            if (!abi.call(map.overlay.mapClearOverlaysAndFocusAbi, 0x0802F373)) return;
             continue :blk 9;
         },
         9 => {
@@ -6911,7 +6911,7 @@ pub fn stepBattleWindowShadowPreviewStateNative() void {
     map.cursor_fog.stepPlayerDpadCursorNative();
     map.cursor_fog.updateCameraFollowCursorNative();
     rt.r[0] = 1;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x0802F601);
+    _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F601);
 
     if (!isCameraAndCursorTileAlignedNative()) return;
 
@@ -6951,7 +6951,7 @@ pub fn stepBattleWindowShadowPreviewState() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0802F601)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0802F601)) return;
             continue :blk 4;
         },
         4 => {

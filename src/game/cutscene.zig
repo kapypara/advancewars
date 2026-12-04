@@ -340,7 +340,7 @@ pub fn cutsceneCmdClearStateFlag5Abi() callconv(.c) void {
 /// Cutscene script opcode: mark byte `8`, focus cursor via `0x08019970`, advance `+0x10` (`0x08017B80`).
 pub fn cutsceneCmdFocusCursorMarkedAbi() callconv(.c) void {
     if (!abi.enter(0x08017B80)) return;
-    proc.runCutsceneStep10(.set_byte8_read_u16, 0x08017BB4, 0x08017BB8, unit.legacy_wrap.func_08019970, 0x08017BBC, 1, 0x08017B97);
+    proc.runCutsceneStep10(.set_byte8_read_u16, 0x08017BB4, 0x08017BB8, unit.overlay.unitArmyPaletteUploadAbi, 0x08017BBC, 1, 0x08017B97);
 }
 
 /// Cutscene script opcode: focus cursor via `0x0801990C`, advance `+0x10` (`0x08017C3C`).
@@ -459,7 +459,7 @@ pub fn cutsceneCmdSetHandlerTriggerAbi() callconv(.c) void {
     rt.r[0] = abi.read8(abi.read32(0x080170E8) +% 2);
     const ptr_field = pool +% 4 +% slot_off;
     rt.r[1] = abi.read32(abi.read32(ptr_field) +% 4);
-    if (!abi.call(unit.legacy_wrap.func_08027FB4, 0x080170D1)) return;
+    if (!abi.call(unit.overlay.unitActionMenuProcSpawnBoundAbi, 0x080170D1)) return;
 
     abi.fetches(9);
     abi.write32(ptr_field, abi.read32(ptr_field) +% 0x10);
@@ -653,7 +653,7 @@ pub fn cutsceneEntitiesReleaseAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_0801F0FC, 0x080168A3)) return;
+            if (!abi.call(map.overlay.mapSyncFieldSpritesAndCameraAbi, 0x080168A3)) return;
             continue :blk 3;
         },
         2 => {
@@ -665,7 +665,7 @@ pub fn cutsceneEntitiesReleaseAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080168A7)) return;
+            if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x080168A7)) return;
             continue :blk 5;
         },
         4 => {
@@ -682,7 +682,7 @@ pub fn cutsceneEntitiesReleaseAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x080168AB)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x080168AB)) return;
             continue :blk 8;
         },
         6 => {

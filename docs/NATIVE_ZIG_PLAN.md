@@ -63,7 +63,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
   - [x] **9J.2c — SpriteAnim Pool & OAM Queue (`119` entries):** Convert `src/game/sprite_anim.zig` (`118` `func_08*` + `1` `enter_*`) into named `anim*`/`oam*`/`win*`/`spritePool*` functions.
 
 - **Group 3 — Core Gameplay: Unit, Turn, Map, Battle & CO (`715` entries):**
-  - [ ] **9J.3a — Unit, Turn & Map `legacy_wrap` Removal (`173` entries):** Convert `src/game/unit/legacy_wrap.zig` (`75`), `src/game/turn/legacy_wrap.zig` (`54`), and `src/game/map/legacy_wrap.zig` (`44`) into named `*Native` functions in `unit/`, `turn/`, and `map/` and delete all three `legacy_wrap.zig` files.
+  - [x] **9J.3a — Unit, Turn & Map `legacy_wrap` Removal (`173` entries):** Converted `src/game/unit/legacy_wrap.zig` (`75` -> `unit/overlay.zig`), `src/game/turn/legacy_wrap.zig` (`54` -> `turn/phase_ui.zig`), and `src/game/map/legacy_wrap.zig` (`44` -> `map/overlay.zig`) into named functions and deleted all three `legacy_wrap.zig` files.
   - [ ] **9J.3b — Map Auto-Tiling & Minimap Rendering (`97` entries):** Convert `src/game/map/render.zig` (`97`), splitting into `map/autotile.zig` and `map/minimap.zig` as needed.
   - [ ] **9J.3c — Battle `legacy_wrap` & Animated Battle Scene (`280` entries):** Convert `src/game/battle/legacy_wrap.zig` (`124`, then delete) and `src/game/battle/scene.zig` (`155` `func_08*` + `1` `run*`, splitting into `scene_anim.zig` / `scene_ui.zig` as needed).
   - [ ] **9J.3d — CO & Link/Cutscene Relocation (`165` entries):** Convert `src/game/co.zig` (`61`) and `src/game/link.zig` (`104`), relocating CO cutscenes and post-AI UI out of `link.zig` into `battle/scene` or `ui/`.

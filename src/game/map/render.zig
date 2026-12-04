@@ -5959,7 +5959,7 @@ pub fn func_080085A4() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x080085EF)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x080085EF)) return;
             continue :blk 13;
         },
         9 => {
@@ -40943,7 +40943,7 @@ pub fn func_08008708() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x0800873F)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x0800873F)) return;
             continue :blk 5;
         },
         4 => {

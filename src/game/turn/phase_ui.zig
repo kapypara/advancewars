@@ -33,7 +33,7 @@ const shared = @import("shared.zig");
 
 
 /// Clear active tile selection in `0x0300_4358` via `0x08030C28(..., -1)` (`0x080343F4`).
-pub fn func_080343F4() callconv(.c) void {
+pub fn turnClearActiveTileSelectionAbi() callconv(.c) void {
     if (!abi.enter(0x080343F4)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -46,7 +46,7 @@ pub fn func_080343F4() callconv(.c) void {
 
 
 /// Reset display slot scratch fields (`+0x20..+0x2A`), flag `0x0300_48C4`, and refresh via `0x080303E0` (`0x08034514`).
-pub fn func_08034514() callconv(.c) void {
+pub fn turnResetDisplaySlotScratchAbi() callconv(.c) void {
     if (!abi.enter(0x08034514)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -62,7 +62,7 @@ pub fn func_08034514() callconv(.c) void {
 
 
 /// Spawn `0x0828_C9FC` proc storing `(r1, r0)` at `+0x20` / `+0x24` and zeroing fields (`0x080346E4`).
-pub fn func_080346E4() callconv(.c) void {
+pub fn turnSpawnHudUpdateProcAbi() callconv(.c) void {
     if (!abi.enter(0x080346E4)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -91,11 +91,11 @@ pub fn func_080346E4() callconv(.c) void {
 
 
 /// Clear active action overlay via `0x0802A9D8` and set phase to `10` (`0x08035018`).
-pub fn func_08035018() callconv(.c) void {
+pub fn turnClearOverlaySetPhase10Abi() callconv(.c) void {
     if (!abi.enter(0x08035018)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.legacy_wrap.func_0802A9D8, 0x0803501F)) return;
+    if (!abi.call(unit.overlay.unitPhaseOverlayProcSpawnAbi, 0x0803501F)) return;
     abi.fetches(7);
     rt.r[1] = abi.read32(0x08035028);
     abi.write16(rt.r[1], 0xA);
@@ -104,7 +104,7 @@ pub fn func_08035018() callconv(.c) void {
 
 
 /// Promote pending sub-phase into `0x0300_357C`, clear `0x0300_48C8`, and update map (`0x0803519C`).
-pub fn func_0803519C() callconv(.c) void {
+pub fn turnPromotePendingSubPhaseAbi() callconv(.c) void {
     if (!abi.enter(0x0803519C)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -119,7 +119,7 @@ pub fn func_0803519C() callconv(.c) void {
 
 
 /// Store proc halfword `+0x20` as byte `[0x0300_4310 + 0x2C]` and apply via `0x08035274` (`0x080352B8`).
-pub fn func_080352B8() callconv(.c) void {
+pub fn turnWeatherModeStoreAndApplyAbi() callconv(.c) void {
     if (!abi.enter(0x080352B8)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -134,7 +134,7 @@ pub fn func_080352B8() callconv(.c) void {
 
 
 /// Play sound effect indexed by `proc->+0x20` from 8-byte entry table (`0x080352D0`).
-pub fn func_080352D0() callconv(.c) void {
+pub fn turnPlayIndexedSfxAbi() callconv(.c) void {
     if (!abi.enter(0x080352D0)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -149,7 +149,7 @@ pub fn func_080352D0() callconv(.c) void {
 
 
 /// Call `0x08035E38` for slot struct selected by `proc->+0x1E` (`0x08035884`).
-pub fn func_08035884() callconv(.c) void {
+pub fn turnStopSelectedAnimSlotSfxAbi() callconv(.c) void {
     if (!abi.enter(0x08035884)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -162,7 +162,7 @@ pub fn func_08035884() callconv(.c) void {
 
 
 /// Clear active byte `+8` on slot struct `proc->+0x1E` and call `0x08035E74` (`0x0803589C`).
-pub fn func_0803589C() callconv(.c) void {
+pub fn turnStartSelectedAnimSlotLoopAbi() callconv(.c) void {
     if (!abi.enter(0x0803589C)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -178,7 +178,7 @@ pub fn func_0803589C() callconv(.c) void {
 
 
 /// Look up portrait/frame entry in `0x0808_1B5C` by CO faction and slot (`0x08035A90`).
-pub fn func_08035A90() callconv(.c) void {
+pub fn turnLookupCoPortraitFrameAbi() callconv(.c) void {
     if (!abi.enter(0x08035A90)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -207,7 +207,7 @@ pub fn func_08035A90() callconv(.c) void {
 
 
 /// Invoke `0x08078488(r0, 1)` (`0x08035D34`).
-pub fn func_08035D34() callconv(.c) void {
+pub fn turnForwardAudioChannelCountAbi() callconv(.c) void {
     if (!abi.enter(0x08035D34)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -219,7 +219,7 @@ pub fn func_08035D34() callconv(.c) void {
 
 
 /// Allocate `0xA20`-byte buffer via `0x08012D8C` and store pointer at `arg->+0x1C` (`0x08036428`).
-pub fn func_08036428() callconv(.c) void {
+pub fn turnAllocPanelTileBufferAbi() callconv(.c) void {
     if (!abi.enter(0x08036428)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -239,7 +239,7 @@ pub fn func_08036428() callconv(.c) void {
 
 
 /// Free active proc-slot `0x18->+0x1C` allocation via `0x08012E14` (`0x0803643C`).
-pub fn func_0803643C() callconv(.c) void {
+pub fn turnFreePanelTileBufferAbi() callconv(.c) void {
     if (!abi.enter(0x0803643C)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -254,7 +254,7 @@ pub fn func_0803643C() callconv(.c) void {
 
 
 /// Deactivate turn panel slot `+0x18->+8 = 0` and release via `0x08013248` (`0x08036880`).
-pub fn func_08036880() callconv(.c) void {
+pub fn turnDeactivatePanelSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08036880)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -269,7 +269,7 @@ pub fn func_08036880() callconv(.c) void {
 
 
 /// Initialize turn panel slot `r0` via `0x08035EE4`, mark active, and clear `0x0300_4470` (`0x080368A4`).
-pub fn func_080368A4() callconv(.c) void {
+pub fn turnInitPanelSlotActiveAbi() callconv(.c) void {
     if (!abi.enter(0x080368A4)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -292,7 +292,7 @@ pub fn func_080368A4() callconv(.c) void {
 
 
 /// Request unit/map redraw mode `1` via `0x080255C4` (`0x080370D0`).
-pub fn func_080370D0() callconv(.c) void {
+pub fn turnRequestMapRedrawMode1Abi() callconv(.c) void {
     if (!abi.enter(0x080370D0)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -304,7 +304,7 @@ pub fn func_080370D0() callconv(.c) void {
 
 
 /// Read ROM message/label string `0x082C_AF8C` via `0x08018400` (`0x080378B8`).
-pub fn func_080378B8() callconv(.c) void {
+pub fn turnReadRomLabelStringAbi() callconv(.c) void {
     if (!abi.enter(0x080378B8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -316,7 +316,7 @@ pub fn func_080378B8() callconv(.c) void {
 
 
 /// Initialize victory/turn summary UI (`0x08031EE0`, `0x08031EE4`, `0x0802FE08`, `0x0802FEA8`) (`0x08031EB4`).
-pub fn func_08031EB4() callconv(.c) void {
+pub fn turnInitSummaryLinkTransferAbi() callconv(.c) void {
     if (!abi.enter(0x08031EB4)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -345,7 +345,7 @@ pub fn func_08031EB4() callconv(.c) void {
 
 
 /// Set turn-end banner flags and notify `0x08030C28`, `0x08013BD0` (`0x08031F68`).
-pub fn func_08031F68() callconv(.c) void {
+pub fn turnSetEndBannerFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x08031F68)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -366,28 +366,28 @@ pub fn func_08031F68() callconv(.c) void {
 
 
 /// Enter turn-start banner mode `1` (`0x08032590`).
-pub fn func_08032590() callconv(.c) void {
+pub fn turnEnterStartBannerMode1Abi() callconv(.c) void {
     if (!abi.enter(0x08032590)) return;
     shared.enterTurnDayPhase(0x080325DC, 0x080325E0, 0x080325E4, null, null, 0x08032597, 0x080325D3, 0x080325D7);
 }
 
 
 /// Enter turn-start banner mode `3` (`0x080325E8`).
-pub fn func_080325E8() callconv(.c) void {
+pub fn turnEnterStartBannerMode3Abi() callconv(.c) void {
     if (!abi.enter(0x080325E8)) return;
     shared.enterTurnDayPhase(0x08032634, 0x08032638, 0x0803263C, 0x08032640, 3, 0x080325EF, 0x0803262D, 0x08032631);
 }
 
 
 /// Enter turn-start banner mode `2` (`0x08032644`).
-pub fn func_08032644() callconv(.c) void {
+pub fn turnEnterStartBannerMode2Abi() callconv(.c) void {
     if (!abi.enter(0x08032644)) return;
     shared.enterTurnDayPhase(0x08032690, 0x08032694, 0x08032698, null, 2, 0x0803264B, 0x08032689, 0x0803268D);
 }
 
 
 /// Spawn turn card sprite via `0x080498C4` and notify `0x08013BD0([0x08032908])` (`0x080328E8`).
-pub fn func_080328E8() callconv(.c) void {
+pub fn turnSpawnCardSpriteAndClearAbi() callconv(.c) void {
     if (!abi.enter(0x080328E8)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -413,7 +413,7 @@ pub fn func_080328E8() callconv(.c) void {
 
 
 /// Center prompt window `(10, 5, 12, 10)` via `0x080197D8` and start day timer via `0x08032240(0)` (`0x08032B1C`).
-pub fn func_08032B1C() callconv(.c) void {
+pub fn turnCenterPromptAndStartDayTimerAbi() callconv(.c) void {
     if (!abi.enter(0x08032B1C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -424,42 +424,42 @@ pub fn func_08032B1C() callconv(.c) void {
     if (!abi.call(state.legacy_wrap.func_080197D8, 0x08032B2B)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(func_08032240, 0x08032B31)) return;
+    if (!abi.call(turnConfigFactionBlendRegsAbi, 0x08032B31)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Update turn HUD pair `(10, 2)` via `0x080346E4` + `0x08032B34` and play SFX `0x6B` (`0x08033118`).
-pub fn func_08033118() callconv(.c) void {
+pub fn turnUpdateHudPairMode10Abi() callconv(.c) void {
     if (!abi.enter(0x08033118)) return;
-    shared.updateTurnHudValue(func_080346E4, false, 0x08033140, 0x08033144, 0x08033148, 0, 10, 0x08033123, 0x08033131, 0x0803313B);
+    shared.updateTurnHudValue(turnSpawnHudUpdateProcAbi, false, 0x08033140, 0x08033144, 0x08033148, 0, 10, 0x08033123, 0x08033131, 0x0803313B);
 }
 
 
 /// Update turn HUD pair `(9, 2)` via `0x08034678` + `0x08032B34` and play SFX `0x6B` (`0x0803314C`).
-pub fn func_0803314C() callconv(.c) void {
+pub fn turnUpdateHudPairMode9Abi() callconv(.c) void {
     if (!abi.enter(0x0803314C)) return;
     shared.updateTurnHudValue(facade.missions.spawnLinkTransferProc, true, 0x08033178, 0x0803317C, 0x08033180, 0x08033184, 9, 0x0803315B, 0x08033169, 0x08033173);
 }
 
 
 /// Set delay `0x20`, step `0x0801163C(1)`, and clear BG overlay `0x080112C0` (`0x0803340C`).
-pub fn func_0803340C() callconv(.c) void {
+pub fn turnFadeInOverlayDelay32Abi() callconv(.c) void {
     if (!abi.enter(0x0803340C)) return;
     shared.setTurnDelayAndClearOverlay(false, proc.bgLayerBlendCommitAbi, 0x08033419, 0x0803341D);
 }
 
 
 /// Set delay `0x20`, step `0x080116D8(-1)`, and clear BG overlay `0x080112C0` (`0x0803344C`).
-pub fn func_0803344C() callconv(.c) void {
+pub fn turnFadeOutOverlayDelay32Abi() callconv(.c) void {
     if (!abi.enter(0x0803344C)) return;
     shared.setTurnDelayAndClearOverlay(true, proc.bgLayerPaletteCommitAbi, 0x0803345B, 0x0803345F);
 }
 
 
 /// Sync turn unit selection flags (`[0x080335AC..0x080335B8]`) and look up unit status (`0x0807B564`, `0x0807B488`) (`0x08033574`).
-pub fn func_08033574() callconv(.c) void {
+pub fn turnSyncUnitSelectionFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x08033574)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -507,7 +507,7 @@ pub fn func_08033574() callconv(.c) void {
 
 
 /// Refresh CO banner `0x080337A8` and compute prompt Y coordinate (`0x0803385C`) (`0x080338B8`).
-pub fn func_080338B8() callconv(.c) void {
+pub fn turnRefreshCoBannerAndPromptYAbi() callconv(.c) void {
     if (!abi.enter(0x080338B8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -534,7 +534,7 @@ pub fn func_080338B8() callconv(.c) void {
 
 
 /// Tear down turn menu via `0x08033D38` and reset state via `0x08033C90` (`0x08033FF8`).
-pub fn func_08033FF8() callconv(.c) void {
+pub fn turnTeardownMenuAndResetAbi() callconv(.c) void {
     if (!abi.enter(0x08033FF8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -547,7 +547,7 @@ pub fn func_08033FF8() callconv(.c) void {
 
 
 /// Initialize turn stats/phase workspace `[0x08034168..0x08034180]` (`0x0803411C`).
-pub fn func_0803411C() callconv(.c) void {
+pub fn turnInitStatsWorkspaceAbi() callconv(.c) void {
     if (!abi.enter(0x0803411C)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -596,7 +596,7 @@ pub fn func_0803411C() callconv(.c) void {
 
 
 /// Enter phase `[0x08034C94]` (`0xC=1, +1=3, +2=1`), sync via `0x08034BA8`/`0x08034C64`, and set `+9=1` (`0x08034C74`).
-pub fn func_08034C74() callconv(.c) void {
+pub fn turnEnterPhaseAndSyncUiAbi() callconv(.c) void {
     if (!abi.enter(0x08034C74)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -627,7 +627,7 @@ pub fn func_08034C74() callconv(.c) void {
 
 
 /// Reset timer words `[0x08034CB4]`/`[0x08034CBC]` from `*[0x08034CB8]` and invoke `0x08018AAC(0)` + `0x0801F114` (`0x08034C98`).
-pub fn func_08034C98() callconv(.c) void {
+pub fn turnResetTimersAndTerrainAbi() callconv(.c) void {
     if (!abi.enter(0x08034C98)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -644,7 +644,7 @@ pub fn func_08034C98() callconv(.c) void {
 
 
 /// Resolve faction turn slot `0x08034E44(r1)` and dispatch `0x0800FADC` with `u16(r0), r1` (`0x08034E58`).
-pub fn func_08034E58() callconv(.c) void {
+pub fn turnResolveFactionSlotAndDrawAbi() callconv(.c) void {
     if (!abi.enter(0x08034E58)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -678,7 +678,7 @@ pub fn func_08034E58() callconv(.c) void {
 
 
 /// Decrement turn reference halfword `[0x0803523C]` (`0x08035230`).
-pub fn func_08035230() callconv(.c) void {
+pub fn turnDecrementRefLockAbi() callconv(.c) void {
     if (!abi.enter(0x08035230)) return;
     abi.fetches(7);
     const ptr = abi.read32(0x0803523C);
@@ -691,7 +691,7 @@ pub fn func_08035230() callconv(.c) void {
 
 
 /// Spawn turn prompt proc `[0x080353D0]` after `0x08035348(u8(r0))`, set `[0x080353CC] = 0x32`, store `r0` at `+0x20` (`0x080353A8`).
-pub fn func_080353A8() callconv(.c) void {
+pub fn turnSpawnPromptProcWithWeatherAbi() callconv(.c) void {
     if (!abi.enter(0x080353A8)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -718,7 +718,7 @@ pub fn func_080353A8() callconv(.c) void {
 
 
 /// Clear/commit both turn menu subwindows `0x08035488` and `0x080355B4` (`0x080357C8`).
-pub fn func_080357C8() callconv(.c) void {
+pub fn turnCommitWeatherSubwindowsAbi() callconv(.c) void {
     if (!abi.enter(0x080357C8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -731,7 +731,7 @@ pub fn func_080357C8() callconv(.c) void {
 
 
 /// Update cursor indicator position via `0x08013550` relative to viewport `*[0x08035B14]` (`0x08035AD4`).
-pub fn func_08035AD4() callconv(.c) void {
+pub fn turnUpdateCursorViewportPosAbi() callconv(.c) void {
     if (!abi.enter(0x08035AD4)) return;
     abi.fetches(26);
     abi.pushLr();
@@ -769,7 +769,7 @@ pub fn func_08035AD4() callconv(.c) void {
 
 
 /// Tear down both prompt windows `[0x08035D5C]`/`[0x08035D60]` and clear `u16[r0 + 0x1E]` (`0x08035D40`).
-pub fn func_08035D40() callconv(.c) void {
+pub fn turnTeardownPromptWindowsAbi() callconv(.c) void {
     if (!abi.enter(0x08035D40)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -778,11 +778,11 @@ pub fn func_08035D40() callconv(.c) void {
     const saved = rt.r[0];
     rt.r[4] = saved;
     rt.r[0] = abi.read32(0x08035D5C);
-    if (!abi.call(func_08035D34, 0x08035D4B)) return;
+    if (!abi.call(turnForwardAudioChannelCountAbi, 0x08035D4B)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08035D60);
-    if (!abi.call(func_08035D34, 0x08035D51)) return;
+    if (!abi.call(turnForwardAudioChannelCountAbi, 0x08035D51)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 0);
@@ -794,7 +794,7 @@ pub fn func_08035D40() callconv(.c) void {
 
 
 /// Trigger turn transition audio tracks `[0x08035DC8]` and `[0x08035DCC]` via `0x08079244(..., 1, 0)` (`0x08035DAC`).
-pub fn func_08035DAC() callconv(.c) void {
+pub fn turnTriggerTransitionAudioAbi() callconv(.c) void {
     if (!abi.enter(0x08035DAC)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -815,13 +815,13 @@ pub fn func_08035DAC() callconv(.c) void {
 
 
 /// Clear IRQ/DMA flags (`0x0807AE50`, `0x0807AE60`) after `0x08030708` and update `[0x08032128]`/`[0x0803212C]` (`0x080320E4`).
-pub fn func_080320E4() callconv(.c) void {
+pub fn turnClearIrqDmaFlagsAndUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x080320E4)) return;
     abi.fetches(5);
     abi.pushLr();
     rt.r[13] -%= 4;
     abi.write32(rt.r[13], rt.r[4]);
-    if (!abi.call(func_08030708, 0x080320EB)) return;
+    if (!abi.call(turnResetPhaseScratchpadBoundsAbi, 0x080320EB)) return;
 
     abi.fetches(11);
     const base = abi.read32(0x08032124);
@@ -855,7 +855,7 @@ pub fn func_080320E4() callconv(.c) void {
 
 
 /// Configure PPU BG/blend/window registers for faction `r0` from table `[0x080322D4]` and call `0x08032200` (`0x08032240`).
-pub fn func_08032240() callconv(.c) void {
+pub fn turnConfigFactionBlendRegsAbi() callconv(.c) void {
     if (!abi.enter(0x08032240)) return;
     abi.fetches(69);
     abi.pushLr();
@@ -905,7 +905,7 @@ pub fn func_08032240() callconv(.c) void {
 
 
 /// Clear `2x8` BG box `[0x0803328C]`, flush BG, and draw day-step badge at `(r0+0x1E, r0+0x20)` (`0x0803323C`).
-pub fn func_0803323C() callconv(.c) void {
+pub fn turnClearBoxAndDrawDayBadgeAbi() callconv(.c) void {
     if (!abi.enter(0x0803323C)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -958,7 +958,7 @@ pub fn func_0803323C() callconv(.c) void {
 
 
 /// Initialize turn banner workspace `[0x08033374]/[0x08033378]`, clear `2x8` BG box, and commit banner tiles (`0x08033300`).
-pub fn func_08033300() callconv(.c) void {
+pub fn turnInitBannerWorkspaceAndTilesAbi() callconv(.c) void {
     if (!abi.enter(0x08033300)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -1023,7 +1023,7 @@ pub fn func_08033300() callconv(.c) void {
 
 
 /// Reset timer `[r0+0x1C] = 0x20`, wait VBlank `0x080113D0`, set fade `0x08011660(0x11, -1)`, and flush (`0x080333B0`).
-pub fn func_080333B0() callconv(.c) void {
+pub fn turnResetTimerAndFlushPaletteAbi() callconv(.c) void {
     if (!abi.enter(0x080333B0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1047,7 +1047,7 @@ pub fn func_080333B0() callconv(.c) void {
 
 
 /// Clear BG layers (`0x08011910..0x08011824`) and zero `[0x080340F0]` / `[0x080340F4]` (`0x080340C8`).
-pub fn func_080340C8() callconv(.c) void {
+pub fn turnClearBgLayersAndStateAbi() callconv(.c) void {
     if (!abi.enter(0x080340C8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1074,7 +1074,7 @@ pub fn func_080340C8() callconv(.c) void {
 
 
 /// Clear turn preview fields (`0x20..0x2A`), copy unit summary bytes from `[0x08034488]` into `[0x0803448C]`, and refresh (`0x08034408`).
-pub fn func_08034408() callconv(.c) void {
+pub fn turnResetPreviewAndCopyUnitsAbi() callconv(.c) void {
     if (!abi.enter(0x08034408)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -1112,7 +1112,7 @@ pub fn func_08034408() callconv(.c) void {
 
 
 /// Populate turn summary struct `[0x080349DC]`, format label `[0x080349E8]` via `0x08034850`, and commit `0x08031BA0` (`0x08034988`).
-pub fn func_08034988() callconv(.c) void {
+pub fn turnPopulateSummaryAndCommitAbi() callconv(.c) void {
     if (!abi.enter(0x08034988)) return;
     abi.fetches(35);
     abi.pushLr();
@@ -1158,18 +1158,18 @@ pub fn func_08034988() callconv(.c) void {
 
 
 /// Tear down tactical sub-panels (`0x0801F058`, `0x0801F17C`, `0x0801F0E4`, `0x0801F0FC`, `0x08024D9C`) (`0x08034CC0`).
-pub fn func_08034CC0() callconv(.c) void {
+pub fn turnTeardownTacticalSubPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x08034CC0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(map.legacy_wrap.func_0801F058, 0x08034CC7)) return;
+    if (!abi.call(map.overlay.mapResetDisplayStateAndUnitsAbi, 0x08034CC7)) return;
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x08034CE0) +% 2);
     if (!abi.call(map.terrain.loadMapLayout, 0x08034CCF)) return;
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_0801F0E4, 0x08034CD3)) return;
+    if (!abi.call(map.overlay.mapTeardownRangeOverlaysAbi, 0x08034CD3)) return;
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_0801F0FC, 0x08034CD7)) return;
+    if (!abi.call(map.overlay.mapSyncFieldSpritesAndCameraAbi, 0x08034CD7)) return;
     abi.fetches(4);
     if (!abi.call(unit.records.beginActiveArmyTurnState, 0x08034CDB)) return;
     abi.fetches(4);
@@ -1178,7 +1178,7 @@ pub fn func_08034CC0() callconv(.c) void {
 
 
 /// Center prompt via `0x08034E44`/`0x08034E58` and draw flanking brackets via `0x0801B888` (`0x08034E7C`).
-pub fn func_08034E7C() callconv(.c) void {
+pub fn turnCenterPromptWithBracketsAbi() callconv(.c) void {
     if (!abi.enter(0x08034E7C)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -1204,7 +1204,7 @@ pub fn func_08034E7C() callconv(.c) void {
     const center_x = rt.r[0];
     rt.r[0] = base_x;
     rt.r[1] = y;
-    if (!abi.call(func_08034E58, 0x08034E99)) return;
+    if (!abi.call(turnResolveFactionSlotAndDrawAbi, 0x08034E99)) return;
 
     abi.fetches(18);
     const left_x: u32 = @bitCast(abi.signExtend16(@truncate(center_x -% 0x10)));
@@ -1246,7 +1246,7 @@ pub fn func_08034E7C() callconv(.c) void {
 
 
 /// Reset turn/minimap sub-controllers and cursor visuals (`0x080340F8`).
-pub fn func_080340F8() callconv(.c) void {
+pub fn turnResetMinimapSubControllersAbi() callconv(.c) void {
     if (!abi.enter(0x080340F8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1268,14 +1268,14 @@ pub fn func_080340F8() callconv(.c) void {
 
 
 /// Tear down turn/combat UI subsystems and clear active turn phase pointer (`0x0802FCBC`).
-pub fn func_0802FCBC() callconv(.c) void {
+pub fn turnTeardownCombatUiSubsystemsAbi() callconv(.c) void {
     if (!abi.enter(0x0802FCBC)) return;
     abi.fetches(5);
     abi.pushLr();
     const pre_calls = .{
         .{ co.func_0801B820, @as(u32, 0x0802FCC3) },
-        .{ func_08034C98, @as(u32, 0x0802FCC7) },
-        .{ func_08034C74, @as(u32, 0x0802FCCB) },
+        .{ turnResetTimersAndTerrainAbi, @as(u32, 0x0802FCC7) },
+        .{ turnEnterPhaseAndSyncUiAbi, @as(u32, 0x0802FCCB) },
         .{ sprite_anim.oamPoolInitAbi, @as(u32, 0x0802FCCF) },
         .{ proc.procFadeStepClusterAbi, @as(u32, 0x0802FCD3) },
         .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x0802FCD7) },
@@ -1324,7 +1324,7 @@ pub fn func_0802FCBC() callconv(.c) void {
 
 
 /// Reset battle/turn phase scratchpad struct and copy default bounds `[0x080307C0]->[0x080307BC]` (`0x08030708`).
-pub fn func_08030708() callconv(.c) void {
+pub fn turnResetPhaseScratchpadBoundsAbi() callconv(.c) void {
     if (!abi.enter(0x08030708)) return;
     abi.fetches(4);
     abi.pushLr();

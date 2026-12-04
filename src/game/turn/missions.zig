@@ -1008,13 +1008,13 @@ pub fn stepTurnPhaseStateMachineNative() void {
                     _ = shared.callAbiPreservingLr(facade.cycle.refreshFogAndAdvancePhase8, 0x08034AC5);
                 },
                 8 => {
-                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08035018, 0x08034ACB);
+                    _ = shared.callAbiPreservingLr(facade.phase_ui.turnClearOverlaySetPhase10Abi, 0x08034ACB);
                 },
                 10 => dispatchTurnControllerPhaseNative(),
                 11 => beginActiveArmyTurnPhaseNative(),
                 12 => applyDailyTurnUpkeepAndAdvancePhaseNative(),
                 13 => {
-                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0803519C, 0x08034AF7);
+                    _ = shared.callAbiPreservingLr(facade.phase_ui.turnPromotePendingSubPhaseAbi, 0x08034AF7);
                 },
                 14 => {
                     _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080351BC, 0x08034AFD);
@@ -1199,7 +1199,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         18 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_08035018, 0x08034ACB)) return;
+            if (!abi.call(facade.phase_ui.turnClearOverlaySetPhase10Abi, 0x08034ACB)) return;
             continue :blk 34;
         },
         19 => {
@@ -1228,7 +1228,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         23 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0803519C, 0x08034AF7)) return;
+            if (!abi.call(facade.phase_ui.turnPromotePendingSubPhaseAbi, 0x08034AF7)) return;
             continue :blk 39;
         },
         24 => {
@@ -1742,7 +1742,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
 /// Begin turn-start UI transition and set `turn_phase = 3` (`0x08034E1C`).
 pub fn beginTurnStartUiTransitionNative() void {
     if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
-        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C340, 0x08034E2D);
+        _ = shared.callAbiPreservingLr(unit.overlay.unitJoinProcSpawnAbi, 0x08034E2D);
     }
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_080220F8, 0x08034E31);
     _ = shared.callAbiPreservingLr(cutscene.cutsceneFlagSetAbi, 0x08034E35);
@@ -1779,7 +1779,7 @@ pub fn beginTurnStartUiTransition() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_0802C340, 0x08034E2D)) return;
+            if (!abi.call(unit.overlay.unitJoinProcSpawnAbi, 0x08034E2D)) return;
             continue :blk 2;
         },
         4 => {
@@ -1822,19 +1822,19 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
 
         rt.r[0] = 0x38;
         rt.r[1] = types.addr.turn_next_phase_str;
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034E58, 0x08034F41);
+        _ = shared.callAbiPreservingLr(facade.phase_ui.turnResolveFactionSlotAndDrawAbi, 0x08034F41);
 
         const next_army2 = facade.cycle.findNextAliveArmyNative(mem.readU16(types.addr.active_cursor_state));
         const co_id2 = mem.readU8(mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, next_army2) *% @as(u32, types.entity_stride)) +% 0x1A);
         rt.r[0] = 0x4E;
         rt.r[1] = mem.readU32(types.addr.co_name_ptr_table +% (@as(u32, co_id2) << 2));
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034E7C, 0x08034F63);
+        _ = shared.callAbiPreservingLr(facade.phase_ui.turnCenterPromptWithBracketsAbi, 0x08034F63);
 
         const bob_idx = (mem.readU32(types.addr.frame_gate_mask) / 3) % 10;
         const bob_y = mem.readU16(types.addr.turn_prompt_bob_table +% (bob_idx << 1)) +% 0x68;
         rt.r[0] = bob_y;
         rt.r[1] = types.addr.turn_press_a_str;
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034E58, 0x08034F83);
+        _ = shared.callAbiPreservingLr(facade.phase_ui.turnResolveFactionSlotAndDrawAbi, 0x08034F83);
 
         const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
         if ((keys & 1) == 0) return;
@@ -1844,10 +1844,10 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
     _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08024EB8, 0x08034F99);
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(co.func_0801BFE8, 0x08034FA1);
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x08034FA5);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x08034FA5);
     ai.scoring.rebuildAllArmiesAiStrategicRoutesNative();
     if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
-        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C354, 0x08034FB7);
+        _ = shared.callAbiPreservingLr(unit.overlay.unitLoadProcSpawnAbi, 0x08034FB7);
     }
     noopTurnHookNative();
     _ = shared.callAbiPreservingLr(sound.startWarRoomMusicProcAbi, 0x08034FBF);
@@ -1937,14 +1937,14 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08034FA5)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x08034FA5)) return;
             continue :blk 10;
         },
         9 => {
             abi.fetches(6);
             rt.r[1] = types.addr.turn_next_phase_str;
             abi.setRegNz(&rt.r[0], 0x38);
-            if (!abi.call(facade.legacy_wrap.func_08034E58, 0x08034F41)) return;
+            if (!abi.call(facade.phase_ui.turnResolveFactionSlotAndDrawAbi, 0x08034F41)) return;
             continue :blk 11;
         },
         10 => {
@@ -1976,7 +1976,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x4E);
-            if (!abi.call(facade.legacy_wrap.func_08034E7C, 0x08034F63)) return;
+            if (!abi.call(facade.phase_ui.turnCenterPromptWithBracketsAbi, 0x08034F63)) return;
             continue :blk 15;
         },
         14 => {
@@ -1997,7 +1997,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_0802C354, 0x08034FB7)) return;
+            if (!abi.call(unit.overlay.unitLoadProcSpawnAbi, 0x08034FB7)) return;
             continue :blk 17;
         },
         17 => {
@@ -2023,7 +2023,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x68, true);
             rt.r[1] = types.addr.turn_press_a_str;
-            if (!abi.call(facade.legacy_wrap.func_08034E58, 0x08034F83)) return;
+            if (!abi.call(facade.phase_ui.turnResolveFactionSlotAndDrawAbi, 0x08034F83)) return;
             continue :blk 22;
         },
         21 => {
@@ -2264,7 +2264,7 @@ pub fn beginActiveArmyTurnPhaseNative() void {
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x080350F7);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitBgVramTilesUploadAbi, 0x080350F7);
 
     const cur_army = mem.readU16(types.addr.active_cursor_state);
     const ent = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, cur_army) *% @as(u32, types.entity_stride));
@@ -2412,7 +2412,7 @@ pub fn beginActiveArmyTurnPhase() callconv(.c) void {
 
 /// Apply daily upkeep and transition `turn_phase` to `8` on day 1 else `7` (`0x08035170`).
 pub fn applyDailyTurnUpkeepAndAdvancePhaseNative() void {
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027F58, 0x08035177);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMovePromptProcSpawnAbi, 0x08035177);
     const day = mem.readU16(types.addr.day_counter);
     mem.writeU16(types.addr.turn_phase, if (day == 1) 8 else 7);
 }
@@ -2430,7 +2430,7 @@ pub fn applyDailyTurnUpkeepAndAdvancePhase() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(unit.legacy_wrap.func_08027F58, 0x08035177)) return;
+            if (!abi.call(unit.overlay.unitMovePromptProcSpawnAbi, 0x08035177)) return;
             continue :blk 1;
         },
         1 => {
@@ -2816,7 +2816,7 @@ pub fn initWeatherOverlayForBattleNative() void {
         mem.writeU8(0x0300_4883 +% army, 0);
     }
 
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_080357C8, 0x080357B5);
+    _ = shared.callAbiPreservingLr(facade.phase_ui.turnCommitWeatherSubwindowsAbi, 0x080357B5);
 }
 
 
@@ -2912,7 +2912,7 @@ pub fn initWeatherOverlayForBattle() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_080357C8, 0x080357B5)) return;
+            if (!abi.call(facade.phase_ui.turnCommitWeatherSubwindowsAbi, 0x080357B5)) return;
             continue :blk 8;
         },
         7 => {
@@ -4047,7 +4047,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
             5 => {
                 // 4 (End): conclude move script
                 rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-                _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_080368A4, 0x080360B7);
+                _ = shared.callAbiPreservingLr(facade.phase_ui.turnInitPanelSlotActiveAbi, 0x080360B7);
                 return;
             },
             6, 7, 8, 9 => {
@@ -4094,7 +4094,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                     rt.r[1] = @as(u8, @truncate(unit_idx));
                     rt.r[2] = 0;
                     rt.r[3] = 0;
-                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034988, 0x08036097);
+                    _ = shared.callAbiPreservingLr(facade.phase_ui.turnPopulateSummaryAndCommitAbi, 0x08036097);
                 }
                 return;
             },
@@ -4185,7 +4185,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             rt.r[0] = types.addr.active_proc_idx;
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[3]));
-            if (!abi.call(facade.legacy_wrap.func_080368A4, 0x080360B7)) return;
+            if (!abi.call(facade.phase_ui.turnInitPanelSlotActiveAbi, 0x080360B7)) return;
             continue :blk 11;
         },
         6 => {
@@ -4486,7 +4486,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x2);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(facade.legacy_wrap.func_08034988, 0x08036097)) return;
+            if (!abi.call(facade.phase_ui.turnPopulateSummaryAndCommitAbi, 0x08036097)) return;
             continue :blk 40;
         },
         40 => {
@@ -4509,7 +4509,7 @@ pub fn finishUnitMoveAnimSlotStep() callconv(.c) void {
 /// Set active unit anim slot state to `3` if unit wait check returns 0 (`0x080361D4`).
 pub fn checkActiveAnimSlotUnitWaitNative() void {
     const slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)) *% @as(i32, types.proc_slot_stride))) +% 0x18);
-    if (!abi.call(unit.legacy_wrap.func_08026A1C, 0x080361EF)) return;
+    if (!abi.call(unit.overlay.unitCursorProcIsActiveAbi, 0x080361EF)) return;
     if ((rt.r[0] & 0xFF) == 0) {
         mem.writeU8(slot +% 0x8, 3);
     }
@@ -4527,7 +4527,7 @@ pub fn checkActiveAnimSlotUnitWait() callconv(.c) void {
     const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
     const slot = abi.read32(types.addr.proc_table +% @as(u32, @bitCast(proc_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
     rt.r[4] = slot;
-    if (!abi.call(unit.legacy_wrap.func_08026A1C, 0x080361EF)) return;
+    if (!abi.call(unit.overlay.unitCursorProcIsActiveAbi, 0x080361EF)) return;
     abi.fetches(5);
     if ((rt.r[0] & 0xFF) == 0) {
         abi.write8(rt.r[4] +% 0x8, 3);
@@ -4752,7 +4752,7 @@ pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_
     const proc_entry = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, proc_idx) *% @as(i32, types.proc_slot_stride))) +% 0x18;
     mem.writeU32(proc_entry, slot);
     rt.r[0] = slot;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08036428, 0x08036609);
+    _ = shared.callAbiPreservingLr(facade.phase_ui.turnAllocPanelTileBufferAbi, 0x08036609);
 
     mem.writeU32(slot, 0);
     mem.writeU8(slot +% 0x8, 1);
@@ -4804,7 +4804,7 @@ pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_
 
     _ = ui.menus.updateUnitAnimSlotVisibilityNative(proc_idx);
     rt.r[0] = slot;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08035A90, 0x080366ED);
+    _ = shared.callAbiPreservingLr(facade.phase_ui.turnLookupCoPortraitFrameAbi, 0x080366ED);
     const src_tiles = mem.readU32(slot +% 0x1C);
     rt.r[1] = src_tiles;
     _ = dma.copyVramCheckedCall(0x080366F3);
@@ -4926,7 +4926,7 @@ pub fn releaseUnitAnimSlotAndUnlockNative(proc_idx: i16) void {
         mem.writeU8(bound_unit +% 1, mem.readU8(bound_unit +% 1) & 0xF9);
     }
     rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08036880, 0x0803686D);
+    _ = shared.callAbiPreservingLr(facade.phase_ui.turnDeactivatePanelSlotAbi, 0x0803686D);
     mem.writeU16(types.addr.battle_lock_b, 0);
 }
 /// Clear unit anim busy bits, release slot via `0x08036880`, and clear `battle_lock_b` (`0x08036844`).

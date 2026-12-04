@@ -211,7 +211,7 @@ pub fn func_08027F44() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read16(abi.read32(0x08027F54));
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x08027F4F)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x08027F4F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -231,7 +231,7 @@ pub fn func_0802962C() callconv(.c) void {
     rt.r[2] = dst;
     rt.r[1] = src;
     rt.r[0] = v1;
-    if (!abi.call(unit.legacy_wrap.func_080290CC, 0x08029645)) return;
+    if (!abi.call(unit.overlay.unitRangeOverlayProcSpawnAbi, 0x08029645)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -433,7 +433,7 @@ pub fn func_0802F634() callconv(.c) void {
     if (!abi.enter(0x0802F634)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(map.legacy_wrap.func_08022148, 0x0802F63B)) return;
+    if (!abi.call(map.overlay.mapConfigTacticalBlendMode3Abi, 0x0802F63B)) return;
     abi.fetches(7);
     abi.write16(abi.read32(0x0802F644), 8);
     abi.popReturn();
@@ -465,7 +465,7 @@ pub fn func_08066BA0() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x08066BB0) +% 6);
-    if (!abi.call(unit.legacy_wrap.func_0801C120, 0x08066BAB)) return;
+    if (!abi.call(unit.overlay.unitClearByte24AndRefreshAbi, 0x08066BAB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -526,7 +526,7 @@ pub fn func_08066EB4() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read32(abi.read32(0x08066EC4));
-    if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x08066EBF)) return;
+    if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x08066EBF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -579,7 +579,7 @@ pub fn func_0802DED0() callconv(.c) void {
 /// Set battle flag `[0x0802E008] = u8(r1)`, open overlay `0x08019608`, and trigger `0x0802C530` (`0x0802DFF0`).
 pub fn func_0802DFF0() callconv(.c) void {
     if (!abi.enter(0x0802DFF0)) return;
-    shared.writeArg1Byte19608AndThen(0x0802E008, 0x0802DFFF, unit.legacy_wrap.func_0802C530, 0x0802E003);
+    shared.writeArg1Byte19608AndThen(0x0802E008, 0x0802DFFF, unit.overlay.unitActionScriptRunAAbi, 0x0802E003);
 }
 
 
@@ -606,7 +606,7 @@ pub fn func_0802E00C() callconv(.c) void {
 /// Set battle flag `[0x0802E048] = u8(r1)`, open overlay `0x08019608`, and trigger `0x0802C5A0` (`0x0802E030`).
 pub fn func_0802E030() callconv(.c) void {
     if (!abi.enter(0x0802E030)) return;
-    shared.writeArg1Byte19608AndThen(0x0802E048, 0x0802E03F, unit.legacy_wrap.func_0802C5A0, 0x0802E043);
+    shared.writeArg1Byte19608AndThen(0x0802E048, 0x0802E03F, unit.overlay.unitActionScriptRunBAbi, 0x0802E043);
 }
 
 
@@ -633,7 +633,7 @@ pub fn func_0802E2A4() callconv(.c) void {
     if (!abi.enter(0x0802E2A4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.legacy_wrap.func_08026724, 0x0802E2AB)) return;
+    if (!abi.call(unit.overlay.unitCursorProcSpawnAbi, 0x0802E2AB)) return;
     abi.fetches(4);
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E2AF)) return;
     abi.fetches(4);
@@ -650,7 +650,7 @@ pub fn func_0802E2EC() callconv(.c) void {
     abi.write8(dst, 1);
     rt.r[1] = dst;
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(unit.legacy_wrap.func_08029BEC, 0x0802E2FB)) return;
+    if (!abi.call(unit.overlay.unitCaptureProcSpawnAbi, 0x0802E2FB)) return;
     abi.fetches(4);
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E2FF)) return;
     abi.fetches(4);
@@ -665,11 +665,11 @@ pub fn func_0802E710() callconv(.c) void {
     if (!abi.enter(0x0802E710)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x0802E717)) return;
+    if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x0802E717)) return;
     abi.fetches(4);
     if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x0802E71B)) return;
     abi.fetches(4);
-    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802E71F)) return;
+    if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802E71F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -920,7 +920,7 @@ pub fn func_08066CD0() callconv(.c) void {
     if (!abi.enter(0x08066CD0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x08066CD7)) return;
+    if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x08066CD7)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x08066CE4);
@@ -1184,7 +1184,7 @@ pub fn func_0802E3FC() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E423)) return;
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_08022074, 0x0802E427)) return;
+    if (!abi.call(map.overlay.mapConfigTacticalBlendMode2Abi, 0x0802E427)) return;
     abi.fetches(4);
     if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x0802E42B)) return;
 
@@ -1307,7 +1307,7 @@ pub fn func_0802EEFC() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(proc.winDialogNoopReturnAbi, 0x0802EF0F)) return;
     abi.fetches(4);
-    if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802EF13)) return;
+    if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x0802EF13)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1391,7 +1391,7 @@ pub fn func_0802EC3C() callconv(.c) void {
     if (!abi.enter(0x0802EC3C)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802EC43)) return;
+    if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802EC43)) return;
     abi.fetches(4);
     if (!abi.call(map.terrain.saveMapCursorTile, 0x0802EC47)) return;
 

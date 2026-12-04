@@ -113,7 +113,7 @@ pub fn enterTurnDayPhase(
 ) void {
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(facade.legacy_wrap.func_08034C74, ret1)) return;
+    if (!abi.call(facade.phase_ui.turnEnterPhaseAndSyncUiAbi, ret1)) return;
 
     abi.fetches(if (mode_byte != null) 33 else 32);
     const base = abi.read32(base_ref);

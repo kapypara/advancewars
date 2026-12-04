@@ -56,7 +56,7 @@ pub fn loadBattleMissionCoAndRulesNative() void {
 
     const script_ptr = mem.readU32(table +% entry_off +% 8);
     if (script_ptr == 0 or mem.readU16(table +% entry_off +% 0x1E) > 2) {
-        _ = abi.call(map.legacy_wrap.func_0803809C, 0x080381A9);
+        _ = abi.call(map.overlay.mapSpawnFxProcAbi, 0x080381A9);
     } else {
         rt.r[0] = script_ptr;
         _ = abi.call(legacy_wrap.func_08018400, 0x0803819F);
@@ -285,8 +285,8 @@ pub fn resetEngineAndEnterTitleNative() void {
     mem.writeU16(0x0300_36B0, 0);
     mem.writeU16(types.addr.frame_gate_flags, 0);
     _ = abi.call(co.func_0801B820, 0x08038605);
-    _ = abi.call(turn.legacy_wrap.func_08034C98, 0x08038609);
-    _ = abi.call(turn.legacy_wrap.func_08034C74, 0x0803860D);
+    _ = abi.call(turn.phase_ui.turnResetTimersAndTerrainAbi, 0x08038609);
+    _ = abi.call(turn.phase_ui.turnEnterPhaseAndSyncUiAbi, 0x0803860D);
     _ = abi.call(sprite_anim.oamPoolInitAbi, 0x08038611);
     _ = abi.call(proc.procFadeStepClusterAbi, 0x08038615);
     _ = abi.call(hw.dmaTransferWithConfigAbi, 0x08038619);
@@ -303,7 +303,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(sound.resetM4aDriverChannelsAbi, 0x08038645);
     rt.r[0] = 3;
     _ = abi.call(sound.playSongTableEntryAbi, 0x0803864B);
-    _ = abi.call(turn.legacy_wrap.func_08030708, 0x0803864F);
+    _ = abi.call(turn.phase_ui.turnResetPhaseScratchpadBoundsAbi, 0x0803864F);
     _ = abi.call(ui.legacy_wrap_1.func_08042E24, 0x08038653);
 }
 /// Full engine/graphics/sound reset and enter title (`0x080385CC`).
@@ -487,9 +487,9 @@ pub fn loadBattleTilemapsAndUiGfxNative() void {
     rt.r[1] = 0x20;
     rt.r[2] = 0x20;
     _ = dma.copyPaletteCall(0x080398B1);
-    _ = abi.call(map.legacy_wrap.func_080204B4, 0x080398B5);
+    _ = abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x080398B5);
     rt.r[0] = 0;
-    _ = abi.call(map.legacy_wrap.func_080199A0, 0x080398BB);
+    _ = abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x080398BB);
 }
 /// Load battle tilemaps, menu icons, palette, and refresh map/units (`0x08039814`).
 pub fn loadBattleTilemapsAndUiGfx() callconv(.c) void {

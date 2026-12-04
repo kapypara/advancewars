@@ -563,7 +563,7 @@ pub fn func_08018CB4() callconv(.c) void {
     abi.pushLr();
     abi.write32(abi.read32(0x08018CC4), 0);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(turn.legacy_wrap.func_08035230, 0x08018CC1)) return;
+    if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x08018CC1)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -676,7 +676,7 @@ pub fn func_0803E400() callconv(.c) void {
 
     rt.r[5] = abi.read32(0x0803E438);
     rt.r[4] = abi.read8(rt.r[5] +% 0xC);
-    if (!abi.call(turn.legacy_wrap.func_08034C74, 0x0803E40B)) return;
+    if (!abi.call(turn.phase_ui.turnEnterPhaseAndSyncUiAbi, 0x0803E40B)) return;
 
     abi.fetches(25);
     abi.write8(rt.r[5] +% 0xC, @truncate(rt.r[4]));
@@ -863,9 +863,9 @@ pub fn func_080381B4() callconv(.c) void {
     if (!abi.enter(0x080381B4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(turn.legacy_wrap.func_08034CC0, 0x080381BB)) return;
+    if (!abi.call(turn.phase_ui.turnTeardownTacticalSubPanelsAbi, 0x080381BB)) return;
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080381BF)) return;
+    if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x080381BF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -992,7 +992,7 @@ pub fn func_08038A38() callconv(.c) void {
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x08038A3F)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(unit.legacy_wrap.func_08027FA0, 0x08038A45)) return;
+    if (!abi.call(unit.overlay.unitActionMenuProcSpawnAbi, 0x08038A45)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1008,13 +1008,13 @@ pub fn func_08038A48() callconv(.c) void {
     rt.r[0] = ptr;
     rt.r[2] = 4;
     abi.setRegNz(&rt.r[1], old_v | 5);
-    if (!abi.call(map.legacy_wrap.func_080204B4, 0x08038A5D)) return;
+    if (!abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x08038A5D)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(sprite_anim.winTileChain2SegAAbi, 0x08038A63)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x08038A69)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x08038A69)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1068,7 +1068,7 @@ pub fn func_0803902C() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = a0;
-    if (!abi.call(map.legacy_wrap.func_08039004, 0x0803904D)) return;
+    if (!abi.call(map.overlay.mapSpawnOverlayProcWithArgAbi, 0x0803904D)) return;
 
     abi.fetches(9);
     abi.write32(rt.r[13], a4);
@@ -1076,7 +1076,7 @@ pub fn func_0803902C() callconv(.c) void {
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!abi.call(map.legacy_wrap.func_08039080, 0x0803905B)) return;
+    if (!abi.call(map.overlay.mapDrawLayerEntryPrimaryAbi, 0x0803905B)) return;
 
     abi.fetches(9);
     rt.r[13] +%= 4;
@@ -1104,7 +1104,7 @@ pub fn func_0803906C() callconv(.c) void {
     rt.r[0] = abi.read32(0x0803907C);
     if (!abi.call(hw.setHBlankHookAbi, 0x08039075)) return;
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_0803901C, 0x08039079)) return;
+    if (!abi.call(map.overlay.mapEndOverlayProcAbi, 0x08039079)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1258,7 +1258,7 @@ pub fn func_0803AB5C() callconv(.c) void {
     rt.r[3] = a3;
     abi.setRegNz(&rt.r[4], 1);
     rt.r[5] = idx_u;
-    if (!abi.call(unit.legacy_wrap.func_0801D930, 0x0803ABA5)) return;
+    if (!abi.call(unit.overlay.unitCallbackWithSavedSlotAbi, 0x0803ABA5)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -1327,7 +1327,7 @@ pub fn func_080168E8() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
     const st_ptr = rt.r[0];
     rt.r[4] = st_ptr;
-    if (!abi.call(map.legacy_wrap.func_0801F058, 0x080168F1)) return;
+    if (!abi.call(map.overlay.mapResetDisplayStateAndUnitsAbi, 0x080168F1)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read16(st_ptr +% 0x1E);
@@ -1337,7 +1337,7 @@ pub fn func_080168E8() callconv(.c) void {
     if (!abi.call(battle.legacy_wrap.func_08024D88, 0x080168FB)) return;
 
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_08020D6C, 0x080168FF)) return;
+    if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x080168FF)) return;
 
     abi.fetches(4);
     if (!abi.call(campaign.legacy_wrap.func_080381C4, 0x08016903)) return;

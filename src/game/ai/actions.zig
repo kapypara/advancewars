@@ -1829,11 +1829,11 @@ fn tryActivateAiCoPowerImpl() bool {
         rt.r[1] = 0;
         rt.r[2] = mem.readU8(types.addr.active_cursor_state);
         rt.r[3] = 0;
-        if (!callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0806_4963)) return false;
+        if (!callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0806_4963)) return false;
     }
 
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
-    return callAbiPreservingLr(unit.legacy_wrap.func_0801C120, 0x0806_4969);
+    return callAbiPreservingLr(unit.overlay.unitClearByte24AndRefreshAbi, 0x0806_4969);
 }
 
 pub fn tryActivateAiCoPowerNative() void {
@@ -2146,7 +2146,7 @@ fn panCameraToAiTargetUnitImpl() bool {
     mem.writeU16(types.addr.cursor_tile_x, mem.readU8(u +% 2));
     mem.writeU16(types.addr.cursor_tile_y, mem.readU8(u +% 3));
     rt.r[0] = 2;
-    if (!callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x0806_6C4B)) return false;
+    if (!callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, 0x0806_6C4B)) return false;
 
     const denom: i32 = @bitCast(mem.readU32(types.addr.ai_prod_denom_5104) +% 1);
     mem.writeU32(types.addr.ai_prod_denom_5104, @bitCast(denom));
@@ -2371,7 +2371,7 @@ fn executeAiScratchActionPhaseImpl() bool {
         },
         4 => return focusAiActionTargetOrAdvanceSubstateImpl(),
         5 => {
-            if (!callAbiPreservingLr(unit.legacy_wrap.func_08026738, 0x0806_6A97)) return false;
+            if (!callAbiPreservingLr(unit.overlay.unitCursorProcSpawnFlaggedAbi, 0x0806_6A97)) return false;
         },
         6 => {
             if (!callExternalVoidAbi(0x0802_6375, 0x0806_6A75)) return false;
@@ -2408,7 +2408,7 @@ fn executeAiScratchActionPhaseImpl() bool {
             if (!callAbiPreservingLr(battle.legacy_wrap.func_08066EB4, 0x0806_6AA9)) return false;
         },
         0x11 => {
-            if (!callAbiPreservingLr(unit.legacy_wrap.func_0802C55C, 0x0806_6AAF)) return false;
+            if (!callAbiPreservingLr(unit.overlay.unitDispatchActionAndFinalizeAbi, 0x0806_6AAF)) return false;
         },
         else => unreachable,
     }
@@ -2511,7 +2511,7 @@ fn purchaseAndDeployAiUnitImpl() bool {
         rt.r[1] = mem.readU8(scratch +% 6);
         rt.r[2] = mem.readU8(scratch +% 7);
         rt.r[3] = 0;
-        return callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0806_7BA7);
+        return callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0806_7BA7);
     }
     return true;
 }

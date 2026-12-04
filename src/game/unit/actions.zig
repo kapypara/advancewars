@@ -1204,7 +1204,7 @@ pub fn commitActiveUnitCaptureActionNative() void {
         mem.writeU8(ap4 +% @offsetOf(types.UnitRecord, "state_flags"), mem.readU8(ap4 +% @offsetOf(types.UnitRecord, "state_flags")) & 0x07);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.unit_move_target)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(types.addr.unit_move_target +% 2)));
-        _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08021ADC, 0x08026341);
+        _ = shared.callAbiPreservingLr(map.overlay.mapUpdatePropertyOwnershipAbi, 0x08026341);
     }
     turn.cycle.enterBattlePhase0xDNative();
 }
@@ -1510,7 +1510,7 @@ pub fn commitActiveUnitCaptureAction() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             abi.setRegNz(&rt.r[5], 0x2);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[5]));
-            if (!abi.call(map.legacy_wrap.func_08021ADC, 0x08026341)) return;
+            if (!abi.call(map.overlay.mapUpdatePropertyOwnershipAbi, 0x08026341)) return;
             continue :blk 19;
         },
         21 => {
@@ -2409,7 +2409,7 @@ pub fn commitUnloadActionProcNative() void {
     }
 
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x08029B5F);
+    _ = shared.callAbiPreservingLr(turn.phase_ui.turnDecrementRefLockAbi, 0x08029B5F);
 
     const cur_proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
     const cur_slot_addr = types.addr.proc_table +% @as(u32, @bitCast(cur_proc_idx *% @as(i32, types.proc_slot_stride)));
@@ -2430,7 +2430,7 @@ pub fn commitUnloadActionProcNative() void {
         rt.r[0] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[1] = mem.readU8(types.addr.action_selected_dir_pair);
         rt.r[2] = mem.readU8(types.addr.action_selected_dir_pair +% 1);
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08034904, 0x08029BD7);
+        _ = shared.callAbiPreservingLr(facade.overlay.unitActionCommand7DispatchAbi, 0x08029BD7);
     }
 }
 
@@ -2501,7 +2501,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x08029BA4);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(turn.legacy_wrap.func_08035230, 0x08029B5F)) return;
+            if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x08029B5F)) return;
             continue :blk 6;
         },
         6 => {
@@ -2565,7 +2565,7 @@ pub fn commitUnloadActionProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08029BE8);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             rt.r[2] = abi.read8(rt.r[2] +% 0x1);
-            if (!abi.call(facade.legacy_wrap.func_08034904, 0x08029BD7)) return;
+            if (!abi.call(facade.overlay.unitActionCommand7DispatchAbi, 0x08029BD7)) return;
             continue :blk 1;
         },
         13 => {
@@ -2755,10 +2755,10 @@ pub fn stepApcManualSupplyProcNative(proc_ptr: u32) void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802A1AF);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802A1AF);
     }
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802A1B9);
+    _ = shared.callAbiPreservingLr(turn.phase_ui.turnDecrementRefLockAbi, 0x0802A1B9);
 }
 
 
@@ -3002,7 +3002,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802A1D8);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802A1B9)) return;
+            if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x0802A1B9)) return;
             continue :blk 24;
         },
         22 => {
@@ -3021,7 +3021,7 @@ pub fn stepApcManualSupplyProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x5);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802A1AF)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802A1AF)) return;
             continue :blk 21;
         },
         24 => {

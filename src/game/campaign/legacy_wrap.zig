@@ -75,7 +75,7 @@ fn setCampaignModeAndUnlock(
     rt.r[4] = st_ptr;
     abi.write8(st_ptr +% 1, mode_val);
     abi.setRegNz(&rt.r[0], mode_val);
-    if (!abi.call(map.legacy_wrap.func_08038F9C, ret1)) return;
+    if (!abi.call(map.overlay.mapLookupIndexAndPopulateMapsAbi, ret1)) return;
 
     abi.fetches(if (tbl_plus4_first) 13 else 14);
     const val = if (tbl_plus4_first)
@@ -570,7 +570,7 @@ fn syncCampaignPanelScreen(
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(arg0_ref) +% 1);
-    if (!abi.call(map.legacy_wrap.func_08038F9C, ret1)) return;
+    if (!abi.call(map.overlay.mapLookupIndexAndPopulateMapsAbi, ret1)) return;
     abi.fetches(4);
     if (!abi.call(state.loop.loadBattleTilemapsAndUiGfx, ret2)) return;
     abi.fetches(5);
@@ -853,10 +853,10 @@ pub fn func_0803E514() callconv(.c) void {
     rt.r[0] = abi.read32(0x0803E534);
     if (!abi.call(proc.fadeBgResetAndStartAbi, 0x0803E51D)) return;
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_080204B4, 0x0803E521)) return;
+    if (!abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x0803E521)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803E527)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803E527)) return;
     abi.fetches(4);
     if (!abi.call(state.legacy_wrap.func_080399CC, 0x0803E52B)) return;
     abi.fetches(5);
@@ -945,7 +945,7 @@ pub fn func_0803F2C8() callconv(.c) void {
     if (!abi.call(unit.actions.reorderUnitsByArmyOrder, 0x0803F303)) return;
 
     abi.fetches(4);
-    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0803F307)) return;
+    if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0803F307)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1041,7 +1041,7 @@ pub fn func_08038864() callconv(.c) void {
     if (!abi.call(ui.legacy_wrap_2.func_080221D0, 0x080388B5)) return;
     abi.fetches(5);
     rt.r[0] = 0;
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x080388BB)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x080388BB)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x0803890C);
@@ -1199,7 +1199,7 @@ pub fn func_08039948() callconv(.c) void {
     })) return;
 
     abi.fetches(4);
-    if (!abi.call(map.legacy_wrap.func_080204B4, 0x08039989)) return;
+    if (!abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x08039989)) return;
     abi.fetches(5);
     rt.r[0] = 0;
     if (!abi.call(sprite_anim.winTileChain2SegAAbi, 0x0803998F)) return;
@@ -1376,7 +1376,7 @@ pub fn func_0803A480() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803A4AB)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803A4AB)) return;
 
     abi.fetches(8);
     rt.r[0] = 7;
@@ -1567,7 +1567,7 @@ pub fn func_0803DA20() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803DA63)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803DA63)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803DA98);
@@ -3149,7 +3149,7 @@ pub fn func_0803BB30() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[0] = abi.read32(rt.r[0] +% 0x8);
-            if (!abi.call(unit.legacy_wrap.func_0803BB0C, 0x0803BBFB)) return;
+            if (!abi.call(unit.overlay.unitShowFactionDialogScriptAbi, 0x0803BBFB)) return;
             continue :blk 1;
         },
         9 => {
@@ -3224,7 +3224,7 @@ pub fn func_0803BB30() callconv(.c) void {
         16 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[4] +% 0x4);
-            if (!abi.call(unit.legacy_wrap.func_0803BB0C, 0x0803BBA1)) return;
+            if (!abi.call(unit.overlay.unitShowFactionDialogScriptAbi, 0x0803BBA1)) return;
             continue :blk 17;
         },
         17 => {
@@ -3669,7 +3669,7 @@ pub fn func_0803CBC4() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0803CBCD)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0803CBCD)) return;
             continue :blk 1;
         },
         1 => {
@@ -5826,7 +5826,7 @@ pub fn func_0803F7D4() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0803F857)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0803F857)) return;
             continue :blk 5;
         },
         4 => {
@@ -6568,7 +6568,7 @@ pub fn func_0803FBD4() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_080204B4, 0x0803FC49)) return;
+            if (!abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x0803FC49)) return;
             continue :blk 14;
         },
         14 => {
@@ -6580,7 +6580,7 @@ pub fn func_0803FBD4() callconv(.c) void {
         15 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803FC55)) return;
+            if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803FC55)) return;
             continue :blk 16;
         },
         16 => {
@@ -6704,7 +6704,7 @@ pub fn func_0803FBFA() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_080204B4, 0x0803FC49)) return;
+            if (!abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x0803FC49)) return;
             continue :blk 10;
         },
         10 => {
@@ -6716,7 +6716,7 @@ pub fn func_0803FBFA() callconv(.c) void {
         11 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803FC55)) return;
+            if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803FC55)) return;
             continue :blk 12;
         },
         12 => {
@@ -9172,7 +9172,7 @@ pub fn func_0803C95C() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x8;
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x0803C967)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x0803C967)) return;
             continue :blk 1;
         },
         1 => {
@@ -10604,7 +10604,7 @@ pub fn func_0803E608() callconv(.c) void {
         },
         25 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_08022800, 0x0803E727)) return;
+            if (!abi.call(map.overlay.mapReadWorkspaceMetaFlagAbi, 0x0803E727)) return;
             continue :blk 30;
         },
         26 => {
@@ -16577,7 +16577,7 @@ pub fn func_0803A244() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(turn.legacy_wrap.func_080320E4, 0x0803A26D)) return;
+            if (!abi.call(turn.phase_ui.turnClearIrqDmaFlagsAndUpdateAbi, 0x0803A26D)) return;
             continue :blk 7;
         },
         7 => {
@@ -19442,7 +19442,7 @@ pub fn func_0803B41C() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(map.legacy_wrap.func_0803B3A8, 0x0803B451)) return;
+            if (!abi.call(map.overlay.mapQueueCursorOamEntryAbi, 0x0803B451)) return;
             continue :blk 5;
         },
         5 => {
@@ -22199,7 +22199,7 @@ pub fn func_0803F158() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x1);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(map.legacy_wrap.func_080390E8, 0x0803F1B3)) return;
+            if (!abi.call(map.overlay.mapDrawLayerEntrySecondaryAbi, 0x0803F1B3)) return;
             continue :blk 8;
         },
         8 => {
@@ -22287,7 +22287,7 @@ pub fn func_0803F1DC() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
-            if (!abi.call(map.legacy_wrap.func_080390E8, 0x0803F22D)) return;
+            if (!abi.call(map.overlay.mapDrawLayerEntrySecondaryAbi, 0x0803F22D)) return;
             continue :blk 8;
         },
         8 => {
@@ -22338,7 +22338,7 @@ pub fn func_0803F360() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_08022800, 0x0803F381)) return;
+            if (!abi.call(map.overlay.mapReadWorkspaceMetaFlagAbi, 0x0803F381)) return;
             continue :blk 5;
         },
         4 => {

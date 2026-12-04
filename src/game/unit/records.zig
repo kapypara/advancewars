@@ -28,9 +28,9 @@ const turn = @import("../turn.zig");
 const facade = @import("../unit.zig");
 const shared = @import("shared.zig");
 
-/// Typed cross-module bridge looking up a unit stats/data record (`func_0801B8D4`).
+/// Typed cross-module bridge looking up a unit stats/data record (`unitBgVramTilesUploadAbi`).
 pub inline fn lookupUnitRecordCall(comptime ret_addr: u32) bool {
-    return abi.call(facade.legacy_wrap.func_0801B8D4, ret_addr);
+    return abi.call(facade.overlay.unitBgVramTilesUploadAbi, ret_addr);
 }
 
 
@@ -3842,7 +3842,7 @@ pub fn beginActiveArmyTurnStateNative() void {
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801990C, 0x08024DE9);
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08019970, 0x08024DEF);
+    _ = shared.callAbiPreservingLr(facade.overlay.unitArmyPaletteUploadAbi, 0x08024DEF);
 
     if (mem.readU16(types.addr.day_counter) == 1) {
         const cur_slot = mem.readU16(types.addr.active_cursor_state);
@@ -3935,7 +3935,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
-            if (!abi.call(facade.legacy_wrap.func_08019970, 0x08024DEF)) return;
+            if (!abi.call(facade.overlay.unitArmyPaletteUploadAbi, 0x08024DEF)) return;
             continue :blk 4;
         },
         4 => {
@@ -4069,7 +4069,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
 
 /// Initialize all 4 army entity slots from `battle_ui_state`, rebuild enemy masks, and count initial units (`0x08024EE8`).
 pub fn initAllArmyEntitiesAndCountsNative() void {
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08022800, 0x08024EEF);
+    _ = shared.callAbiPreservingLr(map.overlay.mapReadWorkspaceMetaFlagAbi, 0x08024EEF);
     const active_count: u8 = @truncate(rt.r[0]);
     var rem: i16 = 4 - @as(i16, active_count);
     while (rem > 0) : (rem -= 1) {
@@ -4120,7 +4120,7 @@ pub fn initAllArmyEntitiesAndCounts() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
-            if (!abi.call(map.legacy_wrap.func_08022800, 0x08024EEF)) return;
+            if (!abi.call(map.overlay.mapReadWorkspaceMetaFlagAbi, 0x08024EEF)) return;
             continue :blk 1;
         },
         1 => {

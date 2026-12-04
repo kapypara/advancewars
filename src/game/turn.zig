@@ -2,12 +2,12 @@
 
 pub const cycle = @import("turn/cycle.zig");
 pub const missions = @import("turn/missions.zig");
-pub const legacy_wrap = @import("turn/legacy_wrap.zig");
+pub const phase_ui = @import("turn/phase_ui.zig");
 const shared = @import("turn/shared.zig");
 
 test {
     _ = cycle;
     _ = missions;
-    _ = legacy_wrap;
+    _ = phase_ui;
     _ = shared;
 }

@@ -31,7 +31,7 @@ const shared = @import("shared.zig");
 
 
 /// Read `u8` metadata flag at map workspace `+0x473B` (`0x08022800`).
-pub fn func_08022800() callconv(.c) void {
+pub fn mapReadWorkspaceMetaFlagAbi() callconv(.c) void {
     if (!abi.enter(0x08022800)) return;
     abi.fetches(8);
     rt.r[0] = mem.cameraStateAddr();
@@ -43,7 +43,7 @@ pub fn func_08022800() callconv(.c) void {
 
 
 /// Store `[r0 + 0x2F]` byte into `[*(0x0828_C05C) + 0x0A]` (`0x08033108`).
-pub fn func_08033108() callconv(.c) void {
+pub fn mapStoreByte2FToActiveSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08033108)) return;
     abi.fetches(8);
     const target = abi.read32(abi.read32(0x08033114));
@@ -56,7 +56,7 @@ pub fn func_08033108() callconv(.c) void {
 
 
 /// Configure battle/map display control flags and blend parameters (`0x08033E28`).
-pub fn func_08033E28() callconv(.c) void {
+pub fn mapConfigDisplayControlBlendAbi() callconv(.c) void {
     if (!abi.enter(0x08033E28)) return;
     abi.fetches(57);
     abi.pushLr();
@@ -106,7 +106,7 @@ pub fn func_08033E28() callconv(.c) void {
 
 
 /// Sync pixel cursor (`0x0300_36A0`) from object `obj.0x24`, `(obj.0x22 << 4) + obj.0x26` (`0x080191E8`).
-pub fn func_080191E8() callconv(.c) void {
+pub fn mapSyncPixelCursorFromObjAbi() callconv(.c) void {
     if (!abi.enter(0x080191E8)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -126,7 +126,7 @@ pub fn func_080191E8() callconv(.c) void {
 
 
 /// Upload map tiles (`0x080A_4698 -> 0x0600_2E00`, `0x80` words) and clear `obj.0x20` (`0x080202A0`).
-pub fn func_080202A0() callconv(.c) void {
+pub fn mapUploadCursorTilesAndClearAbi() callconv(.c) void {
     if (!abi.enter(0x080202A0)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -147,7 +147,7 @@ pub fn func_080202A0() callconv(.c) void {
 
 
 /// Load palette from `0x080A_22F8[( *(0x0300_4358) >> 1 & 7 ) * 2]` to slot `0x210` (`0x10` bytes) (`0x08020510`).
-pub fn func_08020510() callconv(.c) void {
+pub fn mapLoadCursorPaletteSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08020510)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -164,21 +164,21 @@ pub fn func_08020510() callconv(.c) void {
 
 
 /// Clear map overlay region `0x0802C64C` via `0x0800FBEC` (`0x0802C640`).
-pub fn func_0802C640() callconv(.c) void {
+pub fn mapClearOverlayRegionAAbi() callconv(.c) void {
     if (!abi.enter(0x0802C640)) return;
     shared.clearMapRegion0FBEC(0x0802C64C, 0x0802C649);
 }
 
 
 /// Clear map overlay region `0x0802C65C` via `0x0800FBEC` (`0x0802C650`).
-pub fn func_0802C650() callconv(.c) void {
+pub fn mapClearOverlayRegionBAbi() callconv(.c) void {
     if (!abi.enter(0x0802C650)) return;
     shared.clearMapRegion0FBEC(0x0802C65C, 0x0802C659);
 }
 
 
 /// Spawn `0x080380AC` map/FX proc via `0x080131E0` (`0x0803809C`).
-pub fn func_0803809C() callconv(.c) void {
+pub fn mapSpawnFxProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803809C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -191,7 +191,7 @@ pub fn func_0803809C() callconv(.c) void {
 
 
 /// Clear `32`-byte row `u16(r0)` of map/palette staging via `0x0800FE24` (`0x08038C70`).
-pub fn func_08038C70() callconv(.c) void {
+pub fn mapClearPaletteStagingRowAbi() callconv(.c) void {
     if (!abi.enter(0x08038C70)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -205,7 +205,7 @@ pub fn func_08038C70() callconv(.c) void {
 
 
 /// Map lookup index `u8(r0)` through `0x08038FB0` table and forward to `0x08038E10` (`0x08038F9C`).
-pub fn func_08038F9C() callconv(.c) void {
+pub fn mapLookupIndexAndPopulateMapsAbi() callconv(.c) void {
     if (!abi.enter(0x08038F9C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -218,7 +218,7 @@ pub fn func_08038F9C() callconv(.c) void {
 
 
 /// Spawn `0x08039018` proc storing `r0` pointer at `proc->+0x18` (`0x08039004`).
-pub fn func_08039004() callconv(.c) void {
+pub fn mapSpawnOverlayProcWithArgAbi() callconv(.c) void {
     if (!abi.enter(0x08039004)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -239,7 +239,7 @@ pub fn func_08039004() callconv(.c) void {
 
 
 /// End `0x08039028` map overlay proc (`0x0803901C`).
-pub fn func_0803901C() callconv(.c) void {
+pub fn mapEndOverlayProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803901C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -251,7 +251,7 @@ pub fn func_0803901C() callconv(.c) void {
 
 
 /// Clear/reset tilemap buffer `0x08039190` via `0x0800FC9C` (`0x08039184`).
-pub fn func_08039184() callconv(.c) void {
+pub fn mapResetTilemapBufferAbi() callconv(.c) void {
     if (!abi.enter(0x08039184)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -263,7 +263,7 @@ pub fn func_08039184() callconv(.c) void {
 
 
 /// Upload 2-byte scroll/cursor icon into BG VRAM slot via `0x08011398` (`0x08039194`).
-pub fn func_08039194() callconv(.c) void {
+pub fn mapUploadScrollCursorIconAbi() callconv(.c) void {
     if (!abi.enter(0x08039194)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -278,7 +278,7 @@ pub fn func_08039194() callconv(.c) void {
 
 
 /// Store map cursor `(r0+0x20, r0+0x22)` into `(0x0803B3C4, 0x0803B3C8)` and enqueue `0x08015824` (`0x0803B3A8`).
-pub fn func_0803B3A8() callconv(.c) void {
+pub fn mapQueueCursorOamEntryAbi() callconv(.c) void {
     if (!abi.enter(0x0803B3A8)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -293,7 +293,7 @@ pub fn func_0803B3A8() callconv(.c) void {
 
 
 /// Prepare tile/window `0x08019A0C` and apply `0x08019424` with 4 `u16` args (`0x080193E4`).
-pub fn func_080193E4() callconv(.c) void {
+pub fn mapPrepareTileWindow4ArgsAbi() callconv(.c) void {
     if (!abi.enter(0x080193E4)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -352,8 +352,8 @@ pub fn func_080193E4() callconv(.c) void {
 }
 
 
-/// Prepare tile/window `0x08019A0C` and forward to `func_080193E4(..., 0)` (`0x080195AC`).
-pub fn func_080195AC() callconv(.c) void {
+/// Prepare tile/window `0x08019A0C` and forward to `mapPrepareTileWindow4ArgsAbi(..., 0)` (`0x080195AC`).
+pub fn mapPrepareTileWindowDefaultAbi() callconv(.c) void {
     if (!abi.enter(0x080195AC)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -385,7 +385,7 @@ pub fn func_080195AC() callconv(.c) void {
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!abi.call(func_080193E4, 0x080195DD)) return;
+    if (!abi.call(mapPrepareTileWindow4ArgsAbi, 0x080195DD)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 4;
@@ -404,7 +404,7 @@ pub fn func_080195AC() callconv(.c) void {
 
 
 /// Decompress map tileset `[0x080199C8]` into active BG char bank and apply `0x0801990C(u16(r0))` (`0x080199A0`).
-pub fn func_080199A0() callconv(.c) void {
+pub fn mapDecompressTilesetAndApplyAbi() callconv(.c) void {
     if (!abi.enter(0x080199A0)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -426,7 +426,7 @@ pub fn func_080199A0() callconv(.c) void {
 
 
 /// Decompress map tileset `[0x080199F8]` and DMA `0x20`-byte palette (`[0x08019A04] -> [0x08019A08]`) (`0x080199D4`).
-pub fn func_080199D4() callconv(.c) void {
+pub fn mapDecompressTilesetAndDmaPalAbi() callconv(.c) void {
     if (!abi.enter(0x080199D4)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -444,7 +444,7 @@ pub fn func_080199D4() callconv(.c) void {
 
 
 /// Forward packed map tilemap write `(base + x*2 + y*64)` to `0x0801FB14` with fixed flags (`0x0801FD54`).
-pub fn func_0801FD54() callconv(.c) void {
+pub fn mapWritePackedTilemapDefaultAbi() callconv(.c) void {
     if (!abi.enter(0x0801FD54)) return;
     abi.fetches(32);
     abi.pushLr();
@@ -489,7 +489,7 @@ pub fn func_0801FD54() callconv(.c) void {
 
 
 /// Write a 2x2 BG tilemap block (`[0x08020008]`) at wrapped viewport tile `(r0, r1)` (`0x0801FFB8`).
-pub fn func_0801FFB8() callconv(.c) void {
+pub fn mapWriteWrappedTileBlock2x2Abi() callconv(.c) void {
     if (!abi.enter(0x0801FFB8)) return;
     abi.fetches(41);
     abi.pushLr();
@@ -520,7 +520,7 @@ pub fn func_0801FFB8() callconv(.c) void {
 
 
 /// Enable WIN0 `(r0, r1, r2, r3)` region `[0x08018E90..0x08018E9C]` and set blend weights `(0x3F, 0x1F)` (`0x08018E4C`).
-pub fn func_08018E4C() callconv(.c) void {
+pub fn mapEnableWin0RegionAndBlendAbi() callconv(.c) void {
     if (!abi.enter(0x08018E4C)) return;
     abi.fetches(35);
     abi.pushLr();
@@ -556,7 +556,7 @@ pub fn func_08018E4C() callconv(.c) void {
 
 
 /// Clear HUD cursor `0x08020568`/`0x08019058`, DMA `0x400`-byte tiles, and dispatch `0x080132D8(r0+0x44)` (`0x08019168`).
-pub fn func_08019168() callconv(.c) void {
+pub fn mapClearHudCursorAndWakeProcAbi() callconv(.c) void {
     if (!abi.enter(0x08019168)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -585,12 +585,12 @@ pub fn func_08019168() callconv(.c) void {
 }
 
 
-/// Reset panel `func_08019168`, clear window `(0, 1, 6, 0xC)`, reset units/cursor, and release turn lock `0x08035230` (`0x080191C4`).
-pub fn func_080191C4() callconv(.c) void {
+/// Reset panel `mapClearHudCursorAndWakeProcAbi`, clear window `(0, 1, 6, 0xC)`, reset units/cursor, and release turn lock `0x08035230` (`0x080191C4`).
+pub fn mapResetPanelCursorAndUnlockAbi() callconv(.c) void {
     if (!abi.enter(0x080191C4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_08019168, 0x080191CB)) return;
+    if (!abi.call(mapClearHudCursorAndWakeProcAbi, 0x080191CB)) return;
 
     abi.fetches(8);
     abi.setRegNz(&rt.r[0], 0);
@@ -604,14 +604,14 @@ pub fn func_080191C4() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(facade.terrain.refreshViewportOverlayTiles, 0x080191DF)) return;
     abi.fetches(4);
-    if (!abi.call(turn.legacy_wrap.func_08035230, 0x080191E3)) return;
+    if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x080191E3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Reset map display state `[0x0801F0B0..0x0801F0E0]` around `0x0802BF70`, `0x08035240`, `0x08016F0C`, `0x080244FC` (`0x0801F058`).
-pub fn func_0801F058() callconv(.c) void {
+pub fn mapResetDisplayStateAndUnitsAbi() callconv(.c) void {
     if (!abi.enter(0x0801F058)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -665,7 +665,7 @@ pub fn func_0801F058() callconv(.c) void {
 
 
 /// Tear down movement/range overlays (`0x08025080`, `0x08024EE8`, `0x08024D58`, `0x080356EC`) (`0x0801F0E4`).
-pub fn func_0801F0E4() callconv(.c) void {
+pub fn mapTeardownRangeOverlaysAbi() callconv(.c) void {
     if (!abi.enter(0x0801F0E4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -682,7 +682,7 @@ pub fn func_0801F0E4() callconv(.c) void {
 
 
 /// Sync field sprites/camera (`0x0801F4B8`, `0x080251BC`, `0x080689A8`, `0x08068A64`) (`0x0801F0FC`).
-pub fn func_0801F0FC() callconv(.c) void {
+pub fn mapSyncFieldSpritesAndCameraAbi() callconv(.c) void {
     if (!abi.enter(0x0801F0FC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -699,7 +699,7 @@ pub fn func_0801F0FC() callconv(.c) void {
 
 
 /// Clear map overlays (`0x08011910`, `0x08011804`, `0x08020190`, `0x080220F8`), zero `[0x0802040C]`, focus `[0x08020410]` (`0x080203E8`).
-pub fn func_080203E8() callconv(.c) void {
+pub fn mapClearOverlaysAndFocusAbi() callconv(.c) void {
     if (!abi.enter(0x080203E8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -722,7 +722,7 @@ pub fn func_080203E8() callconv(.c) void {
 
 
 /// Load cursor/map marker graphics and palettes (`[0x080204F0..0x0802050C]`) (`0x080204B4`).
-pub fn func_080204B4() callconv(.c) void {
+pub fn mapLoadMarkerGraphicsAndPalettesAbi() callconv(.c) void {
     if (!abi.enter(0x080204B4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -759,7 +759,7 @@ pub fn func_080204B4() callconv(.c) void {
 
 
 /// Convert active cursor `[0x08020D64]` via `0x08020C0C` and pan camera `0x08020B48` with speed `i16(r0)` (`0x08020D14`).
-pub fn func_08020D14() callconv(.c) void {
+pub fn mapPanCameraTowardsCursorAbi() callconv(.c) void {
     if (!abi.enter(0x08020D14)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -805,7 +805,7 @@ pub fn func_08020D14() callconv(.c) void {
 
 
 /// Update tile ownership bits at `(i16 r0, i16 r1)` from `[0x08021B34]` and refresh map layers (`0x08021ADC`).
-pub fn func_08021ADC() callconv(.c) void {
+pub fn mapUpdatePropertyOwnershipAbi() callconv(.c) void {
     if (!abi.enter(0x08021ADC)) return;
     abi.fetches(31);
     abi.pushLr();
@@ -831,7 +831,7 @@ pub fn func_08021ADC() callconv(.c) void {
     if (!abi.call(facade.cursor_fog.toggleCapturedPropertyTile, 0x08021B17)) return;
 
     abi.fetches(4);
-    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08021B1B)) return;
+    if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x08021B1B)) return;
     abi.fetches(4);
     if (!abi.call(facade.terrain.rebuildMapPropertyLists, 0x08021B1F)) return;
     abi.fetches(4);
@@ -847,42 +847,42 @@ pub fn func_08021ADC() callconv(.c) void {
 
 
 /// Configure map PPU BG/blend registers for tactical mode 1 (`0x08021EEC`).
-pub fn func_08021EEC() callconv(.c) void {
+pub fn mapConfigTacticalBlendMode1Abi() callconv(.c) void {
     if (!abi.enter(0x08021EEC)) return;
     shared.configMapWindowBlendRegs(0x08021F5C, 0x08021F60, 0x08021F64, 0x08021F68, 0x08021F6C, 0x08021F70, 0x08021F74, 0, 2, 1, 0x01, 0x1E, 0, 0x10, true, 27, 0x08021F25, 0x08021F57);
 }
 
 
 /// Configure map PPU BG/blend registers for tactical mode 2 (`0x08022074`).
-pub fn func_08022074() callconv(.c) void {
+pub fn mapConfigTacticalBlendMode2Abi() callconv(.c) void {
     if (!abi.enter(0x08022074)) return;
     shared.configMapWindowBlendRegs(0x080220DC, 0x080220E0, 0x080220E4, 0x080220E8, 0x080220EC, 0x080220F0, 0x080220F4, 2, 1, 0, 0x01, 0x0C, 0x10, 0x10, false, 23, 0x080220AD, 0x080220D7);
 }
 
 
 /// Configure map PPU BG/blend registers for tactical mode 3 (`0x08022148`).
-pub fn func_08022148() callconv(.c) void {
+pub fn mapConfigTacticalBlendMode3Abi() callconv(.c) void {
     if (!abi.enter(0x08022148)) return;
     shared.configMapWindowBlendRegs(0x080221B4, 0x080221B8, 0x080221BC, 0x080221C0, 0x080221C4, 0x080221C8, 0x080221CC, 0, 2, 1, 0x02, 0x18, 6, 0x10, false, 24, 0x08022181, 0x080221AD);
 }
 
 
 /// Draw map layer entry via `0x080391C8` + `0x0803942C` (`0x08039080`).
-pub fn func_08039080() callconv(.c) void {
+pub fn mapDrawLayerEntryPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x08039080)) return;
     shared.drawMapLayerEntry(0x080390DC, 0x080390E0, 0x080390E4, 0x080390A3, 0x080390A9, null, 0x080390C5, 0x080390CF);
 }
 
 
 /// Draw map layer entry via `0x0801B850`/`0x0801B860` + `0x0803942C` (`0x080390E8`).
-pub fn func_080390E8() callconv(.c) void {
+pub fn mapDrawLayerEntrySecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x080390E8)) return;
     shared.drawMapLayerEntry(0x08039148, 0x0803914C, 0x08039150, 0x0803910B, 0x08039111, 0x08039117, 0x08039133, 0x0803913D);
 }
 
 
 /// Apply map layer palette `0x08022640(u16(r0+0x1E))`, init map viewport/windows, and sync `0x080226A4` (`0x08039730`).
-pub fn func_08039730() callconv(.c) void {
+pub fn mapApplyLayerPaletteAndSyncAbi() callconv(.c) void {
     if (!abi.enter(0x08039730)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -912,7 +912,7 @@ pub fn func_08039730() callconv(.c) void {
 
 
 /// Clear map overlay flags `[0x0803C954]`, switch to map view mode 2, and update cursor `0x080197D8` (`0x0803C91C`).
-pub fn func_0803C91C() callconv(.c) void {
+pub fn mapSwitchViewMode2AndCursorAbi() callconv(.c) void {
     if (!abi.enter(0x0803C91C)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -924,7 +924,7 @@ pub fn func_0803C91C() callconv(.c) void {
     abi.write8(ui_state +% 9, 0);
     abi.write8(ui_state +% 0xA, 0xFF);
     abi.setRegNz(&rt.r[0], 2);
-    if (!abi.call(func_08020D14, 0x0803C933)) return;
+    if (!abi.call(mapPanCameraTowardsCursorAbi, 0x0803C933)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803C958);
@@ -951,7 +951,7 @@ pub fn func_0803C91C() callconv(.c) void {
 
 
 /// Reset display state, upload all faction/UI palettes, and refresh map view & cursor (`0x0801CA34`).
-pub fn func_0801CA34() callconv(.c) void {
+pub fn mapResetDisplayAndUploadPalettesAbi() callconv(.c) void {
     if (!abi.enter(0x0801CA34)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -1002,7 +1002,7 @@ pub fn func_0801CA34() callconv(.c) void {
 
 
 /// Spawn jittered particle effect around `(i16 r0, i16 r1)` using entry `u8 r2` (`0x08020414`).
-pub fn func_08020414() callconv(.c) void {
+pub fn mapSpawnJitteredParticleAbi() callconv(.c) void {
     if (!abi.enter(0x08020414)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -1070,7 +1070,7 @@ pub fn func_08020414() callconv(.c) void {
 
 
 /// Full battle-map graphics, tileset, UI, palette, and cursor initialization (`0x08020D6C`).
-pub fn func_08020D6C() callconv(.c) void {
+pub fn mapInitBattleGraphicsAndCursorAbi() callconv(.c) void {
     if (!abi.enter(0x08020D6C)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -1202,11 +1202,11 @@ pub fn func_08020D6C() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08020FFC);
-    if (!abi.call(func_08038C70, 0x08020F31)) return;
+    if (!abi.call(mapClearPaletteStagingRowAbi, 0x08020F31)) return;
     abi.fetches(4);
-    if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x08020F35)) return;
+    if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x08020F35)) return;
     abi.fetches(4);
-    if (!abi.call(func_080203E8, 0x08020F39)) return;
+    if (!abi.call(mapClearOverlaysAndFocusAbi, 0x08020F39)) return;
 
     abi.fetches(7);
     rt.r[0] = abi.read32(0x08021000);
@@ -1218,7 +1218,7 @@ pub fn func_08020D6C() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(dma.copyBgTilemapBlockA, 0x08020F4B)) return;
     abi.fetches(4);
-    if (!abi.call(turn.legacy_wrap.func_080357C8, 0x08020F4F)) return;
+    if (!abi.call(turn.phase_ui.turnCommitWeatherSubwindowsAbi, 0x08020F4F)) return;
 
     if (!shared.refreshMapViewAndCursor(0x08021008, 0x0802100C, .{
         0x08020F59, 0x08020F5D, 0x08020F65, 0x08020F6B,
@@ -1242,7 +1242,7 @@ pub fn func_08020D6C() callconv(.c) void {
 
 
 /// Reload faction/UI palettes and refresh map view & cursor (`0x080226B8`).
-pub fn func_080226B8() callconv(.c) void {
+pub fn mapReloadPalettesAndRefreshViewAbi() callconv(.c) void {
     if (!abi.enter(0x080226B8)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -1286,7 +1286,7 @@ pub fn func_080226B8() callconv(.c) void {
 
 
 /// Copy 3KB map graphics chunk (`slot * 0xC00`) to `*[0x0801F818]` from active layer bank (`0x0801F7EC`).
-pub fn func_0801F7EC() callconv(.c) void {
+pub fn mapCopy3KbGraphicsChunkAbi() callconv(.c) void {
     if (!abi.enter(0x0801F7EC)) return;
     abi.fetches(4);
     abi.pushLr();

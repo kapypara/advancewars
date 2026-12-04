@@ -2,12 +2,12 @@
 
 pub const records = @import("unit/records.zig");
 pub const actions = @import("unit/actions.zig");
-pub const legacy_wrap = @import("unit/legacy_wrap.zig");
+pub const overlay = @import("unit/overlay.zig");
 const shared = @import("unit/shared.zig");
 
 test {
     _ = records;
     _ = actions;
-    _ = legacy_wrap;
+    _ = overlay;
     _ = shared;
 }

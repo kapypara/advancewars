@@ -6265,7 +6265,7 @@ pub fn tickMapTerrainAndUnitAnimNative() void {
     };
     if (t_slot) |s| {
         rt.r[0] = s.idx;
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0801F7EC, s.ret);
+        _ = shared.callAbiPreservingLr(facade.overlay.mapCopy3KbGraphicsChunkAbi, s.ret);
         return;
     }
 
@@ -6286,7 +6286,7 @@ pub fn tickMapTerrainAndUnitAnimNative() void {
     };
     if (u_slot) |s| {
         rt.r[0] = s.idx;
-        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801F7B0, s.ret);
+        _ = shared.callAbiPreservingLr(unit.overlay.unitMapTilesetBankUploadAbi, s.ret);
     }
 }
 
@@ -6358,7 +6358,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         7 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F89D)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F89D)) return;
             continue :blk 10;
         },
         8 => {
@@ -6392,7 +6392,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         12 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F88D)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F88D)) return;
             continue :blk 17;
         },
         13 => {
@@ -6406,7 +6406,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         14 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F8AD)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F8AD)) return;
             continue :blk 20;
         },
         15 => {
@@ -6456,7 +6456,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         22 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F885)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F885)) return;
             continue :blk 30;
         },
         23 => {
@@ -6466,7 +6466,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         24 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F895)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F895)) return;
             continue :blk 31;
         },
         25 => {
@@ -6476,7 +6476,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         26 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F8A5)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F8A5)) return;
             continue :blk 32;
         },
         27 => {
@@ -6490,7 +6490,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         28 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x6);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F8B5)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F8B5)) return;
             continue :blk 35;
         },
         29 => {
@@ -6523,7 +6523,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         34 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x7);
-            if (!abi.call(facade.legacy_wrap.func_0801F7EC, 0x0801F8BD)) return;
+            if (!abi.call(facade.overlay.mapCopy3KbGraphicsChunkAbi, 0x0801F8BD)) return;
             continue :blk 37;
         },
         35 => {
@@ -6571,55 +6571,55 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         40 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA4F)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA4F)) return;
             continue :blk 49;
         },
         41 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA57)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA57)) return;
             continue :blk 50;
         },
         42 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA5F)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA5F)) return;
             continue :blk 51;
         },
         43 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x6);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA67)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA67)) return;
             continue :blk 52;
         },
         44 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x7);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA6F)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA6F)) return;
             continue :blk 53;
         },
         45 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA77)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA77)) return;
             continue :blk 54;
         },
         46 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA7F)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA7F)) return;
             continue :blk 55;
         },
         47 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA87)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA87)) return;
             continue :blk 56;
         },
         48 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(unit.legacy_wrap.func_0801F7B0, 0x0801FA8F)) return;
+            if (!abi.call(unit.overlay.unitMapTilesetBankUploadAbi, 0x0801FA8F)) return;
             continue :blk 5;
         },
         49, 50, 51, 52, 53, 54, 55, 56 => {
@@ -7758,7 +7758,7 @@ pub fn drawViewportOverlayTile() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_0801FFB8, 0x08020095)) return;
+            if (!abi.call(facade.overlay.mapWriteWrappedTileBlock2x2Abi, 0x08020095)) return;
             continue :blk 7;
         },5 => {
             abi.fetches(8);

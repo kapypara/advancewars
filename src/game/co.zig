@@ -453,9 +453,9 @@ pub fn func_0801C19C() callconv(.c) void {
     if (!sound.playSfxCall(0x23, 0x0801C1A5)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(turn.legacy_wrap.func_080353A8, 0x0801C1AB)) return;
+    if (!abi.call(turn.phase_ui.turnSpawnPromptProcWithWeatherAbi, 0x0801C1AB)) return;
     abi.fetches(4);
-    if (!abi.call(unit.legacy_wrap.func_0801C150, 0x0801C1AF)) return;
+    if (!abi.call(unit.overlay.unitOverlayScrollResetAndRefreshAbi, 0x0801C1AF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -463,7 +463,7 @@ pub fn func_0801C19C() callconv(.c) void {
 /// Play SFX `0xC4` and enter CO substate `0x0801C188` (`0x0801C1B4`).
 pub fn func_0801C1B4() callconv(.c) void {
     if (!abi.enter(0x0801C1B4)) return;
-    callAudioC4ThenVoid(unit.legacy_wrap.func_0801C188, 0x0801C1BD, 0x0801C1C1);
+    callAudioC4ThenVoid(unit.overlay.unitOverlayProcSpawnBaseAbi, 0x0801C1BD, 0x0801C1C1);
 }
 
 /// Tear down BG layers (`0x08011910`, `0x08011804`) and spawn CO panel proc `[0x0801C924]` (`0x0801C910`).
@@ -484,7 +484,7 @@ pub fn func_0801C910() callconv(.c) void {
 /// Play SFX `0xC4` and enter CO substate `0x0801C150` (`0x0801C93C`).
 pub fn func_0801C93C() callconv(.c) void {
     if (!abi.enter(0x0801C93C)) return;
-    callAudioC4ThenVoid(unit.legacy_wrap.func_0801C150, 0x0801C945, 0x0801C949);
+    callAudioC4ThenVoid(unit.overlay.unitOverlayScrollResetAndRefreshAbi, 0x0801C945, 0x0801C949);
 }
 
 /// Unpack both CO screen buffers `[0x0801CA2C]` and `[0x0801CA30]` via `0x0800FC9C` (`0x0801CA18`).
@@ -1492,11 +1492,11 @@ pub fn initCoPowerUnitEffectProcNative(proc_ptr: u32) void {
     if (fn1 != 0) {
         rt.r[0] = mem.readU8(entry);
         rt.r[1] = mem.readU8(entry +% 1);
-        _ = callAbiPreservingLr(unit.legacy_wrap.func_0801CCB8, 0x0801C3AF);
+        _ = callAbiPreservingLr(unit.overlay.unitMarkerIconSpawnAAbi, 0x0801C3AF);
         mem.writeU16(proc_ptr +% types.ProcSlot.param_22_off, 1);
         mem.writeU16(proc_ptr +% types.ProcSlot.timer_1e_off, 0);
     } else {
-        _ = callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0801C387);
+        _ = callAbiPreservingLr(turn.phase_ui.turnDecrementRefLockAbi, 0x0801C387);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 0);
         rt.r[0] = proc_ptr;
         _ = callAbiPreservingLr(proc.procWakeByScriptDefAbi, 0x0801C391);
@@ -1542,12 +1542,12 @@ pub fn initCoPowerUnitEffectProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[3], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
             rt.r[1] = abi.read8(rt.r[1] +% 0x1);
-            if (!abi.call(unit.legacy_wrap.func_0801CCB8, 0x0801C3AF)) return;
+            if (!abi.call(unit.overlay.unitMarkerIconSpawnAAbi, 0x0801C3AF)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0801C387)) return;
+            if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x0801C387)) return;
             continue :blk 4;
         },
         3 => {
@@ -1622,7 +1622,7 @@ pub fn stepCoPowerUnitEffectProcNative(proc_ptr: u32) void {
                     if (!callIndirectAbi(fn2, unit_ptr, 0x0801C4FD)) return;
                     rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
                     rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
-                    if (!callAbiPreservingLr(unit.legacy_wrap.func_0801CCD4, 0x0801C505)) return;
+                    if (!callAbiPreservingLr(unit.overlay.unitMarkerIconSpawnBAbi, 0x0801C505)) return;
                 } else {
                     if (!callIndirectAbi(fn2, unit_ptr, 0x0801C49B)) return;
                 }
@@ -1638,7 +1638,7 @@ pub fn stepCoPowerUnitEffectProcNative(proc_ptr: u32) void {
     if (mem.readU16(proc_ptr +% types.ProcSlot.param_22_off) == 0x33) {
         clearActiveProcOnIdle();
     }
-    _ = callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0801C533);
+    _ = callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0801C533);
 }
 
 /// Step CO Power unit-effect proc `r0` (`0x0801C3BC`).
@@ -1813,7 +1813,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0801C533)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0801C533)) return;
             continue :blk 6;
         },
         16 => {
@@ -1934,7 +1934,7 @@ pub fn stepCoPowerUnitEffectProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x2);
             rt.r[1] = abi.read8(rt.r[4] +% 0x3);
-            if (!abi.call(unit.legacy_wrap.func_0801CCD4, 0x0801C505)) return;
+            if (!abi.call(unit.overlay.unitMarkerIconSpawnBAbi, 0x0801C505)) return;
             continue :blk 23;
         },
         else => unreachable,
@@ -2306,7 +2306,7 @@ pub fn applyCoPowerMassDamageAllEnemiesNative() void {
             reduceUnitHpByDamage(unit_ptr, 10);
         }
     }
-    _ = callAbiPreservingLr(unit.legacy_wrap.func_0801C150, 0x0801C833);
+    _ = callAbiPreservingLr(unit.overlay.unitOverlayScrollResetAndRefreshAbi, 0x0801C833);
 }
 
 /// Apply 10 HP mass damage to all non-carried enemy units (`0x0801C778`).
@@ -2388,7 +2388,7 @@ pub fn applyCoPowerMassDamageAllEnemies() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_0801C150, 0x0801C833)) return;
+            if (!abi.call(unit.overlay.unitOverlayScrollResetAndRefreshAbi, 0x0801C833)) return;
             continue :blk 7;
         },
         6 => {
@@ -2929,7 +2929,7 @@ pub fn applyMeteorStrikeDiamondDamageNative(proc_ptr: u32) void {
             applyAreaDamageAtTileNative(cx + d[0], cy + d[1], dmg);
         }
     }
-    _ = callAbiPreservingLr(unit.legacy_wrap.func_0801C150, 0x0801CC77);
+    _ = callAbiPreservingLr(unit.overlay.unitOverlayScrollResetAndRefreshAbi, 0x0801CC77);
 }
 
 /// Apply Meteor Strike diamond area damage for proc `r0` (`0x0801CBA8`).
@@ -2958,7 +2958,7 @@ pub fn applyMeteorStrikeDiamondDamage() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_0801C150, 0x0801CC77)) return;
+            if (!abi.call(unit.overlay.unitOverlayScrollResetAndRefreshAbi, 0x0801CC77)) return;
             continue :blk 3;
         },
         2 => {

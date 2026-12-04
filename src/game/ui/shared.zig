@@ -324,7 +324,7 @@ pub fn callMenuAction353A8(comptime mode: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], mode);
-    if (!abi.call(turn.legacy_wrap.func_080353A8, ret_addr)) return;
+    if (!abi.call(turn.phase_ui.turnSpawnPromptProcWithWeatherAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

@@ -29,7 +29,7 @@ const shared = @import("shared.zig");
 
 
 /// Load unit/army palette into palette RAM slot `0x160` size `0x20` for entity `u16(r0)` (`0x08019970`).
-pub fn func_08019970() callconv(.c) void {
+pub fn unitArmyPaletteUploadAbi() callconv(.c) void {
     if (!abi.enter(0x08019970)) return;
     abi.fetches(20);
     abi.pushLr();
@@ -47,7 +47,7 @@ pub fn func_08019970() callconv(.c) void {
 
 
 /// Clear scroll offsets `0x0300_1D48`/`0x0300_0DBC`, mark active entity `+0x1E=1`, run `0x08021DF8` (`0x0801C150`).
-pub fn func_0801C150() callconv(.c) void {
+pub fn unitOverlayScrollResetAndRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x0801C150)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -57,14 +57,14 @@ pub fn func_0801C150() callconv(.c) void {
     const entity_base = mem.entityTableBase();
     mem.writeU8(mem.entitySlotAddr(entity_base, active) +% @offsetOf(types.UnitEntity, "active_flag"), 1);
     rt.r[2] = active;
-    if (!abi.call(func_08021DF8, 0x0801C173)) return;
+    if (!abi.call(unitMapOverlayRefreshAbi, 0x0801C173)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Spawn proc `0x0828_5954` with parent `0` (`0x0801C188`).
-pub fn func_0801C188() callconv(.c) void {
+pub fn unitOverlayProcSpawnBaseAbi() callconv(.c) void {
     if (!abi.enter(0x0801C188)) return;
     if (!shared.spawnProcDefZero(0x0801C198, 0x0801C193)) return;
     abi.fetches(4);
@@ -73,29 +73,29 @@ pub fn func_0801C188() callconv(.c) void {
 
 
 /// Spawn unit overlay proc (`0x0801C544` -> `0x0801C188`).
-pub fn func_0801C544() callconv(.c) void {
+pub fn unitOverlayProcSpawnVariantAAbi() callconv(.c) void {
     if (!abi.enter(0x0801C544)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0801C188, 0x0801C54B)) return;
+    if (!abi.call(unitOverlayProcSpawnBaseAbi, 0x0801C54B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Spawn unit overlay proc (`0x0801C550` -> `0x0801C188`).
-pub fn func_0801C550() callconv(.c) void {
+pub fn unitOverlayProcSpawnVariantBAbi() callconv(.c) void {
     if (!abi.enter(0x0801C550)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0801C188, 0x0801C557)) return;
+    if (!abi.call(unitOverlayProcSpawnBaseAbi, 0x0801C557)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Trigger effect at `(obj.+0x1E, obj.+0x20)` (`0x0801C5D8` -> `0x0802928C`).
-pub fn func_0801C5D8() callconv(.c) void {
+pub fn unitTriggerCursorEffectAbi() callconv(.c) void {
     if (!abi.enter(0x0801C5D8)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -113,7 +113,7 @@ pub fn func_0801C5D8() callconv(.c) void {
 
 
 /// Spawn unit badge from `(u8(obj.+0x1E), u8(obj.+0x20))` (`0x0801C5EC` -> `0x0801CCD4`).
-pub fn func_0801C5EC() callconv(.c) void {
+pub fn unitSpawnBadgeFromObjAbi() callconv(.c) void {
     if (!abi.enter(0x0801C5EC)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -123,14 +123,14 @@ pub fn func_0801C5EC() callconv(.c) void {
     rt.r[2] = x;
     abi.setRegNz(&rt.r[1], y);
     rt.r[0] = x;
-    if (!abi.call(func_0801CCD4, 0x0801C5FD)) return;
+    if (!abi.call(unitMarkerIconSpawnBAbi, 0x0801C5FD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Initialize overlay `[+0x1E=1, +0x20=1, +0x22=0]` and place active entity marker (`0x0801C600`).
-pub fn func_0801C600() callconv(.c) void {
+pub fn unitOverlayInitAndMarkEntityAbi() callconv(.c) void {
     if (!abi.enter(0x0801C600)) return;
     abi.fetches(25);
     abi.pushLr();
@@ -149,14 +149,14 @@ pub fn func_0801C600() callconv(.c) void {
     rt.r[2] = icon_id;
     rt.r[0] = abi.read8(entry);
     rt.r[1] = abi.read8(entry +% 1);
-    if (!abi.call(func_0801CCB8, 0x0801C62F)) return;
+    if (!abi.call(unitMarkerIconSpawnAAbi, 0x0801C62F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Spawn proc `0x0828_59DC` (`0x0801C928`).
-pub fn func_0801C928() callconv(.c) void {
+pub fn unitActionOverlayProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0801C928)) return;
     if (!shared.spawnProcDefZero(0x0801C938, 0x0801C933)) return;
     abi.fetches(4);
@@ -165,7 +165,7 @@ pub fn func_0801C928() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_5A44` and set child `+0x1E = 0x50` (`0x0801CC88`).
-pub fn func_0801CC88() callconv(.c) void {
+pub fn unitBannerProcSpawnDelay80Abi() callconv(.c) void {
     if (!abi.enter(0x0801CC88)) return;
     if (!shared.spawnProcDefZero(0x0801CC9C, 0x0801CC93)) return;
     abi.fetches(6);
@@ -176,7 +176,7 @@ pub fn func_0801CC88() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_5A44` and set child `+0x1E = 0x28` (`0x0801CCA0`).
-pub fn func_0801CCA0() callconv(.c) void {
+pub fn unitBannerProcSpawnDelay40Abi() callconv(.c) void {
     if (!abi.enter(0x0801CCA0)) return;
     if (!shared.spawnProcDefZero(0x0801CCB4, 0x0801CCAB)) return;
     abi.fetches(6);
@@ -187,7 +187,7 @@ pub fn func_0801CCA0() callconv(.c) void {
 
 
 /// Forward to `0x0803BC48(u8(r0), u8(r1), 0x14D, 5)` (`0x0801CCB8`).
-pub fn func_0801CCB8() callconv(.c) void {
+pub fn unitMarkerIconSpawnAAbi() callconv(.c) void {
     if (!abi.enter(0x0801CCB8)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -202,7 +202,7 @@ pub fn func_0801CCB8() callconv(.c) void {
 
 
 /// Forward to `0x0803BCC0(u8(r0), u8(r1), 0x14D, 5)` (`0x0801CCD4`).
-pub fn func_0801CCD4() callconv(.c) void {
+pub fn unitMarkerIconSpawnBAbi() callconv(.c) void {
     if (!abi.enter(0x0801CCD4)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -217,7 +217,7 @@ pub fn func_0801CCD4() callconv(.c) void {
 
 
 /// Refresh unit/map overlay (`0x08021DF8` -> `0x08023EDC`).
-pub fn func_08021DF8() callconv(.c) void {
+pub fn unitMapOverlayRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x08021DF8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -228,7 +228,7 @@ pub fn func_08021DF8() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AB58` (`0x08026724`).
-pub fn func_08026724() callconv(.c) void {
+pub fn unitCursorProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x08026724)) return;
     if (!shared.spawnProcDefZero(0x08026734, 0x0802672F)) return;
     abi.fetches(4);
@@ -237,7 +237,7 @@ pub fn func_08026724() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AB58` and set `+0x20 = 1` (`0x08026738`).
-pub fn func_08026738() callconv(.c) void {
+pub fn unitCursorProcSpawnFlaggedAbi() callconv(.c) void {
     if (!abi.enter(0x08026738)) return;
     if (!shared.spawnProcDefZero(0x0802674C, 0x08026743)) return;
     abi.fetches(6);
@@ -248,7 +248,7 @@ pub fn func_08026738() callconv(.c) void {
 
 
 /// Dispatch `[0x0828_9EB0]` proc helper (`0x08026814`).
-pub fn func_08026814() callconv(.c) void {
+pub fn unitCursorProcKillAbi() callconv(.c) void {
     if (!abi.enter(0x08026814)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -260,7 +260,7 @@ pub fn func_08026814() callconv(.c) void {
 
 
 /// Query `u8(0x08013BA0(0x0828_9EC8))` returning `u8` in `r0` (`0x08026A1C`).
-pub fn func_08026A1C() callconv(.c) void {
+pub fn unitCursorProcIsActiveAbi() callconv(.c) void {
     if (!abi.enter(0x08026A1C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -278,7 +278,7 @@ pub fn func_08026A1C() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_A870` (`0x08027F58`).
-pub fn func_08027F58() callconv(.c) void {
+pub fn unitMovePromptProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x08027F58)) return;
     if (!shared.spawnProcDefZero(0x08027F68, 0x08027F63)) return;
     abi.fetches(4);
@@ -287,7 +287,7 @@ pub fn func_08027F58() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_A910` (`0x08027FA0`).
-pub fn func_08027FA0() callconv(.c) void {
+pub fn unitActionMenuProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x08027FA0)) return;
     if (!shared.spawnProcDefZero(0x08027FB0, 0x08027FAB)) return;
     abi.fetches(4);
@@ -296,7 +296,7 @@ pub fn func_08027FA0() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_A910` and bind `proc.+0x18 = r1` (`0x08027FB4`).
-pub fn func_08027FB4() callconv(.c) void {
+pub fn unitActionMenuProcSpawnBoundAbi() callconv(.c) void {
     if (!abi.enter(0x08027FB4)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -316,7 +316,7 @@ pub fn func_08027FB4() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AA14` with coordinates `(u16(r0), u16(r1))` at `+0x1E/+0x20` (`0x080286F0`).
-pub fn func_080286F0() callconv(.c) void {
+pub fn unitTileTargetProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x080286F0)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -343,7 +343,7 @@ pub fn func_080286F0() callconv(.c) void {
 
 
 /// Free proc pointed to by `[0x0300_0074]` via `0x08012E14` (`0x08028F80`).
-pub fn func_08028F80() callconv(.c) void {
+pub fn unitSavedProcFreeAbi() callconv(.c) void {
     if (!abi.enter(0x08028F80)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -355,25 +355,25 @@ pub fn func_08028F80() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AA54` via `0x080131E0` (`0x080290CC`).
-pub fn func_080290CC() callconv(.c) void {
+pub fn unitRangeOverlayProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x080290CC)) return;
     shared.spawnProc131E0Zero(0x080290DC, 0x080290D7);
 }
 
 
 /// Forward to `0x080203E8` (`0x080290E0`).
-pub fn func_080290E0() callconv(.c) void {
+pub fn unitMapOverlayClearForwardAbi() callconv(.c) void {
     if (!abi.enter(0x080290E0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(map.legacy_wrap.func_080203E8, 0x080290E7)) return;
+    if (!abi.call(map.overlay.mapClearOverlaysAndFocusAbi, 0x080290E7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Spawn proc `0x0828_AAE8` and write `u16(r0)` into spawned `proc_slot.+0x22` (`0x08029BEC`).
-pub fn func_08029BEC() callconv(.c) void {
+pub fn unitCaptureProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x08029BEC)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -400,7 +400,7 @@ pub fn func_08029BEC() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AB70` (param `1`) via `0x080131E0` (`0x0802A9B4`).
-pub fn func_0802A9B4() callconv(.c) void {
+pub fn unitWaitProcSpawnParam1Abi() callconv(.c) void {
     if (!abi.enter(0x0802A9B4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -413,7 +413,7 @@ pub fn func_0802A9B4() callconv(.c) void {
 
 
 /// Dispatch `[0x0828_AB70]` via `0x0801329C` (`0x0802A9C8`).
-pub fn func_0802A9C8() callconv(.c) void {
+pub fn unitWaitProcKillAbi() callconv(.c) void {
     if (!abi.enter(0x0802A9C8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -425,21 +425,21 @@ pub fn func_0802A9C8() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AB90` via `0x080131E0` (`0x0802A9D8`).
-pub fn func_0802A9D8() callconv(.c) void {
+pub fn unitPhaseOverlayProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802A9D8)) return;
     shared.spawnProc131E0Zero(0x0802A9E8, 0x0802A9E3);
 }
 
 
 /// Spawn proc `0x0828_AC68` via `0x080131E0` (`0x0802ACF8`).
-pub fn func_0802ACF8() callconv(.c) void {
+pub fn unitTurnEndOverlayProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802ACF8)) return;
     shared.spawnProc131E0Zero(0x0802AD08, 0x0802AD03);
 }
 
 
 /// Spawn proc `0x0828_AE3C` (`0x0802C318`).
-pub fn func_0802C318() callconv(.c) void {
+pub fn unitSupplyProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802C318)) return;
     if (!shared.spawnProcDefZero(0x0802C328, 0x0802C323)) return;
     abi.fetches(4);
@@ -448,7 +448,7 @@ pub fn func_0802C318() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AE6C` (`0x0802C32C`).
-pub fn func_0802C32C() callconv(.c) void {
+pub fn unitUnloadProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802C32C)) return;
     if (!shared.spawnProcDefZero(0x0802C33C, 0x0802C337)) return;
     abi.fetches(4);
@@ -457,7 +457,7 @@ pub fn func_0802C32C() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AEA4` (`0x0802C340`).
-pub fn func_0802C340() callconv(.c) void {
+pub fn unitJoinProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802C340)) return;
     if (!shared.spawnProcDefZero(0x0802C350, 0x0802C34B)) return;
     abi.fetches(4);
@@ -466,7 +466,7 @@ pub fn func_0802C340() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AECC` (`0x0802C354`).
-pub fn func_0802C354() callconv(.c) void {
+pub fn unitLoadProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802C354)) return;
     if (!shared.spawnProcDefZero(0x0802C364, 0x0802C35F)) return;
     abi.fetches(4);
@@ -475,7 +475,7 @@ pub fn func_0802C354() callconv(.c) void {
 
 
 /// Spawn proc `0x0828_AF34` (`0x0802C51C`).
-pub fn func_0802C51C() callconv(.c) void {
+pub fn unitDeployProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0802C51C)) return;
     if (!shared.spawnProcDefZero(0x0802C52C, 0x0802C527)) return;
     abi.fetches(4);
@@ -484,28 +484,28 @@ pub fn func_0802C51C() callconv(.c) void {
 
 
 /// Run script `0x0828_AFB4` (`0x0802C530`).
-pub fn func_0802C530() callconv(.c) void {
+pub fn unitActionScriptRunAAbi() callconv(.c) void {
     if (!abi.enter(0x0802C530)) return;
     shared.runScript18400FromPool(0x0802C53C, 0x0802C539);
 }
 
 
 /// Run script `0x0828_B074` (`0x0802C5A0`).
-pub fn func_0802C5A0() callconv(.c) void {
+pub fn unitActionScriptRunBAbi() callconv(.c) void {
     if (!abi.enter(0x0802C5A0)) return;
     shared.runScript18400FromPool(0x0802C5AC, 0x0802C5A9);
 }
 
 
 /// Run script `0x0828_B144` (`0x0802C5B0`).
-pub fn func_0802C5B0() callconv(.c) void {
+pub fn unitActionScriptRunCAbi() callconv(.c) void {
     if (!abi.enter(0x0802C5B0)) return;
     shared.runScript18400FromPool(0x0802C5BC, 0x0802C5B9);
 }
 
 
 /// Set VRAM tile offset `r0 + 0x28`, mark state active, and upload `0x500` bytes to BG VRAM (`0x0801B8D4`).
-pub fn func_0801B8D4() callconv(.c) void {
+pub fn unitBgVramTilesUploadAbi() callconv(.c) void {
     if (!abi.enter(0x0801B8D4)) return;
     abi.fetches(24);
     abi.pushLr();
@@ -523,7 +523,7 @@ pub fn func_0801B8D4() callconv(.c) void {
 
 
 /// Advance unit/sprite cursor step via `0x0801BAE4` and accumulate progress in `+0x32` / `+0x20` (`0x0801BAB4`).
-pub fn func_0801BAB4() callconv(.c) void {
+pub fn unitCursorStepAdvanceAbi() callconv(.c) void {
     if (!abi.enter(0x0801BAB4)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -552,7 +552,7 @@ pub fn func_0801BAB4() callconv(.c) void {
 
 
 /// Reset hardware audio/display state and enable unit highlight blend layers (`0x0801C840`).
-pub fn func_0801C840() callconv(.c) void {
+pub fn unitHighlightBlendEnableAbi() callconv(.c) void {
     if (!abi.enter(0x0801C840)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -568,7 +568,7 @@ pub fn func_0801C840() callconv(.c) void {
 
 
 /// Save `[0x0801D95C] = r0`, invoke callback pointer `*[0x0801D960]` via `0x0807B45C`, then reload (`0x0801D930`).
-pub fn func_0801D930() callconv(.c) void {
+pub fn unitCallbackWithSavedSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0801D930)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -607,7 +607,7 @@ pub fn func_0801D930() callconv(.c) void {
 
 
 /// Upload `0x1000` bytes of unit/map tileset `u8(r0)` to alternating VRAM bank (`0x0801F7B0`).
-pub fn func_0801F7B0() callconv(.c) void {
+pub fn unitMapTilesetBankUploadAbi() callconv(.c) void {
     if (!abi.enter(0x0801F7B0)) return;
     abi.fetches(24);
     abi.pushLr();
@@ -625,7 +625,7 @@ pub fn func_0801F7B0() callconv(.c) void {
 
 
 /// Update active proc's animator offset relative to camera via `0x08013550` (`0x08028D24`).
-pub fn func_08028D24() callconv(.c) void {
+pub fn unitProcAnimCameraSyncAbi() callconv(.c) void {
     if (!abi.enter(0x08028D24)) return;
     abi.fetches(25);
     abi.pushLr();
@@ -654,7 +654,7 @@ pub fn func_08028D24() callconv(.c) void {
 
 
 /// Dispatch unit action command packet `7` (`r0=slot, r1=x, r2=y`) via `0x08031BA0` (`0x08034904`).
-pub fn func_08034904() callconv(.c) void {
+pub fn unitActionCommand7DispatchAbi() callconv(.c) void {
     if (!abi.enter(0x08034904)) return;
     abi.fetches(24);
     abi.pushLr();
@@ -684,7 +684,7 @@ pub fn func_08034904() callconv(.c) void {
 
 
 /// Refresh current unit/CO palette via `0x0801BE88(u16 *(0x0803BAF4))` (`0x0803BAE4`).
-pub fn func_0803BAE4() callconv(.c) void {
+pub fn unitCurrentCoPaletteRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x0803BAE4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -696,19 +696,19 @@ pub fn func_0803BAE4() callconv(.c) void {
 
 
 /// Center map cursor on current unit via `0x080199A0(u16 *(0x0803BB08))` (`0x0803BAF8`).
-pub fn func_0803BAF8() callconv(.c) void {
+pub fn unitCenterCursorOnCurrentAbi() callconv(.c) void {
     if (!abi.enter(0x0803BAF8)) return;
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read16(abi.read32(0x0803BB08));
-    if (!abi.call(map.legacy_wrap.func_080199A0, 0x0803BB03)) return;
+    if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803BB03)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Show unit dialogue/status script `r0` for current entity faction via `0x08018C1C` (`0x0803BB0C`).
-pub fn func_0803BB0C() callconv(.c) void {
+pub fn unitShowFactionDialogScriptAbi() callconv(.c) void {
     if (!abi.enter(0x0803BB0C)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -723,7 +723,7 @@ pub fn func_0803BB0C() callconv(.c) void {
 
 
 /// Evaluate `[*(0x08043834) + 4 + i16(*(0x08043838)+0x1E)]` via `0x08022640` and set byte flag `+0x41 = 1` (`0x08043810`).
-pub fn func_08043810() callconv(.c) void {
+pub fn unitEvalTileInfoAndMarkAbi() callconv(.c) void {
     if (!abi.enter(0x08043810)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -749,7 +749,7 @@ pub fn func_08043810() callconv(.c) void {
 
 
 /// Upload palette for entity `r0` (`0x68` stride, field `+0x1A`) to OBJ palette slot `15` and advance script slot `+0x10` (`0x08017B20`).
-pub fn func_08017B20() callconv(.c) void {
+pub fn unitEntityObjPalette15UploadAbi() callconv(.c) void {
     if (!abi.enter(0x08017B20)) return;
     abi.fetches(25);
     abi.pushLr();
@@ -779,7 +779,7 @@ pub fn func_08017B20() callconv(.c) void {
 
 
 /// Clear unit byte `+0x24` in `[0x0801C14C]` after `0x0801C0E4` and refresh via `0x0803BC2C` (`0x0801C120`).
-pub fn func_0801C120() callconv(.c) void {
+pub fn unitClearByte24AndRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x0801C120)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -806,21 +806,21 @@ pub fn func_0801C120() callconv(.c) void {
 
 
 /// Scroll camera onto active map slot `*[0x0802AA34]` (`0x0802A9EC`).
-pub fn func_0802A9EC() callconv(.c) void {
+pub fn unitCameraFocusSlotPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0802A9EC)) return;
     shared.adjustMapFocusMetric(0x0802AA30, 0x0802AA34, 0x0802AA38, 0x0802AA09, 0x0802AA27, 0x0802AA2B);
 }
 
 
 /// Scroll camera onto active map slot `*[0x0802AAF0]` (`0x0802AAA8`).
-pub fn func_0802AAA8() callconv(.c) void {
+pub fn unitCameraFocusSlotSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x0802AAA8)) return;
     shared.adjustMapFocusMetric(0x0802AAEC, 0x0802AAF0, 0x0802AAF4, 0x0802AAC5, 0x0802AAE3, 0x0802AAE7);
 }
 
 
 /// Move cursor to unit `(byte +2, byte +3)`, allocate slot via `0x080131E0`, and bind `r0` to slot (`0x0802AAF8`).
-pub fn func_0802AAF8() callconv(.c) void {
+pub fn unitFocusCursorAndSpawnSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0802AAF8)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -853,7 +853,7 @@ pub fn func_0802AAF8() callconv(.c) void {
 
 
 /// Finish unit menu phase `0x08038240` and update unit action flag `0x0802C4C0([0x0802C518])` (`0x0802C504`).
-pub fn func_0802C504() callconv(.c) void {
+pub fn unitFinishMenuPhaseFlagAbi() callconv(.c) void {
     if (!abi.enter(0x0802C504)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -867,7 +867,7 @@ pub fn func_0802C504() callconv(.c) void {
 
 
 /// Dispatch unit action `0x0802C540([0x0802C570])` then finalize via `0x08028B80` (`0x0802C55C`).
-pub fn func_0802C55C() callconv(.c) void {
+pub fn unitDispatchActionAndFinalizeAbi() callconv(.c) void {
     if (!abi.enter(0x0802C55C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -881,7 +881,7 @@ pub fn func_0802C55C() callconv(.c) void {
 
 
 /// Query `0x08015E3C` on `[0x0802C5DC]+1` and clear/update unit wait flag via `0x08015E70(..., 0)` (`0x0802C5C0`).
-pub fn func_0802C5C0() callconv(.c) void {
+pub fn unitClearWaitFlagViaPoolAbi() callconv(.c) void {
     if (!abi.enter(0x0802C5C0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -898,35 +898,35 @@ pub fn func_0802C5C0() callconv(.c) void {
 
 
 /// Spawn unit effect variant A (layer `3`, `0x10x0x10`) at `(i16 r0, i16 r1)` (`0x08027018`).
-pub fn func_08027018() callconv(.c) void {
+pub fn unitSpawnEffectVariantAAbi() callconv(.c) void {
     if (!abi.enter(0x08027018)) return;
     shared.spawnUnitAnimEffect(0x08027074, 0x08027078, 0, 0x10, 0x0802707C, 3, 0x08027037, 0x08027043, 0x0802704D, 0x0802705F, 0x08027069);
 }
 
 
 /// Spawn unit effect variant B (layer `4`, init `1`, `0x10x0x10`) at `(i16 r0, i16 r1)` (`0x08027080`).
-pub fn func_08027080() callconv(.c) void {
+pub fn unitSpawnEffectVariantBAbi() callconv(.c) void {
     if (!abi.enter(0x08027080)) return;
     shared.spawnUnitAnimEffect(0x080270DC, 0x080270E0, 1, 0x10, 0x080270E4, 4, 0x0802709F, 0x080270AB, 0x080270B5, 0x080270C7, 0x080270D1);
 }
 
 
 /// Spawn unit effect variant C (layer `4`, init `0`, `0x10x0x10`) at `(i16 r0, i16 r1)` (`0x080270E8`).
-pub fn func_080270E8() callconv(.c) void {
+pub fn unitSpawnEffectVariantCAbi() callconv(.c) void {
     if (!abi.enter(0x080270E8)) return;
     shared.spawnUnitAnimEffect(0x08027144, 0x08027148, 0, 0x10, 0x0802714C, 4, 0x08027107, 0x08027113, 0x0802711D, 0x0802712F, 0x08027139);
 }
 
 
 /// Spawn unit effect variant D (layer `3`, init `3`, `0x100x0x10`) at `(i16 r0, i16 r1)` (`0x08027150`).
-pub fn func_08027150() callconv(.c) void {
+pub fn unitSpawnEffectVariantDAbi() callconv(.c) void {
     if (!abi.enter(0x08027150)) return;
     shared.spawnUnitAnimEffect(0x080271AC, 0x080271B0, 3, 0x100, 0x080271B4, 3, 0x0802716F, 0x0802717B, 0x08027187, 0x08027199, 0x080271A3);
 }
 
 
 /// Spawn map-overlay particle/status icon on entity `r0` (`0x08028D64`).
-pub fn func_08028D64() callconv(.c) void {
+pub fn unitSpawnMapStatusIconAbi() callconv(.c) void {
     if (!abi.enter(0x08028D64)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -1001,7 +1001,7 @@ pub fn func_08028D64() callconv(.c) void {
 
 
 /// Configure map cursor overlay BG layers, saved camera bounds, and display flags (`0x0802C6B8`).
-pub fn func_0802C6B8() callconv(.c) void {
+pub fn unitConfigMapCursorOverlayBgAbi() callconv(.c) void {
     if (!abi.enter(0x0802C6B8)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1012,7 +1012,7 @@ pub fn func_0802C6B8() callconv(.c) void {
     rt.r[13] -%= 4;
 
     rt.r[4] = rt.r[0];
-    if (!abi.call(func_08021DF8, 0x0802C6C3)) return;
+    if (!abi.call(unitMapOverlayRefreshAbi, 0x0802C6C3)) return;
 
     abi.fetches(11);
     const cam = abi.read32(abi.read32(0x0802C750));
@@ -1062,7 +1062,7 @@ pub fn func_0802C6B8() callconv(.c) void {
 
 
 /// Queue overlay markers for both active battle-pair entities (`0x0802CBDC`).
-pub fn func_0802CBDC() callconv(.c) void {
+pub fn unitQueueBattlePairMarkersAbi() callconv(.c) void {
     if (!abi.enter(0x0802CBDC)) return;
     abi.fetches(98);
     abi.pushLr();
@@ -1122,28 +1122,28 @@ pub fn func_0802CBDC() callconv(.c) void {
 
 
 /// Upload full-size unit portrait/card tileset block (`0x480` bytes) (`0x080559B8`).
-pub fn func_080559B8() callconv(.c) void {
+pub fn unitUploadFullCardTilesetAbi() callconv(.c) void {
     if (!abi.enter(0x080559B8)) return;
     shared.uploadUnitCardTiles(.{ 0x08055A38, 0x08055A3C, 0x08055A40, 0x08055A44, 0x08055A48 }, .full_portrait, 0x480, 0x08055A2F);
 }
 
 
 /// Upload secondary unit card badge/icon tileset (`0x100` bytes) (`0x08055A50`).
-pub fn func_08055A50() callconv(.c) void {
+pub fn unitUploadBadgeCardTilesetAbi() callconv(.c) void {
     if (!abi.enter(0x08055A50)) return;
     shared.uploadUnitCardTiles(.{ 0x08055AD0, 0x08055AD4, 0x08055AD8, 0x08055ADC, 0x08055AE0 }, .badge_icon, 0x100, 0x08055AC7);
 }
 
 
 /// Upload compact unit card icon tileset (`0x200` bytes) (`0x080573B4`).
-pub fn func_080573B4() callconv(.c) void {
+pub fn unitUploadCompactCardTilesetAbi() callconv(.c) void {
     if (!abi.enter(0x080573B4)) return;
     shared.uploadUnitCardTiles(.{ 0x08057424, 0x08057428, 0x0805742C, 0x08057430, 0x08057434 }, .mini_icon, 0x200, 0x0805741D);
 }
 
 
 /// Draw unit terrain/stat badge bar via `0x0805E5F0` and mark dirty (`0x0805E3A8`).
-pub fn func_0805E3A8() callconv(.c) void {
+pub fn unitDrawTerrainStatBadgeBarAbi() callconv(.c) void {
     if (!abi.enter(0x0805E3A8)) return;
     abi.fetches(40);
     abi.pushLr();
@@ -1173,7 +1173,7 @@ pub fn func_0805E3A8() callconv(.c) void {
 
 
 /// Draw CO portrait / status emblem strip via `0x0805E5F0` and mark dirty (`0x0805E558`).
-pub fn func_0805E558() callconv(.c) void {
+pub fn unitDrawCoPortraitEmblemStripAbi() callconv(.c) void {
     if (!abi.enter(0x0805E558)) return;
     abi.fetches(54);
     abi.pushLr();
@@ -1205,7 +1205,7 @@ pub fn func_0805E558() callconv(.c) void {
 
 
 /// DMA unit tactical overlay palettes and draw both active commander badges (`0x0805E808`).
-pub fn func_0805E808() callconv(.c) void {
+pub fn unitUploadOverlayPalAndBadgesAbi() callconv(.c) void {
     if (!abi.enter(0x0805E808)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1227,12 +1227,12 @@ pub fn func_0805E808() callconv(.c) void {
     rt.r[4] = abi.read32(0x0805E844);
     rt.r[0] = abi.read16(rt.r[4] +% 0xA);
     rt.r[1] = 0;
-    if (!abi.call(func_0805E848, 0x0805E82F)) return;
+    if (!abi.call(unitDrawInfoPanelBadgeSlotAbi, 0x0805E82F)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read16(rt.r[4] +% 0x1A);
     rt.r[1] = 1;
-    if (!abi.call(func_0805E848, 0x0805E837)) return;
+    if (!abi.call(unitDrawInfoPanelBadgeSlotAbi, 0x0805E837)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1242,7 +1242,7 @@ pub fn func_0805E808() callconv(.c) void {
 
 
 /// Draw unit-info panel badge slot `(u16 r0, u16 r1)` via `0x0805E8BC` (`0x0805E848`).
-pub fn func_0805E848() callconv(.c) void {
+pub fn unitDrawInfoPanelBadgeSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0805E848)) return;
     abi.fetches(43);
     abi.pushLr();
@@ -1273,7 +1273,7 @@ pub fn func_0805E848() callconv(.c) void {
 
 
 /// Reset battle unit/status preview panels and upload clean OAM tiles (`0x0805E930`).
-pub fn func_0805E930() callconv(.c) void {
+pub fn unitResetPreviewPanelsAndOamAbi() callconv(.c) void {
     if (!abi.enter(0x0805E930)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1296,7 +1296,7 @@ pub fn func_0805E930() callconv(.c) void {
 
 
 /// Update unit combat preview gauge, store active combat unit coords & HP/terrain counter (`0x08057E7C`).
-pub fn func_08057E7C() callconv(.c) void {
+pub fn unitUpdateCombatPreviewGaugeAbi() callconv(.c) void {
     if (!abi.enter(0x08057E7C)) return;
     abi.fetches(66);
     abi.pushLr();
@@ -1360,7 +1360,7 @@ pub fn func_08057E7C() callconv(.c) void {
 
 
 /// Draw 8 dual-row unit detail tiles for primary panel (`0x0805DE84`).
-pub fn func_0805DE84() callconv(.c) void {
+pub fn unitDrawPrimaryDetailRowsAbi() callconv(.c) void {
     if (!abi.enter(0x0805DE84)) return;
     shared.drawUnitDetailRowPairs(.{
         .x_pool = 0x0805E094,
@@ -1389,7 +1389,7 @@ pub fn func_0805DE84() callconv(.c) void {
 
 
 /// Draw 8 dual-row unit detail tiles for secondary panel (`0x0805E0AC`).
-pub fn func_0805E0AC() callconv(.c) void {
+pub fn unitDrawSecondaryDetailRowsAbi() callconv(.c) void {
     if (!abi.enter(0x0805E0AC)) return;
     shared.drawUnitDetailRowPairs(.{
         .x_pool = 0x0805E2C4,

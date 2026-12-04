@@ -3217,7 +3217,7 @@ pub fn func_08069938() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.legacy_wrap.func_08020D14, 0x08069951)) return;
+            if (!abi.call(map.overlay.mapPanCameraTowardsCursorAbi, 0x08069951)) return;
             continue :blk 4;
         },
         4 => {
@@ -7791,7 +7791,7 @@ pub fn func_0806C4B0() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.legacy_wrap.func_080199A0, 0x0806C531)) return;
+            if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0806C531)) return;
             continue :blk 5;
         },
         5 => {

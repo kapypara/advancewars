@@ -2130,7 +2130,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     rt.r[0] = 0x082E_21D8;
     _ = shared.callAbiPreservingLr(proc.fadeBgResetAndStartAbi, 0x080322FD);
     rt.r[0] = 0x70;
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x08032303);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitBgVramTilesUploadAbi, 0x08032303);
     _ = shared.callAbiPreservingLr(proc.winBoxStyleInitAAbi, 0x08032307);
     _ = shared.callAbiPreservingLr(proc.winBoxStyleInitBAbi, 0x0803230B);
     _ = shared.callAbiPreservingLr(proc.winBoxStyleInitCAbi, 0x0803230F);
@@ -2139,7 +2139,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(proc.bg2OffsetShadowSetAbi, 0x0803231B);
     _ = shared.callAbiPreservingLr(proc.bg3OffsetShadowSetAbi, 0x0803231F);
     _ = shared.callAbiPreservingLr(dma.copyBgTilemapBlockA, 0x08032323);
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080204B4, 0x08032327);
+    _ = shared.callAbiPreservingLr(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x08032327);
 
     rt.r[0] = 0;
     rt.r[1] = 0x21A;
@@ -2232,7 +2232,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitA, 0x08032451);
 
     rt.r[0] = 0x127;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08038C70, 0x08032457);
+    _ = shared.callAbiPreservingLr(map.overlay.mapClearPaletteStagingRowAbi, 0x08032457);
 
     rt.r[0] = 0x0811_6AE8;
     rt.r[1] = 0x60;
@@ -2245,7 +2245,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitA, 0x0803246B);
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080199A0, 0x08032471);
+    _ = shared.callAbiPreservingLr(map.overlay.mapDecompressTilesetAndApplyAbi, 0x08032471);
 
     rt.r[0] = types.addr.blink_pal_slot14_a;
     rt.r[1] = 0xC0 << 1;
@@ -2373,7 +2373,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(map.legacy_wrap.func_080204B4, 0x08032327)) return;
+            if (!abi.call(map.overlay.mapLoadMarkerGraphicsAndPalettesAbi, 0x08032327)) return;
             continue :blk 11;
         },
         11 => {
@@ -2592,7 +2592,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         31 => {
             abi.fetches(5);
             rt.r[0] = 0x127;
-            if (!abi.call(map.legacy_wrap.func_08038C70, 0x08032457)) return;
+            if (!abi.call(map.overlay.mapClearPaletteStagingRowAbi, 0x08032457)) return;
             continue :blk 32;
         },
         32 => {
@@ -2614,7 +2614,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         34 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(map.legacy_wrap.func_080199A0, 0x08032471)) return;
+            if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x08032471)) return;
             continue :blk 35;
         },
         35 => {
@@ -3972,7 +3972,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     _ = shared.callAbiPreservingLr(proc.bg2OffsetShadowSetAbi, 0x08033997);
 
     rt.r[0] = 2;
-    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08032240, 0x0803399D);
+    _ = shared.callAbiPreservingLr(turn.phase_ui.turnConfigFactionBlendRegsAbi, 0x0803399D);
 
     const ov = mem.readU32(types.addr.map_overlay_ptr);
     mem.writeU16(ov, turn.cycle.switchTurnOverlayStageNative(mem.readU16(ov), 8, 2));
@@ -4097,7 +4097,7 @@ pub fn openLinkMapSelectConfirmScreenProc() callconv(.c) void {
         9 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(turn.legacy_wrap.func_08032240, 0x0803399D)) return;
+            if (!abi.call(turn.phase_ui.turnConfigFactionBlendRegsAbi, 0x0803399D)) return;
             continue :blk 10;
         },
         10 => {
@@ -5130,7 +5130,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080197D8, 0x08033F09);
 
     rt.r[0] = 1;
-    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08032240, 0x08033F0F);
+    _ = shared.callAbiPreservingLr(turn.phase_ui.turnConfigFactionBlendRegsAbi, 0x08033F0F);
     _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x08033F13);
     _ = shared.callAbiPreservingLr(proc.bg2OffsetShadowSetAbi, 0x08033F17);
 
@@ -5176,7 +5176,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     const ov = mem.readU32(ov_ptr);
     mem.writeU8(ov +% 0x10, 0);
     mem.writeU16(mem.readU32(ov_ptr) +% 0xE, 0);
-    _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08033E28, 0x08033FC7);
+    _ = shared.callAbiPreservingLr(map.overlay.mapConfigDisplayControlBlendAbi, 0x08033FC7);
     drawLinkPlayerNameHeaderNative();
     mem.writeU16(mem.readU32(ov_ptr) +% 0xA, 0);
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
@@ -5256,7 +5256,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(turn.legacy_wrap.func_08032240, 0x08033F0F)) return;
+            if (!abi.call(turn.phase_ui.turnConfigFactionBlendRegsAbi, 0x08033F0F)) return;
             continue :blk 6;
         },
         6 => {
@@ -5397,7 +5397,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x10, @truncate(rt.r[4]));
             rt.r[0] = abi.read32(rt.r[6] +% 0x0);
             abi.write16(rt.r[0] +% 0xE, @truncate(rt.r[4]));
-            if (!abi.call(map.legacy_wrap.func_08033E28, 0x08033FC7)) return;
+            if (!abi.call(map.overlay.mapConfigDisplayControlBlendAbi, 0x08033FC7)) return;
             continue :blk 23;
         },
         23 => {

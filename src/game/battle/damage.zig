@@ -2078,7 +2078,7 @@ pub fn applyCombatOutcomeToUnit() callconv(.c) void {
         if (applyCombatHpAmmoNative(ctx_addr)) {
             abi.pushLr();
             rt.r[0] = uptr;
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x080237B5)) return;
             abi.popReturn();
             return;
         }
@@ -2191,7 +2191,7 @@ pub fn applyCombatOutcomeToUnit() callconv(.c) void {
         10 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x080237B5)) return;
             continue :blk 11;
         },
         11 => {
@@ -2222,10 +2222,10 @@ pub fn commitCombatOutcome() callconv(.c) void {
         if (applyCombatHpAmmoNative(atk_ctx)) {
             abi.pushLr();
             rt.r[0] = mem.readU32(atk_ctx);
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x080237B5)) return;
             if (applyCombatHpAmmoNative(def_ctx)) {
                 rt.r[0] = mem.readU32(def_ctx);
-                if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
+                if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x080237B5)) return;
             }
             abi.popReturn();
             return;
@@ -2233,7 +2233,7 @@ pub fn commitCombatOutcome() callconv(.c) void {
         if (applyCombatHpAmmoNative(def_ctx)) {
             abi.pushLr();
             rt.r[0] = mem.readU32(def_ctx);
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x080237B5)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x080237B5)) return;
             abi.popReturn();
             return;
         }
@@ -6194,19 +6194,19 @@ pub fn initPropertyCaptureAnimNative() void {
 
     rt.r[0] = @bitCast(@as(i32, mem.readI16(cap5 +% 0x10)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(cap5 +% 0x12)));
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027018, 0x08027377);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitSpawnEffectVariantAAbi, 0x08027377);
     mem.writeU8(mem.readU32(types.addr.capture_anim_state_ptr) +% 8, @truncate(rt.r[0]));
 
     const cap6 = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(cap6 +% 0x14)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(cap6 +% 0x16)));
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027080, 0x08027389);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitSpawnEffectVariantBAbi, 0x08027389);
     mem.writeU8(mem.readU32(types.addr.capture_anim_state_ptr) +% 9, @truncate(rt.r[0]));
 
     const cap7 = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(cap7 +% 0x18)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(cap7 +% 0x1A)));
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080270E8, 0x0802739B);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitSpawnEffectVariantCAbi, 0x0802739B);
     const cap8 = mem.readU32(types.addr.capture_anim_state_ptr);
     mem.writeU8(cap8 +% 0xA, @truncate(rt.r[0]));
     mem.writeU8(cap8 +% 0xB, 0xFF);
@@ -6504,7 +6504,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[5]));
             abi.setRegNz(&rt.r[2], 0x12);
             rt.r[1] = rt.sext16(abi.read16(rt.r[3] +% rt.r[2]));
-            if (!abi.call(unit.legacy_wrap.func_08027018, 0x08027377)) return;
+            if (!abi.call(unit.overlay.unitSpawnEffectVariantAAbi, 0x08027377)) return;
             continue :blk 24;
         },
         24 => {
@@ -6516,7 +6516,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[5]));
             abi.setRegNz(&rt.r[2], 0x16);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(unit.legacy_wrap.func_08027080, 0x08027389)) return;
+            if (!abi.call(unit.overlay.unitSpawnEffectVariantBAbi, 0x08027389)) return;
             continue :blk 25;
         },
         25 => {
@@ -6528,7 +6528,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[5]));
             abi.setRegNz(&rt.r[2], 0x1A);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(unit.legacy_wrap.func_080270E8, 0x0802739B)) return;
+            if (!abi.call(unit.overlay.unitSpawnEffectVariantCAbi, 0x0802739B)) return;
             continue :blk 26;
         },
         26 => {
@@ -7474,7 +7474,7 @@ pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     if (mem.readU8(cap4 +% 4) == 0xC) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(cap4 +% 0x1C)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(cap4 +% 0x1E)));
-        _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08027150, 0x08027785);
+        _ = shared.callAbiPreservingLr(unit.overlay.unitSpawnEffectVariantDAbi, 0x08027785);
         mem.writeU8(mem.readU32(types.addr.capture_anim_state_ptr) +% 0xB, @truncate(rt.r[0]));
     }
 
@@ -7591,7 +7591,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
             abi.setRegNz(&rt.r[3], 0x1E);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
-            if (!abi.call(unit.legacy_wrap.func_08027150, 0x08027785)) return;
+            if (!abi.call(unit.overlay.unitSpawnEffectVariantDAbi, 0x08027785)) return;
             continue :blk 9;
         },
         8 => {

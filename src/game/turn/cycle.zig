@@ -155,7 +155,7 @@ pub fn refreshFogAndAdvancePhase8() callconv(.c) void {
     if (!abi.enter(0x08035004)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(unit.legacy_wrap.func_0802ACF8, 0x0803500B)) return;
+    if (!abi.call(unit.overlay.unitTurnEndOverlayProcSpawnAbi, 0x0803500B)) return;
     abi.fetches(7);
     abi.write16(abi.read32(0x08035014), 8);
     abi.popReturn();
@@ -4213,7 +4213,7 @@ pub fn openLinkDisconnectPromptProcNative() void {
     _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080197D8, 0x08033701);
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08032240, 0x08033707);
+    _ = shared.callAbiPreservingLr(facade.phase_ui.turnConfigFactionBlendRegsAbi, 0x08033707);
 
     const ov = mem.readU32(types.addr.map_overlay_ptr);
     mem.writeU16(ov, switchTurnOverlayStageNative(mem.readU16(ov), 4, 2));
@@ -4273,7 +4273,7 @@ pub fn openLinkDisconnectPromptProc() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(facade.legacy_wrap.func_08032240, 0x08033707)) return;
+            if (!abi.call(facade.phase_ui.turnConfigFactionBlendRegsAbi, 0x08033707)) return;
             continue :blk 3;
         },
         3 => {

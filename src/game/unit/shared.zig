@@ -101,7 +101,7 @@ pub fn adjustMapFocusMetric(
     const saved = abi.read32(slot_off +% tbl +% 0x18);
     rt.r[4] = saved;
     rt.r[0] = saved;
-    if (!abi.call(facade.legacy_wrap.func_08028D64, ret1)) return;
+    if (!abi.call(facade.overlay.unitSpawnMapStatusIconAbi, ret1)) return;
 
     abi.fetches(17);
     const diff = saved -% abi.read32(abi.read32(cam_ref));

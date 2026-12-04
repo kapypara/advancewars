@@ -775,7 +775,7 @@ pub fn hasArmyRemainingUnitsOrProduction() callconv(.c) void {
 /// Trigger army defeat presentation, mark defeat reason, and advance turn phase if active or HQ-captured (`0x08028734`).
 pub fn triggerArmyDefeatNative(army_slot: u16, reason: u16) void {
     rt.r[0] = army_slot;
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080286F0, 0x08028749);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitTileTargetProcSpawnAbi, 0x08028749);
     markArmyDefeatedNative(army_slot, @truncate(reason));
     if (mem.readU16(types.addr.active_cursor_state) == army_slot) {
         mem.writeU16(types.addr.turn_phase, 1);
@@ -806,7 +806,7 @@ pub fn triggerArmyDefeat() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_080286F0, 0x08028749)) return;
+            if (!abi.call(unit.overlay.unitTileTargetProcSpawnAbi, 0x08028749)) return;
             continue :blk 1;
         },
         1 => {
@@ -2291,7 +2291,7 @@ pub fn stepArmyDefeatProcNative(proc_ptr: u32) void {
         }
     }
 
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08021DF8, 0x0802863B);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x0802863B);
     map.terrain.rebuildMapPropertyListsNative();
     map.terrain.recountAllArmyPropertiesNative();
     mem.writeU16(proc_ptr +% 0x22, 1);
@@ -2444,7 +2444,7 @@ pub fn stepArmyDefeatProc() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(unit.legacy_wrap.func_08021DF8, 0x0802863B)) return;
+            if (!abi.call(unit.overlay.unitMapOverlayRefreshAbi, 0x0802863B)) return;
             continue :blk 11;
         },
         10 => {
@@ -2678,7 +2678,7 @@ pub fn stepDailyFuelCrashProcNative() void {
         if (mem.readU8(u_ptr) != 0 and facade.damage.consumeUnitDailyFuelAndCheckCrashNative(u_ptr) != 0) {
             unit.records.noopUnitHookNative();
             rt.r[0] = u_ptr;
-            _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802AAF8, 0x0802ACBB);
+            _ = shared.callAbiPreservingLr(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x0802ACBB);
             return;
         }
         mem.writeU16(cur_slot +% @offsetOf(types.ProcSlot, "state38"), @as(u16, @bitCast(state38)) +% 1);
@@ -2866,7 +2866,7 @@ pub fn stepDailyFuelCrashProc() callconv(.c) void {
         15 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(unit.legacy_wrap.func_0802AAF8, 0x0802ACBB)) return;
+            if (!abi.call(unit.overlay.unitFocusCursorAndSpawnSlotAbi, 0x0802ACBB)) return;
             continue :blk 16;
         },
         16 => {
@@ -4093,7 +4093,7 @@ pub fn advanceAfterUnitActionNative() void {
         rt.r[1] = 0;
         rt.r[2] = 0;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802C595);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802C595);
     }
 }
 
@@ -4139,7 +4139,7 @@ pub fn advanceAfterUnitAction() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802C595)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802C595)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -4592,7 +4592,7 @@ pub fn finalizeMapBattleActionProcNative() void {
         rt.r[1] = mem.readU8(types.addr.selected_unit_idx);
         rt.r[2] = mem.readU8(types.addr.unload_dir_idx);
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08034988, 0x0802C935);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802C935);
     }
 }
 
@@ -4666,7 +4666,7 @@ pub fn finalizeMapBattleActionProc() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x4);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(turn.legacy_wrap.func_08034988, 0x0802C935)) return;
+            if (!abi.call(turn.phase_ui.turnPopulateSummaryAndCommitAbi, 0x0802C935)) return;
             continue :blk 4;
         },
         else => unreachable,
@@ -5190,7 +5190,7 @@ pub fn initMapBattleHpDrainProc() callconv(.c) void {
 
 /// Step map-battle visual HP drain proc (`0x0802CD38`).
 pub fn stepMapBattleHpDrainProcNative() void {
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802CBDC, 0x0802CD3F);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitQueueBattlePairMarkersAbi, 0x0802CD3F);
     const cur_idx = mem.readI16(types.addr.active_proc_idx);
     const cur_proc = shared.procSlotAddrSigned(cur_idx);
     const next_state: i16 = mem.readI16(cur_proc +% @offsetOf(types.ProcSlot, "state38")) -% 1;
@@ -5230,7 +5230,7 @@ pub fn stepMapBattleHpDrainProc() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
-            if (!abi.call(unit.legacy_wrap.func_0802CBDC, 0x0802CD3F)) return;
+            if (!abi.call(unit.overlay.unitQueueBattlePairMarkersAbi, 0x0802CD3F)) return;
             continue :blk 1;
         },
         1 => {
@@ -5357,7 +5357,7 @@ pub fn stepMapBattleHpDrainProc() callconv(.c) void {
 
 /// Finish map battle proc: release unit anim, reveal vision, commit wait/combat outcome, advance turn (`0x0802CDD4`).
 pub fn finishMapBattleProcNative() void {
-    _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802CBDC, 0x0802CDDB);
+    _ = shared.callAbiPreservingLr(unit.overlay.unitQueueBattlePairMarkersAbi, 0x0802CDDB);
     const cur_idx = mem.readI16(types.addr.active_proc_idx);
     const cur_proc = shared.procSlotAddrSigned(cur_idx);
     const next_state: i16 = mem.readI16(cur_proc +% @offsetOf(types.ProcSlot, "state38")) -% 1;
@@ -5378,7 +5378,7 @@ pub fn finishMapBattleProcNative() void {
     _ = shared.callAbiPreservingLr(map.cursor_fog.refreshMapFogAndDisplay, 0x0802CE41);
 
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802CE4B);
+    _ = shared.callAbiPreservingLr(turn.phase_ui.turnDecrementRefLockAbi, 0x0802CE4B);
 
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
     _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0802CE51);
@@ -5397,7 +5397,7 @@ pub fn finishMapBattleProc() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
-            if (!abi.call(unit.legacy_wrap.func_0802CBDC, 0x0802CDDB)) return;
+            if (!abi.call(unit.overlay.unitQueueBattlePairMarkersAbi, 0x0802CDDB)) return;
             continue :blk 1;
         },
         1 => {
@@ -5485,7 +5485,7 @@ pub fn finishMapBattleProc() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802CE64);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802CE4B)) return;
+            if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x0802CE4B)) return;
             continue :blk 9;
         },
         9 => {
@@ -6879,7 +6879,7 @@ pub fn waitCombatAndResumeActionProcNative() void {
 
     const dir = mem.readI16(types.addr.unload_dir_idx);
     if (dir < 0) {
-        _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802D67D);
+        _ = shared.callAbiPreservingLr(turn.phase_ui.turnDecrementRefLockAbi, 0x0802D67D);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x0802D687);
         facade.preview.openUnitActionMenuNative();
@@ -6974,7 +6974,7 @@ pub fn waitCombatAndResumeActionProc() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(turn.legacy_wrap.func_08035230, 0x0802D67D)) return;
+            if (!abi.call(turn.phase_ui.turnDecrementRefLockAbi, 0x0802D67D)) return;
             continue :blk 10;
         },
         9 => {

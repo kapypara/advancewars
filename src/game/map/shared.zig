@@ -258,15 +258,15 @@ pub fn refreshMapViewAndCursor(view_pool: u32, cursor_pool: u32, rets: [4]u32) b
     rt.r[0] = abi.read8(abi.read32(view_pool) +% 0x2C);
     if (!abi.call(turn.missions.loadWeatherTilesAndPalette, rets[0])) return false;
     abi.fetches(4);
-    if (!abi.call(facade.legacy_wrap.func_080204B4, rets[1])) return false;
+    if (!abi.call(facade.overlay.mapLoadMarkerGraphicsAndPalettesAbi, rets[1])) return false;
     abi.fetches(6);
     const cursor_ptr = abi.read32(cursor_pool);
     rt.r[4] = cursor_ptr;
     rt.r[0] = abi.read16(cursor_ptr);
-    if (!abi.call(facade.legacy_wrap.func_080199A0, rets[2])) return false;
+    if (!abi.call(facade.overlay.mapDecompressTilesetAndApplyAbi, rets[2])) return false;
     abi.fetches(5);
     rt.r[0] = abi.read16(rt.r[4]);
-    if (!abi.call(unit.legacy_wrap.func_08019970, rets[3])) return false;
+    if (!abi.call(unit.overlay.unitArmyPaletteUploadAbi, rets[3])) return false;
     return true;
 }
 
