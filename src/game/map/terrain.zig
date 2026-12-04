@@ -629,14 +629,14 @@ pub fn isMoveTargetTileOccupied() callconv(.c) void {
 /// Redraw all 16x16 visible viewport terrain tiles and mark BG dirty (`0x0801FF70`).
 pub fn refreshViewportTerrainTiles() callconv(.c) void {
     if (!abi.enter(0x0801FF70)) return;
-    shared.forEachViewportTile(drawMapUnitAtTile, 0x0801FF99, proc.func_08011814, 0x0801FFAF);
+    shared.forEachViewportTile(drawMapUnitAtTile, 0x0801FF99, proc.bg1OffsetShadowSetAbi, 0x0801FFAF);
 }
 
 
 /// Redraw all 16x16 visible viewport overlay tiles and trigger overlay refresh (`0x08020190`).
 pub fn refreshViewportOverlayTiles() callconv(.c) void {
     if (!abi.enter(0x08020190)) return;
-    shared.forEachViewportTile(drawViewportOverlayTile, 0x080201B9, proc.func_08011824, 0x080201CF);
+    shared.forEachViewportTile(drawViewportOverlayTile, 0x080201B9, proc.bg2OffsetShadowSetAbi, 0x080201CF);
 }
 
 
@@ -6170,7 +6170,7 @@ pub fn redrawFullViewportTerrainNative() void {
             @truncate(@as(u32, @bitCast(row +% cam_tile_px_y))),
         );
     }
-    _ = shared.callAbiPreservingLr(proc.func_08011834, 0x0801F7A5);
+    _ = shared.callAbiPreservingLr(proc.bg3OffsetShadowSetAbi, 0x0801F7A5);
 }
 
 
@@ -6228,7 +6228,7 @@ pub fn redrawFullViewportTerrain() callconv(.c) void {
             continue :blk 3;
         },3 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011834, 0x0801F7A5)) return;
+            if (!abi.call(proc.bg3OffsetShadowSetAbi, 0x0801F7A5)) return;
             continue :blk 4;
         },4 => {
             abi.fetches(5);

@@ -471,7 +471,7 @@ pub fn func_0801C910() callconv(.c) void {
     if (!abi.enter(0x0801C910)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08011910, 0x0801C917)) return;
+    if (!abi.call(proc.winBoxStyleInitAAbi, 0x0801C917)) return;
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x0801C91B)) return;
     abi.fetches(5);
@@ -1499,7 +1499,7 @@ pub fn initCoPowerUnitEffectProcNative(proc_ptr: u32) void {
         _ = callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0801C387);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 0);
         rt.r[0] = proc_ptr;
-        _ = callAbiPreservingLr(proc.func_080132D8, 0x0801C391);
+        _ = callAbiPreservingLr(proc.procWakeByScriptDefAbi, 0x0801C391);
     }
 }
 
@@ -1563,7 +1563,7 @@ pub fn initCoPowerUnitEffectProc() callconv(.c) void {
             rt.r[0] = types.addr.co_power_proc_flag_31f4;
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[4]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(proc.func_080132D8, 0x0801C391)) return;
+            if (!abi.call(proc.procWakeByScriptDefAbi, 0x0801C391)) return;
             continue :blk 6;
         },
         5 => {

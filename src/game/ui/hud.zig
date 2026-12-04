@@ -46,7 +46,7 @@ pub inline fn encodeScreenEntry(tile: u16, pal_bank: u16, extra: u16) u16 {
 pub fn stepBannerBounceInProcNative() void {
     const proc_idx = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, proc_idx));
-    _ = shared.callAbiPreservingLr(proc.func_08013770, 0x080267D1);
+    _ = shared.callAbiPreservingLr(proc.procAnimPosXSetAbi, 0x080267D1);
     const cur: u16 = @truncate(rt.r[0]);
     const next: u16 = if (cur > 0x103) blk: {
         const delta = @divTrunc(@as(i32, cur) - 0x100, 2);
@@ -77,7 +77,7 @@ pub fn stepBannerBounceInProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x080267E0);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013770, 0x080267D1)) return;
+            if (!abi.call(proc.procAnimPosXSetAbi, 0x080267D1)) return;
             continue :blk 1;
         },
         1 => {
@@ -136,7 +136,7 @@ pub fn stepBannerBounceInProc() callconv(.c) void {
 pub fn stepBannerBounceOutProcNative() void {
     const proc_idx = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, proc_idx));
-    _ = shared.callAbiPreservingLr(proc.func_08013770, 0x08026831);
+    _ = shared.callAbiPreservingLr(proc.procAnimPosXSetAbi, 0x08026831);
     const cur: u16 = @truncate(rt.r[0]);
     const delta = @divTrunc(@as(i32, cur) - 0x100, 2);
     var next: u16 = @truncate(@as(u32, @bitCast(@as(i32, cur) - delta)));
@@ -144,7 +144,7 @@ pub fn stepBannerBounceOutProcNative() void {
     if (@as(i32, next) - 0x100 == 4) {
         next = 0x100;
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08026855);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08026855);
     }
 
     const proc_idx2 = mem.readI16(types.addr.active_proc_idx);
@@ -171,7 +171,7 @@ pub fn stepBannerBounceOutProc() callconv(.c) void {
             rt.r[5] = abi.read32(0x08026868);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
-            if (!abi.call(proc.func_08013770, 0x08026831)) return;
+            if (!abi.call(proc.procAnimPosXSetAbi, 0x08026831)) return;
             continue :blk 1;
         },
         1 => {
@@ -251,7 +251,7 @@ pub fn stepDayBannerZoomProcNative() void {
     const c3 = mem.readI16(s3 +% types.ProcSlot.param_24_off);
     if (mem.readU16(tbl +% (@as(u32, @bitCast(@as(i32, c3))) << 1)) == 0x100) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802795F);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0802795F);
     }
 }
 
@@ -356,7 +356,7 @@ pub fn stepDayBannerZoomProc() callconv(.c) void {
 pub fn stepDayBannerFadeInProcNative() void {
     const proc_idx = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, proc_idx));
-    _ = shared.callAbiPreservingLr(proc.func_080137C0, 0x0802797D);
+    _ = shared.callAbiPreservingLr(proc.procAnimPosYSetAbi, 0x0802797D);
     const cur: i16 = @truncate(@as(i32, @bitCast(rt.r[0])));
     const next: i16 = @truncate(@as(i32, cur) - @divTrunc(@as(i32, cur), 2));
 
@@ -371,7 +371,7 @@ pub fn stepDayBannerFadeInProcNative() void {
         _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x0802799B);
 
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x080279A3);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x080279A3);
     }
 }
 
@@ -391,7 +391,7 @@ pub fn stepDayBannerFadeInProc() callconv(.c) void {
             rt.r[4] = abi.read32(0x080279A4);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(proc.func_080137C0, 0x0802797D)) return;
+            if (!abi.call(proc.procAnimPosYSetAbi, 0x0802797D)) return;
             continue :blk 1;
         },
         1 => {
@@ -437,7 +437,7 @@ pub fn stepDayBannerFadeInProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x080279A3)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x080279A3)) return;
             continue :blk 6;
         },
         6 => {
@@ -467,7 +467,7 @@ pub fn stepCoFadeOutProcNative() void {
     mem.writeU16(s3 +% types.ProcSlot.timer_1e_off, nt);
     if (@as(i16, @bitCast(nt)) > 0x20) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08027A1B);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08027A1B);
     }
 }
 
@@ -590,7 +590,7 @@ pub fn stepCoFadeInProcNative() void {
     mem.writeU16(s3 +% types.ProcSlot.timer_1e_off, nt);
     if (@as(i16, @bitCast(nt)) > 0x20) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08027A95);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08027A95);
     }
 }
 
@@ -700,7 +700,7 @@ pub fn stepCoFadeInProc() callconv(.c) void {
 pub fn stepDayBannerShrinkProcNative() void {
     const p1 = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, p1));
-    _ = shared.callAbiPreservingLr(proc.func_08013770, 0x08027ABD);
+    _ = shared.callAbiPreservingLr(proc.procAnimPosXSetAbi, 0x08027ABD);
     const vx: i16 = @truncate(@as(i32, @bitCast(rt.r[0])) -% 0x10);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     rt.r[1] = @bitCast(@as(i32, vx));
@@ -708,7 +708,7 @@ pub fn stepDayBannerShrinkProcNative() void {
 
     const p2 = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, p2));
-    _ = shared.callAbiPreservingLr(proc.func_080137C0, 0x08027AD7);
+    _ = shared.callAbiPreservingLr(proc.procAnimPosYSetAbi, 0x08027AD7);
     const vy: i16 = @truncate(@as(i32, @bitCast(rt.r[0])) -% 0x10);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     rt.r[1] = @bitCast(@as(i32, vy));
@@ -716,7 +716,7 @@ pub fn stepDayBannerShrinkProcNative() void {
 
     const p3 = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, p3));
-    _ = shared.callAbiPreservingLr(proc.func_080138A4, 0x08027AF1);
+    _ = shared.callAbiPreservingLr(proc.procAnimOffsetAddAbi, 0x08027AF1);
     const vz: i16 = @truncate(@as(i32, @bitCast(rt.r[0])) -% 2);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     rt.r[1] = @bitCast(@as(i32, vz));
@@ -728,10 +728,10 @@ pub fn stepDayBannerShrinkProcNative() void {
 
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(proc.func_080136A4, 0x08027B1B);
+        _ = shared.callAbiPreservingLr(proc.procAnimFrameSetAbi, 0x08027B1B);
 
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08027B21);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08027B21);
     }
 }
 
@@ -751,7 +751,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             rt.r[5] = abi.read32(0x08027B28);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
-            if (!abi.call(proc.func_08013770, 0x08027ABD)) return;
+            if (!abi.call(proc.procAnimPosXSetAbi, 0x08027ABD)) return;
             continue :blk 1;
         },
         1 => {
@@ -770,7 +770,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
-            if (!abi.call(proc.func_080137C0, 0x08027AD7)) return;
+            if (!abi.call(proc.procAnimPosYSetAbi, 0x08027AD7)) return;
             continue :blk 3;
         },
         3 => {
@@ -789,7 +789,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
-            if (!abi.call(proc.func_080138A4, 0x08027AF1)) return;
+            if (!abi.call(proc.procAnimOffsetAddAbi, 0x08027AF1)) return;
             continue :blk 5;
         },
         5 => {
@@ -833,7 +833,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(proc.func_080136A4, 0x08027B1B)) return;
+            if (!abi.call(proc.procAnimFrameSetAbi, 0x08027B1B)) return;
             continue :blk 10;
         },
         10 => {
@@ -851,7 +851,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
 pub fn stepDayBannerExpandProcNative() void {
     const proc_idx = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, proc_idx));
-    _ = shared.callAbiPreservingLr(proc.func_08013770, 0x08027B41);
+    _ = shared.callAbiPreservingLr(proc.procAnimPosXSetAbi, 0x08027B41);
     const cur: i16 = @truncate(@as(i32, @bitCast(rt.r[0])));
     const next: i16 = @truncate(@as(i32, cur) - @divTrunc(@as(i32, cur), 2));
 
@@ -866,7 +866,7 @@ pub fn stepDayBannerExpandProcNative() void {
         _ = shared.callAbiPreservingLr(sprite_anim.func_08013744, 0x08027B5F);
 
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08027B67);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08027B67);
     }
 }
 
@@ -886,7 +886,7 @@ pub fn stepDayBannerExpandProc() callconv(.c) void {
             rt.r[4] = abi.read32(0x08027B68);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(proc.func_08013770, 0x08027B41)) return;
+            if (!abi.call(proc.procAnimPosXSetAbi, 0x08027B41)) return;
             continue :blk 1;
         },
         1 => {
@@ -932,7 +932,7 @@ pub fn stepDayBannerExpandProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x08027B67)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08027B67)) return;
             continue :blk 6;
         },
         6 => {
@@ -952,10 +952,10 @@ pub fn stepDayBannerSequenceProcNative(proc_ptr: u32) void {
         const shrink_rets = [_]u32{ 0x08027C57, 0x08027C5D, 0x08027C63, 0x08027C69, 0x08027C6F, 0x08027C75 };
         inline for (shrink_rets) |ret| {
             rt.r[0] = types.addr.day_banner_shrink_proc_def;
-            _ = shared.callAbiPreservingLr(proc.func_0801329C, ret);
+            _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, ret);
         }
         rt.r[0] = types.addr.day_banner_fade_proc_def;
-        _ = shared.callAbiPreservingLr(proc.func_0801329C, 0x08027C7B);
+        _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x08027C7B);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         mem.writeU32(proc_ptr +% 8, 0);
         return;
@@ -1236,10 +1236,10 @@ pub fn drawDayBannerDigitsNative(proc_ptr: u32) void {
         rt.r[1] = 0x080B_EC5C;
         rt.r[2] = 0;
         rt.r[3] = 7;
-        _ = shared.callAbiPreservingLr(proc.func_08010C18, 0x08027ED5);
+        _ = shared.callAbiPreservingLr(proc.fadeWindowRangeConfigAbi, 0x08027ED5);
     }
 
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08027ED9);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x08027ED9);
     _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08021EEC, 0x08027EDD);
 
     const cur_day = mem.readU16(types.addr.day_counter);
@@ -1486,7 +1486,7 @@ pub fn destroyProcChild18IfSet() callconv(.c) void {
 /// Return `1` if `co_status_proc_def` (`0x0828_A910`) is currently active in the proc table (`0x08027F7C`).
 pub fn isCoStatusProcActiveNative() u8 {
     rt.r[0] = types.addr.co_status_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x08027F85);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x08027F85);
     const slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     return if (slot == -1) 0 else 1;
 }
@@ -1548,7 +1548,7 @@ pub fn stepDebugBattleSettingsProcNative() void {
     const pressed = mem.readU16(input_ptr +% 4);
     if ((pressed & 0x9) != 0) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08027FE9);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08027FE9);
         return;
     }
 
@@ -1613,26 +1613,26 @@ pub fn stepDebugBattleSettingsProcNative() void {
     rt.r[0] = 8;
     rt.r[1] = @bitCast(cursor_y);
     rt.r[2] = 0x0808_18F4;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x08028169);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x08028169);
 
     rt.r[0] = 0xA;
     rt.r[1] = 0xE;
     rt.r[2] = 0x0808_18F8;
     rt.r[3] = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x08028177);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x08028177);
 
     const labels = types.addr.debug_settings_label_ptrs;
     rt.r[0] = 0xA;
     rt.r[1] = 0x10;
     rt.r[2] = 0x0808_1904;
     rt.r[3] = mem.readU32(labels +% (@as(u32, mem.readU8(ui_base +% types.BattleUiState.weather_off)) << 2));
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x0802818F);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x0802818F);
 
     rt.r[0] = 0xA;
     rt.r[1] = 0x12;
     rt.r[2] = 0x0808_190C;
     rt.r[3] = mem.readU32(labels +% (@as(u32, mem.readU8(ui_base +% types.BattleUiState.fog_enabled_off)) << 2));
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x080281A1);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x080281A1);
 }
 
 
@@ -1677,7 +1677,7 @@ pub fn stepDebugBattleSettingsProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x08027FF0);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x08027FE9)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08027FE9)) return;
             continue :blk 5;
         },
         3 => {
@@ -1844,7 +1844,7 @@ pub fn stepDebugBattleSettingsProc() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[2] = abi.read32(0x080281B0);
             abi.setRegNz(&rt.r[0], 0x8);
-            if (!abi.call(proc.func_08011140, 0x08028169)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x08028169)) return;
             continue :blk 22;
         },
         17 => {
@@ -1898,7 +1898,7 @@ pub fn stepDebugBattleSettingsProc() callconv(.c) void {
             rt.r[3] = abi.read8(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0xA);
             abi.setRegNz(&rt.r[1], 0xE);
-            if (!abi.call(proc.func_08011140, 0x08028177)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x08028177)) return;
             continue :blk 30;
         },
         23 => {
@@ -1967,7 +1967,7 @@ pub fn stepDebugBattleSettingsProc() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0xA);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(proc.func_08011140, 0x0802818F)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x0802818F)) return;
             continue :blk 37;
         },
         31 => {
@@ -2023,7 +2023,7 @@ pub fn stepDebugBattleSettingsProc() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0xA);
             abi.setRegNz(&rt.r[1], 0x12);
-            if (!abi.call(proc.func_08011140, 0x080281A1)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080281A1)) return;
             continue :blk 9;
         },
         38 => {
@@ -2053,7 +2053,7 @@ pub fn tickFogDebugMenuProcNative() void {
         mem.writeU8(entity_tbl +% 0x83, mem.readU8(battle_ui +% types.BattleUiState.debug_flag_39_off));
         mem.writeU8(entity_tbl +% 0xEB, mem.readU8(battle_ui +% types.BattleUiState.debug_flag_3a_off));
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080281F7);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x080281F7);
     }
 
     const pressed1 = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
@@ -2080,22 +2080,22 @@ pub fn tickFogDebugMenuProcNative() void {
     rt.r[0] = 8;
     rt.r[1] = 0xD;
     rt.r[2] = if (mem.readU8(battle_ui +% types.BattleUiState.fog_enabled_off) == 1) 0x0808_1914 else 0x0808_1924;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, if (mem.readU8(battle_ui +% types.BattleUiState.fog_enabled_off) == 1) 0x0802828F else 0x080282A3);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, if (mem.readU8(battle_ui +% types.BattleUiState.fog_enabled_off) == 1) 0x0802828F else 0x080282A3);
 
     rt.r[0] = 0xB;
     rt.r[1] = 0xA;
     rt.r[2] = if (mem.readU8(battle_ui +% types.BattleUiState.debug_flag_39_off) == 1) 0x0808_1938 else 0x0808_193C;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, if (mem.readU8(battle_ui +% types.BattleUiState.debug_flag_39_off) == 1) 0x080282B7 else 0x080282CF);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, if (mem.readU8(battle_ui +% types.BattleUiState.debug_flag_39_off) == 1) 0x080282B7 else 0x080282CF);
 
     rt.r[0] = 0x11;
     rt.r[1] = 0xA;
     rt.r[2] = if (mem.readU8(battle_ui +% types.BattleUiState.debug_flag_3a_off) == 1) 0x0808_1940 else 0x0808_193C;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, if (mem.readU8(battle_ui +% types.BattleUiState.debug_flag_3a_off) == 1) 0x080282E3 else 0x080282FB);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, if (mem.readU8(battle_ui +% types.BattleUiState.debug_flag_3a_off) == 1) 0x080282E3 else 0x080282FB);
 
     rt.r[0] = 0xE;
     rt.r[1] = 0xA;
     rt.r[2] = 0x0808_1944;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x08028305);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x08028305);
 
     const slot_addr2 = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)) *% @as(i32, types.proc_slot_stride)));
     const sel38: i32 = mem.readI16(slot_addr2 +% @offsetOf(types.ProcSlot, "state38"));
@@ -2103,12 +2103,12 @@ pub fn tickFogDebugMenuProcNative() void {
     rt.r[0] = @bitCast(cur_x);
     rt.r[1] = 0xB;
     rt.r[2] = 0x0808_1948;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x0802832F);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x0802832F);
 
     rt.r[0] = 0xC;
     rt.r[1] = 0x6;
     rt.r[2] = 0x0808_194C;
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x08028339);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x08028339);
 }
 
 
@@ -2264,7 +2264,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08028294);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[1], 0xD);
-            if (!abi.call(proc.func_08011140, 0x0802828F)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x0802828F)) return;
             continue :blk 14;
         },
         12 => {
@@ -2272,7 +2272,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x080282B8);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[1], 0xD);
-            if (!abi.call(proc.func_08011140, 0x080282A3)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080282A3)) return;
             continue :blk 15;
         },
         13 => {
@@ -2300,7 +2300,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x080282C0);
             abi.setRegNz(&rt.r[0], 0xB);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(proc.func_08011140, 0x080282B7)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080282B7)) return;
             continue :blk 18;
         },
         17 => {
@@ -2308,7 +2308,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x080282E4);
             abi.setRegNz(&rt.r[0], 0xB);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(proc.func_08011140, 0x080282CF)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080282CF)) return;
             continue :blk 19;
         },
         18 => {
@@ -2331,7 +2331,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x080282EC);
             abi.setRegNz(&rt.r[0], 0x11);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(proc.func_08011140, 0x080282E3)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080282E3)) return;
             continue :blk 22;
         },
         21 => {
@@ -2339,7 +2339,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08028340);
             abi.setRegNz(&rt.r[0], 0x11);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(proc.func_08011140, 0x080282FB)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080282FB)) return;
             continue :blk 23;
         },
         22 => {
@@ -2351,7 +2351,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08028344);
             abi.setRegNz(&rt.r[0], 0xE);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(proc.func_08011140, 0x08028305)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x08028305)) return;
             continue :blk 24;
         },
         24 => {
@@ -2375,7 +2375,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
             rt.r[2] = abi.read32(0x08028350);
             abi.setRegNz(&rt.r[1], 0xB);
-            if (!abi.call(proc.func_08011140, 0x0802832F)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x0802832F)) return;
             continue :blk 25;
         },
         25 => {
@@ -2383,7 +2383,7 @@ pub fn tickFogDebugMenuProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08028354);
             abi.setRegNz(&rt.r[0], 0xC);
             abi.setRegNz(&rt.r[1], 0x6);
-            if (!abi.call(proc.func_08011140, 0x08028339)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x08028339)) return;
             continue :blk 26;
         },
         26 => {
@@ -2422,19 +2422,19 @@ pub fn tickUnitDebugStatusProcNative() void {
     rt.r[0] = 8;
     rt.r[1] = 8;
     rt.r[2] = mem.readU32(@as(u32, @bitCast(@as(i32, @bitCast(stack_buf +% 0x24)) + (idx1 << 2))));
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x080283A5);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x080283A5);
 
     const slot_addr2 = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)) *% @as(i32, types.proc_slot_stride)));
     const idx2_entry = mem.readI16(@as(u32, @bitCast(@as(i32, @bitCast(stack_buf)) + (@as(i32, mem.readI16(slot_addr2 +% types.ProcSlot.param_20_off)) << 1))));
     rt.r[0] = 8;
     rt.r[1] = 0xA;
     rt.r[2] = mem.readU32(@as(u32, @bitCast(@as(i32, @bitCast(stack_buf +% 0x14)) + (@as(i32, idx2_entry) << 2))));
-    _ = shared.callAbiPreservingLr(proc.func_08011140, 0x080283CB);
+    _ = shared.callAbiPreservingLr(proc.fadeStubNoopAbi, 0x080283CB);
 
     const pressed = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((pressed & 0x9) != 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080283DF);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x080283DF);
     }
 }
 
@@ -2489,7 +2489,7 @@ pub fn tickUnitDebugStatusProc() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[1], 0x8);
-            if (!abi.call(proc.func_08011140, 0x080283A5)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080283A5)) return;
             continue :blk 2;
         },
         2 => {
@@ -2511,7 +2511,7 @@ pub fn tickUnitDebugStatusProc() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[4] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(proc.func_08011140, 0x080283CB)) return;
+            if (!abi.call(proc.fadeStubNoopAbi, 0x080283CB)) return;
             continue :blk 3;
         },
         3 => {
@@ -2550,7 +2550,7 @@ pub fn tickUnitDebugStatusProc() callconv(.c) void {
 /// Allocate OAM particle buffer and populate move-range burst sprites (`0x08028E24`).
 pub fn initMoveRangeArrowOamProcNative() void {
     rt.r[0] = 0xCC << 3;
-    _ = shared.callAbiPreservingLr(proc.func_08012D8C, 0x08028E3B);
+    _ = shared.callAbiPreservingLr(proc.winFrameTileApplyAbi, 0x08028E3B);
     const buf_ptr = rt.r[0];
     mem.writeU32(types.addr.move_range_oam_buf_ptr, buf_ptr);
 
@@ -2605,7 +2605,7 @@ pub fn initMoveRangeArrowOamProc() callconv(.c) void {
             rt.r[6] = abi.read32(0x08028F68);
             abi.setRegNz(&rt.r[0], 0xCC);
             abi.setRegNz(&rt.r[0], rt.r[0] << 3);
-            if (!abi.call(proc.func_08012D8C, 0x08028E3B)) return;
+            if (!abi.call(proc.winFrameTileApplyAbi, 0x08028E3B)) return;
             continue :blk 1;
         },
         1 => {
@@ -2822,7 +2822,7 @@ pub fn stepMoveRangeArrowOamProcNative() void {
             1,
         );
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08028FD9);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08028FD9);
         return;
     }
 
@@ -2953,7 +2953,7 @@ pub fn stepMoveRangeArrowOamProc() callconv(.c) void {
             rt.r[1] = rt.r[9];
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(proc.func_08013248, 0x08028FD9)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08028FD9)) return;
             continue :blk 7;
         },
         6 => {
@@ -3290,7 +3290,7 @@ pub fn stepCameraPanProcNative(proc_ptr: u32) void {
         mem.writeU16(ws +% types.CameraState.cam_px_x_off, mem.readU16(proc_ptr +% types.ProcSlot.param_22_off));
         mem.writeU16(ws +% types.CameraState.cam_px_y_off, mem.readU16(proc_ptr +% types.ProcSlot.param_24_off));
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08029269);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08029269);
         _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x0802926D);
     } else {
         mem.writeU16(proc_ptr +% types.ProcSlot.step_2a_off, rem_steps -% 1);
@@ -3521,7 +3521,7 @@ pub fn stepCameraPanProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x08029278);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
-            if (!abi.call(proc.func_08013248, 0x08029269)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08029269)) return;
             continue :blk 24;
         },
         23 => {
@@ -3592,7 +3592,7 @@ pub fn focusCursorAndPanCameraNative(tx: i16, ty: i16) void {
 
     rt.r[0] = types.addr.co_power_wait_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08029391);
+    _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08029391);
     const pan_proc = rt.r[0];
 
     if (goal_tx < 0) goal_tx = 0;
@@ -4061,12 +4061,12 @@ pub fn initAttackTargetCursorProc() callconv(.c) void {
 /// Step attack target selector proc (cycle targets, confirm A, cancel B) (`0x08029454`).
 pub fn stepAttackTargetSelectProcNative() void {
     rt.r[0] = types.addr.co_power_wait_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x0802945D);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x0802945D);
     const pan_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (pan_slot != -1) return;
 
     rt.r[0] = types.addr.move_range_oam_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x08029471);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x08029471);
     const burst_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (burst_slot != pan_slot) return;
 
@@ -4079,7 +4079,7 @@ pub fn stepAttackTargetSelectProcNative() void {
         mem.writeU16(types.addr.cursor_tile_x +% 2, @bitCast(ty));
         mem.writeU16(types.addr.unload_dir_idx, 0xFFFF);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x080294A5);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x080294A5);
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080290E0, 0x080294A9);
         focusCursorAndPanCameraNative(tx, ty);
         return;
@@ -4094,7 +4094,7 @@ pub fn stepAttackTargetSelectProcNative() void {
         const cand_ptr = mem.readU32(types.addr.ai_attack_candidates_ptr) +% @as(u32, @bitCast(@as(i32, idx) << 3));
         mem.writeU16(types.addr.unload_dir_idx, mem.readU16(cand_ptr));
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08029513);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08029513);
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080290E0, 0x08029517);
         return;
     }
@@ -4134,7 +4134,7 @@ pub fn stepAttackTargetSelectProcNative() void {
     focusCursorAndPanCameraNative(ux, uy);
 
     rt.r[0] = types.addr.co_power_wait_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x080295F1);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x080295F1);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) == -1) {
         rt.r[0] = 2;
         _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08020D14, 0x08029623);
@@ -4232,7 +4232,7 @@ pub fn stepAttackTargetSelectProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x080294D0);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x080294A5)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x080294A5)) return;
             continue :blk 10;
         },
         9 => {
@@ -4355,7 +4355,7 @@ pub fn stepAttackTargetSelectProc() callconv(.c) void {
             abi.write16(rt.r[4] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[2]));
-            if (!abi.call(proc.func_08013248, 0x08029513)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08029513)) return;
             continue :blk 23;
         },
         20 => {
@@ -4514,7 +4514,7 @@ pub fn stepFreeTargetSelectProcNative() void {
         const pressed = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
         if ((pressed & 1) != 0) {
             rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-            _ = shared.callAbiPreservingLr(proc.func_08013248, 0x080296F7);
+            _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x080296F7);
             const cx = mem.readU16(types.addr.cursor_tile_x);
             const cy = mem.readU16(types.addr.cursor_tile_x +% 2);
             mem.writeU16(types.addr.free_target_cursor_tile, cx);
@@ -4537,7 +4537,7 @@ pub fn stepFreeTargetSelectProcNative() void {
         mem.writeU16(types.addr.cursor_tile_x +% 2, mem.readU16(types.addr.unit_move_target +% 2));
         mem.writeU16(types.addr.unload_dir_idx, 0xFFFF);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x0802977D);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x0802977D);
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_080290E0, 0x08029781);
     }
 }
@@ -4636,7 +4636,7 @@ pub fn stepFreeTargetSelectProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x08029798);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0802977D)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0802977D)) return;
             continue :blk 12;
         },
         10 => {
@@ -4652,7 +4652,7 @@ pub fn stepFreeTargetSelectProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802972C);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x080296F7)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x080296F7)) return;
             continue :blk 13;
         },
         12 => {
@@ -5162,7 +5162,7 @@ pub fn stepCargoUnloadDirProcNative() void {
     const btn = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((btn & 0x2) != 0) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x080299B1);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x080299B1);
         _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08035230, 0x080299B5);
         _ = shared.callAbiPreservingLr(battle.preview.openUnitActionMenu, 0x080299B9);
         mem.writeU16(types.addr.cursor_tile_x, mem.readU16(types.addr.unit_move_origin));
@@ -5218,7 +5218,7 @@ pub fn stepCargoUnloadDirProcNative() void {
     _ = shared.callAbiPreservingLr(turn.missions.spawnAndBindUnitMapAnimSlot, 0x08029AD3);
 
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-    _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08029AD9);
+    _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08029AD9);
     unit.actions.playFootUnitUnloadSfxNative(mem.readU8(cargo_rec_ptr));
 }
 
@@ -5341,7 +5341,7 @@ pub fn stepCargoUnloadDirProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(proc.func_08013248, 0x080299B1)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x080299B1)) return;
             continue :blk 8;
         },
         7 => {
@@ -5642,7 +5642,7 @@ pub fn stepFundsDeltaTickProcNative(proc_ptr: u32) void {
         }
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08026814, 0x08029FDD);
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(proc.func_08013248, 0x08029FE7);
+        _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08029FE7);
         rt.r[0] = 0x6C;
         _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08029FED);
     } else if (apply_to_army == 1) {
@@ -5743,7 +5743,7 @@ pub fn stepFundsDeltaTickProc() callconv(.c) void {
             rt.r[0] = abi.read32(0x08029FFC);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x08029FE7)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08029FE7)) return;
             continue :blk 8;
         },
         8 => {
@@ -5760,7 +5760,7 @@ pub fn stepFundsDeltaTickProc() callconv(.c) void {
 pub fn spawnFundsDeltaTickProcNative(tx: u16, ty: u16, delta: u32, apply_to_army: u8) void {
     rt.r[0] = types.addr.funds_delta_tick_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x0802A013);
+    _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x0802A013);
     const proc_ptr = rt.r[0];
 
     mem.writeU32(proc_ptr +% 0x24, delta);
@@ -7059,11 +7059,11 @@ pub fn initHudPanelState() callconv(.c) void {
 
 /// Draw battle preview damage percentage text on HUD when attack-target cursor is active (`0x0802B7D4`).
 pub fn drawHudUnitPreviewTextNative(x: i16, y: i16, side: i16) void {
-    _ = shared.callAbiPreservingLr(proc.func_08010EDC, 0x0802B7EF);
+    _ = shared.callAbiPreservingLr(proc.fadeProgressQueryAbi, 0x0802B7EF);
     const rank_off: i8 = @bitCast(@as(u8, @truncate(rt.r[0])));
 
     rt.r[0] = types.addr.attack_target_cursor_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x0802B7FB);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x0802B7FB);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) == -1) return;
 
     const selected_idx = mem.readU8(types.addr.selected_unit_idx);
@@ -7117,7 +7117,7 @@ pub fn drawHudUnitPreviewText() callconv(.c) void {
             rt.r[8] = rt.r[1];
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[5], rt.r[2] >> 16);
-            if (!abi.call(proc.func_08010EDC, 0x0802B7EF)) return;
+            if (!abi.call(proc.fadeProgressQueryAbi, 0x0802B7EF)) return;
             continue :blk 1;
         },
         1 => {
@@ -7213,7 +7213,7 @@ pub fn drawHudUnitPreviewText() callconv(.c) void {
 /// Draw army summary icons and unit counts onto HUD overlay when attack cursor is inactive (`0x0802B894`).
 pub fn drawHudArmySummaryNative(x: i16, y: i16, side: i16) void {
     rt.r[0] = types.addr.attack_target_cursor_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x0802B8B5);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x0802B8B5);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     const remaining_cap = mem.readU8(types.addr.battle_ui_state +% 0x31);

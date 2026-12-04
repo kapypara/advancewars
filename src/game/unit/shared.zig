@@ -47,7 +47,7 @@ pub fn spawnProcDefZero(comptime def_pool_ref: u32, comptime ret_addr: u32) bool
     abi.pushLr();
     rt.r[0] = abi.read32(def_pool_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_0801320C, ret_addr)) return false;
+    if (!abi.call(proc.procSpawnChildAbi, ret_addr)) return false;
     return true;
 }
 
@@ -57,7 +57,7 @@ pub fn spawnProc131E0Zero(comptime def_pool_ref: u32, comptime ret_addr: u32) vo
     abi.pushLr();
     rt.r[0] = abi.read32(def_pool_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_080131E0, ret_addr)) return;
+    if (!abi.call(proc.procSpawnRootAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -157,14 +157,14 @@ pub fn spawnUnitAnimEffect(
     rt.r[2] = abi.read32(obj_ref);
     abi.setRegNz(&rt.r[1], 0);
     abi.setRegNz(&rt.r[3], init_mode);
-    if (!abi.call(proc.func_080133C0, r0)) return;
+    if (!abi.call(proc.procEntitySlotSpawnAbi, r0)) return;
 
     abi.fetches(8);
     const slot_id: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
     rt.r[4] = slot_id;
     rt.updateNz(slot_id);
     abi.copyRegFlags(&rt.r[0], slot_id);
-    if (!abi.call(proc.func_080147B8, r1)) return;
+    if (!abi.call(proc.procOamPalettePriorityBindAbi, r1)) return;
 
     abi.fetches(if (scale_x >= 0x100) 8 else 7);
     abi.copyRegFlags(&rt.r[0], slot_id);
@@ -184,7 +184,7 @@ pub fn spawnUnitAnimEffect(
     abi.copyRegFlags(&rt.r[0], slot_id);
     rt.r[1] = abi.read32(tile_ref);
     abi.setRegNz(&rt.r[2], oam_layer);
-    if (!abi.call(proc.func_0801381C, r4)) return;
+    if (!abi.call(proc.procOamAttrTilePalUpdateAbi, r4)) return;
 
     abi.fetches(7);
     abi.copyRegFlags(&rt.r[0], slot_id);

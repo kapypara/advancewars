@@ -18,6 +18,7 @@ pub const hw = @import("hw.zig");
 pub const lz77 = @import("lz77.zig");
 pub const link = @import("link.zig");
 pub const proc = @import("proc.zig");
+pub const cutscene = @import("cutscene.zig");
 pub const sprite_anim = @import("sprite_anim.zig");
 pub const campaign = @import("campaign.zig");
 pub const state = @import("state.zig");
@@ -43,6 +44,7 @@ comptime {
     _ = sound;
     _ = hw;
     _ = proc;
+    _ = cutscene;
     _ = sprite_anim;
     _ = campaign;
     _ = state;
@@ -69,6 +71,7 @@ test {
     _ = sound;
     _ = hw;
     _ = proc;
+    _ = cutscene;
     _ = sprite_anim;
     _ = campaign;
     _ = state;

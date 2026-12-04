@@ -60,7 +60,7 @@ pub fn runFrameTick() callconv(.c) void {
             .{ .func = hw.pollKeypadInput, .ret = 0x0803840B },
             .{ .func = snapshotFrameInput, .ret = 0x0803840F },
             .{ .func = state.legacy_wrap.func_08018530, .ret = 0x08038413 },
-            .{ .func = proc.func_080138F8, .ret = 0x08038417 },
+            .{ .func = proc.procTreeTickPrimaryAbi, .ret = 0x08038417 },
             .{ .func = hw.flushOamQueueA, .ret = 0x0803841B },
             .{ .func = sprite_anim.func_08015874, .ret = 0x0803841F },
             .{ .func = sound.audioFrameNoopAbi, .ret = 0x08038423 },
@@ -152,7 +152,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
             }
 
             const post_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
-                .{ .func = proc.func_080138F8, .ret = 0x080384D9 },
+                .{ .func = proc.procTreeTickPrimaryAbi, .ret = 0x080384D9 },
                 .{ .func = map.cursor_fog.syncCameraScrollStrips, .ret = 0x080384DD },
                 .{ .func = battle.legacy_wrap.func_080224C8, .ret = 0x080384E1 },
                 .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },

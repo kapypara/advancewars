@@ -228,7 +228,7 @@ pub fn func_08036428() callconv(.c) void {
 
     rt.r[4] = rt.r[0];
     abi.setRegNz(&rt.r[0], 0xA20);
-    if (!abi.call(proc.func_08012D8C, 0x08036435)) return;
+    if (!abi.call(proc.winFrameTileApplyAbi, 0x08036435)) return;
 
     abi.fetches(6);
     abi.write32(rt.r[4] +% 0x1C, rt.r[0]);
@@ -247,7 +247,7 @@ pub fn func_0803643C() callconv(.c) void {
     const slot: u32 = @bitCast(abi.signExtend16(abi.read16(abi.read32(0x08036460))));
     const slot_data = abi.read32(proc_base +% 0x18 +% (slot * 96));
     rt.r[0] = abi.read32(slot_data +% 0x1C);
-    if (!abi.call(proc.func_08012E14, 0x08036459)) return;
+    if (!abi.call(proc.winFrameAttrApplyAbi, 0x08036459)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -262,7 +262,7 @@ pub fn func_08036880() callconv(.c) void {
     const slot: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
     const slot_data = abi.read32(proc_base +% 0x18 +% (slot * 96));
     abi.write8(slot_data +% 8, 0);
-    if (!abi.call(proc.func_08013248, 0x0803689D)) return;
+    if (!abi.call(proc.procSlotReleaseAbi, 0x0803689D)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -447,14 +447,14 @@ pub fn func_0803314C() callconv(.c) void {
 /// Set delay `0x20`, step `0x0801163C(1)`, and clear BG overlay `0x080112C0` (`0x0803340C`).
 pub fn func_0803340C() callconv(.c) void {
     if (!abi.enter(0x0803340C)) return;
-    shared.setTurnDelayAndClearOverlay(false, proc.func_0801163C, 0x08033419, 0x0803341D);
+    shared.setTurnDelayAndClearOverlay(false, proc.bgLayerBlendCommitAbi, 0x08033419, 0x0803341D);
 }
 
 
 /// Set delay `0x20`, step `0x080116D8(-1)`, and clear BG overlay `0x080112C0` (`0x0803344C`).
 pub fn func_0803344C() callconv(.c) void {
     if (!abi.enter(0x0803344C)) return;
-    shared.setTurnDelayAndClearOverlay(true, proc.func_080116D8, 0x0803345B, 0x0803345F);
+    shared.setTurnDelayAndClearOverlay(true, proc.bgLayerPaletteCommitAbi, 0x0803345B, 0x0803345F);
 }
 
 
@@ -1033,7 +1033,7 @@ pub fn func_080333B0() callconv(.c) void {
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 0x11);
     rt.cpuSub(&rt.r[1], 0, 1, true);
-    if (!abi.call(proc.func_08011660, 0x080333C5)) return;
+    if (!abi.call(proc.bgLayerPaletteSetupAbi, 0x080333C5)) return;
 
     abi.fetches(4);
     if (!abi.call(hw.fadePaletteChannels, 0x080333C9)) return;
@@ -1051,17 +1051,17 @@ pub fn func_080340C8() callconv(.c) void {
     if (!abi.enter(0x080340C8)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08011910, 0x080340CF)) return;
+    if (!abi.call(proc.winBoxStyleInitAAbi, 0x080340CF)) return;
     abi.fetches(4);
-    if (!abi.call(proc.func_0801193C, 0x080340D3)) return;
+    if (!abi.call(proc.winBoxStyleInitBAbi, 0x080340D3)) return;
     abi.fetches(4);
-    if (!abi.call(proc.func_08011968, 0x080340D7)) return;
+    if (!abi.call(proc.winBoxStyleInitCAbi, 0x080340D7)) return;
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x080340DB)) return;
     abi.fetches(4);
     if (!hw.markBgDirtyCall(0x080340DF)) return;
     abi.fetches(4);
-    if (!abi.call(proc.func_08011824, 0x080340E3)) return;
+    if (!abi.call(proc.bg2OffsetShadowSetAbi, 0x080340E3)) return;
 
     abi.fetches(9);
     const tail_ptr = abi.read32(0x080340F4);
@@ -1277,14 +1277,14 @@ pub fn func_0802FCBC() callconv(.c) void {
         .{ func_08034C98, @as(u32, 0x0802FCC7) },
         .{ func_08034C74, @as(u32, 0x0802FCCB) },
         .{ sprite_anim.func_080149E0, @as(u32, 0x0802FCCF) },
-        .{ proc.func_080134D4, @as(u32, 0x0802FCD3) },
+        .{ proc.procFadeStepClusterAbi, @as(u32, 0x0802FCD3) },
         .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x0802FCD7) },
         .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FCDB) },
         .{ state.legacy_wrap.func_08018290, @as(u32, 0x0802FCDF) },
         .{ turn.missions.resetMapAnimSlotsAndTiles, @as(u32, 0x0802FCE3) },
         .{ hw.fadeDisplayFromBlackAbi, @as(u32, 0x0802FCE7) },
         .{ state.legacy_wrap.func_0801CCF0, @as(u32, 0x0802FCEB) },
-        .{ proc.func_08010A00, @as(u32, 0x0802FCEF) },
+        .{ proc.procVramSyncStepAbi, @as(u32, 0x0802FCEF) },
         .{ hw.disableDisplayVBlankIrqAbi, @as(u32, 0x0802FCF3) },
     };
     inline for (pre_calls) |c| {
@@ -1292,23 +1292,23 @@ pub fn func_0802FCBC() callconv(.c) void {
         abi.fetches(4);
     }
     abi.fetches(2); // blk 13 had 3 fetches, blk 14 had 3 fetches -> net +2 over fetches(4)
-    if (!abi.call(proc.func_080104D4, 0x0802FCF7)) return;
+    if (!abi.call(proc.fadeChannelInitAbi, 0x0802FCF7)) return;
     abi.fetches(6);
     if (!abi.call(hw.clearWindowShadows, 0x0802FCFB)) return;
     abi.fetches(7);
-    if (!abi.call(proc.func_08010974, 0x0802FCFF)) return;
+    if (!abi.call(proc.fadeCommitAndStepAbi, 0x0802FCFF)) return;
     abi.fetches(4);
     if (!abi.call(ui.legacy_wrap_1.func_08042E24, 0x0802FD03)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD24);
-    if (!abi.call(proc.func_08010D00, 0x0802FD09)) return;
+    if (!abi.call(proc.fadeBgResetAndStartAbi, 0x0802FD09)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD28);
     if (!abi.call(link.func_0806CBE8, 0x0802FD0F)) return;
     const post_calls = .{
         .{ hw.dmaTransferWithConfigAbi, @as(u32, 0x0802FD13) },
         .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FD17) },
-        .{ proc.func_080117E0, @as(u32, 0x0802FD1B) },
+        .{ proc.bgMosaicShadowSetAbi, @as(u32, 0x0802FD1B) },
     };
     inline for (post_calls) |c| {
         abi.fetches(4);

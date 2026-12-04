@@ -14,11 +14,12 @@ const dma = @import("dma.zig");
 const hal = @import("hal.zig");
 const mem = @import("mem.zig");
 const proc = @import("proc.zig");
+const cutscene = @import("cutscene.zig");
 const types = @import("types.zig");
 
-/// Typed cross-module bridge spawning a sprite animator (`proc.func_08012A68`).
+/// Typed cross-module bridge spawning a sprite animator (`proc.winPanelDrawAndInitAbi`).
 pub inline fn spawnSpriteAnimCall(comptime ret_addr: u32) bool {
-    return abi.call(proc.func_08012A68, ret_addr);
+    return abi.call(proc.winPanelDrawAndInitAbi, ret_addr);
 }
 
 /// Typed cross-module bridge updating sprite animator state (`func_08013550`).
@@ -26,9 +27,9 @@ pub inline fn updateSpriteAnimCall(comptime ret_addr: u32) bool {
     return abi.call(func_08013550, ret_addr);
 }
 
-/// Typed cross-module bridge spawning an extended sprite animator (`proc.func_08012B04`).
+/// Typed cross-module bridge spawning an extended sprite animator (`proc.winPanelBoundsSetAbi`).
 pub inline fn spawnSpriteAnimExCall(comptime ret_addr: u32) bool {
-    return abi.call(proc.func_08012B04, ret_addr);
+    return abi.call(proc.winPanelBoundsSetAbi, ret_addr);
 }
 
 /// Typed cross-module bridge stepping an active sprite animator (`func_08014B54`).
@@ -424,7 +425,7 @@ pub fn func_0801253C() callconv(.c) void {
     abi.write32(rt.r[13], 0);
     abi.setRegNz(&rt.r[2], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(proc.func_080124F8, 0x0801255F)) return;
+    if (!abi.call(proc.winTextSlotQueryZeroAbi, 0x0801255F)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], rt.r[0] & 0xFFFF);
@@ -483,7 +484,7 @@ pub fn func_08013530() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 0xFF);
     rt.r[1] = rt.r[4];
     rt.r[2] = rt.r[5];
-    if (!abi.call(proc.func_08013508, 0x08013545)) return;
+    if (!abi.call(proc.procSpriteListUpdateAbi, 0x08013545)) return;
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], @bitCast(abi.signExtend8(@truncate(rt.r[0]))));
@@ -961,7 +962,7 @@ pub fn func_080124D4() callconv(.c) void {
     }) |step| {
         if (step.ref != 0x080124EC) abi.fetches(5);
         rt.r[0] = abi.read32(step.ref);
-        if (!abi.call(proc.func_0801329C, step.ret)) return;
+        if (!abi.call(proc.procKillByScriptDefAbi, step.ret)) return;
     }
     abi.fetches(4);
     abi.popReturn();
@@ -991,7 +992,7 @@ pub fn func_080124FC() callconv(.c) void {
     rt.r[3] = key;
     abi.setRegNz(&rt.r[4], 0);
     abi.write32(rt.r[13], 0);
-    if (!abi.call(proc.func_080124F8, 0x0801252D)) return;
+    if (!abi.call(proc.winTextSlotQueryZeroAbi, 0x0801252D)) return;
 
     abi.fetches(8);
     rt.r[0] &= 0xFFFF;
@@ -1200,7 +1201,7 @@ fn spawnAnimOverlayWindow(
     abi.fetches(6);
     rt.r[0] = abi.read32(proc_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_0801320C, ret3)) return;
+    if (!abi.call(proc.procSpawnChildAbi, ret3)) return;
 
     abi.fetches(9);
     rt.r[13] +%= 0xC;
@@ -1250,7 +1251,7 @@ fn commitAnimSlotTileWindow(comptime base_ref: u32, stack_mode: u32, comptime re
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!abi.call(proc.func_080124F8, ret_addr)) return;
+    if (!abi.call(proc.winTextSlotQueryZeroAbi, ret_addr)) return;
 
     abi.fetches(if (stack_mode == 0) 11 else 10);
     rt.r[0] &= 0xFFFF;
@@ -2290,7 +2291,7 @@ pub fn func_08014A34() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0xC;
-            if (!abi.call(proc.func_0801A6D8, 0x08014A3D)) return;
+            if (!abi.call(proc.procTaskQueuePopHeadAbi, 0x08014A3D)) return;
             continue :blk 1;
         },
         1 => {
@@ -2430,7 +2431,7 @@ pub fn func_08014A34() callconv(.c) void {
             rt.r[6] = abi.read16(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], rt.r[0], true);
             abi.write16(rt.r[7] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_0801A6D8, 0x08014AD5)) return;
+            if (!abi.call(proc.procTaskQueuePopHeadAbi, 0x08014AD5)) return;
             continue :blk 17;
         },
         16 => {
@@ -3799,7 +3800,7 @@ pub fn func_08015E70() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(proc.func_080160A0, 0x08015EC9)) return;
+            if (!abi.call(cutscene.cutsceneActorsTickAbi, 0x08015EC9)) return;
             continue :blk 10;
         },
         10 => {
@@ -6456,7 +6457,7 @@ pub fn func_08015874() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_0801A6D8, 0x080158C5)) return;
+            if (!abi.call(proc.procTaskQueuePopHeadAbi, 0x080158C5)) return;
             continue :blk 2;
         },
         2 => {
@@ -6862,7 +6863,7 @@ pub fn func_08015EF8() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016438, 0x08015F11)) return;
+            if (!abi.call(cutscene.cutsceneSceneTeardownAbi, 0x08015F11)) return;
             continue :blk 4;
         },
         4 => {
@@ -6890,7 +6891,7 @@ pub fn func_08015EF8() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016820, 0x08015F31)) return;
+            if (!abi.call(cutscene.cutsceneEntitiesReleaseAbi, 0x08015F31)) return;
             continue :blk 1;
         },
         else => unreachable,

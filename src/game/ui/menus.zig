@@ -1973,7 +1973,7 @@ pub fn initLinkLobbyCheckerboardBgNative(tile_base: u16) void {
             }
         }
     }
-    _ = shared.callAbiPreservingLr(proc.func_08011834, 0x080321D9);
+    _ = shared.callAbiPreservingLr(proc.bg3OffsetShadowSetAbi, 0x080321D9);
 }
 
 
@@ -2104,7 +2104,7 @@ pub fn initLinkLobbyCheckerboardBg() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011834, 0x080321D9)) return;
+            if (!abi.call(proc.bg3OffsetShadowSetAbi, 0x080321D9)) return;
             continue :blk 8;
         },
         8 => {
@@ -2128,16 +2128,16 @@ pub fn initLinkLobbyCheckerboardBg() callconv(.c) void {
 /// Initialize the full Link Lobby UI graphics, palettes, tilemaps, and overlay state (`0x080322EC`).
 pub fn initLinkLobbyUiScreenNative() void {
     rt.r[0] = 0x082E_21D8;
-    _ = shared.callAbiPreservingLr(proc.func_08010D00, 0x080322FD);
+    _ = shared.callAbiPreservingLr(proc.fadeBgResetAndStartAbi, 0x080322FD);
     rt.r[0] = 0x70;
     _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0801B8D4, 0x08032303);
-    _ = shared.callAbiPreservingLr(proc.func_08011910, 0x08032307);
-    _ = shared.callAbiPreservingLr(proc.func_0801193C, 0x0803230B);
-    _ = shared.callAbiPreservingLr(proc.func_08011968, 0x0803230F);
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08032313);
-    _ = shared.callAbiPreservingLr(proc.func_08011814, 0x08032317);
-    _ = shared.callAbiPreservingLr(proc.func_08011824, 0x0803231B);
-    _ = shared.callAbiPreservingLr(proc.func_08011834, 0x0803231F);
+    _ = shared.callAbiPreservingLr(proc.winBoxStyleInitAAbi, 0x08032307);
+    _ = shared.callAbiPreservingLr(proc.winBoxStyleInitBAbi, 0x0803230B);
+    _ = shared.callAbiPreservingLr(proc.winBoxStyleInitCAbi, 0x0803230F);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x08032313);
+    _ = shared.callAbiPreservingLr(proc.bg1OffsetShadowSetAbi, 0x08032317);
+    _ = shared.callAbiPreservingLr(proc.bg2OffsetShadowSetAbi, 0x0803231B);
+    _ = shared.callAbiPreservingLr(proc.bg3OffsetShadowSetAbi, 0x0803231F);
     _ = shared.callAbiPreservingLr(dma.copyBgTilemapBlockA, 0x08032323);
     _ = shared.callAbiPreservingLr(map.legacy_wrap.func_080204B4, 0x08032327);
 
@@ -2275,14 +2275,14 @@ pub fn initLinkLobbyUiScreenNative() void {
         rt.r[1] = 0x0810_2E48;
         rt.r[2] = 0;
         rt.r[3] = 1;
-        _ = shared.callAbiPreservingLr(proc.func_08010C18, 0x080324B3);
+        _ = shared.callAbiPreservingLr(proc.fadeWindowRangeConfigAbi, 0x080324B3);
 
         abi.write32(rt.r[13], 0x80 << 5);
         rt.r[0] = types.addr.link_lobby_bg_overlay_buf;
         rt.r[1] = 0x0812_C1F8;
         rt.r[2] = 1;
         rt.r[3] = 0x10;
-        _ = shared.callAbiPreservingLr(proc.func_08010C18, 0x080324C1);
+        _ = shared.callAbiPreservingLr(proc.fadeWindowRangeConfigAbi, 0x080324C1);
     }
 
     rt.r[0] = 0x080F_0DE0;
@@ -2322,7 +2322,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[0] = 0x082E_21D8;
-            if (!abi.call(proc.func_08010D00, 0x080322FD)) return;
+            if (!abi.call(proc.fadeBgResetAndStartAbi, 0x080322FD)) return;
             continue :blk 1;
         },
         1 => {
@@ -2333,17 +2333,17 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011910, 0x08032307)) return;
+            if (!abi.call(proc.winBoxStyleInitAAbi, 0x08032307)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_0801193C, 0x0803230B)) return;
+            if (!abi.call(proc.winBoxStyleInitBAbi, 0x0803230B)) return;
             continue :blk 4;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011968, 0x0803230F)) return;
+            if (!abi.call(proc.winBoxStyleInitCAbi, 0x0803230F)) return;
             continue :blk 5;
         },
         5 => {
@@ -2358,12 +2358,12 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011824, 0x0803231B)) return;
+            if (!abi.call(proc.bg2OffsetShadowSetAbi, 0x0803231B)) return;
             continue :blk 8;
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011834, 0x0803231F)) return;
+            if (!abi.call(proc.bg3OffsetShadowSetAbi, 0x0803231F)) return;
             continue :blk 9;
         },
         9 => {
@@ -3230,7 +3230,7 @@ pub fn drawLinkLobbyPlayerStatusIconsNative(mode: i16) void {
             rt.r[1] = y_pos;
             rt.r[2] = tilemap;
             rt.r[3] = icon_ptr;
-            _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08032A87);
+            _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08032A87);
         } else {
             const name_ptr = types.addr.link_lobby_player_names +% (@as(u32, @intCast(slot)) *% 13);
             {
@@ -3242,7 +3242,7 @@ pub fn drawLinkLobbyPlayerStatusIconsNative(mode: i16) void {
                 rt.r[1] = y_pos;
                 rt.r[2] = tilemap;
                 rt.r[3] = name_ptr;
-                _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08032AB9);
+                _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08032AB9);
             }
             if (mode == 1) {
                 const ready_cnt = mem.readU8(types.addr.link_player_ready_counts +% @as(u32, @intCast(slot)));
@@ -3255,7 +3255,7 @@ pub fn drawLinkLobbyPlayerStatusIconsNative(mode: i16) void {
                     rt.r[1] = y_pos;
                     rt.r[2] = tilemap;
                     rt.r[3] = name_ptr;
-                    _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08032ADB);
+                    _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08032ADB);
                 } else {
                     abi.write32(rt.r[13], 0xE0 << 7);
                     abi.write32(rt.r[13] +% 4, 0);
@@ -3263,12 +3263,12 @@ pub fn drawLinkLobbyPlayerStatusIconsNative(mode: i16) void {
                     rt.r[1] = y_pos;
                     rt.r[2] = tilemap;
                     rt.r[3] = name_ptr;
-                    _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08032AF9);
+                    _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08032AF9);
                 }
             }
         }
     }
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08032B0D);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x08032B0D);
 }
 
 
@@ -3781,7 +3781,7 @@ pub fn tickLinkPaletteFadeOutProcNative(proc_ptr: u32) void {
     }
     if (mem.readU16(proc_ptr +% 0x1C) == 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080333FD);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x080333FD);
     }
 }
 
@@ -3859,7 +3859,7 @@ pub fn tickLinkPaletteFadeStepProcNative(proc_ptr: u32) void {
     mem.writeU16(proc_ptr +% 0x1E, @bitCast(next_t));
     if (next_t < 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08033441);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08033441);
     }
 }
 
@@ -3957,7 +3957,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     rt.r[1] = 6;
     rt.r[2] = bg2;
     rt.r[3] = types.addr.link_confirm_prompt_oam_a;
-    _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x0803397B);
+    _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x0803397B);
 
     abi.write32(rt.r[13], 0x8000);
     abi.write32(rt.r[13] +% 4, 0);
@@ -3965,11 +3965,11 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     rt.r[1] = 8;
     rt.r[2] = bg2;
     rt.r[3] = types.addr.link_confirm_prompt_oam_b;
-    _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x0803398B);
+    _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x0803398B);
 
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0803398F);
-    _ = shared.callAbiPreservingLr(proc.func_08011814, 0x08033993);
-    _ = shared.callAbiPreservingLr(proc.func_08011824, 0x08033997);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x0803398F);
+    _ = shared.callAbiPreservingLr(proc.bg1OffsetShadowSetAbi, 0x08033993);
+    _ = shared.callAbiPreservingLr(proc.bg2OffsetShadowSetAbi, 0x08033997);
 
     rt.r[0] = 2;
     _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08032240, 0x0803399D);
@@ -3990,7 +3990,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     };
     rt.r[0] = proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08033A0D);
+    _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08033A0D);
     mem.writeU16(rt.r[0] +% 0x1C, mem.readU8(mem.readU32(types.addr.map_overlay_ptr) +% 8));
 }
 
@@ -4091,7 +4091,7 @@ pub fn openLinkMapSelectConfirmScreenProc() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011824, 0x08033997)) return;
+            if (!abi.call(proc.bg2OffsetShadowSetAbi, 0x08033997)) return;
             continue :blk 9;
         },
         9 => {
@@ -4273,7 +4273,7 @@ pub fn stepLinkSlotSlideInProcNative() void {
         rt.r[0] = 0x76;
         _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08033B0B);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08033B13);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08033B13);
     }
 }
 
@@ -4469,7 +4469,7 @@ pub fn stepLinkSlotSlideOutProcNative() void {
     mem.writeU16(types.addr.bg0_hofs_shadow, mem.readU16(ov +% 0xE) -% 0x60);
     if (step == 15) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x08033BDD);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x08033BDD);
     }
 }
 
@@ -4600,9 +4600,9 @@ pub fn drawLinkPlayerNameHeaderNative() void {
         rt.r[1] = 4;
         rt.r[2] = bg1;
         rt.r[3] = name_ptr;
-        _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08033C73);
+        _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08033C73);
     }
-    _ = shared.callAbiPreservingLr(proc.func_08011814, 0x08033C77);
+    _ = shared.callAbiPreservingLr(proc.bg1OffsetShadowSetAbi, 0x08033C77);
 }
 
 
@@ -4718,7 +4718,7 @@ pub fn stepLinkSlotPageSwitchNative() void {
     const ov_ptr = types.addr.map_overlay_ptr;
     var slot: u32 = mem.readU16(mem.readU32(ov_ptr) +% 4);
     rt.r[0] = types.addr.link_slot_slide_out_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x08033C9F);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x08033C9F);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
@@ -4742,12 +4742,12 @@ pub fn stepLinkSlotPageSwitchNative() void {
     mem.writeU16(ov +% 4, @truncate(slot));
     if (prev != @as(u16, @truncate(slot))) {
         rt.r[0] = types.addr.link_slot_slide_out_proc_def;
-        _ = shared.callAbiPreservingLr(proc.func_0801329C, 0x08033D09);
+        _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x08033D09);
         rt.r[0] = types.addr.link_slot_slide_in_proc_def;
-        _ = shared.callAbiPreservingLr(proc.func_0801329C, 0x08033D0F);
+        _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x08033D0F);
         rt.r[0] = types.addr.link_slot_slide_out_proc_def;
         rt.r[1] = 0;
-        _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08033D17);
+        _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08033D17);
         rt.r[0] = 0x67;
         _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x08033D1D);
     }
@@ -4940,7 +4940,7 @@ pub fn renderLinkSlotPanelNative() void {
     rt.r[1] = 2;
     rt.r[2] = bg2;
     rt.r[3] = label_oam;
-    _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08033DBD);
+    _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08033DBD);
 
     const slot1: i32 = mem.readI16(mem.readU32(ov_ptr) +% 4);
     const name_ptr = types.addr.link_player_name_buf +% @as(u32, @bitCast(slot1 *% 19));
@@ -4950,11 +4950,11 @@ pub fn renderLinkSlotPanelNative() void {
     rt.r[1] = 2;
     rt.r[2] = bg2;
     rt.r[3] = name_ptr;
-    _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x08033DDD);
+    _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x08033DDD);
 
     mem.writeU16(types.addr.bg0_vofs_shadow, 0xFFD8);
     mem.writeU16(types.addr.bg0_hofs_shadow, mem.readU16(mem.readU32(ov_ptr) +% 0xE) -% 0x60);
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08033DF3);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x08033DF3);
 }
 
 
@@ -5131,8 +5131,8 @@ pub fn openLinkPlayerListScreenProcNative() void {
 
     rt.r[0] = 1;
     _ = shared.callAbiPreservingLr(turn.legacy_wrap.func_08032240, 0x08033F0F);
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x08033F13);
-    _ = shared.callAbiPreservingLr(proc.func_08011824, 0x08033F17);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x08033F13);
+    _ = shared.callAbiPreservingLr(proc.bg2OffsetShadowSetAbi, 0x08033F17);
 
     const tmp_buf = rt.r[13] +% 8;
     var name_off: u32 = 0;
@@ -5181,7 +5181,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     mem.writeU16(mem.readU32(ov_ptr) +% 0xA, 0);
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08033FD7);
+    _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08033FD7);
 }
 
 
@@ -5266,7 +5266,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011824, 0x08033F17)) return;
+            if (!abi.call(proc.bg2OffsetShadowSetAbi, 0x08033F17)) return;
             continue :blk 8;
         },
         8 => {
@@ -5438,20 +5438,20 @@ pub fn handleLinkSlotConfirmProcNative() void {
     if ((keys & 9) == 0) return;
 
     rt.r[0] = types.addr.link_slot_slide_out_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x08034057);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x08034057);
     const out_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (out_slot != -1) return;
 
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
-    _ = shared.callAbiPreservingLr(proc_mod.func_08013B70, 0x0803406B);
+    _ = shared.callAbiPreservingLr(proc_mod.procFindSlotByScriptDefAbi, 0x0803406B);
     const in_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (in_slot != out_slot) return;
 
     _ = shared.callAbiPreservingLr(facade.legacy_wrap_1.func_0803401C, 0x08034077);
     rt.r[0] = types.addr.link_slot_slide_out_proc_def;
-    _ = shared.callAbiPreservingLr(proc.func_0801329C, 0x0803407D);
+    _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x0803407D);
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
-    _ = shared.callAbiPreservingLr(proc.func_0801329C, 0x08034083);
+    _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x08034083);
 
     const ov = mem.readU32(types.addr.map_overlay_ptr);
     mem.writeU8(ov +% 8, @truncate(mem.readU16(ov +% 4)));
@@ -5460,7 +5460,7 @@ pub fn handleLinkSlotConfirmProcNative() void {
     rt.r[0] = 0x71;
     _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0803409D);
     rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-    _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080340A5);
+    _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x080340A5);
 }
 
 
@@ -6222,7 +6222,7 @@ pub fn spawnMapAnimSlotProcNative(tx: u16, ty: u16, anim_type: u8) void {
             mem.writeU8(slot +% 9, anim_type);
             rt.r[0] = types.addr.map_anim_slot_proc_def;
             rt.r[1] = 0;
-            _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08035875);
+            _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08035875);
             mem.writeU16(rt.r[0] +% 0x1E, @truncate(i));
             return;
         }
@@ -6750,7 +6750,7 @@ pub fn spawnMapEffectMarkerNative(px_x: i16, px_y: i16, unk: u16) void {
     rt.r[1] = 0xFF;
     rt.r[2] = types.addr.map_effect_marker_anim;
     rt.r[3] = unk;
-    _ = shared.callAbiPreservingLr(proc.func_080133C0, 0x08035B63);
+    _ = shared.callAbiPreservingLr(proc.procEntitySlotSpawnAbi, 0x08035B63);
 
     const slot_idx: i32 = @as(i8, @truncate(@as(i32, @bitCast(rt.r[0]))));
     const proc_ptr = types.addr.proc_table +% @as(u32, @bitCast(slot_idx *% @as(i32, types.proc_slot_stride)));
@@ -6853,7 +6853,7 @@ pub fn spawnMapEffectMarker() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x2);
             abi.write32(rt.r[13] +% 0x0, rt.r[1]);
             abi.setRegNz(&rt.r[1], 0xFF);
-            if (!abi.call(proc.func_080133C0, 0x08035B63)) return;
+            if (!abi.call(proc.procEntitySlotSpawnAbi, 0x08035B63)) return;
             continue :blk 5;
         },
         5 => {

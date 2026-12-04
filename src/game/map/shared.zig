@@ -118,7 +118,7 @@ pub fn configMapWindowBlendRegs(
     abi.write8(ctrl +% 1, abi.read8(ctrl +% 1) | t2_mask);
     abi.write16(abi.read32(bg_a), val_a);
     abi.write16(abi.read32(bg_b), val_b);
-    if (!abi.call(proc.func_080104D4, ret2)) return;
+    if (!abi.call(proc.fadeChannelInitAbi, ret2)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -188,7 +188,7 @@ pub fn drawMapLayerEntry(
 
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], bg_id & 0xFF);
-    if (!abi.call(proc.func_080117EC, ret4)) return;
+    if (!abi.call(proc.bgControlShadowSetAbi, ret4)) return;
 
     abi.fetches(8);
     rt.r[3] = abi.read32(rt.r[13]);

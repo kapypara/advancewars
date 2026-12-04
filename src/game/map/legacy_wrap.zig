@@ -18,6 +18,7 @@ const mem = @import("../mem.zig");
 const menu = @import("../menu.zig");
 const pathfinding = @import("../pathfinding.zig");
 const proc = @import("../proc.zig");
+const cutscene = @import("../cutscene.zig");
 const sound = @import("../sound.zig");
 const state = @import("../state.zig");
 const turn = @import("../turn.zig");
@@ -183,7 +184,7 @@ pub fn func_0803809C() callconv(.c) void {
     abi.pushLr();
     rt.r[0] = abi.read32(0x080380AC);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_080131E0, 0x080380A7)) return;
+    if (!abi.call(proc.procSpawnRootAbi, 0x080380A7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -575,7 +576,7 @@ pub fn func_08019168() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(st +% 0x44);
-    if (!abi.call(proc.func_080132D8, 0x08019187)) return;
+    if (!abi.call(proc.procWakeByScriptDefAbi, 0x08019187)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -644,7 +645,7 @@ pub fn func_0801F058() callconv(.c) void {
     abi.write16(abi.read32(0x0801F0D0), 0xB);
     abi.write16(abi.read32(0x0801F0D4), 0);
     rt.r[5] = 1;
-    if (!abi.call(proc.func_08016F0C, 0x0801F09B)) return;
+    if (!abi.call(cutscene.cutsceneFlagSetAbi, 0x0801F09B)) return;
 
     abi.fetches(10);
     abi.write16(abi.read32(0x0801F0D8), 0);
@@ -702,7 +703,7 @@ pub fn func_080203E8() callconv(.c) void {
     if (!abi.enter(0x080203E8)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08011910, 0x080203EF)) return;
+    if (!abi.call(proc.winBoxStyleInitAAbi, 0x080203EF)) return;
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x080203F3)) return;
     abi.fetches(4);
@@ -940,7 +941,7 @@ pub fn func_0803C91C() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 2);
-    if (!abi.call(proc.func_080117EC, 0x0803C94F)) return;
+    if (!abi.call(proc.bgControlShadowSetAbi, 0x0803C94F)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1089,11 +1090,11 @@ pub fn func_08020D6C() callconv(.c) void {
     if (!abi.call(hw.startDisplayFadeAndProcAbi, 0x08020D7D)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08020F78);
-    if (!abi.call(proc.func_08010D00, 0x08020D83)) return;
+    if (!abi.call(proc.fadeBgResetAndStartAbi, 0x08020D83)) return;
     abi.fetches(4);
     if (!abi.call(facade.cursor_fog.syncCameraScrollRegisters, 0x08020D87)) return;
     abi.fetches(4);
-    if (!abi.call(proc.func_08010974, 0x08020D8B)) return;
+    if (!abi.call(proc.fadeCommitAndStepAbi, 0x08020D8B)) return;
 
     abi.fetches(7);
     const vram_base = abi.read32(0x08020F80);
@@ -1108,7 +1109,7 @@ pub fn func_08020D6C() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = 0;
-    if (!abi.call(proc.func_08012830, 0x08020DA9)) return;
+    if (!abi.call(proc.winDialogNoopReturnAbi, 0x08020DA9)) return;
 
     abi.fetches(8);
     rt.r[4] = abi.read32(0x08020F88);

@@ -42,19 +42,19 @@ pub inline fn syncDisplayRegCall(comptime ret_addr: u32) bool {
     return abi.call(clearHwBuffersAbi, ret_addr);
 }
 
-/// Typed cross-module bridge marking the active display state dirty (`proc.func_08011804`).
+/// Typed cross-module bridge marking the active display state dirty (`proc.bg0OffsetShadowSetAbi`).
 pub inline fn markDisplayDirtyCall(comptime ret_addr: u32) bool {
-    return abi.call(proc.func_08011804, ret_addr);
+    return abi.call(proc.bg0OffsetShadowSetAbi, ret_addr);
 }
 
-/// Typed cross-module bridge copying/clearing a tilemap rectangle (`proc.func_08010C18`).
+/// Typed cross-module bridge copying/clearing a tilemap rectangle (`proc.fadeWindowRangeConfigAbi`).
 pub inline fn copyTileRectCall(comptime ret_addr: u32) bool {
-    return abi.call(proc.func_08010C18, ret_addr);
+    return abi.call(proc.fadeWindowRangeConfigAbi, ret_addr);
 }
 
-/// Typed cross-module bridge marking the BG layer dirty (`proc.func_08011814`).
+/// Typed cross-module bridge marking the BG layer dirty (`proc.bg1OffsetShadowSetAbi`).
 pub inline fn markBgDirtyCall(comptime ret_addr: u32) bool {
-    return abi.call(proc.func_08011814, ret_addr);
+    return abi.call(proc.bg1OffsetShadowSetAbi, ret_addr);
 }
 
 /// Poll GBA `KEYINPUT` (or replay stream when `battle_ui_state+0x32 != 0`) and update `key_state` (`0x0801122C`).
@@ -104,7 +104,7 @@ pub fn pollKeypadInput() callconv(.c) void {
     rt.r[0] = types.addr.key_state;
     const keys_s16: i16 = @bitCast(@as(u16, @truncate(rt.r[4])));
     abi.setRegNz(&rt.r[1], @bitCast(@as(i32, keys_s16)));
-    if (!abi.call(proc.func_080111A8, 0x0801126F)) return;
+    if (!abi.call(proc.fadeOamRangeConfigAbi, 0x0801126F)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.popReg();
@@ -679,7 +679,7 @@ pub fn setFadeWindowMaskAndZeroScrollAbi() callconv(.c) void {
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0x14);
     abi.setRegNz(&rt.r[1], 6);
-    if (!abi.call(proc.func_080103AC, 0x08010377)) return;
+    if (!abi.call(proc.fadeStatePtrWriteAbi, 0x08010377)) return;
     abi.fetches(17);
     abi.write16(abi.read32(0x08010394), abi.read16(abi.read32(0x08010398)));
     inline for ([_]u32{ 0x0801039C, 0x080103A0, 0x080103A4, 0x080103A8 }) |ref| {
@@ -933,7 +933,7 @@ pub fn setDisplayBlendIrqFlagsAbi() callconv(.c) void {
     rt.r[2] = abi.read8(r_b +% 1);
     rt.r[0] = 0x80 | rt.r[2];
     abi.write8(r_b +% 1, @truncate(rt.r[0]));
-    if (!abi.call(proc.func_08010574, 0x08059E37)) return;
+    if (!abi.call(proc.fadeTargetMaskSetAbi, 0x08059E37)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1234,7 +1234,7 @@ pub fn initFadeBlendRegsAbi() callconv(.c) void {
     if (!abi.call(clearWindowShadows, 0x0801055F)) return;
 
     abi.fetches(4);
-    if (!abi.call(proc.func_080104D4, 0x08010563)) return;
+    if (!abi.call(proc.fadeChannelInitAbi, 0x08010563)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1476,7 +1476,7 @@ pub fn decompressViaStagingBufAbi() callconv(.c) void {
     rt.r[8] = src;
     rt.r[4] = len;
     rt.r[0] = len;
-    if (!abi.call(proc.func_08012D8C, 0x0800FDEF)) return;
+    if (!abi.call(proc.winFrameTileApplyAbi, 0x0800FDEF)) return;
 
     abi.fetches(7);
     const tmp = rt.r[0];
@@ -1496,7 +1496,7 @@ pub fn decompressViaStagingBufAbi() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = tmp;
-    if (!abi.call(proc.func_08012E14, 0x0800FE0D)) return;
+    if (!abi.call(proc.winFrameAttrApplyAbi, 0x0800FE0D)) return;
 
     abi.fetches(7);
     rt.r[8] = abi.popReg();
@@ -1804,7 +1804,7 @@ pub fn waitVBlankAndFlushProcAbi() callconv(.c) void {
     if (!dma.copyAutoAbiCall(0x0800FE07)) return;
     abi.fetches(5);
     abi.copyRegFlags(&rt.r[0], rt.r[5]);
-    if (!abi.call(proc.func_08012E14, 0x0800FE0D)) return;
+    if (!abi.call(proc.winFrameAttrApplyAbi, 0x0800FE0D)) return;
     abi.fetches(7);
     rt.r[3] = abi.popReg();
     rt.r[8] = rt.r[3];
@@ -1876,7 +1876,7 @@ pub fn startDisplayFadeAndProcAbi() callconv(.c) void {
             rt.r[1] = abi.read32(0x0800F1D4);
             abi.setRegNz(&rt.r[0], 0x1F);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08010974, 0x0800F1CB)) return;
+            if (!abi.call(proc.fadeCommitAndStepAbi, 0x0800F1CB)) return;
             continue :blk 2;
         },
         2 => {
@@ -2027,7 +2027,7 @@ pub fn spawnPaletteFadeProcAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F814);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F80D)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F80D)) return;
             continue :blk 1;
         },
         1 => {
@@ -4817,7 +4817,7 @@ pub fn spawnMosaicEffectProcAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(proc.func_080132D8, 0x0800F457)) return;
+            if (!abi.call(proc.procWakeByScriptDefAbi, 0x0800F457)) return;
             continue :blk 4;
         },
         3 => {
@@ -5040,7 +5040,7 @@ pub fn fadeBgToBlackProcAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F7CC);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F7C5)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F7C5)) return;
             continue :blk 4;
         },
         3 => {
@@ -5095,7 +5095,7 @@ pub fn fadeBgFromBlackProcAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F814);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F80D)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F80D)) return;
             continue :blk 4;
         },
         3 => {
@@ -5138,7 +5138,7 @@ pub fn fadeBgToWhiteProcAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F814);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F80D)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F80D)) return;
             continue :blk 3;
         },
         2 => {
@@ -5189,7 +5189,7 @@ pub fn fadeBgFromWhiteProcAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F840);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F839)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F839)) return;
             continue :blk 4;
         },
         3 => {
@@ -5250,7 +5250,7 @@ pub fn fadeBgCustomProcAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F890);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F887)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F887)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -7243,7 +7243,7 @@ pub fn fadeDisplayToBlackAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F1F4);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F1ED)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F1ED)) return;
             continue :blk 4;
         },
         3 => {
@@ -7414,7 +7414,7 @@ pub fn fadeDisplayToWhiteAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F268);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F261)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F261)) return;
             continue :blk 5;
         },
         3 => {
@@ -7479,7 +7479,7 @@ pub fn fadeDisplayFromWhiteAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F2E0);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F2D9)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F2D9)) return;
             continue :blk 4;
         },
         3 => {
@@ -7580,7 +7580,7 @@ pub fn fadeDisplayCustomAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x0800F39C);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
-            if (!abi.call(proc.func_08013248, 0x0800F34D)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x0800F34D)) return;
             continue :blk 1;
         },
         3 => {
@@ -7646,7 +7646,7 @@ pub fn spawnMosaicInProcAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(proc.func_080132D8, 0x0800F51F)) return;
+            if (!abi.call(proc.procWakeByScriptDefAbi, 0x0800F51F)) return;
             continue :blk 4;
         },
         3 => {

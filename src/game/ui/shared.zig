@@ -266,7 +266,7 @@ pub fn spawnProcZero(comptime def_ref: u32, comptime ret_addr: u32) void {
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc_mod.func_0801320C, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -276,7 +276,7 @@ pub fn endProcPool(comptime def_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
-    if (!abi.call(proc_mod.func_0801329C, ret_addr)) return;
+    if (!abi.call(proc_mod.procKillByScriptDefAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -298,7 +298,7 @@ pub fn checkProcActive(comptime def_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
-    if (!abi.call(proc_mod.func_08013B70, ret_addr)) return;
+    if (!abi.call(proc_mod.procFindSlotByScriptDefAbi, ret_addr)) return;
     abi.fetches(11);
     const active = abi.signExtend8(@truncate(rt.r[0])) != -1;
     abi.setRegNz(&rt.r[0], @intFromBool(active));
@@ -335,7 +335,7 @@ pub fn callUIProc31E0(comptime def_ref: u32, comptime ret_addr: u32) void {
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc_mod.func_080131E0, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnRootAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -357,7 +357,7 @@ pub fn callUIWindow11060(
     rt.r[0] = abi.read32(a0_ref);
     rt.r[1] = abi.read32(a1_ref);
     rt.r[2] = abi.read32(a2_ref);
-    if (!abi.call(proc_mod.func_08011060, ret_addr)) return;
+    if (!abi.call(proc_mod.fadeIoProcSpawnAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -367,7 +367,7 @@ pub fn queryUI13BA0(comptime def_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
-    if (!abi.call(proc_mod.func_08013BA0, ret_addr)) return;
+    if (!abi.call(proc_mod.procHasScriptDefActiveAbi, ret_addr)) return;
     abi.fetches(6);
     rt.r[0] &= 0xFF;
     const lr_val = abi.read32(rt.r[13]);
@@ -396,7 +396,7 @@ pub fn callUIProc320C(comptime def_ref: u32, comptime mode: u32, comptime clear_
     }
     rt.r[0] = abi.read32(def_ref);
     abi.setRegNz(&rt.r[1], mode);
-    if (!abi.call(proc_mod.func_0801320C, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -410,7 +410,7 @@ pub fn allocProcWorkBuf(comptime slot_ref: u32, comptime byte_size: u32, comptim
 
     rt.r[4] = abi.read32(slot_ref);
     abi.setRegNz(&rt.r[0], byte_size);
-    if (!abi.call(proc_mod.func_08012D8C, ret_addr)) return;
+    if (!abi.call(proc_mod.winFrameTileApplyAbi, ret_addr)) return;
 
     abi.fetches(6);
     abi.write32(rt.r[4], rt.r[0]);
@@ -424,7 +424,7 @@ pub fn freeProcWorkBuf(comptime slot_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read32(abi.read32(slot_ref));
-    if (!abi.call(proc_mod.func_08012E14, ret_addr)) return;
+    if (!abi.call(proc_mod.winFrameAttrApplyAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -476,7 +476,7 @@ pub fn callUISet2ESpawn320C(comptime ptr_ref: u32, comptime def_ref: u32, compti
     abi.write8(rt.r[1], @truncate(rt.r[0]));
     rt.r[0] = abi.read32(def_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc_mod.func_0801320C, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -510,7 +510,7 @@ pub fn checkUIProc13B70Active(comptime def_ref: u32, comptime ret_addr: u32) voi
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
-    if (!abi.call(proc_mod.func_08013B70, ret_addr)) return;
+    if (!abi.call(proc_mod.procFindSlotByScriptDefAbi, ret_addr)) return;
 
     abi.fetches(11);
     const inverted: u32 = @bitCast(~abi.signExtend8(@truncate(rt.r[0])));
@@ -550,7 +550,7 @@ pub fn spawnProcOffsetSet1E(comptime def_ref: u32, comptime ret_addr: u32) void 
     abi.pushLr();
     rt.r[0] = abi.read32(def_ref);
     abi.setRegNz(&rt.r[1], 3);
-    if (!abi.call(proc_mod.func_0801320C, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret_addr)) return;
 
     abi.fetches(11);
     abi.write32(rt.r[0] +% 0x28, 0x1E);
@@ -568,7 +568,7 @@ pub fn setByteFlagSpawnUI320C(comptime flag_ref: u32, comptime flag_val: u8, com
     abi.write8(abi.read32(flag_ref), flag_val);
     rt.r[0] = abi.read32(def_ref);
     abi.setRegNz(&rt.r[1], 2);
-    if (!abi.call(proc_mod.func_0801320C, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -582,7 +582,7 @@ pub fn setUIWait114B0(comptime wait_neg: u32, comptime status_val: u16, comptime
 
     rt.r[4] = rt.r[0];
     rt.r[0] = @as(u32, 0) -% wait_neg;
-    if (!abi.call(proc_mod.func_080114B0, ret_addr)) return;
+    if (!abi.call(proc_mod.bgShadowRectClearAbi, ret_addr)) return;
 
     abi.fetches(8);
     rt.r[4] +%= 0x44;
@@ -632,7 +632,7 @@ pub fn setBgPrioritiesAndSync(
     abi.setRegNz(&rt.r[0], old_b3 | 3);
     if (!abi.call(hw.clearWindowShadows, ret1)) return;
     abi.fetches(4);
-    if (!abi.call(proc_mod.func_080104D4, ret2)) return;
+    if (!abi.call(proc_mod.fadeChannelInitAbi, ret2)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -695,7 +695,7 @@ pub fn syncUi25C70AndSpawn(comptime proc_ref: u32, comptime ret1: u32, comptime 
     abi.fetches(6);
     rt.r[0] = abi.read32(proc_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc_mod.func_080131E0, ret2)) return;
+    if (!abi.call(proc_mod.procSpawnRootAbi, ret2)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -732,7 +732,7 @@ pub fn fillBoxWith174ThenSync(
         if (!abi.call(call_first, r1)) return;
     }
     abi.fetches(4);
-    if (!abi.call(proc_mod.func_08011804, r2)) return;
+    if (!abi.call(proc_mod.bg0OffsetShadowSetAbi, r2)) return;
     abi.fetches(5);
     rt.r[13] +%= 8;
     abi.popReturn();
@@ -827,11 +827,11 @@ pub fn spawnUiProcAndZeroArg(comptime proc_ref: u32, comptime ret1: u32, comptim
     const proc = abi.read32(proc_ref);
     rt.r[4] = proc;
     rt.r[0] = proc;
-    if (!abi.call(proc_mod.func_0801329C, ret1)) return;
+    if (!abi.call(proc_mod.procKillByScriptDefAbi, ret1)) return;
     abi.fetches(6);
     rt.r[0] = proc;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc_mod.func_0801320C, ret2)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret2)) return;
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
@@ -857,7 +857,7 @@ pub fn spawn48WindowWithMode(
     rt.r[4] = mode;
     rt.r[0] = abi.read32(proc_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc_mod.func_0801320C, ret_addr)) return;
+    if (!abi.call(proc_mod.procSpawnChildAbi, ret_addr)) return;
 
     abi.fetches(23);
     const mgr = abi.read32(abi.read32(mgr_ref));
@@ -898,7 +898,7 @@ pub fn openOverlayTilemap4C7C0(
         if (!abi.call(dma.copyMaskedPaletteAndCommitA, r0)) return;
     } else {
         rt.r[0] = abi.read32(pal_or_proc_ref);
-        if (!abi.call(proc_mod.func_0801329C, r0)) return;
+        if (!abi.call(proc_mod.procKillByScriptDefAbi, r0)) return;
     }
 
     abi.fetches(21);
@@ -914,7 +914,7 @@ pub fn openOverlayTilemap4C7C0(
     if (!abi.call(facade.legacy_wrap_2.func_0804C7C0, r1)) return;
 
     abi.fetches(4);
-    if (!abi.call(proc_mod.func_08011804, r2)) return;
+    if (!abi.call(proc_mod.bg0OffsetShadowSetAbi, r2)) return;
 
     abi.fetches(5);
     rt.r[13] +%= 4;
@@ -1009,7 +1009,7 @@ pub fn fillDualBgBoxesAndFlush(
     if (!abi.call(hw.fillBgTilemapRectAbi, ret2)) return false;
 
     abi.fetches(4);
-    if (!abi.call(proc_mod.func_08011804, ret3)) return false;
+    if (!abi.call(proc_mod.bg0OffsetShadowSetAbi, ret3)) return false;
     return true;
 }
 
@@ -1143,7 +1143,7 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
     abi.write32(rt.r[13], 0);
     abi.setRegNz(&rt.r[1], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(proc_mod.func_080133C0, cfg.ret_spawn)) return;
+    if (!abi.call(proc_mod.procEntitySlotSpawnAbi, cfg.ret_spawn)) return;
 
     abi.fetches(switch (cfg.mode) {
         .add160_a3_arr_shr2 => 15,
@@ -1181,7 +1181,7 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
             abi.setRegNz(&rt.r[2], 6);
         },
     }
-    if (!abi.call(proc_mod.func_0801381C, cfg.ret_anim)) return;
+    if (!abi.call(proc_mod.procOamAttrTilePalUpdateAbi, cfg.ret_anim)) return;
 
     abi.fetches(switch (cfg.mode) {
         .add160_a3_arr_shr2, .addd4_rom2f_add2, .add_pool_3_shr4 => 13,
@@ -1213,7 +1213,7 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
     }
 
     rt.r[0] = slot;
-    if (!abi.call(proc_mod.func_080147B8, cfg.ret_f0)) return;
+    if (!abi.call(proc_mod.procOamPalettePriorityBindAbi, cfg.ret_f0)) return;
 
     abi.fetches(5);
     rt.r[0] = slot;
@@ -1223,7 +1223,7 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
         abi.fetches(6);
         rt.r[0] = slot;
         abi.setRegNz(&rt.r[1], 1);
-        if (!abi.call(proc_mod.func_080136A4, cfg.ret_prio)) return;
+        if (!abi.call(proc_mod.procAnimFrameSetAbi, cfg.ret_prio)) return;
     }
 
     abi.fetches(8);

@@ -19,6 +19,7 @@ const math = @import("../math.zig");
 const mem = @import("../mem.zig");
 const pathfinding = @import("../pathfinding.zig");
 const proc = @import("../proc.zig");
+const cutscene = @import("../cutscene.zig");
 const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const state = @import("../state.zig");
@@ -57,7 +58,7 @@ pub fn tickLinkDataSendProcNative() void {
     mem.writeU8(tm2 +% 0x1D, flag48c4);
     if (mem.readU16(proc_ptr +% 0x2C) >= mem.readU16(proc_ptr +% 0x2A)) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080344FD);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x080344FD);
     }
 }
 
@@ -288,7 +289,7 @@ pub fn stepLinkDataRecvProcNative() void {
     }
     if (mem.readU16(proc_ptr +% 0x2C) >= mem.readU16(proc_ptr +% 0x2A)) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0803466B);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0803466B);
     }
 }
 
@@ -470,7 +471,7 @@ pub fn spawnLinkTransferProcNative(buf: u32, len: u32, hdr: u32, mode: u8) i32 {
 
     rt.r[0] = types.addr.link_transfer_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x080346B7);
+    _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x080346B7);
     const proc_ptr = rt.r[0];
     mem.writeU32(proc_ptr +% 0x24, buf);
     mem.writeU8(proc_ptr +% 0x28, mode);
@@ -1033,7 +1034,7 @@ pub fn stepTurnPhaseStateMachineNative() void {
         return;
     }
     rt.r[0] = types.addr.co_power_wait_proc_def;
-    _ = shared.callAbiPreservingLr(proc.func_08013B70, 0x08034B21);
+    _ = shared.callAbiPreservingLr(proc.procFindSlotByScriptDefAbi, 0x08034B21);
     const wait_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (wait_slot == -1 and mem.readI16(types.addr.battle_lock_a) != 0) {
         return;
@@ -1528,14 +1529,14 @@ pub fn resetBattleUiStateDefaults() callconv(.c) void {
 
 /// Check day limit at turn start and resolve property-count tiebreak victory (`0x08034D68`).
 pub fn checkDayLimitAndResolveVictoryNative() void {
-    _ = shared.callAbiPreservingLr(proc.func_08016F0C, 0x08034D6F);
+    _ = shared.callAbiPreservingLr(cutscene.cutsceneFlagSetAbi, 0x08034D6F);
     const day_limit = mem.readU8(types.addr.battle_ui_state +% 0x30);
     if (day_limit == 0 or facade.cycle.willNextTurnAdvanceDayNative() == 0 or day_limit != mem.readU8(types.addr.day_counter)) {
         mem.writeU16(types.addr.turn_phase, 2);
         return;
     }
 
-    _ = shared.callAbiPreservingLr(proc.func_08016F18, 0x08034DA5);
+    _ = shared.callAbiPreservingLr(cutscene.cutsceneFlagClearAbi, 0x08034DA5);
     const entity_base = mem.readU32(types.addr.entity_table_ptr);
     var max_props: u8 = 0;
     var army: u8 = 1;
@@ -1572,7 +1573,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
         0 => {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
-            if (!abi.call(proc.func_08016F0C, 0x08034D6F)) return;
+            if (!abi.call(cutscene.cutsceneFlagSetAbi, 0x08034D6F)) return;
             continue :blk 1;
         },
         1 => {
@@ -1623,7 +1624,7 @@ pub fn checkDayLimitAndResolveVictory() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016F18, 0x08034DA5)) return;
+            if (!abi.call(cutscene.cutsceneFlagClearAbi, 0x08034DA5)) return;
             continue :blk 8;
         },
         8 => {
@@ -1744,7 +1745,7 @@ pub fn beginTurnStartUiTransitionNative() void {
         _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_0802C340, 0x08034E2D);
     }
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_080220F8, 0x08034E31);
-    _ = shared.callAbiPreservingLr(proc.func_08016F0C, 0x08034E35);
+    _ = shared.callAbiPreservingLr(cutscene.cutsceneFlagSetAbi, 0x08034E35);
     mem.writeU16(types.addr.turn_phase, 3);
 }
 
@@ -1783,7 +1784,7 @@ pub fn beginTurnStartUiTransition() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016F0C, 0x08034E35)) return;
+            if (!abi.call(cutscene.cutsceneFlagSetAbi, 0x08034E35)) return;
             continue :blk 5;
         },
         5 => {
@@ -2259,7 +2260,7 @@ pub fn waitTurnPhaseAudioAndAdvance11() callconv(.c) void {
 /// Wait for CO wait proc, focus camera, apply CO turn passive, init HUD & weather, set `turn_phase = 12` (`0x080350DC`).
 pub fn beginActiveArmyTurnPhaseNative() void {
     rt.r[0] = types.addr.co_power_wait_proc_def;
-    _ = shared.callAbiPreservingLr(proc.func_08013B70, 0x080350E5);
+    _ = shared.callAbiPreservingLr(proc.procFindSlotByScriptDefAbi, 0x080350E5);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     rt.r[0] = 0;
@@ -2276,7 +2277,7 @@ pub fn beginActiveArmyTurnPhaseNative() void {
     }
 
     rt.r[0] = types.addr.co_power_wait_proc_def;
-    _ = shared.callAbiPreservingLr(proc.func_08013B70, 0x08035137);
+    _ = shared.callAbiPreservingLr(proc.procFindSlotByScriptDefAbi, 0x08035137);
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
@@ -2733,7 +2734,7 @@ pub fn syncAndSpawnWeatherTransitionProcNative() void {
 
     rt.r[0] = types.addr.weather_transition_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08035475);
+    _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08035475);
     mem.writeU16(rt.r[0] +% 0x20, mem.readU8(pending_addr));
 }
 
@@ -3629,7 +3630,7 @@ pub fn stopUnitAnimSlotSfxNative(slot_ptr: u32) void {
     const desc = types.addr.unit_anim_desc_table +% (@as(u32, slot_type) *% types.unit_anim_desc_stride);
     if (mem.readU16(desc +% 0x1E) != 0x8000) {
         rt.r[0] = types.addr.unit_loop_sfx_proc_def;
-        _ = shared.callAbiPreservingLr(proc.func_0801329C, 0x08035E59);
+        _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x08035E59);
     }
     playUnitAnimSlotSfxNative(slot_ptr);
 }
@@ -3704,7 +3705,7 @@ pub fn startUnitAnimSlotLoopSfxNative(slot_ptr: u32) void {
     if (sfx_mode == 0x4000) {
         rt.r[0] = types.addr.unit_loop_sfx_proc_def;
         rt.r[1] = 0;
-        _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08035EB3);
+        _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08035EB3);
         mem.writeU32(rt.r[0] +% 0x18, mem.readU32(desc +% 0x20));
     } else if (sfx_mode != 0 and sfx_mode != 0x8000) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(desc +% 0x1E)));
@@ -3821,7 +3822,7 @@ pub fn startUnitAnimSlotSfxOrStepNative(slot_ptr: u32) void {
     if (sfx_mode == 0x4000) {
         rt.r[0] = types.addr.unit_loop_sfx_proc_def;
         rt.r[1] = 0;
-        _ = shared.callAbiPreservingLr(proc.func_0801320C, 0x08035F29);
+        _ = shared.callAbiPreservingLr(proc.procSpawnChildAbi, 0x08035F29);
         mem.writeU32(rt.r[0] +% 0x18, mem.readU32(desc +% 0x20));
     } else if (sfx_mode == 0x8000) {
         playUnitAnimSlotSfxNative(slot_ptr);
@@ -4037,7 +4038,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                     _ = getAnimDescriptorScriptPtrNative(mem.readU8(slot_ptr +% 9));
                     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
                     rt.r[1] = @as(u16, @truncate(@as(u32, @bitCast(op))));
-                    _ = shared.callAbiPreservingLr(proc.func_080136A4, 0x08036177);
+                    _ = shared.callAbiPreservingLr(proc.procAnimFrameSetAbi, 0x08036177);
                     mem.writeU8(slot_ptr +% 0xB, @truncate(@as(u32, @bitCast(op))));
                     mem.writeU8(slot_ptr +% 8, 2);
                 }
@@ -4056,7 +4057,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
                     _ = getAnimDescriptorScriptPtrNative(mem.readU8(slot_ptr +% 9));
                     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
                     rt.r[1] = @as(u16, @truncate(@as(u32, @bitCast(dir))));
-                    _ = shared.callAbiPreservingLr(proc.func_080136A4, 0x080361C1);
+                    _ = shared.callAbiPreservingLr(proc.procAnimFrameSetAbi, 0x080361C1);
                     mem.writeU8(slot_ptr +% 0xB, @truncate(@as(u32, @bitCast(dir))));
                 }
             },
@@ -4340,7 +4341,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
             abi.setRegNz(&rt.r[1], rt.r[4] >> 16);
-            if (!abi.call(proc.func_080136A4, 0x080361C1)) return;
+            if (!abi.call(proc.procAnimFrameSetAbi, 0x080361C1)) return;
             continue :blk 26;
         },
         22 => {
@@ -4434,7 +4435,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[3]));
             abi.setRegNz(&rt.r[1], rt.r[4] >> 16);
-            if (!abi.call(proc.func_080136A4, 0x08036177)) return;
+            if (!abi.call(proc.procAnimFrameSetAbi, 0x08036177)) return;
             continue :blk 36;
         },
         34 => {
@@ -4742,7 +4743,7 @@ pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_
     rt.r[2] = script_ptr;
     rt.r[3] = 0;
     mem.writeU32(rt.r[13], 2);
-    _ = abi.call(proc.func_080133C0, 0x080365D3);
+    _ = abi.call(proc.procEntitySlotSpawnAbi, 0x080365D3);
     rt.r[13] = saved_sp;
     const proc_idx: i16 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
     if (proc_idx == -1) return -1;
@@ -4769,7 +4770,7 @@ pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_
 
     rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
     rt.r[1] = @as(u32, @intCast(mem.readI8(slot +% 0xB)));
-    _ = shared.callAbiPreservingLr(proc.func_080136A4, 0x0803666B);
+    _ = shared.callAbiPreservingLr(proc.procAnimFrameSetAbi, 0x0803666B);
     rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
     rt.r[1] = 0x0803649D;
     _ = shared.callAbiPreservingLr(sprite_anim.func_080138CC, 0x08036673);

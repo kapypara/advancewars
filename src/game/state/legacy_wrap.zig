@@ -22,6 +22,7 @@ const map = @import("../map.zig");
 const mem = @import("../mem.zig");
 const pathfinding = @import("../pathfinding.zig");
 const proc = @import("../proc.zig");
+const cutscene = @import("../cutscene.zig");
 const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const turn = @import("../turn.zig");
@@ -643,7 +644,7 @@ pub fn func_08016F44() callconv(.c) void {
 fn setBattleSubmodeAfter19608(comptime mode: u8, comptime ptr_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08019608, ret_addr)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, ret_addr)) return;
     abi.fetches(8);
     abi.write8(abi.read32(abi.read32(ptr_ref)), mode);
     abi.popReturn();
@@ -796,7 +797,7 @@ fn setModeByteOpen19608AndSpawn(
     abi.write8(dst +% 1, mode_val);
     rt.r[0] = dst;
     abi.setRegNz(&rt.r[1], mode_val);
-    if (!abi.call(proc.func_08019608, r0)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, r0)) return;
     if (call_39a0c) {
         abi.fetches(4);
         if (!abi.call(func_08039A0C, r1)) return;
@@ -804,7 +805,7 @@ fn setModeByteOpen19608AndSpawn(
     abi.fetches(6);
     rt.r[0] = abi.read32(proc_ref);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_0801320C, if (call_39a0c) r2 else r1)) return;
+    if (!abi.call(proc.procSpawnChildAbi, if (call_39a0c) r2 else r1)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -812,7 +813,7 @@ fn setModeByteOpen19608AndSpawn(
 fn close19608ThenVoid(comptime target_fn: fn () callconv(.c) void, comptime r0: u32, comptime r1: u32) void {
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08019608, r0)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, r0)) return;
     abi.fetches(4);
     if (!abi.call(target_fn, r1)) return;
     abi.fetches(4);
@@ -947,7 +948,7 @@ pub fn func_080389BC() callconv(.c) void {
     if (!abi.enter(0x080389BC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08019608, 0x080389C3)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, 0x080389C3)) return;
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x080389D8) +% 1);
     if (!abi.call(sprite_anim.func_08015E3C, 0x080389CB)) return;
@@ -988,7 +989,7 @@ pub fn func_08038A38() callconv(.c) void {
     if (!abi.enter(0x08038A38)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_08019608, 0x08038A3F)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, 0x08038A3F)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
     if (!abi.call(unit.legacy_wrap.func_08027FA0, 0x08038A45)) return;
@@ -1023,7 +1024,7 @@ pub fn func_08038FB4() callconv(.c) void {
     if (!abi.enter(0x08038FB4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_0801193C, 0x08038FBB)) return;
+    if (!abi.call(proc.winBoxStyleInitBAbi, 0x08038FBB)) return;
     abi.fetches(4);
     if (!hw.markBgDirtyCall(0x08038FBF)) return;
     abi.fetches(4);
@@ -1141,7 +1142,7 @@ pub fn func_080399CC() callconv(.c) void {
     if (!abi.call(ui.legacy_wrap_2.func_08043C64, 0x080399D7)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 3);
-    if (!abi.call(proc.func_080117EC, 0x080399DD)) return;
+    if (!abi.call(proc.bgControlShadowSetAbi, 0x080399DD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1155,7 +1156,7 @@ pub fn func_08039A0C() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = abi.read32(0x08039A20);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(proc.func_080131E0, 0x08039A1B)) return;
+    if (!abi.call(proc.procSpawnRootAbi, 0x08039A1B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1170,7 +1171,7 @@ pub fn func_08039A34() callconv(.c) void {
     const val = rt.r[0] & 0xFF;
     rt.r[4] = val;
     rt.updateNz(val);
-    if (!abi.call(proc.func_080104D4, 0x08039A41)) return;
+    if (!abi.call(proc.fadeChannelInitAbi, 0x08039A41)) return;
     abi.fetches(4);
     if (!abi.call(hw.clearWindowShadows, 0x08039A45)) return;
     abi.fetches(7);
@@ -1189,7 +1190,7 @@ pub fn func_08039A54() callconv(.c) void {
     if (!abi.enter(0x08039A54)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(proc.func_080104D4, 0x08039A5B)) return;
+    if (!abi.call(proc.fadeChannelInitAbi, 0x08039A5B)) return;
     abi.fetches(4);
     if (!abi.call(hw.clearWindowShadows, 0x08039A5F)) return;
     abi.fetches(5);
@@ -1690,7 +1691,7 @@ pub fn func_08018530() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
-            if (!abi.call(proc.func_08016F24, 0x08018537)) return;
+            if (!abi.call(cutscene.cutsceneFlagGetAbi, 0x08018537)) return;
             continue :blk 1;
         },
         1 => {
@@ -2148,7 +2149,7 @@ pub fn func_08018BA8() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_080172E4, 0x08018C0D)) return;
+            if (!abi.call(cutscene.cutsceneLockSetAbi, 0x08018C0D)) return;
             continue :blk 13;
         },
         else => unreachable,
@@ -2590,7 +2591,7 @@ pub fn func_08019074() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] >> 31);
             abi.write32(rt.r[13] +% 0x4, rt.r[4]);
             rt.r[2] = abi.read32(0x08019118);
-            if (!abi.call(proc.func_08012A68, 0x080190E9)) return;
+            if (!abi.call(proc.winPanelDrawAndInitAbi, 0x080190E9)) return;
             continue :blk 5;
         },
         4 => {
@@ -2759,7 +2760,7 @@ pub fn func_080192F0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[6]));
             rt.r[0] = abi.read32(rt.r[4] +% 0x1C);
-            if (!abi.call(proc.func_080192DC, 0x08019361)) return;
+            if (!abi.call(proc.procScriptCountToWordSizeAbi, 0x08019361)) return;
             continue :blk 13;
         },
         13 => {
@@ -2966,7 +2967,7 @@ pub fn func_080197D8() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(proc.func_080117EC, 0x08019851)) return;
+            if (!abi.call(proc.bgControlShadowSetAbi, 0x08019851)) return;
             continue :blk 6;
         },
         5 => {
@@ -4731,7 +4732,7 @@ pub fn func_08019424() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[6]));
             rt.r[0] = abi.read32(rt.r[5] +% 0x1C);
-            if (!abi.call(proc.func_080192DC, 0x0801950B)) return;
+            if (!abi.call(proc.procScriptCountToWordSizeAbi, 0x0801950B)) return;
             continue :blk 20;
         },
         19 => {
@@ -8152,7 +8153,7 @@ pub fn func_0801926C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08019608, 0x0801927F)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0801927F)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -8247,7 +8248,7 @@ pub fn func_08019FA8() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(proc.func_08013248, 0x08019FC7)) return;
+            if (!abi.call(proc.procSlotReleaseAbi, 0x08019FC7)) return;
             continue :blk 4;
         },
         3 => {
@@ -9006,7 +9007,7 @@ pub fn func_080185C8() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08012BB8, 0x080185DF)) return;
+            if (!abi.call(proc.winPanelOverlayCheckAbi, 0x080185DF)) return;
             continue :blk 3;
         },
         3 => {
@@ -9033,7 +9034,7 @@ pub fn func_080185C8() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[4] +% 0x28);
-            if (!abi.call(proc.func_08016F68, 0x080185FD)) return;
+            if (!abi.call(cutscene.cutsceneScriptBufferLoadAbi, 0x080185FD)) return;
             continue :blk 7;
         },
         6 => {
@@ -9138,7 +9139,7 @@ pub fn func_080186AC() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = abi.read32(rt.r[4] +% 0x28);
-            if (!abi.call(proc.func_08016F68, 0x08018711)) return;
+            if (!abi.call(cutscene.cutsceneScriptBufferLoadAbi, 0x08018711)) return;
             continue :blk 11;
         },
         8 => {

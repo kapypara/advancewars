@@ -13,6 +13,7 @@ pub const main_loop = @import("main_loop.zig");
 pub const sound = @import("sound.zig");
 pub const save_flash = @import("save_flash.zig");
 pub const proc = @import("proc.zig");
+pub const cutscene = @import("cutscene.zig");
 pub const sprite_anim = @import("sprite_anim.zig");
 pub const state = @import("state.zig");
 pub const map = @import("map.zig");
@@ -34,6 +35,7 @@ comptime {
     _ = main_loop;
     _ = sound;
     _ = proc;
+    _ = cutscene;
     _ = sprite_anim;
     _ = state;
     _ = map;

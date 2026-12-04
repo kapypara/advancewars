@@ -17,6 +17,7 @@ const math = @import("../math.zig");
 const mem = @import("../mem.zig");
 const pathfinding = @import("../pathfinding.zig");
 const proc = @import("../proc.zig");
+const cutscene = @import("../cutscene.zig");
 const sound = @import("../sound.zig");
 const sprite_anim = @import("../sprite_anim.zig");
 const state_mod = @import("../state.zig");
@@ -5139,7 +5140,7 @@ pub fn collectSupplyTargetsInRange() callconv(.c) void {
 /// Commit active unit position, fuel, acted/hidden status flags, and refresh map/UI (`0x08026060`).
 pub fn commitActiveUnitWaitActionNative() void {
     clearUnitMovedFlagsNative();
-    _ = shared.callAbiPreservingLr(proc.func_08016934, 0x0802606B);
+    _ = shared.callAbiPreservingLr(cutscene.cutsceneNoopReturnAbi, 0x0802606B);
     const active_ptr = mem.readU32(types.addr.active_unit_ptr);
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(mem.readU16(types.addr.unit_move_target)));
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(mem.readU16(types.addr.unit_move_target +% 2)));
@@ -5176,7 +5177,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016934, 0x0802606B)) return;
+            if (!abi.call(cutscene.cutsceneNoopReturnAbi, 0x0802606B)) return;
             continue :blk 2;
         },
         2 => {
@@ -5253,7 +5254,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
 /// Commit active unit position and acted/hidden status flags without fuel/map refresh (`0x080260CC`).
 pub fn commitActiveUnitPostMoveFlagsNative() void {
     clearUnitMovedFlagsNative();
-    _ = shared.callAbiPreservingLr(proc.func_08016934, 0x080260D7);
+    _ = shared.callAbiPreservingLr(cutscene.cutsceneNoopReturnAbi, 0x080260D7);
     const active_ptr = mem.readU32(types.addr.active_unit_ptr);
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_x"), @truncate(mem.readU16(types.addr.unit_move_target)));
     mem.writeU8(active_ptr +% @offsetOf(types.UnitRecord, "tile_y"), @truncate(mem.readU16(types.addr.unit_move_target +% 2)));
@@ -5285,7 +5286,7 @@ pub fn commitActiveUnitPostMoveFlags() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016934, 0x080260D7)) return;
+            if (!abi.call(cutscene.cutsceneNoopReturnAbi, 0x080260D7)) return;
             continue :blk 2;
         },
         2 => {

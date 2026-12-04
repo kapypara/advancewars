@@ -410,7 +410,7 @@ pub fn toggleBattleSoundFlagAndRefresh() callconv(.c) void {
 
 /// Finish unit wait/turn advance, record RNG seed, notify replay/link if active, and refresh active army (`0x0802E04C`).
 pub fn finishUnitActionWaitAndAdvanceNative() void {
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E053);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E053);
     mem.writeU32(types.addr.action_cmd_packet_buf +% 8, mem.readU32(types.addr.rng_seed));
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = 0xE;
@@ -437,7 +437,7 @@ pub fn finishUnitActionWaitAndAdvance() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(proc.func_08019608, 0x0802E053)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E053)) return;
             continue :blk 1;
         },
         1 => {
@@ -493,7 +493,7 @@ pub fn finishUnitActionWaitAndAdvance() callconv(.c) void {
 pub fn openBattleStatusMenuCallbackNative(key_flags: u8) void {
     if ((key_flags & 2) != 0) return;
     _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08019A1C, 0x0802E0A7);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E0AB);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E0AB);
     _ = shared.callAbiPreservingLr(turn.missions.enterTurnPhase17, 0x0802E0AF);
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08046DEC, 0x0802E0B3);
 }
@@ -535,7 +535,7 @@ pub fn openBattleStatusMenuCallback() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08019608, 0x0802E0AB)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E0AB)) return;
             continue :blk 4;
         },
         4 => {
@@ -555,7 +555,7 @@ pub fn openBattleStatusMenuCallback() callconv(.c) void {
 
 /// Execute End Turn action: dismiss overlay, advance weather/units, and send replay/link weather packet if active (`0x0802E0B8`).
 pub fn executeEndTurnActionNative() void {
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E0BF);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E0BF);
     unit.records.advanceTurnWeatherAndResetUnitsNative();
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.pending_weather_off);
@@ -576,7 +576,7 @@ pub fn executeEndTurnAction() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(proc.func_08019608, 0x0802E0BF)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E0BF)) return;
             continue :blk 1;
         },
         1 => {
@@ -684,7 +684,7 @@ pub fn cycleBattleUiMode2C() callconv(.c) void {
 /// Menu callback: open battle options submenu when `(key_flags & 2) == 0` (`0x0802E10C`).
 pub fn openBattleOptionsMenuCallbackNative(key_flags: u8) void {
     if ((key_flags & 2) != 0) return;
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E11F);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E11F);
     _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0802C660, 0x0802E123);
 }
 
@@ -720,7 +720,7 @@ pub fn openBattleOptionsMenuCallback() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08019608, 0x0802E11F)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E11F)) return;
             continue :blk 3;
         },
         3 => {
@@ -736,7 +736,7 @@ pub fn openBattleOptionsMenuCallback() callconv(.c) void {
 /// Commit Wait menu action: mark done, commit active unit wait, restore move origin, and notify replay/link (`0x0802E148`).
 pub fn commitMenuWaitActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E155);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E155);
     unit.actions.saveUnitMoveOriginNative();
     unit.records.commitActiveUnitWaitActionNative();
     unit.actions.restoreUnitMoveOriginNative();
@@ -775,7 +775,7 @@ pub fn commitMenuWaitAction() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802E18C);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08019608, 0x0802E155)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E155)) return;
             continue :blk 1;
         },
         1 => {
@@ -862,7 +862,7 @@ pub fn commitMenuWaitAction() callconv(.c) void {
 /// Commit Capture menu action (`0x0802E1B0`).
 pub fn commitMenuCaptureActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E1BD);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E1BD);
     unit.actions.saveUnitMoveOriginNative();
     unit.actions.commitActiveUnitCaptureActionNative();
     unit.records.commitActiveUnitWaitActionNative();
@@ -892,7 +892,7 @@ pub fn commitMenuCaptureAction() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802E1E8);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08019608, 0x0802E1BD)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E1BD)) return;
             continue :blk 1;
         },
         1 => {
@@ -951,7 +951,7 @@ pub fn commitMenuCaptureAction() callconv(.c) void {
 /// Commit Load menu action (`0x0802E1F4`).
 pub fn commitMenuLoadActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E201);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E201);
     unit.actions.saveUnitMoveOriginNative();
     unit.records.commitActiveUnitLoadActionNative();
     unit.records.commitActiveUnitWaitActionNative();
@@ -981,7 +981,7 @@ pub fn commitMenuLoadAction() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802E22C);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08019608, 0x0802E201)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E201)) return;
             continue :blk 1;
         },
         1 => {
@@ -1040,7 +1040,7 @@ pub fn commitMenuLoadAction() callconv(.c) void {
 /// Commit Join menu action, consuming fuel pre-join in non-fog replay/link mode (`0x0802E238`).
 pub fn commitMenuJoinActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E245);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E245);
     const skip_fuel_addr = types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off;
     if (mem.readU8(skip_fuel_addr) != 0) {
         const fog_flag = mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off);
@@ -1078,7 +1078,7 @@ pub fn commitMenuJoinAction() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802E290);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(proc.func_08019608, 0x0802E245)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E245)) return;
             continue :blk 1;
         },
         1 => {
@@ -1174,7 +1174,7 @@ pub fn startMenuUnloadSlot0Native() void {
     mem.writeU8(types.addr.action_cursor_slot_0070, if (dir0 == 0) 0 else 1);
     rt.r[0] = 0;
     _ = shared.callAbiPreservingLr(unit.legacy_wrap.func_08029BEC, 0x0802E2DB);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E2DF);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E2DF);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E2E3);
 }
 
@@ -1220,7 +1220,7 @@ pub fn startMenuUnloadSlot0() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08019608, 0x0802E2DF)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E2DF)) return;
             continue :blk 5;
         },
         5 => {
@@ -1243,7 +1243,7 @@ pub fn startMenuUnloadSlot0() callconv(.c) void {
 /// Commit Supply menu action (`0x0802E30C`).
 pub fn commitMenuSupplyActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E319);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E319);
     _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08066E7C, 0x0802E31D);
     unit.records.commitActiveUnitWaitActionNative();
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
@@ -1271,7 +1271,7 @@ pub fn commitMenuSupplyAction() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802E33C);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08019608, 0x0802E319)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E319)) return;
             continue :blk 1;
         },
         1 => {
@@ -1320,7 +1320,7 @@ pub fn commitMenuSupplyAction() callconv(.c) void {
 /// Commit Hide / Surface submarine menu action (`0x0802E348`).
 pub fn commitMenuHideOrSurfaceActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E355);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E355);
     _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08066E98, 0x0802E359);
     unit.records.commitActiveUnitWaitActionNative();
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
@@ -1348,7 +1348,7 @@ pub fn commitMenuHideOrSurfaceAction() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802E378);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08019608, 0x0802E355)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E355)) return;
             continue :blk 1;
         },
         1 => {
@@ -1397,7 +1397,7 @@ pub fn commitMenuHideOrSurfaceAction() callconv(.c) void {
 /// Commit Delete menu action: refund `(visual_hp * unit_cost) / 2` funds, destroy active unit & cargo, and refresh fog/map (`0x0802E384`).
 pub fn commitMenuDeleteRefundActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E391);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E391);
     const active_ptr = mem.readU32(types.addr.active_unit_ptr);
     const raw_hp: u8 = mem.readU8(active_ptr +% @offsetOf(types.UnitRecord, "hp_flags")) & 0x7F;
     const refund: u32 = if (raw_hp == 0) 0 else blk: {
@@ -1428,7 +1428,7 @@ pub fn commitMenuDeleteRefundAction() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802E3C8);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(proc.func_08019608, 0x0802E391)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E391)) return;
             continue :blk 1;
         },
         1 => {
@@ -1521,8 +1521,8 @@ pub fn enterAttackTargetSelectCallbackNative(key_flags: u8) void {
     pathfinding.markUnitAttackableTargetsAtTileNative(tx, ty, mem.readU32(types.addr.active_unit_ptr));
     rt.r[0] = types.addr.attack_target_select_menu_def;
     rt.r[1] = 1;
-    _ = shared.callAbiPreservingLr(proc.func_080131E0, 0x0802E46B);
-    _ = shared.callAbiPreservingLr(proc.func_08019608, 0x0802E46F);
+    _ = shared.callAbiPreservingLr(proc.procSpawnRootAbi, 0x0802E46B);
+    _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E46F);
     _ = shared.callAbiPreservingLr(map.legacy_wrap.func_08022074, 0x0802E473);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E477);
 }
@@ -1579,12 +1579,12 @@ pub fn enterAttackTargetSelectCallback() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802E484);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(proc.func_080131E0, 0x0802E46B)) return;
+            if (!abi.call(proc.procSpawnRootAbi, 0x0802E46B)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08019608, 0x0802E46F)) return;
+            if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E46F)) return;
             continue :blk 6;
         },
         6 => {
@@ -2046,7 +2046,7 @@ pub fn openProductionBuyMenuNative(tx: i16, ty: i16) void {
     populateProductionBuyListNative(domain_mask);
     rt.r[0] = types.addr.production_buy_menu_proc_def;
     rt.r[1] = 0;
-    _ = shared.callAbiPreservingLr(proc.func_080131E0, 0x0802E809);
+    _ = shared.callAbiPreservingLr(proc.procSpawnRootAbi, 0x0802E809);
     _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802E80D);
 }
 
@@ -2115,7 +2115,7 @@ pub fn openProductionBuyMenu() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802E814);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(proc.func_080131E0, 0x0802E809)) return;
+            if (!abi.call(proc.procSpawnRootAbi, 0x0802E809)) return;
             continue :blk 8;
         },
         4 => {
@@ -2616,7 +2616,7 @@ pub fn clearBuyMenuBgTilemapNative() void {
             mem.writeU16(tile_addr, 0x0174);
         }
     }
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802E9BF);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x0802E9BF);
 }
 
 
@@ -2938,7 +2938,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[1] = @bitCast(@as(i32, tile_y));
         rt.r[2] = types.addr.bg2_reach_tilemap_buf;
         rt.r[3] = name_ptr;
-        _ = shared.callAbiPreservingLr(proc.func_08012A68, 0x0802EB01);
+        _ = shared.callAbiPreservingLr(proc.winPanelDrawAndInitAbi, 0x0802EB01);
 
         const utype = mem.readU8(entry_addr);
         const utype_stats = types.UnitStats.entryAddr(utype);
@@ -2959,7 +2959,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[1] = @bitCast(@as(i32, tile_y));
         rt.r[2] = types.addr.bg2_reach_tilemap_buf;
         rt.r[3] = final_cost;
-        _ = shared.callAbiPreservingLr(proc.func_08012B04, 0x0802EBDF);
+        _ = shared.callAbiPreservingLr(proc.winPanelBoundsSetAbi, 0x0802EBDF);
 
         const icon_utype = mem.readU8(entry_addr);
         mem.writeU32(rt.r[13], army_tile_base);
@@ -2971,7 +2971,7 @@ pub fn drawBuyMenuVisibleRowsNative(scroll_top: i16) void {
         rt.r[3] = icon_utype;
         _ = shared.callAbiPreservingLr(map.legacy_wrap.func_0801FD54, 0x0802EC03);
     }
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802EC23);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x0802EC23);
 }
 
 
@@ -3395,7 +3395,7 @@ pub fn refreshBuyMenuScrollAndDesc() callconv(.c) void {
 /// Step production buy menu proc: handle A purchase, B cancel, Up/Down scrolling, and scroll indicators (`0x0802ED3C`).
 pub fn stepProductionBuyMenuProcNative() void {
     facade.damage.attachBattlePreviewModeProcNative(1);
-    _ = shared.callAbiPreservingLr(proc.func_08018C40, 0x0802ED49);
+    _ = shared.callAbiPreservingLr(proc.procTemplateIsRunningAbi, 0x0802ED49);
     if (@as(u8, @truncate(rt.r[0])) != 0) return;
 
     const proc_idx: i32 = mem.readI16(types.addr.active_proc_idx);
@@ -3450,7 +3450,7 @@ pub fn stepProductionBuyMenuProcNative() void {
     const input_ptr3 = mem.readU32(types.addr.ai_input_state_ptr_31b4);
     if ((mem.readU16(input_ptr3 +% 4) & 3) != 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802EE2D);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0802EE2D);
         clearBuyMenuBgTilemapNative();
         _ = shared.callAbiPreservingLr(campaign.legacy_wrap.func_0803C878, 0x0802EE35);
         return;
@@ -3520,7 +3520,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08018C40, 0x0802ED49)) return;
+            if (!abi.call(proc.procTemplateIsRunningAbi, 0x0802ED49)) return;
             continue :blk 2;
         },
         2 => {
@@ -3881,7 +3881,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
 /// Clear and populate `bg_tilemap_buffer` (`0x0201_3340`) for tile info display and mark BG dirty (`0x0802F384`).
 pub fn initBattleBgTilemapBufferNative() void {
     shared.initBattleTilemapBufferHelper(types.addr.bg_tilemap_buffer);
-    _ = shared.callAbiPreservingLr(proc.func_08011814, 0x0802F489);
+    _ = shared.callAbiPreservingLr(proc.bg1OffsetShadowSetAbi, 0x0802F489);
 }
 
 
@@ -4137,7 +4137,7 @@ pub fn initBattleBgTilemapBuffer() callconv(.c) void {
 /// Clear and populate `bg2_reach_tilemap_buf` (`0x0201_2B40`) for tile info display and mark display dirty (`0x0802F4A4`).
 pub fn initBattleBg2ReachTilemapBufferNative() void {
     shared.initBattleTilemapBufferHelper(types.addr.bg2_reach_tilemap_buf);
-    _ = shared.callAbiPreservingLr(proc.func_08011804, 0x0802F5A9);
+    _ = shared.callAbiPreservingLr(proc.bg0OffsetShadowSetAbi, 0x0802F5A9);
 }
 
 
@@ -5923,7 +5923,7 @@ pub fn stepBattleIdleStateNative() void {
                 rt.r[1] = mem.readU8(next_u +% 3);
                 _ = shared.callAbiPreservingLr(ui.hud.focusCursorAndPanCamera, 0x0802F11B);
                 rt.r[0] = types.addr.co_power_wait_proc_def;
-                _ = shared.callAbiPreservingLr(proc.func_08013B70, 0x0802F121);
+                _ = shared.callAbiPreservingLr(proc.procFindSlotByScriptDefAbi, 0x0802F121);
                 const slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
                 if (slot != -1) {
                     _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802EFD8, 0x0802F131);
@@ -7239,7 +7239,7 @@ pub fn clearCameraOffsetAndWaitKeyProcNative() void {
     const keyinput = mem.readU16(types.addr.reg_keyinput);
     if ((~keyinput & 0x9) != 0) {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
-        _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x0802FDF5);
+        _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0802FDF5);
     }
 }
 

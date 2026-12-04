@@ -11402,7 +11402,7 @@ pub fn cmpFloatPartsAbi() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x88);
-            if (!abi.call(proc.func_08012D8C, 0x0807CF39)) return;
+            if (!abi.call(proc.winFrameTileApplyAbi, 0x0807CF39)) return;
             continue :blk 5;
         },
         4 => {

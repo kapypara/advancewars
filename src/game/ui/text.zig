@@ -5718,7 +5718,7 @@ pub fn func_08071FEC() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08011834, 0x0807207D)) return;
+            if (!abi.call(proc.bg3OffsetShadowSetAbi, 0x0807207D)) return;
             continue :blk 9;
         },
         9 => {
@@ -5831,7 +5831,7 @@ pub fn func_0806E748() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0806E7E8);
             rt.r[14] = 0x0806E775;
-            rt.g_ret = 0; proc.func_08013B70();
+            rt.g_ret = 0; proc.procFindSlotByScriptDefAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x0806E775)) return;
             continue :blk 15;

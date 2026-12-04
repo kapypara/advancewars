@@ -20,6 +20,7 @@ const math = @import("math.zig");
 const mem = @import("mem.zig");
 const menu = @import("menu.zig");
 const proc = @import("proc.zig");
+const cutscene = @import("cutscene.zig");
 const save_flash = @import("save_flash.zig");
 const sound = @import("sound.zig");
 const sprite_anim = @import("sprite_anim.zig");
@@ -150,7 +151,7 @@ pub fn clusterProcTreeStep(start_block: u32) void {
         rt.r[6] = abi.read16(rt.r[5] +% 0x0);
         abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[4]));
         abi.copyRegFlags(&rt.r[1], rt.r[4]);
-        if (!abi.call(proc.func_080130D0, 0x080131B5)) return;
+        if (!abi.call(proc.procAnimEntryInitAbi, 0x080131B5)) return;
         abi.fetches(12);
         rt.r[1] = abi.read32(0x080131DC);
         abi.setRegNz(&rt.r[0], rt.r[4] << 1);
@@ -160,7 +161,7 @@ pub fn clusterProcTreeStep(start_block: u32) void {
         abi.setRegNz(&rt.r[1], 0x4);
         abi.write16(rt.r[0] +% 0x12, @truncate(rt.r[1]));
         abi.copyRegFlags(&rt.r[0], rt.r[4]);
-        if (!abi.call(proc.func_080139D4, 0x080131C9)) return;
+        if (!abi.call(proc.procOverlayStepClusterAbi, 0x080131C9)) return;
         abi.fetches(9);
         abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[6]));
         signExt8(4);
@@ -499,7 +500,7 @@ pub fn clusterHwDisplaySetup(start_block: u32) void {
             abi.setRegNz(&rt.r[4], 0x0);
             abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[4]));
             abi.write16(rt.r[6] +% 0x0, @truncate(rt.r[4]));
-            if (!abi.call(proc.func_08016F18, 0x080182E7)) return;
+            if (!abi.call(cutscene.cutsceneFlagClearAbi, 0x080182E7)) return;
             continue :blk 2;
         },
         2 => {
@@ -509,7 +510,7 @@ pub fn clusterHwDisplaySetup(start_block: u32) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(proc.func_08016FA8, 0x080182EF)) return;
+            if (!abi.call(cutscene.cutsceneCursorShadowFillAbi, 0x080182EF)) return;
             continue :blk 4;
         },
         4 => {

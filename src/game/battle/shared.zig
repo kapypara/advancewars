@@ -116,7 +116,7 @@ pub fn writeArg1Byte19608AndThen(
     rt.r[1] = val;
     rt.r[0] = abi.read32(pool_ref);
     abi.write32(rt.r[0], val);
-    if (!abi.call(proc.func_08019608, ret1)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, ret1)) return;
     abi.fetches(4);
     if (!abi.call(next_fn, ret2)) return;
     abi.fetches(4);
@@ -129,7 +129,7 @@ pub fn runBattleAction19A1C(comptime next_fn: fn () callconv(.c) void, comptime 
     abi.pushLr();
     if (!abi.call(state_mod.legacy_wrap.func_08019A1C, r0)) return;
     abi.fetches(4);
-    if (!abi.call(proc.func_08019608, r1)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, r1)) return;
     abi.fetches(4);
     if (!abi.call(next_fn, r2)) return;
     abi.fetches(4);
@@ -162,7 +162,7 @@ pub fn enterBattleSubmenu(
     abi.write32(abi.read32(flag_ref), val);
     if (!abi.call(state_mod.legacy_wrap.func_08019A1C, r1)) return;
     abi.fetches(4);
-    if (!abi.call(proc.func_08019608, r2)) return;
+    if (!abi.call(proc.procScriptDispatchHandleAbi, r2)) return;
     abi.fetches(4);
     if (!abi.call(turn.missions.enterTurnPhase17, r3)) return;
     if (tail_fn) |fn_ptr| {
@@ -172,7 +172,7 @@ pub fn enterBattleSubmenu(
         abi.fetches(6);
         rt.r[0] = abi.read32(tail_proc_ref);
         abi.setRegNz(&rt.r[1], 0);
-        if (!abi.call(proc.func_0801320C, r4)) return;
+        if (!abi.call(proc.procSpawnChildAbi, r4)) return;
     }
     abi.fetches(4);
     abi.popReturn();
@@ -823,7 +823,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
     rt.r[2] = abi.read32(tbl24_base +% rec_off +% 0x44);
     rt.r[3] = abi.read32(tbl24_base +% rec_off +% 0x58);
     abi.write32(rt.r[13], 0);
-    if (!abi.call(proc.func_08013330, cfg.ret_render)) return;
+    if (!abi.call(proc.procAnimSlotSpawnAbi, cfg.ret_render)) return;
 
     abi.fetches(13);
     const slot_ptr = tbl24_base +% tbl6c_off +% 0x24 +% (a1 << 1);
@@ -853,7 +853,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
 
     const p_val = abi.read16(abi.read32(cfg.param_tbl_pool) +% (a0 << 1));
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
-    if (!abi.call(proc.func_080147B8, cfg.ret_f0)) return;
+    if (!abi.call(proc.procOamPalettePriorityBindAbi, cfg.ret_f0)) return;
 
     abi.fetches(6);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
