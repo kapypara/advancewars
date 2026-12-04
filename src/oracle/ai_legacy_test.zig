@@ -3738,3 +3738,138 @@ test "oracle 9H.13: path reconstruction, nibble packing & AI action commit/cover
 // Phase 9I.1 Batch 1 — CO Power Effects & Pathfinding Attack-Range Targeting
 // ---------------------------------------------------------------------------
 
+test "oracle 10D: AI production affordability filter, CO power activation, and attack selection" {
+    oracle.resetWram();
+    const ws = oracle.seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+
+    // Clear all unit slots & map
+    for (0..128) |idx| {
+        rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+    }
+    for (0..8) |yi| {
+        const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws, @intCast(yi)));
+        for (0..8) |xi| {
+            const cell = @as(u32, row) +% @as(u32, @intCast(xi));
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell), 0x01);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell), 0);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, cell), 0);
+        }
+    }
+
+    // 1. filterAiProductionRatiosByAffordabilityNative (0x08067850) across gold & COs
+    for ([_]u8{ 0, 3 }) |co_id| { // Andy(0) vs Kanbei(3, +20% cost)
+        const e1 = oracle.seedEntity(1, co_id, 0, 0);
+        rt.bus_write16(types.addr.active_cursor_state, 1);
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+
+        // Seed build queue with 1 Land Base (facility type 1) at ai_build_queue_ptr: [x, y, type, state], 0xFF terminator
+        const bq_ptr = rt.bus_read32(types.addr.ai_build_queue_ptr);
+        rt.bus_write8(bq_ptr +% 0, 2);
+        rt.bus_write8(bq_ptr +% 1, 2);
+        rt.bus_write8(bq_ptr +% 2, 1);
+        rt.bus_write8(bq_ptr +% 3, 0);
+        rt.bus_write8(bq_ptr +% 4, 0xFF);
+
+        for ([_]u32{ 1000, 7000, 25000 }) |gold| {
+            rt.bus_write32(e1 +% @offsetOf(types.UnitEntity, "gold"), gold);
+
+            var init_ratios: [50]u8 = undefined;
+            for (0..25) |i| {
+                init_ratios[i * 2] = @intCast(10 + i);
+                init_ratios[i * 2 + 1] = 0;
+            }
+            oracle.writeBytes(types.addr.ai_ratio_table, &init_ratios);
+            ai.scoring.filterAiProductionRatiosByAffordabilityNative();
+            var nat_ratios: [50]u8 = undefined;
+            oracle.readBytes(types.addr.ai_ratio_table, &nat_ratios);
+
+            oracle.writeBytes(types.addr.ai_ratio_table, &init_ratios);
+            _ = oracle.runInterp(0x08067850, .{ 0, 0, 0, 0 });
+            var int_ratios: [50]u8 = undefined;
+            oracle.readBytes(types.addr.ai_ratio_table, &int_ratios);
+            try std.testing.expectEqualSlices(u8, &int_ratios, &nat_ratios);
+        }
+    }
+
+    // 2. tryActivateAiCoPowerNative (0x0806490C) — not ready vs ready
+    for ([_]u32{ 0, 50_000 }) |power_pts| {
+        for ([_]u8{ 0, 1 }) |skip_fuel| {
+            oracle.resetWram();
+            _ = oracle.seedMapDimensions(8, 8);
+            const e1 = oracle.seedEntity(1, 0, 0, 0);
+            rt.bus_write16(types.addr.active_cursor_state, 1);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off, skip_fuel);
+            rt.bus_write32(e1 +% @offsetOf(types.UnitEntity, "funds"), power_pts);
+            ai.actions.tryActivateAiCoPowerNative();
+            const nat_active = rt.bus_read8(e1 +% @offsetOf(types.UnitEntity, "active_flag"));
+            const nat_pts = rt.bus_read32(e1 +% @offsetOf(types.UnitEntity, "funds"));
+
+            oracle.resetWram();
+            _ = oracle.seedMapDimensions(8, 8);
+            const e1_i = oracle.seedEntity(1, 0, 0, 0);
+            rt.bus_write16(types.addr.active_cursor_state, 1);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, 1);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off, skip_fuel);
+            rt.bus_write32(e1_i +% @offsetOf(types.UnitEntity, "funds"), power_pts);
+            _ = oracle.runInterp(0x0806490C, .{ 0, 0, 0, 0 });
+            try std.testing.expectEqual(rt.bus_read8(e1_i +% @offsetOf(types.UnitEntity, "active_flag")), nat_active);
+            try std.testing.expectEqual(rt.bus_read32(e1_i +% @offsetOf(types.UnitEntity, "funds")), nat_pts);
+        }
+    }
+
+    // 3. planAiFacilityProductionNative (0x08066F10) with seeded build queue & gold=8000
+    const S3 = struct {
+        fn setup() u32 {
+            oracle.resetWram();
+            const ws3 = oracle.seedMapDimensions(8, 8);
+            const ul3 = rt.bus_read32(types.addr.unit_list_ptr);
+            for (0..128) |idx| rt.bus_write8(ul3 +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+            for (0..8) |yi| {
+                const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws3, @intCast(yi)));
+                for (0..8) |xi| {
+                    const cell = @as(u32, row) +% @as(u32, @intCast(xi));
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws3, types.MapWorkspace.fog_overlay_layer_off, cell), 0x01);
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws3, types.MapWorkspace.unit_layer_off, cell), 0);
+                    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws3, types.MapWorkspace.unit_occupancy_layer_off, cell), 0);
+                }
+            }
+            const base_cell = @as(u32, rt.bus_read16(types.MapWorkspace.rowEntryAddr(ws3, 2))) +% 2;
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws3, types.MapWorkspace.fog_overlay_layer_off, base_cell), 0x26);
+
+            const bq_ptr = rt.bus_read32(types.addr.ai_build_queue_ptr);
+            rt.bus_write8(bq_ptr +% 0, 2);
+            rt.bus_write8(bq_ptr +% 1, 2);
+            rt.bus_write8(bq_ptr +% 2, 1);
+            rt.bus_write8(bq_ptr +% 3, 0);
+            rt.bus_write8(bq_ptr +% 4, 0xFF);
+
+            const e_ai = oracle.seedEntity(1, 0, 0, 0);
+            const e_foe = oracle.seedEntity(2, 0, 0, 0);
+            rt.bus_write32(e_ai +% @offsetOf(types.UnitEntity, "gold"), 8000);
+            rt.bus_write8(e_ai +% @offsetOf(types.UnitEntity, "team_bit"), 0b0001);
+            rt.bus_write8(e_foe +% @offsetOf(types.UnitEntity, "team_bit"), 0b0010);
+            rt.bus_write16(types.addr.active_army_slot_4870, 1);
+            rt.bus_write16(types.addr.active_cursor_state, 1);
+            rt.bus_write16(types.addr.active_army_unit_base, 0);
+            rt.bus_write32(types.addr.rng_seed, 0x1357_2468);
+            return ul3;
+        }
+    };
+
+    const ul_nat = S3.setup();
+    ai.actions.planAiFacilityProductionNative(50);
+    var nat_units: [16 * 12]u8 = undefined;
+    oracle.readBytes(ul_nat, &nat_units);
+    const nat_gold = rt.bus_read32(game.mem.entitySlotAddr(game.mem.entityTableBase(), 1) +% @offsetOf(types.UnitEntity, "gold"));
+
+    const ul_int = S3.setup();
+    _ = oracle.runInterp(0x08066F10, .{ 50, 0, 0, 0 });
+    var int_units: [16 * 12]u8 = undefined;
+    oracle.readBytes(ul_int, &int_units);
+    try std.testing.expectEqualSlices(u8, &int_units, &nat_units);
+    try std.testing.expectEqual(rt.bus_read32(game.mem.entitySlotAddr(game.mem.entityTableBase(), 1) +% @offsetOf(types.UnitEntity, "gold")), nat_gold);
+}
+
+
