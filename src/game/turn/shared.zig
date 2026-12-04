@@ -137,7 +137,7 @@ pub fn enterTurnDayPhase(
     rt.r[2] = 0;
     rt.r[1] = 1;
     abi.setRegNz(&rt.r[0], if (arg0_val_ref) |r| abi.read32(r) else 0);
-    if (!abi.call(sprite_anim.func_08012A30, ret2)) return;
+    if (!abi.call(sprite_anim.spriteDescLoadSlotCAbi, ret2)) return;
 
     abi.fetches(4);
     if (!abi.call(ui.menus.initLinkLobbyUiScreen, ret3)) return;

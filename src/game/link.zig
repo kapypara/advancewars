@@ -4709,7 +4709,7 @@ pub fn func_0806A988() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806AA79;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806AA79)) return;
             continue :blk 29;
@@ -4970,7 +4970,7 @@ pub fn func_0806ACB8() callconv(.c) void {
             rt.r[2] = rt.r[8];
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806AD49;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AD49)) return;
             continue :blk 22;
@@ -5376,7 +5376,7 @@ pub fn func_0806AEB0() callconv(.c) void {
             rt.r[2] = rt.r[9];
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806AF59;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AF59)) return;
             continue :blk 22;
@@ -5778,7 +5778,7 @@ pub fn func_0806B218() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806B2A1;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806B2A1)) return;
             continue :blk 24;
@@ -6670,7 +6670,7 @@ pub fn func_0806B70C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806B7A9;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806B7A9)) return;
             continue :blk 24;
@@ -7033,7 +7033,7 @@ pub fn func_0806B8E0() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806B989;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806B989)) return;
             continue :blk 24;
@@ -7361,7 +7361,7 @@ pub fn func_0806B9E0() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806BA83;
-            rt.g_ret = 0; sprite_anim.func_08014B54();
+            rt.g_ret = 0; sprite_anim.oamAffineMatrixWriteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806BA83)) return;
             continue :blk 24;

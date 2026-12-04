@@ -4634,7 +4634,7 @@ pub fn tickUnitMapAnimSlotProcNative() void {
         }
         rt.r[0] = @as(u32, @bitCast(active_idx));
         rt.r[1] = if (visible) 0 else 1;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013454, if (visible) 0x0803641D else 0x080363EF);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetHFlipBitAbi, if (visible) 0x0803641D else 0x080363EF);
     }
 }
 /// Tick active unit map anim slot proc (`0x08036318`).
@@ -4676,7 +4676,7 @@ pub fn updateUnitAnimSlotOamTileDmaNative(slot_idx: i16, oam_ptr: u32) void {
     rt.r[13] -%= 8;
     rt.r[0] = rt.r[13];
     rt.r[1] = @as(u32, @bitCast(@as(i32, slot_idx)));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080135C8, 0x080364B3);
+    _ = shared.callAbiPreservingLr(sprite_anim.animCopyVecPairToPtrAbi, 0x080364B3);
     const attr01 = mem.readU32(rt.r[13] +% 0x4);
     rt.r[13] = saved_sp;
     const base_tile = (attr01 << 22) >> 22;
@@ -4773,13 +4773,13 @@ pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_
     _ = shared.callAbiPreservingLr(proc.procAnimFrameSetAbi, 0x0803666B);
     rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
     rt.r[1] = 0x0803649D;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080138CC, 0x08036673);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetField44Abi, 0x08036673);
 
     const saved_sp2 = rt.r[13];
     rt.r[13] -%= 8;
     rt.r[0] = rt.r[13];
     rt.r[1] = @as(u32, @bitCast(@as(i32, proc_idx)));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080135C8, 0x0803667B);
+    _ = shared.callAbiPreservingLr(sprite_anim.animCopyVecPairToPtrAbi, 0x0803667B);
     const attr01 = mem.readU32(rt.r[13]);
     const attr2_old = mem.readU32(rt.r[13] +% 4);
     rt.r[13] = saved_sp2;
@@ -4790,7 +4790,7 @@ pub fn spawnUnitMapAnimSlotNative(tx: u16, ty: u16, unit_idx_or_army: i16, anim_
     rt.r[0] = @as(u32, @bitCast(@as(i32, proc_idx)));
     rt.r[1] = attr01;
     rt.r[2] = attr2_new;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013598, 0x080366BB);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetVecPairAbi, 0x080366BB);
 
     const ent_base = mem.readU32(types.addr.entity_table_ptr);
     const army = mem.readU8(slot +% 0xA);

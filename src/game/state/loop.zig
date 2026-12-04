@@ -189,7 +189,7 @@ fn runVBlankCoreNative(immediate_dma: bool, with_sprite_anim: bool) void {
         if (!abi.call(proc.bgVramAutoSyncTickAbi, 0x080383D3)) return;
         if (!abi.call(hw.invokeVBlankCallbacksAbi, 0x080383D7)) return;
         if (with_sprite_anim) {
-            if (!abi.call(sprite_anim.func_080159CC, 0x08038543)) return;
+            if (!abi.call(sprite_anim.oamTableResetAllAbi, 0x08038543)) return;
         }
     }
     abi.fetches(12);
@@ -249,7 +249,7 @@ pub fn runFrameLoopStepNative() void {
     _ = abi.call(legacy_wrap.func_08018530, 0x08038589);
     _ = abi.call(proc.procTreeTickPrimaryAbi, 0x0803858D);
     _ = abi.call(hw.flushOamQueueA, 0x08038591);
-    _ = abi.call(sprite_anim.func_08015874, 0x08038595);
+    _ = abi.call(sprite_anim.oamTaskQueueDrainAbi, 0x08038595);
     _ = abi.call(sound.audioFrameNoopAbi, 0x08038599);
     mem.writeU8(types.addr.frame_tick_done, 1);
 }
@@ -287,7 +287,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(co.func_0801B820, 0x08038605);
     _ = abi.call(turn.legacy_wrap.func_08034C98, 0x08038609);
     _ = abi.call(turn.legacy_wrap.func_08034C74, 0x0803860D);
-    _ = abi.call(sprite_anim.func_080149E0, 0x08038611);
+    _ = abi.call(sprite_anim.oamPoolInitAbi, 0x08038611);
     _ = abi.call(proc.procFadeStepClusterAbi, 0x08038615);
     _ = abi.call(hw.dmaTransferWithConfigAbi, 0x08038619);
     _ = abi.call(hw.flushPaletteShadowToHwAbi, 0x0803861D);
@@ -358,7 +358,7 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     rt.r[3] = 2;
     mem.writeU32(rt.r[13], 0x0300_3314);
     if (!abi.call(legacy_wrap.func_0801A768, 0x08038751)) return;
-    if (!abi.call(sprite_anim.func_08015FB4, 0x08038755)) return;
+    if (!abi.call(sprite_anim.spritePoolCloneToSlotAbi, 0x08038755)) return;
     if (!abi.call(campaign.legacy_wrap.func_0803F87C, 0x08038759)) return;
     rt.r[0] = 0x0A6B_99CD;
     if (!abi.call(proc.fadeStatusFlagWriteAbi, 0x0803875F)) return;
@@ -472,7 +472,7 @@ pub fn loadBattleTilemapsAndUiGfxNative() void {
     if (mode <= 4) {
         rt.r[0] = 0;
         if (mode == 0) {
-            _ = abi.call(sprite_anim.func_080126CC, 0x0803985F);
+            _ = abi.call(sprite_anim.winTileChain2SegBAbi, 0x0803985F);
         } else if (mode == 1 or mode == 2) {
             _ = abi.call(proc.winDialogUpdateTickAbi, 0x08039867);
         }
@@ -791,7 +791,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
         _ = abi.call(ui.legacy_wrap_1.func_0803DB00, 0x08039FE1);
     } else {
         rt.r[0] = mem.readU8(ui_base +% 1);
-        _ = abi.call(sprite_anim.func_08015E3C, 0x08039FF5);
+        _ = abi.call(sprite_anim.spritePoolTickCallbacksAbi, 0x08039FF5);
         rt.r[0] = @as(u32, @bitCast(@as(i32, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0])))))));
         rt.r[1] = 0x0803_DE29;
         _ = abi.call(campaign.legacy_wrap.func_0803FB84, 0x08039FFF);

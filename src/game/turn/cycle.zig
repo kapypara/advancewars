@@ -2775,7 +2775,7 @@ pub fn stepLinkCancelWaitProc() callconv(.c) void {
 /// Transition turn overlay banner sprite from `cur_stage` to `next_stage` with `param` (`0x08032B34`).
 pub fn switchTurnOverlayStageNative(cur_stage: u16, next_stage: u16, param: u16) u16 {
     if (cur_stage == next_stage) return next_stage;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080124D4, 0x08032B4B);
+    _ = shared.callAbiPreservingLr(sprite_anim.winOverlayProcsKillAllAbi, 0x08032B4B);
     {
         rt.r[13] -%= 8;
         defer rt.r[13] +%= 8;
@@ -2794,7 +2794,7 @@ pub fn switchTurnOverlayStageNative(cur_stage: u16, next_stage: u16, param: u16)
         rt.r[1] = 0x11;
         rt.r[2] = types.addr.bg2_reach_tilemap_buf;
         rt.r[3] = oam_ptr;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080123A8, 0x08032B81);
+        _ = shared.callAbiPreservingLr(sprite_anim.winOverlayProcAllocAbi, 0x08032B81);
     }
     mem.writeU8(rt.r[0] +% 0x3A, @truncate(param));
     return next_stage;
@@ -2835,7 +2835,7 @@ pub fn switchTurnOverlayStage() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x08032B4B)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x08032B4B)) return;
             continue :blk 3;
         },
         3 => {
@@ -2868,7 +2868,7 @@ pub fn switchTurnOverlayStage() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x3);
             abi.setRegNz(&rt.r[1], 0x11);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_080123A8, 0x08032B81)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x08032B81)) return;
             continue :blk 5;
         },
         5 => {
@@ -4832,7 +4832,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         rt.r[2] = 0x11;
         rt.r[3] = 0x1A;
         _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x080342F7);
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080124D4, 0x080342FB);
+        _ = shared.callAbiPreservingLr(sprite_anim.winOverlayProcsKillAllAbi, 0x080342FB);
 
         abi.write32(rt.r[13], 0xC0 << 6);
         abi.write32(rt.r[13] +% 4, 0x98 << 1);
@@ -4840,7 +4840,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         rt.r[1] = 0x11;
         rt.r[2] = bg2;
         rt.r[3] = mem.readU32(types.addr.turn_banner_proc_table +% 0x38);
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080122D8, 0x08034315);
+        _ = shared.callAbiPreservingLr(sprite_anim.winOverlayPrimarySpawnAbi, 0x08034315);
         mem.writeU16(proc_ptr +% 0x1E, 1);
     }
 
@@ -5210,7 +5210,7 @@ pub fn stepLinkTransferResultProc() callconv(.c) void {
         },
         33 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x080342FB)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x080342FB)) return;
             continue :blk 38;
         },
         34 => {
@@ -5264,7 +5264,7 @@ pub fn stepLinkTransferResultProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x3);
             abi.setRegNz(&rt.r[1], 0x11);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_080122D8, 0x08034315)) return;
+            if (!abi.call(sprite_anim.winOverlayPrimarySpawnAbi, 0x08034315)) return;
             continue :blk 42;
         },
         39 => {

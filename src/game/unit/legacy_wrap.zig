@@ -886,12 +886,12 @@ pub fn func_0802C5C0() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x0802C5DC) +% 1);
-    if (!abi.call(sprite_anim.func_08015E3C, 0x0802C5CB)) return;
+    if (!abi.call(sprite_anim.spritePoolTickCallbacksAbi, 0x0802C5CB)) return;
     abi.fetches(8);
     const val: u16 = @bitCast(@as(i16, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))))));
     abi.setRegNz(&rt.r[0], val);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(sprite_anim.func_08015E70, 0x0802C5D7)) return;
+    if (!abi.call(sprite_anim.spritePoolFrameUpdateAbi, 0x0802C5D7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -964,7 +964,7 @@ pub fn func_08028D64() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = rt.r[13] +% 4;
     rt.r[1] = rt.r[4];
-    if (!abi.call(sprite_anim.func_080135C8, 0x08028DBB)) return;
+    if (!abi.call(sprite_anim.animCopyVecPairToPtrAbi, 0x08028DBB)) return;
 
     abi.fetches(17);
     const attr0 = abi.read32(rt.r[13] +% 4);
@@ -973,7 +973,7 @@ pub fn func_08028D64() callconv(.c) void {
     rt.r[0] = rt.r[4];
     rt.r[1] = attr0;
     rt.r[2] = merged;
-    if (!abi.call(sprite_anim.func_08013598, 0x08028DD9)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08028DD9)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x08028E18);

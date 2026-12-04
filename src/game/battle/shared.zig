@@ -269,7 +269,7 @@ pub fn initCombatPortraitOam(comptime cfg: CombatPortraitOamCfg) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, cfg.ret_get)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, cfg.ret_get)) return;
 
     abi.fetches(104);
     const anim_base = abi.read32(cfg.anim_pool);
@@ -298,7 +298,7 @@ pub fn initCombatPortraitOam(comptime cfg: CombatPortraitOamCfg) void {
     rt.r[0] = slot_sx;
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, cfg.ret_set_oam)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, cfg.ret_set_oam)) return;
 
     abi.fetches(23);
     const pos_tbl = abi.read32(cfg.pos_tbl_pool);
@@ -307,12 +307,12 @@ pub fn initCombatPortraitOam(comptime cfg: CombatPortraitOamCfg) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(entry +% 8)));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(entry +% 0xA)));
-    if (!abi.call(sprite_anim.func_08013550, cfg.ret_set_pos)) return;
+    if (!abi.call(sprite_anim.animSetProcSlotPosAbi, cfg.ret_set_pos)) return;
 
     abi.fetches(7);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(cfg.end_arg_pool);
-    if (!abi.call(sprite_anim.func_080138CC, cfg.ret_end)) return;
+    if (!abi.call(sprite_anim.animSetField44Abi, cfg.ret_end)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -368,7 +368,7 @@ pub fn initCombatStatIconOam(comptime cfg: CombatStatIconOamCfg) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, cfg.ret_get)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, cfg.ret_get)) return;
 
     abi.fetches(39);
     const stat_base = abi.read32(cfg.stat_pool) +% (v0 *% 0x90) +% (v1 << 1);
@@ -381,7 +381,7 @@ pub fn initCombatStatIconOam(comptime cfg: CombatStatIconOamCfg) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, cfg.ret_set)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, cfg.ret_set)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -432,7 +432,7 @@ pub fn initCombatHudBadgeOam(comptime cfg: CombatHudBadgeOamCfg) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, cfg.ret_get)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, cfg.ret_get)) return;
 
     abi.fetches(if (cfg.clear_zero_fields) 103 else 83);
     const anim_base = abi.read32(cfg.anim_pool);
@@ -463,13 +463,13 @@ pub fn initCombatHudBadgeOam(comptime cfg: CombatHudBadgeOamCfg) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, cfg.ret_set)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, cfg.ret_set)) return;
 
     if (cfg.ret_end != 0) {
         abi.fetches(7);
         rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
         rt.r[1] = abi.read32(cfg.end_arg_pool);
-        if (!abi.call(sprite_anim.func_080138CC, cfg.ret_end)) return;
+        if (!abi.call(sprite_anim.animSetField44Abi, cfg.ret_end)) return;
     }
 
     abi.fetches(6);
@@ -537,7 +537,7 @@ pub fn initCombatUnitPanelSprites(comptime cfg: CombatUnitPanelCfg) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, cfg.ret_get)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, cfg.ret_get)) return;
 
     abi.fetches(if (cfg.xor_prio) 191 else 190);
     const anim_base = abi.read32(cfg.anim_pool);
@@ -590,7 +590,7 @@ pub fn initCombatUnitPanelSprites(comptime cfg: CombatUnitPanelCfg) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, cfg.ret_set_oam)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, cfg.ret_set_oam)) return;
 
     abi.fetches(37);
     const u_idx2 = abi.read16(unit_ref);
@@ -600,7 +600,7 @@ pub fn initCombatUnitPanelSprites(comptime cfg: CombatUnitPanelCfg) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(p_entry2 +% 8) -% abi.read16(off_x_ptr)));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(p_entry2 +% 0xA) -% abi.read16(off_y_ptr)));
-    if (!abi.call(sprite_anim.func_08013550, cfg.ret_set_pos)) return;
+    if (!abi.call(sprite_anim.animSetProcSlotPosAbi, cfg.ret_set_pos)) return;
 
     abi.fetches(29);
     const u_idx3 = abi.read16(unit_ref);
@@ -611,7 +611,7 @@ pub fn initCombatUnitPanelSprites(comptime cfg: CombatUnitPanelCfg) void {
     const end_base = abi.read32(cfg.end_tbl_pool) +% 8;
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(end_base +% (end_idx << 2));
-    if (!abi.call(sprite_anim.func_080138CC, cfg.ret_end)) return;
+    if (!abi.call(sprite_anim.animSetField44Abi, cfg.ret_end)) return;
 
     abi.fetches(10);
     rt.r[13] +%= 0xC;
@@ -687,7 +687,7 @@ pub fn initCombatGaugeHud(comptime cfg: CombatGaugeHudCfg) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, cfg.ret_get)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, cfg.ret_get)) return;
 
     abi.fetches(if (cfg.pre_hook_9d30) 115 else if (cfg.pal_tbl_mode) 150 else if (cfg.clear_zero28) 137 else 131);
     const anim_base = abi.read32(cfg.anim_pool);
@@ -747,7 +747,7 @@ pub fn initCombatGaugeHud(comptime cfg: CombatGaugeHudCfg) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, cfg.ret_set_oam)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, cfg.ret_set_oam)) return;
 
     abi.fetches(if (cfg.pre_hook_9d30) 14 else 15);
     rt.r[0] = abi.read16(other_ref);
@@ -830,7 +830,7 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
     abi.write16(slot_ptr, @truncate(@as(u32, @bitCast(abi.signExtend8(@truncate(rt.r[0]))))));
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(sprite_anim.func_08013494, cfg.ret_anim)) return;
+    if (!abi.call(sprite_anim.animSetVFlipBitAbi, cfg.ret_anim)) return;
 
     if (cfg.has_sfx) {
         abi.fetches(5);
@@ -857,17 +857,17 @@ pub fn spawnBattleCueEffect(comptime cfg: BattleCueEffectCfg) void {
 
     abi.fetches(6);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
-    if (!abi.call(sprite_anim.func_080148DC, cfg.ret_f1)) return;
+    if (!abi.call(sprite_anim.animHideOamAbi, cfg.ret_f1)) return;
 
     abi.fetches(9);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
     rt.r[1] = @bitCast(abi.signExtend16(p_val));
-    if (!abi.call(sprite_anim.func_08013744, cfg.ret_t0)) return;
+    if (!abi.call(sprite_anim.animSetCoordXAbi, cfg.ret_t0)) return;
 
     abi.fetches(8);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
     rt.r[1] = cfg.tail_scale;
-    if (!abi.call(sprite_anim.func_08013794, cfg.ret_t1)) return;
+    if (!abi.call(sprite_anim.animSetCoordYAbi, cfg.ret_t1)) return;
 
     abi.fetches(if (cfg.write_flag) 11 else 6);
     if (cfg.write_flag) {

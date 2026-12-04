@@ -584,7 +584,7 @@ pub fn uploadAudioMenuPaletteAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 2);
     rt.r[2] = abi.read32(0x0803DAD8);
     rt.r[3] = abi.read32(0x0803DADC);
-    if (!abi.call(sprite_anim.func_080123A8, 0x0803DAC7)) return;
+    if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x0803DAC7)) return;
 
     abi.fetches(8);
     abi.write8(rt.r[0] +% 0x3A, 9);
@@ -600,7 +600,7 @@ pub fn configureSoundPreviewSlotAbi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x0803DAF8) +% 1);
-    if (!abi.call(sprite_anim.func_08015E3C, 0x0803DAEB)) return;
+    if (!abi.call(sprite_anim.spritePoolTickCallbacksAbi, 0x0803DAEB)) return;
 
     abi.fetches(7);
     const val: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));

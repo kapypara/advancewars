@@ -434,7 +434,7 @@ pub fn unpackVramSectionAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x080773CF)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x080773CF)) return;
             continue :blk 9;
         },
         7 => {
@@ -477,7 +477,7 @@ pub fn unpackVramSectionAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x11);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(sprite_anim.func_080123A8, 0x080773FF)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x080773FF)) return;
             continue :blk 11;
         },
         11 => {

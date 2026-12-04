@@ -2975,7 +2975,7 @@ pub fn func_080700FC() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x0807016F)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x0807016F)) return;
             continue :blk 14;
         },
         13 => {
@@ -3012,7 +3012,7 @@ pub fn func_080700FC() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x11);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(sprite_anim.func_080123A8, 0x0807019F)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x0807019F)) return;
             continue :blk 16;
         },
         16 => {
@@ -3123,7 +3123,7 @@ pub fn func_08070100() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x0807016F)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x0807016F)) return;
             continue :blk 13;
         },
         12 => {
@@ -3160,7 +3160,7 @@ pub fn func_08070100() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x11);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(sprite_anim.func_080123A8, 0x0807019F)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x0807019F)) return;
             continue :blk 15;
         },
         15 => {
@@ -3264,7 +3264,7 @@ pub fn func_08070106() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x0807016F)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x0807016F)) return;
             continue :blk 12;
         },
         11 => {
@@ -3301,7 +3301,7 @@ pub fn func_08070106() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x11);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(sprite_anim.func_080123A8, 0x0807019F)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x0807019F)) return;
             continue :blk 14;
         },
         14 => {
@@ -11716,7 +11716,7 @@ pub fn func_080701F8() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x08070227)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x08070227)) return;
             continue :blk 7;
         },
         7 => {

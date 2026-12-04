@@ -1190,7 +1190,7 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
     rt.r[0] = slot;
     rt.r[1] = @bitCast(abi.signExtend16(@truncate(a0)));
     rt.r[2] = @bitCast(abi.signExtend16(@truncate(a1)));
-    if (!abi.call(sprite_anim.func_08013550, cfg.ret_pos)) return;
+    if (!abi.call(sprite_anim.animSetProcSlotPosAbi, cfg.ret_pos)) return;
 
     switch (cfg.mode) {
         .add160_a3_arr_shr2, .direct_a4_u8, .add_pool_3_shr4, .stack_a2_a3_shr4 => {
@@ -1217,7 +1217,7 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
 
     abi.fetches(5);
     rt.r[0] = slot;
-    if (!abi.call(if (cfg.finish_90c) sprite_anim.func_0801490C else sprite_anim.func_080148DC, cfg.ret_f1)) return;
+    if (!abi.call(if (cfg.finish_90c) sprite_anim.animUnhideOamAbi else sprite_anim.animHideOamAbi, cfg.ret_f1)) return;
 
     if (cfg.ret_prio != 0) {
         abi.fetches(6);
@@ -1229,12 +1229,12 @@ pub fn spawnUiAnimatorSlot(comptime cfg: UiAnimatorSpawnCfg) void {
     abi.fetches(8);
     rt.r[0] = slot;
     rt.r[1] = cfg.tail_scale;
-    if (!abi.call(sprite_anim.func_08013744, cfg.ret_t0)) return;
+    if (!abi.call(sprite_anim.animSetCoordXAbi, cfg.ret_t0)) return;
 
     abi.fetches(6);
     rt.r[0] = slot;
     rt.r[1] = cfg.tail_scale;
-    if (!abi.call(sprite_anim.func_08013794, cfg.ret_t1)) return;
+    if (!abi.call(sprite_anim.animSetCoordYAbi, cfg.ret_t1)) return;
 
     abi.fetches(if (cfg.high_regs == 0) 6 else 7 +% cfg.high_regs);
     rt.r[13] +%= 4;

@@ -286,7 +286,7 @@ pub fn func_0803B3A8() callconv(.c) void {
     abi.write16(abi.read32(0x0803B3C8), abi.read16(rt.r[0] +% 0x22));
     rt.r[0] = abi.read32(0x0803B3CC);
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(sprite_anim.func_08015824, 0x0803B3BF)) return;
+    if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x0803B3BF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1049,7 +1049,7 @@ pub fn func_08020414() callconv(.c) void {
     rt.r[1] = out_y;
     rt.r[2] = sprite_desc;
     rt.r[3] = attr0;
-    if (!abi.call(sprite_anim.func_080157E4, 0x08020499)) return;
+    if (!abi.call(sprite_anim.oamQueuePushWrapperAbi, 0x08020499)) return;
 
     abi.fetches(9);
     rt.r[13] +%= 0x10;

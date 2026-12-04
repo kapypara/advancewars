@@ -56,13 +56,13 @@ pub fn runFrameTick() callconv(.c) void {
 
     if (done == 0) {
         const frame_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
-            .{ .func = sprite_anim.func_080159CC, .ret = 0x08038407 },
+            .{ .func = sprite_anim.oamTableResetAllAbi, .ret = 0x08038407 },
             .{ .func = hw.pollKeypadInput, .ret = 0x0803840B },
             .{ .func = snapshotFrameInput, .ret = 0x0803840F },
             .{ .func = state.legacy_wrap.func_08018530, .ret = 0x08038413 },
             .{ .func = proc.procTreeTickPrimaryAbi, .ret = 0x08038417 },
             .{ .func = hw.flushOamQueueA, .ret = 0x0803841B },
-            .{ .func = sprite_anim.func_08015874, .ret = 0x0803841F },
+            .{ .func = sprite_anim.oamTaskQueueDrainAbi, .ret = 0x0803841F },
             .{ .func = sound.audioFrameNoopAbi, .ret = 0x08038423 },
         };
         inline for (frame_steps) |step| {
@@ -128,7 +128,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
 
         if (gated == 0) {
             const pre_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
-                .{ .func = sprite_anim.func_080159F0, .ret = 0x080384B9 },
+                .{ .func = sprite_anim.oamTableResetUpperAbi, .ret = 0x080384B9 },
                 .{ .func = hw.pollKeypadInput, .ret = 0x080384BD },
                 .{ .func = snapshotFrameInput, .ret = 0x080384C1 },
                 .{ .func = state.legacy_wrap.func_08018530, .ret = 0x080384C5 },
@@ -156,7 +156,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
                 .{ .func = map.cursor_fog.syncCameraScrollStrips, .ret = 0x080384DD },
                 .{ .func = battle.legacy_wrap.func_080224C8, .ret = 0x080384E1 },
                 .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },
-                .{ .func = sprite_anim.func_08015874, .ret = 0x080384E9 },
+                .{ .func = sprite_anim.oamTaskQueueDrainAbi, .ret = 0x080384E9 },
                 .{ .func = sound.audioFrameNoopAbi, .ret = 0x080384ED },
             };
             inline for (post_steps) |step| {

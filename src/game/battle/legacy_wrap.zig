@@ -49,7 +49,7 @@ pub fn func_080224C8() callconv(.c) void {
     abi.pushLr();
     rt.r[0] = abi.read32(0x080224D8);
     abi.setRegNz(&rt.r[1], 0xA);
-    if (!abi.call(sprite_anim.func_08015824, 0x080224D3)) return;
+    if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x080224D3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -324,7 +324,7 @@ pub fn func_0802C0AC() callconv(.c) void {
     abi.pushLr();
     rt.r[0] = abi.read32(0x0802C0BC);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(sprite_anim.func_08015824, 0x0802C0B7)) return;
+    if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x0802C0B7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -618,11 +618,11 @@ pub fn func_0802E128() callconv(.c) void {
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E12F)) return;
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0802E144) +% 1);
-    if (!abi.call(sprite_anim.func_08015E3C, 0x0802E137)) return;
+    if (!abi.call(sprite_anim.spritePoolTickCallbacksAbi, 0x0802E137)) return;
     abi.fetches(7);
     const val: u16 = @bitCast(@as(i16, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))))));
     abi.setRegNz(&rt.r[0], val);
-    if (!abi.call(sprite_anim.func_08015EF8, 0x0802E141)) return;
+    if (!abi.call(sprite_anim.spritePoolTeardownAndClearAbi, 0x0802E141)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1230,7 +1230,7 @@ pub fn func_0802E508() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 0xF);
     rt.r[2] = abi.read32(0x0802E554);
     rt.r[3] = a0;
-    if (!abi.call(sprite_anim.func_08012340, 0x0802E547)) return;
+    if (!abi.call(sprite_anim.winOverlaySecondarySpawnAbi, 0x0802E547)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -1963,7 +1963,7 @@ pub fn func_08052410() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = oam_buf;
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
-    if (!abi.call(sprite_anim.func_080135C8, 0x0805242B)) return;
+    if (!abi.call(sprite_anim.animCopyVecPairToPtrAbi, 0x0805242B)) return;
 
     abi.fetches(81);
     const oam01 = abi.read32(oam_buf);
@@ -1991,7 +1991,7 @@ pub fn func_08052410() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ptr)));
     rt.r[1] = new_oam01;
     rt.r[2] = new_oam2;
-    if (!abi.call(sprite_anim.func_08013598, 0x080524C9)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x080524C9)) return;
 
     abi.fetches(24);
     const pos_tbl = abi.read32(0x08052538);
@@ -2032,7 +2032,7 @@ pub fn func_08052F10() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = a2;
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x08052F33)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08052F33)) return;
 
     abi.fetches(81);
     abi.write8(oam_buf +% 3, shared.packOamFlipFlag(a0, abi.read8(oam_buf +% 3)));
@@ -2056,7 +2056,7 @@ pub fn func_08052F10() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(abi.read32(0x08052FFC))));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08052FD1)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08052FD1)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -2613,7 +2613,7 @@ pub fn func_08055E48() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x08055E65)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08055E65)) return;
 
     abi.fetches(99);
     const anim_base = abi.read32(0x08056018);
@@ -2637,7 +2637,7 @@ pub fn func_08055E48() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08055F27)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08055F27)) return;
 
     abi.fetches(112);
     const anim_ptr_tbl = abi.read32(0x08056038);
@@ -2751,7 +2751,7 @@ pub fn func_08056994() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x080569AF)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x080569AF)) return;
 
     abi.fetches(103);
     const anim_base = abi.read32(0x08056C04);
@@ -2783,7 +2783,7 @@ pub fn func_08056994() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08056A79)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08056A79)) return;
 
     abi.fetches(142);
     const anim_ptr_tbl = abi.read32(0x08056C30);
@@ -2826,7 +2826,7 @@ pub fn func_08056994() callconv(.c) void {
     const end_base = abi.read32(0x08056C38) +% 8;
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(end_base +% (end_idx << 2));
-    if (!abi.call(sprite_anim.func_080138CC, 0x08056BF1)) return;
+    if (!abi.call(sprite_anim.animSetField44Abi, 0x08056BF1)) return;
 
     abi.fetches(10);
     rt.r[13] +%= 8;
@@ -2852,7 +2852,7 @@ pub fn func_08056F90() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x08056FA3)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08056FA3)) return;
 
     abi.fetches(61);
     const anim_base = abi.read32(0x08057040);
@@ -2871,7 +2871,7 @@ pub fn func_08056F90() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08057019)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08057019)) return;
 
     abi.fetches(20);
     const s2 = abi.read16(side_ref);
@@ -2904,7 +2904,7 @@ pub fn func_08057AE8() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x08057AFF)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08057AFF)) return;
 
     abi.fetches(81);
     const anim_base = abi.read32(0x08057BD4);
@@ -2928,7 +2928,7 @@ pub fn func_08057AE8() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08057B9D)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08057B9D)) return;
 
     abi.fetches(22);
     const side2 = abi.read16(side_ref);
@@ -2965,7 +2965,7 @@ pub fn func_08058970() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x08058987)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08058987)) return;
 
     abi.fetches(67);
     const anim_base = abi.read32(0x08058A44);
@@ -2986,7 +2986,7 @@ pub fn func_08058970() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08058A09)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08058A09)) return;
 
     abi.fetches(23);
     const p_entry = abi.read32(0x08058A5C) +% (abi.read16(other_ref) *% 0x24) +% (abi.read16(side_ref) *% 0xB4);
@@ -3052,7 +3052,7 @@ pub fn func_0805906C() callconv(.c) void {
     const oam_buf = rt.r[13];
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = oam_buf;
-    if (!abi.call(sprite_anim.func_080135FC, 0x08059083)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08059083)) return;
 
     abi.fetches(99);
     const anim_base = abi.read32(0x0805916C);
@@ -3081,7 +3081,7 @@ pub fn func_0805906C() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[1] = abi.read32(oam_buf);
     rt.r[2] = abi.read32(oam_buf +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x08059145)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08059145)) return;
 
     abi.fetches(14);
     rt.r[0] = abi.read16(side_ref);
@@ -3359,7 +3359,7 @@ pub fn func_08027B7C() callconv(.c) void {
     rt.r[4] = slot;
     rt.r[0] = rt.r[13] +% 0x4;
     rt.r[1] = slot;
-    if (!abi.call(sprite_anim.func_080135C8, 0x08027BB7)) return;
+    if (!abi.call(sprite_anim.animCopyVecPairToPtrAbi, 0x08027BB7)) return;
 
     abi.fetches(20);
     rt.r[1] = abi.read32(rt.r[13] +% 0x4);
@@ -3371,7 +3371,7 @@ pub fn func_08027B7C() callconv(.c) void {
     rt.r[0] = slot;
     rt.r[2] = flags;
     rt.updateNz(flags);
-    if (!abi.call(sprite_anim.func_08013598, 0x08027BDB)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08027BDB)) return;
 
     abi.fetches(13);
     const sx: u32 = @bitCast(abi.signExtend16(@truncate(x)));
@@ -3390,25 +3390,25 @@ pub fn func_08027B7C() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = slot;
-    if (!abi.call(sprite_anim.func_080148DC, 0x08027BFD)) return;
+    if (!abi.call(sprite_anim.animHideOamAbi, 0x08027BFD)) return;
 
     abi.fetches(8);
     rt.r[5] = 0x200;
     rt.r[0] = slot;
     rt.r[1] = 0x200;
     rt.updateNz(0x200);
-    if (!abi.call(sprite_anim.func_08013744, 0x08027C09)) return;
+    if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08027C09)) return;
 
     abi.fetches(6);
     rt.r[0] = slot;
     rt.r[1] = 0x200;
-    if (!abi.call(sprite_anim.func_08013794, 0x08027C11)) return;
+    if (!abi.call(sprite_anim.animSetCoordYAbi, 0x08027C11)) return;
 
     abi.fetches(6);
     rt.r[0] = slot;
     rt.r[1] = 0x20;
     rt.updateNz(0x20);
-    if (!abi.call(sprite_anim.func_08013878, 0x08027C19)) return;
+    if (!abi.call(sprite_anim.animSetField40Abi, 0x08027C19)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 0xC;

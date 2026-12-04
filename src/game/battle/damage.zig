@@ -4201,7 +4201,7 @@ pub fn showUnitActionPopupSpriteNative(tile_x: u8, tile_y: u8, anim_slot: i16, s
     _ = shared.callAbiPreservingLr(proc.procOamPalettePriorityBindAbi, 0x08026895);
 
     rt.r[0] = slot_arg;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080148DC, 0x0802689B);
+    _ = shared.callAbiPreservingLr(sprite_anim.animHideOamAbi, 0x0802689B);
 
     rt.r[0] = slot_arg;
     rt.r[1] = 0x14D;
@@ -4229,7 +4229,7 @@ pub fn showUnitActionPopupSpriteNative(tile_x: u8, tile_y: u8, anim_slot: i16, s
     rt.r[0] = @bitCast(@as(i32, anim_slot));
     rt.r[1] = @bitCast(@as(i32, px));
     rt.r[2] = @bitCast(@as(i32, py));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013550, 0x080268FF);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetProcSlotPosAbi, 0x080268FF);
 
     rt.r[0] = 0x080C_D11C;
     rt.r[1] = 0x0601_29A0;
@@ -4281,7 +4281,7 @@ pub fn showUnitActionPopupSprite() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_080148DC, 0x0802689B)) return;
+            if (!abi.call(sprite_anim.animHideOamAbi, 0x0802689B)) return;
             continue :blk 2;
         },
         2 => {
@@ -4407,7 +4407,7 @@ pub fn spawnLowFuelOrAlertPopupNative(tile_x: u8, tile_y: u8) void {
     rt.r[0] = @bitCast(@as(i32, anim_slot));
     rt.r[1] = 0xC0 << 1;
     rt.r[2] = 0xC0 << 1;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x08026989);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x08026989);
 
     showUnitActionPopupSpriteNative(tile_x, tile_y, anim_slot, 2);
 }
@@ -4500,7 +4500,7 @@ pub fn spawnLowFuelOrAlertPopup() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 1);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x08026989)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x08026989)) return;
             continue :blk 7;
         },
         7 => {
@@ -4541,7 +4541,7 @@ pub fn spawnCaptureOrSupplyPopupNative(tile_x: u8, tile_y: u8) void {
     rt.r[0] = @bitCast(@as(i32, anim_slot));
     rt.r[1] = 0x80 << 2;
     rt.r[2] = 0x80 << 2;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x080269FD);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x080269FD);
 
     showUnitActionPopupSpriteNative(tile_x, tile_y, anim_slot, 0);
 }
@@ -4634,7 +4634,7 @@ pub fn spawnCaptureOrSupplyPopup() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x080269FD)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x080269FD)) return;
             continue :blk 7;
         },
         7 => {
@@ -5976,22 +5976,22 @@ pub fn attachBattlePreviewModeProcNative(mode: u8) void {
         0 => {
             rt.r[0] = 0x0802_6EC9;
             rt.r[1] = 0;
-            _ = shared.callAbiPreservingLr(sprite_anim.func_08015824, 0x08027001);
+            _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushIndexedAbi, 0x08027001);
         },
         1 => {
             rt.r[0] = 0x0802_6F31;
             rt.r[1] = 0;
-            _ = shared.callAbiPreservingLr(sprite_anim.func_08015824, 0x08027001);
+            _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushIndexedAbi, 0x08027001);
         },
         2 => {
             rt.r[0] = 0x0802_6F51;
             rt.r[1] = 0;
-            _ = shared.callAbiPreservingLr(sprite_anim.func_08015824, 0x08027001);
+            _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushIndexedAbi, 0x08027001);
         },
         3 => {
             rt.r[0] = 0x0802_6F71;
             rt.r[1] = 0;
-            _ = shared.callAbiPreservingLr(sprite_anim.func_08015824, 0x08027011);
+            _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushIndexedAbi, 0x08027011);
         },
         else => {},
     }
@@ -6035,7 +6035,7 @@ pub fn attachBattlePreviewModeProc() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(sprite_anim.func_08015824, 0x08027001)) return;
+            if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x08027001)) return;
             continue :blk 6;
         },
         4 => {
@@ -6095,7 +6095,7 @@ pub fn attachBattlePreviewModeProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x08027014);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(sprite_anim.func_08015824, 0x08027011)) return;
+            if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x08027011)) return;
             continue :blk 11;
         },
         else => unreachable,
@@ -6562,7 +6562,7 @@ pub fn stepCaptureLoweringProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap +% 8)));
     rt.r[1] = @bitCast(@as(i32, val0));
     rt.r[2] = @bitCast(@as(i32, val0));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x08027407);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x08027407);
 
     const cap2 = mem.readU32(types.addr.capture_anim_state_ptr);
     const frame2 = mem.readU16(cap2);
@@ -6575,7 +6575,7 @@ pub fn stepCaptureLoweringProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap2 +% 9)));
     rt.r[1] = @bitCast(val0_2);
     rt.r[2] = @bitCast(@as(i32, scale2));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x08027439);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x08027439);
 
     const cap3 = mem.readU32(types.addr.capture_anim_state_ptr);
     const frame3 = mem.readU16(cap3);
@@ -6583,7 +6583,7 @@ pub fn stepCaptureLoweringProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap3 +% 0xA)));
     rt.r[1] = @bitCast(@as(i32, val0_3));
     rt.r[2] = @bitCast(@as(i32, val0_3));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x0802744F);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x0802744F);
 
     const cap4 = mem.readU32(types.addr.capture_anim_state_ptr);
     const frame4 = mem.readU16(cap4);
@@ -6626,7 +6626,7 @@ pub fn stepCaptureLoweringProc() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[2] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x08027407)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x08027407)) return;
             continue :blk 1;
         },
         1 => {
@@ -6659,7 +6659,7 @@ pub fn stepCaptureLoweringProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x08027439)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x08027439)) return;
             continue :blk 4;
         },
         3 => {
@@ -6678,7 +6678,7 @@ pub fn stepCaptureLoweringProc() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[2] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x0802744F)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x0802744F)) return;
             continue :blk 5;
         },
         5 => {
@@ -6741,17 +6741,17 @@ pub fn fadeCaptureSpriteStepNative(anim_slot: i16) i8 {
         rt.r[0] = slot_arg;
         rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast(nx))));
         rt.r[2] = @bitCast(@as(i32, @as(i16, @bitCast(ny))));
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x080274F1);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x080274F1);
         return @truncate(anim_slot);
     }
 
     rt.r[0] = slot_arg;
     rt.r[1] = 1;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013744, 0x080274CF);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXAbi, 0x080274CF);
 
     rt.r[0] = slot_arg;
     rt.r[1] = 1;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x080274D7);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x080274D7);
 
     rt.r[0] = slot_arg;
     _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x080274DD);
@@ -6845,7 +6845,7 @@ pub fn fadeCaptureSpriteStep() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sprite_anim.func_08013744, 0x080274CF)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x080274CF)) return;
             continue :blk 10;
         },
         9 => {
@@ -6855,14 +6855,14 @@ pub fn fadeCaptureSpriteStep() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[0] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x080274F1)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x080274F1)) return;
             continue :blk 11;
         },
         10 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sprite_anim.func_08013794, 0x080274D7)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x080274D7)) return;
             continue :blk 12;
         },
         11 => {
@@ -7071,7 +7071,7 @@ pub fn stepCaptureFlashProcNative(proc_ptr: u32) void {
         rt.r[0] = @bitCast(@as(i32, mem.readI8(cap +% 9)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(cap +% 0x14)));
         rt.r[2] = @bitCast(@as(i32, y));
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08014CE8, 0x080275E7);
+        _ = shared.callAbiPreservingLr(sprite_anim.oamQueueSetFields6ToAAbi, 0x080275E7);
     }
 }
 
@@ -7159,7 +7159,7 @@ pub fn stepCaptureRaisingProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap +% 0xA)));
     rt.r[1] = rt.r[13];
     rt.r[2] = rt.r[13] +% 2;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013578, 0x08027641);
+    _ = shared.callAbiPreservingLr(sprite_anim.animStepProcSlotAbi, 0x08027641);
 
     const cur_y = mem.readI16(rt.r[13] +% 2);
     const cap2 = mem.readU32(types.addr.capture_anim_state_ptr);
@@ -7171,7 +7171,7 @@ pub fn stepCaptureRaisingProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap3 +% 0xA)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(rt.r[13])));
     rt.r[2] = @bitCast(@as(i32, mem.readI16(rt.r[13] +% 2)));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08014CE8, 0x08027685);
+    _ = shared.callAbiPreservingLr(sprite_anim.oamQueueSetFields6ToAAbi, 0x08027685);
 
     const cap4 = mem.readU32(types.addr.capture_anim_state_ptr);
     const cur_pts: i8 = mem.readI8(cap4 +% 4);
@@ -7184,7 +7184,7 @@ pub fn stepCaptureRaisingProcNative(proc_ptr: u32) void {
     const scaled = @divTrunc(@as(i32, mem.readI8(cap5 +% 4)) *% 0xCCC, 256);
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap5 +% 9)));
     rt.r[1] = @bitCast(scaled);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x080276C7);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x080276C7);
 
     const cap6 = mem.readU32(types.addr.capture_anim_state_ptr);
     if (mem.readU8(cap6 +% 4) == mem.readU8(cap6 +% 5)) {
@@ -7221,7 +7221,7 @@ pub fn stepCaptureRaisingProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x2, true);
             rt.r[1] = rt.r[13];
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013578, 0x08027641)) return;
+            if (!abi.call(sprite_anim.animStepProcSlotAbi, 0x08027641)) return;
             continue :blk 2;
         },
         2 => {
@@ -7341,7 +7341,7 @@ pub fn stepCaptureRaisingProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 8));
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013794, 0x080276C7)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x080276C7)) return;
             continue :blk 15;
         },
         15 => {
@@ -7451,7 +7451,7 @@ pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap +% 0xA)));
     rt.r[1] = rt.r[13];
     rt.r[2] = rt.r[13] +% 2;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013578, 0x08027731);
+    _ = shared.callAbiPreservingLr(sprite_anim.animStepProcSlotAbi, 0x08027731);
 
     const cur_y = mem.readI16(rt.r[13] +% 2);
     mem.writeU16(rt.r[13] +% 2, @bitCast(cur_y -% 2));
@@ -7459,7 +7459,7 @@ pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap2 +% 0xA)));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(rt.r[13])));
     rt.r[2] = @bitCast(@as(i32, mem.readI16(rt.r[13] +% 2)));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08014CE8, 0x0802774D);
+    _ = shared.callAbiPreservingLr(sprite_anim.oamQueueSetFields6ToAAbi, 0x0802774D);
 
     const cap3 = mem.readU32(types.addr.capture_anim_state_ptr);
     const next_f = mem.readU8(cap3 +% 4) +% 1;
@@ -7468,7 +7468,7 @@ pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     const scaled = @divTrunc(@as(i32, mem.readI8(cap3 +% 4)) *% 0xCCC, 256);
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap3 +% 9)));
     rt.r[1] = @bitCast(scaled);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x08027771);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x08027771);
 
     const cap4 = mem.readU32(types.addr.capture_anim_state_ptr);
     if (mem.readU8(cap4 +% 4) == 0xC) {
@@ -7483,7 +7483,7 @@ pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     if (f_i8 <= 0xB) {
         rt.r[0] = @bitCast(@as(i32, mem.readI8(cap5 +% 0xB)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(types.addr.capture_flip_scale_table +% (@as(u32, @bitCast(@as(i32, f_i8))) << 1))));
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x080277AB);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x080277AB);
     }
 
     const cap6 = mem.readU32(types.addr.capture_anim_state_ptr);
@@ -7524,7 +7524,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x2, true);
             rt.r[1] = rt.r[13];
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013578, 0x08027731)) return;
+            if (!abi.call(sprite_anim.animStepProcSlotAbi, 0x08027731)) return;
             continue :blk 2;
         },
         2 => {
@@ -7567,7 +7567,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 8));
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013794, 0x08027771)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x08027771)) return;
             continue :blk 6;
         },
         5 => {
@@ -7623,7 +7623,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(sprite_anim.func_08013794, 0x080277AB)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x080277AB)) return;
             continue :blk 11;
         },
         11 => {

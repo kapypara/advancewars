@@ -734,12 +734,12 @@ pub fn clusterHwOamDmaFlush(start_block: u32) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_08014B3C, 0x08014A1B)) return;
+            if (!abi.call(sprite_anim.oamPoolClearAllAbi, 0x08014A1B)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_08014AF0, 0x08014A1F)) return;
+            if (!abi.call(sprite_anim.oamBufferFastZeroAbi, 0x08014A1F)) return;
             continue :blk 6;
         },
         6 => {

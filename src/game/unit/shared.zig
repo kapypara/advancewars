@@ -170,7 +170,7 @@ pub fn spawnUnitAnimEffect(
     abi.copyRegFlags(&rt.r[0], slot_id);
     abi.setRegNz(&rt.r[1], scale_x);
     abi.setRegNz(&rt.r[2], 0x10);
-    if (!abi.call(sprite_anim.func_080137E4, r2)) return;
+    if (!abi.call(sprite_anim.animSetCoordXYAbi, r2)) return;
 
     abi.fetches(11);
     rt.r[5] = @bitCast(abi.signExtend16(@truncate(px)));
@@ -178,7 +178,7 @@ pub fn spawnUnitAnimEffect(
     abi.copyRegFlags(&rt.r[0], slot_id);
     rt.r[1] = rt.r[5];
     rt.r[2] = rt.r[6];
-    if (!abi.call(sprite_anim.func_08013550, r3)) return;
+    if (!abi.call(sprite_anim.animSetProcSlotPosAbi, r3)) return;
 
     abi.fetches(7);
     abi.copyRegFlags(&rt.r[0], slot_id);
@@ -216,7 +216,7 @@ pub fn drawEntityPairMarker(unit_ptr: u32, hdr_base: u32, tile_off: u32, ret_add
     rt.r[1] = sy;
     rt.r[2] = abi.read32(0x0802CD34);
     rt.r[3] = abi.read32(rt.r[13] +% 8);
-    return abi.call(sprite_anim.func_080157E4, ret_addr);
+    return abi.call(sprite_anim.oamQueuePushWrapperAbi, ret_addr);
 }
 
 

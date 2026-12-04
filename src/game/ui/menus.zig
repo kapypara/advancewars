@@ -1771,7 +1771,7 @@ pub fn enableBattleInfoOverlayNative() void {
 
     rt.r[0] = 0x0802_AD81;
     rt.r[1] = 1;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08015824, 0x0802AD1F);
+    _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushIndexedAbi, 0x0802AD1F);
     _ = shared.callAbiPreservingLr(hw.clearWindowShadows, 0x0802AD23);
 
     mem.writeU8(types.addr.ui_blend_ctrl, mem.readU8(types.addr.ui_blend_ctrl) | 0xDF);
@@ -1814,7 +1814,7 @@ pub fn enableBattleInfoOverlay() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0802AD6C);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sprite_anim.func_08015824, 0x0802AD1F)) return;
+            if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x0802AD1F)) return;
             continue :blk 3;
         },
         3 => {
@@ -5741,7 +5741,7 @@ pub fn stepRainWeatherParticlesNative() void {
         rt.r[1] = sy;
         rt.r[2] = types.addr.rain_particle_oam;
         rt.r[3] = attr;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080158E4, 0x08035591);
+        _ = shared.callAbiPreservingLr(sprite_anim.oamWindowMaskBuildAbi, 0x08035591);
     }
 }
 
@@ -5840,7 +5840,7 @@ pub fn stepRainWeatherParticles() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] & rt.r[5]);
             rt.r[3] = abi.read16(rt.r[2] +% 0x8);
             rt.r[2] = types.addr.rain_particle_oam;
-            if (!abi.call(sprite_anim.func_080158E4, 0x08035591)) return;
+            if (!abi.call(sprite_anim.oamWindowMaskBuildAbi, 0x08035591)) return;
             continue :blk 6;
         },
         6 => {
@@ -6019,7 +6019,7 @@ pub fn stepSnowWeatherParticlesNative() void {
         rt.r[1] = sy;
         rt.r[2] = types.addr.snow_particle_oam_table +% (@as(u32, oam_idx) << 3);
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080158E4, 0x080356C7);
+        _ = shared.callAbiPreservingLr(sprite_anim.oamWindowMaskBuildAbi, 0x080356C7);
     }
 }
 
@@ -6121,7 +6121,7 @@ pub fn stepSnowWeatherParticles() callconv(.c) void {
             rt.r[3] = types.addr.snow_particle_oam_table;
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[3], true);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(sprite_anim.func_080158E4, 0x080356C7)) return;
+            if (!abi.call(sprite_anim.oamWindowMaskBuildAbi, 0x080356C7)) return;
             continue :blk 6;
         },
         6 => {
@@ -6577,7 +6577,7 @@ pub fn updateUnitAnimSlotVisibilityNative(slot_idx: i16) void {
         rt.r[0] = @bitCast(@as(i32, slot_idx));
         rt.r[1] = 0;
         rt.r[2] = 0xF0;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013550, 0x080359DD);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetProcSlotPosAbi, 0x080359DD);
         return;
     }
     const px: i32 = mem.readI16(slot_ptr +% 0x14);
@@ -6587,7 +6587,7 @@ pub fn updateUnitAnimSlotVisibilityNative(slot_idx: i16) void {
         rt.r[0] = @bitCast(@as(i32, slot_idx));
         rt.r[1] = 0;
         rt.r[2] = 0xF0;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013550, 0x080359DD);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetProcSlotPosAbi, 0x080359DD);
         return;
     }
     if (mem.readU8(slot_ptr +% 8) == 2) {
@@ -6603,7 +6603,7 @@ pub fn updateUnitAnimSlotVisibilityNative(slot_idx: i16) void {
     rt.r[0] = @bitCast(@as(i32, slot_idx));
     rt.r[1] = @bitCast(@as(i32, sx));
     rt.r[2] = @bitCast(@as(i32, sy));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013550, 0x08035A2B);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetProcSlotPosAbi, 0x08035A2B);
 }
 
 
@@ -6763,11 +6763,11 @@ pub fn spawnMapEffectMarkerNative(px_x: i16, px_y: i16, unk: u16) void {
     rt.r[0] = @bitCast(slot_idx);
     rt.r[1] = @bitCast(sx);
     rt.r[2] = @bitCast(sy);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013550, 0x08035B93);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetProcSlotPosAbi, 0x08035B93);
 
     rt.r[0] = rt.r[13] +% 4;
     rt.r[1] = @bitCast(slot_idx);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080135C8, 0x08035B9B);
+    _ = shared.callAbiPreservingLr(sprite_anim.animCopyVecPairToPtrAbi, 0x08035B9B);
 
     const v0 = mem.readU32(rt.r[13] +% 4);
     const v1 = mem.readU32(rt.r[13] +% 8);
@@ -6775,7 +6775,7 @@ pub fn spawnMapEffectMarkerNative(px_x: i16, px_y: i16, unk: u16) void {
     rt.r[0] = @bitCast(slot_idx);
     rt.r[1] = v0;
     rt.r[2] = patched_v1;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013598, 0x08035BB9);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetVecPairAbi, 0x08035BB9);
 }
 
 
@@ -6885,7 +6885,7 @@ pub fn spawnMapEffectMarker() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = rt.r[13] +% 0x4;
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_080135C8, 0x08035B9B)) return;
+            if (!abi.call(sprite_anim.animCopyVecPairToPtrAbi, 0x08035B9B)) return;
             continue :blk 7;
         },
         7 => {
@@ -6903,7 +6903,7 @@ pub fn spawnMapEffectMarker() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[3]);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013598, 0x08035BB9)) return;
+            if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08035BB9)) return;
             continue :blk 1;
         },
         else => unreachable,

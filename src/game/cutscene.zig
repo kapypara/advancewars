@@ -529,7 +529,7 @@ pub fn cutsceneCmdOpenWindowAbi() callconv(.c) void {
     abi.write32(rt.r[13] +% 4, 0x100);
     abi.setRegNz(&rt.r[0], 7);
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(sprite_anim.func_080123A8, 0x08017A73)) return;
+    if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x08017A73)) return;
 
     abi.fetches(22);
     abi.write32(rt.r[0] +% 0x3C, abi.read32(0x08017AA8));
@@ -4213,7 +4213,7 @@ pub fn cutsceneCmdOpenDialogBoxAAbi() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x7);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sprite_anim.func_080123A8, 0x08017977)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x08017977)) return;
             continue :blk 6;
         },
         5 => {
@@ -4306,7 +4306,7 @@ pub fn cutsceneCmdOpenDialogBoxBAbi() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x7);
             abi.setRegNz(&rt.r[1], 0xF);
-            if (!abi.call(sprite_anim.func_080123A8, 0x08017A03)) return;
+            if (!abi.call(sprite_anim.winOverlayProcAllocAbi, 0x08017A03)) return;
             continue :blk 6;
         },
         5 => {

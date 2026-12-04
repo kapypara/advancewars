@@ -2697,14 +2697,14 @@ pub fn clearBuyMenuBgTilemap() callconv(.c) void {
 /// Draw dimmed (`status == 2`) and affordable (`status == 0`) unit labels from `buy_menu_unit_list` (`0x0802E9C8`).
 pub fn drawBuyMenuUnitLabelsNative() void {
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08012794, 0x0802E9D1);
+    _ = shared.callAbiPreservingLr(sprite_anim.spriteDescLoadSlotAAbi, 0x0802E9D1);
     var tile_off: u16 = @truncate(rt.r[0]);
 
     rt.r[0] = types.addr.buy_menu_dimmed_text_style;
     rt.r[1] = tile_off;
     rt.r[2] = 1;
     rt.r[3] = 1;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_0801256C, 0x0802E9DF);
+    _ = shared.callAbiPreservingLr(sprite_anim.winPrimarySlotRegisterAbi, 0x0802E9DF);
     tile_off = @truncate(rt.r[0]);
 
     if (mem.readU8(types.addr.buy_menu_unit_list) != 0) {
@@ -2716,7 +2716,7 @@ pub fn drawBuyMenuUnitLabelsNative() void {
                 rt.r[0] = mem.readU32(types.UnitStats.entryAddr(utype));
                 rt.r[1] = 1;
                 rt.r[2] = 1;
-                _ = shared.callAbiPreservingLr(sprite_anim.func_080124FC, 0x0802EA0F);
+                _ = shared.callAbiPreservingLr(sprite_anim.winGlyphSlotQueryAbi, 0x0802EA0F);
                 tile_off = @truncate(rt.r[0]);
             }
             i +%= 1;
@@ -2728,7 +2728,7 @@ pub fn drawBuyMenuUnitLabelsNative() void {
     rt.r[1] = tile_off;
     rt.r[2] = 0;
     rt.r[3] = 0;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_0801256C, 0x0802EA2D);
+    _ = shared.callAbiPreservingLr(sprite_anim.winPrimarySlotRegisterAbi, 0x0802EA2D);
 
     if (mem.readU8(types.addr.buy_menu_unit_list) != 0) {
         var i: u16 = 0;
@@ -2739,7 +2739,7 @@ pub fn drawBuyMenuUnitLabelsNative() void {
                 rt.r[0] = mem.readU32(types.UnitStats.entryAddr(utype));
                 rt.r[1] = 0;
                 rt.r[2] = 0;
-                _ = shared.callAbiPreservingLr(sprite_anim.func_080124FC, 0x0802EA59);
+                _ = shared.callAbiPreservingLr(sprite_anim.winGlyphSlotQueryAbi, 0x0802EA59);
             }
             i +%= 1;
             if (mem.readU8(types.addr.buy_menu_unit_list +% (@as(u32, i) << 2)) == 0) break;
@@ -2761,7 +2761,7 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(sprite_anim.func_08012794, 0x0802E9D1)) return;
+            if (!abi.call(sprite_anim.spriteDescLoadSlotAAbi, 0x0802E9D1)) return;
             continue :blk 1;
         },
         1 => {
@@ -2771,7 +2771,7 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802EA70);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(sprite_anim.func_0801256C, 0x0802E9DF)) return;
+            if (!abi.call(sprite_anim.winPrimarySlotRegisterAbi, 0x0802E9DF)) return;
             continue :blk 2;
         },
         2 => {
@@ -2792,7 +2792,7 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
             rt.r[0] = abi.read32(0x0802EA7C);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(sprite_anim.func_0801256C, 0x0802EA2D)) return;
+            if (!abi.call(sprite_anim.winPrimarySlotRegisterAbi, 0x0802EA2D)) return;
             continue :blk 5;
         },
         4 => {
@@ -2847,7 +2847,7 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(sprite_anim.func_080124FC, 0x0802EA0F)) return;
+            if (!abi.call(sprite_anim.winGlyphSlotQueryAbi, 0x0802EA0F)) return;
             continue :blk 12;
         },
         10 => {
@@ -2891,7 +2891,7 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(sprite_anim.func_080124FC, 0x0802EA59)) return;
+            if (!abi.call(sprite_anim.winGlyphSlotQueryAbi, 0x0802EA59)) return;
             continue :blk 14;
         },
         14 => {

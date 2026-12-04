@@ -3738,11 +3738,11 @@ pub fn spawnMapBattleOutcomeSpriteNative(effect_id: u8) void {
     rt.r[1] = @bitCast(@as(i32, px_x));
     rt.r[2] = @bitCast(@as(i32, px_y));
     rt.r[3] = @intCast(tx2);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013550, 0x0802C419);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetProcSlotPosAbi, 0x0802C419);
 
     rt.r[0] = rt.r[13] +% 4;
     rt.r[1] = @bitCast(@as(i32, slot));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080135C8, 0x0802C421);
+    _ = shared.callAbiPreservingLr(sprite_anim.animCopyVecPairToPtrAbi, 0x0802C421);
 
     const x_vec = mem.readU32(rt.r[13] +% 4);
     const y_vec = mem.readU32(rt.r[13] +% 8);
@@ -3750,7 +3750,7 @@ pub fn spawnMapBattleOutcomeSpriteNative(effect_id: u8) void {
     rt.r[0] = @bitCast(@as(i32, slot));
     rt.r[1] = x_vec;
     rt.r[2] = new_y;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013598, 0x0802C43F);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetVecPairAbi, 0x0802C43F);
 
     rt.r[0] = mem.readU32(types.addr.map_battle_outcome_tiles_ptrs +% (@as(u32, effect_id) << 2));
     rt.r[1] = types.addr.vram_hud_terrain_dst;
@@ -3912,7 +3912,7 @@ pub fn spawnMapBattleOutcomeSprite() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = rt.r[13] +% 0x4;
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_080135C8, 0x0802C421)) return;
+            if (!abi.call(sprite_anim.animCopyVecPairToPtrAbi, 0x0802C421)) return;
             continue :blk 10;
         },
         10 => {
@@ -3930,7 +3930,7 @@ pub fn spawnMapBattleOutcomeSprite() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[2], rt.r[2] | rt.r[3]);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013598, 0x0802C43F)) return;
+            if (!abi.call(sprite_anim.animSetVecPairAbi, 0x0802C43F)) return;
             continue :blk 11;
         },
         11 => {

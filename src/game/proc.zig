@@ -702,7 +702,7 @@ pub fn procCmdSpawnMenuFAbi() callconv(.c) void {
 /// Proc script opcode: bind animator callback `word0` via `0x08013678` (`0x08014760`).
 pub fn procCmdBindAnimatorAbi() callconv(.c) void {
     if (!abi.enter(0x08014760)) return;
-    runProcScriptStep(0x08014788, .word0_r1, sprite_anim.func_08013678, 1, 0x0801477B);
+    runProcScriptStep(0x08014788, .word0_r1, sprite_anim.animResetTimerAndScriptAbi, 1, 0x0801477B);
 }
 
 /// Proc script opcode: set animator frame `half4` via `0x080136A4` (`0x0801478C`).
@@ -928,7 +928,7 @@ pub fn procOamAttrTilePalUpdateAbi() callconv(.c) void {
     rt.r[0] = slot_id;
     rt.r[1] = stack_oam;
     abi.write32(rt.r[13] +% 8, slot_id);
-    if (!abi.call(sprite_anim.func_080135FC, 0x0801383F)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x0801383F)) return;
 
     abi.fetches(22);
     const tile_masked = tile_bits & abi.read32(0x08013870);
@@ -940,7 +940,7 @@ pub fn procOamAttrTilePalUpdateAbi() callconv(.c) void {
     rt.r[1] = abi.read32(rt.r[13]);
     rt.r[2] = abi.read32(rt.r[13] +% 4);
     rt.r[3] = slot_id;
-    if (!abi.call(sprite_anim.func_08013598, 0x08013867)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x08013867)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 0xC;
@@ -986,7 +986,7 @@ pub fn procAnimStepAndClearOamAbi() callconv(.c) void {
     rt.r[4] = rt.r[13];
     rt.r[0] = slot_id;
     rt.r[1] = rt.r[13];
-    if (!abi.call(sprite_anim.func_080135FC, 0x08014895)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x08014895)) return;
 
     abi.fetches(25);
     const oam = rt.r[13];
@@ -1003,7 +1003,7 @@ pub fn procAnimStepAndClearOamAbi() callconv(.c) void {
     rt.r[0] = slot_id;
     rt.r[1] = abi.read32(rt.r[13]);
     rt.r[2] = abi.read32(rt.r[13] +% 4);
-    if (!abi.call(sprite_anim.func_08013598, 0x080148C3)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x080148C3)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -1050,7 +1050,7 @@ pub fn procOamPalettePriorityBindAbi() callconv(.c) void {
     rt.r[6] = rt.r[13];
     rt.r[0] = slot_s16;
     rt.r[1] = rt.r[13];
-    if (!abi.call(sprite_anim.func_080135FC, 0x080147F1)) return;
+    if (!abi.call(sprite_anim.animReadVecPairAbi, 0x080147F1)) return;
 
     abi.fetches(41);
     abi.write8(rt.r[6] +% 1, @truncate(@as(u32, abi.read8(rt.r[6] +% 1)) | 1));
@@ -1064,7 +1064,7 @@ pub fn procOamPalettePriorityBindAbi() callconv(.c) void {
     rt.r[0] = rt.r[5];
     rt.r[1] = abi.read32(rt.r[13] +% 0x0);
     rt.r[2] = abi.read32(rt.r[13] +% 0x4);
-    if (!abi.call(sprite_anim.func_08013598, 0x0801483F)) return;
+    if (!abi.call(sprite_anim.animSetVecPairAbi, 0x0801483F)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -3411,7 +3411,7 @@ pub fn procAnimSlotSpawnAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[8];
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013530, 0x0801336F)) return;
+            if (!abi.call(sprite_anim.animSpawnFreeSlotAbi, 0x0801336F)) return;
             continue :blk 5;
         },
         4 => {
@@ -5527,7 +5527,7 @@ pub fn winTextDrawLineAbi() callconv(.c) void {
         15 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08011CF0, 0x0801211D)) return;
+            if (!abi.call(sprite_anim.spriteEntryClearFlagsAbi, 0x0801211D)) return;
             continue :blk 16;
         },
         16 => {
@@ -6474,7 +6474,7 @@ pub fn winTextRenderScriptAbi() callconv(.c) void {
         27 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(sprite_anim.func_08011CF0, 0x08011EF5)) return;
+            if (!abi.call(sprite_anim.spriteEntryClearFlagsAbi, 0x08011EF5)) return;
             continue :blk 37;
         },
         28 => {
@@ -9524,7 +9524,7 @@ pub fn winDialogUpdateTickAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(sprite_anim.func_0801256C, 0x0801273F)) return;
+            if (!abi.call(sprite_anim.winPrimarySlotRegisterAbi, 0x0801273F)) return;
             continue :blk 1;
         },
         1 => {
@@ -9534,7 +9534,7 @@ pub fn winDialogUpdateTickAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(sprite_anim.func_0801256C, 0x0801274D)) return;
+            if (!abi.call(sprite_anim.winPrimarySlotRegisterAbi, 0x0801274D)) return;
             continue :blk 2;
         },
         2 => {
@@ -9565,7 +9565,7 @@ pub fn winDialogUpdateTickAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[4] << 5);
             rt.r[1] = abi.read32(0x0801278C);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            if (!abi.call(sprite_anim.func_0801253C, 0x0801276B)) return;
+            if (!abi.call(sprite_anim.spriteOamQueueAllocAbi, 0x0801276B)) return;
             continue :blk 6;
         },
         6 => {
@@ -9583,7 +9583,7 @@ pub fn winDialogUpdateTickAbi() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08012790);
-            if (!abi.call(sprite_anim.func_0801253C, 0x0801277D)) return;
+            if (!abi.call(sprite_anim.spriteOamQueueAllocAbi, 0x0801277D)) return;
             continue :blk 8;
         },
         8 => {
@@ -10229,7 +10229,7 @@ pub fn procSlotReleaseAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], 0x26);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
-            if (!abi.call(sprite_anim.func_080134F8, 0x0801328D)) return;
+            if (!abi.call(sprite_anim.animReleaseSignedHandleAbi, 0x0801328D)) return;
             continue :blk 4;
         },
         else => unreachable,

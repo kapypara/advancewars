@@ -2019,7 +2019,7 @@ pub fn drawMapCursorSpriteNative(x: i16, y: i16, mode: i16) void {
     rt.r[1] = @bitCast(@as(i32, y) +% dy);
     rt.r[2] = sprite_ptr;
     rt.r[3] = 0;
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080157E4, ret_addr);
+    _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushWrapperAbi, ret_addr);
     rt.r[13] +%= 8;
 }
 
@@ -2364,7 +2364,7 @@ pub fn drawMapCursorSprite() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[2]);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(sprite_anim.func_080157E4, 0x08020855)) return;
+            if (!abi.call(sprite_anim.oamQueuePushWrapperAbi, 0x08020855)) return;
             continue :blk 18;
         },42 => {
             abi.fetches(6);
@@ -2406,7 +2406,7 @@ pub fn drawMapCursorSprite() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[2]);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(sprite_anim.func_080157E4, 0x080207A9)) return;
+            if (!abi.call(sprite_anim.oamQueuePushWrapperAbi, 0x080207A9)) return;
             continue :blk 44;
         },44 => {
             abi.fetches(3);
@@ -2502,7 +2502,7 @@ pub fn drawContextMapCursorNative(x: i16, y: i16, cursor_kind: i16) void {
         rt.r[1] = @bitCast(@as(i32, y));
         rt.r[2] = mem.readU32(types.addr.cursor_action_icon_oam_b +% (@as(u32, @bitCast(@as(i32, icon_idx))) << 2));
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_080157E4, 0x08020B27);
+        _ = shared.callAbiPreservingLr(sprite_anim.oamQueuePushWrapperAbi, 0x08020B27);
         rt.r[13] +%= 8;
     }
 
@@ -2770,7 +2770,7 @@ pub fn drawContextMapCursor() callconv(.c) void {
             abi.setRegNz(&rt.r[5], 0x0);
             abi.write32(rt.r[13] +% 0x4, rt.r[5]);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
-            if (!abi.call(sprite_anim.func_080157E4, 0x08020B27)) return;
+            if (!abi.call(sprite_anim.oamQueuePushWrapperAbi, 0x08020B27)) return;
             continue :blk 33;
         },22 => {
             abi.fetches(10);

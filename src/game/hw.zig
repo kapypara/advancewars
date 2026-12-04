@@ -287,7 +287,7 @@ pub fn resetPaletteFadeState() callconv(.c) void {
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0);
     abi.setRegNz(&rt.r[1], 0x10);
-    if (!abi.call(sprite_anim.func_08014B14, 0x08015A13)) return;
+    if (!abi.call(sprite_anim.oamSlotRangeClearAbi, 0x08015A13)) return;
     abi.fetches(7);
     abi.write16(abi.read32(0x08015A1C), 0);
     abi.popReturn();
@@ -8486,7 +8486,7 @@ fn hwDispCntSyncHelper(start_block: u32) void {
         abi.copyRegFlags(&rt.r[6], rt.r[2]);
         legacy_clusters.zeroExt16(4);
         legacy_clusters.zeroExt16(5);
-        if (!abi.call(sprite_anim.func_08014B3C, 0x0800FBB1)) return;
+        if (!abi.call(sprite_anim.oamPoolClearAllAbi, 0x0800FBB1)) return;
         abi.fetches(7);
         abi.copyRegFlags(&rt.r[0], rt.r[4]);
         abi.copyRegFlags(&rt.r[1], rt.r[5]);

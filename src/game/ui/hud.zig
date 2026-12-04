@@ -58,7 +58,7 @@ pub fn stepBannerBounceInProcNative() void {
     rt.r[0] = @bitCast(@as(i32, proc_idx2));
     rt.r[1] = @bitCast(next_i32);
     rt.r[2] = @bitCast(next_i32);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x08026809);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x08026809);
 }
 
 
@@ -117,7 +117,7 @@ pub fn stepBannerBounceInProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x08026809)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x08026809)) return;
             continue :blk 5;
         },
         5 => {
@@ -152,7 +152,7 @@ pub fn stepBannerBounceOutProcNative() void {
     rt.r[0] = @bitCast(@as(i32, proc_idx2));
     rt.r[1] = @bitCast(next_i32);
     rt.r[2] = @bitCast(next_i32);
-    _ = shared.callAbiPreservingLr(sprite_anim.func_080137E4, 0x08026863);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXYAbi, 0x08026863);
 }
 
 
@@ -200,7 +200,7 @@ pub fn stepBannerBounceOutProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[4] << 16);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(sprite_anim.func_080137E4, 0x08026863)) return;
+            if (!abi.call(sprite_anim.animSetCoordXYAbi, 0x08026863)) return;
             continue :blk 4;
         },
         3 => {
@@ -237,14 +237,14 @@ pub fn stepDayBannerZoomProcNative() void {
     const c1 = mem.readI16(s1 +% types.ProcSlot.param_24_off);
     rt.r[0] = @bitCast(@as(i32, p1));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(tbl +% (@as(u32, @bitCast(@as(i32, c1))) << 1))));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013744, 0x0802791F);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXAbi, 0x0802791F);
 
     const p2 = mem.readI16(types.addr.active_proc_idx);
     const s2 = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, p2) *% @as(i32, types.proc_slot_stride)));
     const c2 = mem.readI16(s2 +% types.ProcSlot.param_24_off);
     rt.r[0] = @bitCast(@as(i32, p2));
     rt.r[1] = @bitCast(@as(i32, mem.readI16(tbl +% (@as(u32, @bitCast(@as(i32, c2))) << 1))));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x0802793B);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x0802793B);
 
     const p3 = mem.readI16(types.addr.active_proc_idx);
     const s3 = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, p3) *% @as(i32, types.proc_slot_stride)));
@@ -292,7 +292,7 @@ pub fn stepDayBannerZoomProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[5], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(sprite_anim.func_08013744, 0x0802791F)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x0802791F)) return;
             continue :blk 1;
         },
         1 => {
@@ -309,7 +309,7 @@ pub fn stepDayBannerZoomProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[5], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            if (!abi.call(sprite_anim.func_08013794, 0x0802793B)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x0802793B)) return;
             continue :blk 2;
         },
         2 => {
@@ -364,11 +364,11 @@ pub fn stepDayBannerFadeInProcNative() void {
     if (next > 0x10) {
         rt.r[0] = @bitCast(@as(i32, proc_idx2));
         rt.r[1] = @bitCast(@as(i32, next));
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x080279B1);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x080279B1);
     } else {
         rt.r[0] = @bitCast(@as(i32, proc_idx2));
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x0802799B);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x0802799B);
 
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x080279A3);
@@ -414,7 +414,7 @@ pub fn stepDayBannerFadeInProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
-            if (!abi.call(sprite_anim.func_08013794, 0x080279B1)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x080279B1)) return;
             continue :blk 4;
         },
         3 => {
@@ -422,7 +422,7 @@ pub fn stepDayBannerFadeInProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sprite_anim.func_08013794, 0x0802799B)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x0802799B)) return;
             continue :blk 5;
         },
         4 => {
@@ -704,7 +704,7 @@ pub fn stepDayBannerShrinkProcNative() void {
     const vx: i16 = @truncate(@as(i32, @bitCast(rt.r[0])) -% 0x10);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     rt.r[1] = @bitCast(@as(i32, vx));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013744, 0x08027ACF);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXAbi, 0x08027ACF);
 
     const p2 = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, p2));
@@ -712,7 +712,7 @@ pub fn stepDayBannerShrinkProcNative() void {
     const vy: i16 = @truncate(@as(i32, @bitCast(rt.r[0])) -% 0x10);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     rt.r[1] = @bitCast(@as(i32, vy));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013794, 0x08027AE9);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordYAbi, 0x08027AE9);
 
     const p3 = mem.readI16(types.addr.active_proc_idx);
     rt.r[0] = @bitCast(@as(i32, p3));
@@ -720,11 +720,11 @@ pub fn stepDayBannerShrinkProcNative() void {
     const vz: i16 = @truncate(@as(i32, @bitCast(rt.r[0])) -% 2);
     rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
     rt.r[1] = @bitCast(@as(i32, vz));
-    _ = shared.callAbiPreservingLr(sprite_anim.func_08013878, 0x08027B05);
+    _ = shared.callAbiPreservingLr(sprite_anim.animSetField40Abi, 0x08027B05);
 
     if (vz == 0) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
-        _ = shared.callAbiPreservingLr(sprite_anim.func_0801490C, 0x08027B11);
+        _ = shared.callAbiPreservingLr(sprite_anim.animUnhideOamAbi, 0x08027B11);
 
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         rt.r[1] = 1;
@@ -763,7 +763,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08027B2C);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
-            if (!abi.call(sprite_anim.func_08013744, 0x08027ACF)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08027ACF)) return;
             continue :blk 2;
         },
         2 => {
@@ -782,7 +782,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             rt.r[2] = abi.read32(0x08027B2C);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
-            if (!abi.call(sprite_anim.func_08013794, 0x08027AE9)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x08027AE9)) return;
             continue :blk 4;
         },
         4 => {
@@ -802,7 +802,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[1], true);
             abi.setRegNz(&rt.r[4], rt.asrConst(rt.r[4], 16));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013878, 0x08027B05)) return;
+            if (!abi.call(sprite_anim.animSetField40Abi, 0x08027B05)) return;
             continue :blk 6;
         },
         6 => {
@@ -825,7 +825,7 @@ pub fn stepDayBannerShrinkProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(sprite_anim.func_0801490C, 0x08027B11)) return;
+            if (!abi.call(sprite_anim.animUnhideOamAbi, 0x08027B11)) return;
             continue :blk 9;
         },
         9 => {
@@ -859,11 +859,11 @@ pub fn stepDayBannerExpandProcNative() void {
     if (next > 4) {
         rt.r[0] = @bitCast(@as(i32, proc_idx2));
         rt.r[1] = @bitCast(@as(i32, next));
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013744, 0x08027B75);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXAbi, 0x08027B75);
     } else {
         rt.r[0] = @bitCast(@as(i32, proc_idx2));
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(sprite_anim.func_08013744, 0x08027B5F);
+        _ = shared.callAbiPreservingLr(sprite_anim.animSetCoordXAbi, 0x08027B5F);
 
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)));
         _ = shared.callAbiPreservingLr(proc.procSlotReleaseAbi, 0x08027B67);
@@ -909,7 +909,7 @@ pub fn stepDayBannerExpandProc() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
-            if (!abi.call(sprite_anim.func_08013744, 0x08027B75)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08027B75)) return;
             continue :blk 4;
         },
         3 => {
@@ -917,7 +917,7 @@ pub fn stepDayBannerExpandProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(sprite_anim.func_08013744, 0x08027B5F)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08027B5F)) return;
             continue :blk 5;
         },
         4 => {

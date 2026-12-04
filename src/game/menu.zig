@@ -16261,7 +16261,7 @@ pub fn func_080058C4() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08005930);
-            if (!abi.call(sprite_anim.func_0801253C, 0x080058FD)) return;
+            if (!abi.call(sprite_anim.spriteOamQueueAllocAbi, 0x080058FD)) return;
             continue :blk 1;
         },
         9 => {

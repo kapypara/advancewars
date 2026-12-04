@@ -1323,7 +1323,7 @@ pub fn func_0803C818() callconv(.c) void {
     abi.pushLr();
     rt.r[0] = abi.read32(0x0803C828);
     abi.setRegNz(&rt.r[1], 1);
-    if (!abi.call(sprite_anim.func_08015824, 0x0803C823)) return;
+    if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x0803C823)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1928,7 +1928,7 @@ pub fn func_0804A1A8() callconv(.c) void {
     abi.write32(rt.r[13] +% 4, 0x100);
     abi.setRegNz(&rt.r[0], 2);
     abi.setRegNz(&rt.r[1], 0xE);
-    if (!abi.call(sprite_anim.func_080122D8, 0x0804A1DF)) return;
+    if (!abi.call(sprite_anim.winOverlayPrimarySpawnAbi, 0x0804A1DF)) return;
     abi.fetches(5);
     rt.r[13] +%= 8;
     abi.popReturn();
@@ -2857,7 +2857,7 @@ pub fn func_0804062C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x1);
             abi.setRegNz(&rt.r[1], 0x9);
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
-            if (!abi.call(sprite_anim.func_080122D8, 0x080406E3)) return;
+            if (!abi.call(sprite_anim.winOverlayPrimarySpawnAbi, 0x080406E3)) return;
             continue :blk 13;
         },
         9 => {
@@ -2898,7 +2898,7 @@ pub fn func_0804062C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x1);
             abi.setRegNz(&rt.r[1], 0x7);
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
-            if (!abi.call(sprite_anim.func_080122D8, 0x08040711)) return;
+            if (!abi.call(sprite_anim.winOverlayPrimarySpawnAbi, 0x08040711)) return;
             continue :blk 14;
         },
         13 => {
@@ -5927,7 +5927,7 @@ pub fn func_08045574() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x0804563B)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x0804563B)) return;
             continue :blk 8;
         },
         5 => {
@@ -6005,7 +6005,7 @@ pub fn func_08045574() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[5] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(sprite_anim.func_080124D4, 0x080455F9)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x080455F9)) return;
             continue :blk 16;
         },
         14 => {
@@ -6017,7 +6017,7 @@ pub fn func_08045574() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write8(rt.r[5] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(sprite_anim.func_080124D4, 0x080455CB)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x080455CB)) return;
             continue :blk 17;
         },
         16 => {
@@ -6040,7 +6040,7 @@ pub fn func_08045574() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.write32(rt.r[13] +% 0x4, rt.r[1]);
             abi.setRegNz(&rt.r[1], 0xB);
-            if (!abi.call(sprite_anim.func_080122D8, 0x08045621)) return;
+            if (!abi.call(sprite_anim.winOverlayPrimarySpawnAbi, 0x08045621)) return;
             continue :blk 18;
         },
         17 => {
@@ -6975,7 +6975,7 @@ pub fn func_080479A4() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 16);
             abi.setRegNz(&rt.r[4], rt.asrConst(rt.r[4], 16));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013744, 0x08047A5D)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08047A5D)) return;
             continue :blk 22;
         },
         22 => {
@@ -6983,7 +6983,7 @@ pub fn func_080479A4() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013794, 0x08047A67)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x08047A67)) return;
             continue :blk 23;
         },
         23 => {
@@ -6994,7 +6994,7 @@ pub fn func_080479A4() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x2, true);
             rt.r[1] = rt.r[13];
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013578, 0x08047A77)) return;
+            if (!abi.call(sprite_anim.animStepProcSlotAbi, 0x08047A77)) return;
             continue :blk 24;
         },
         24 => {
@@ -9461,7 +9461,7 @@ pub fn func_08041D00() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x08041D29)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x08041D29)) return;
             continue :blk 10;
         },
         7 => {
@@ -9663,7 +9663,7 @@ pub fn func_08041D00() callconv(.c) void {
         },
         33 => {
             abi.fetches(4);
-            if (!abi.call(sprite_anim.func_080124D4, 0x08041DA7)) return;
+            if (!abi.call(sprite_anim.winOverlayProcsKillAllAbi, 0x08041DA7)) return;
             continue :blk 36;
         },
         34 => {
@@ -23202,7 +23202,7 @@ pub fn func_080401FE() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(3);
-            if (!abi.call(sprite_anim.func_08013744, 0x08040203)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08040203)) return;
             continue :blk 1;
         },
         1 => {
@@ -23214,7 +23214,7 @@ pub fn func_080401FE() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013794, 0x0804020D)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x0804020D)) return;
             continue :blk 3;
         },
         3 => {
@@ -23239,7 +23239,7 @@ pub fn func_08040200() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013794, 0x0804020D)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x0804020D)) return;
             continue :blk 2;
         },
         2 => {
@@ -24602,7 +24602,7 @@ pub fn func_08040190() callconv(.c) void {
         },
         6 => {
             abi.fetches(3);
-            if (!abi.call(sprite_anim.func_08013744, 0x08040203)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08040203)) return;
             continue :blk 7;
         },
         7 => {
@@ -24614,7 +24614,7 @@ pub fn func_08040190() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013794, 0x0804020D)) return;
+            if (!abi.call(sprite_anim.animSetCoordYAbi, 0x0804020D)) return;
             continue :blk 9;
         },
         9 => {
@@ -25353,7 +25353,7 @@ pub fn func_0804214C() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 16);
             abi.setRegNz(&rt.r[4], rt.asrConst(rt.r[4], 16));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013744, 0x08042187)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x08042187)) return;
             continue :blk 4;
         },
         3 => {
@@ -25425,7 +25425,7 @@ pub fn func_0804219C() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 16);
             abi.setRegNz(&rt.r[4], rt.asrConst(rt.r[4], 16));
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(sprite_anim.func_08013744, 0x080421D7)) return;
+            if (!abi.call(sprite_anim.animSetCoordXAbi, 0x080421D7)) return;
             continue :blk 4;
         },
         3 => {
@@ -25904,7 +25904,7 @@ pub fn func_080427D0() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x08042848);
             abi.setRegNz(&rt.r[1], 0x7E);
-            if (!abi.call(sprite_anim.func_08015824, 0x08042831)) return;
+            if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x08042831)) return;
             continue :blk 3;
         },
         2 => {
@@ -25919,7 +25919,7 @@ pub fn func_080427D0() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0804284C);
             abi.setRegNz(&rt.r[1], 0x7F);
-            if (!abi.call(sprite_anim.func_08015824, 0x08042839)) return;
+            if (!abi.call(sprite_anim.oamQueuePushIndexedAbi, 0x08042839)) return;
             continue :blk 6;
         },
         4 => {

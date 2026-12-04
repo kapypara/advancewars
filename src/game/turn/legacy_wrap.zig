@@ -1276,7 +1276,7 @@ pub fn func_0802FCBC() callconv(.c) void {
         .{ co.func_0801B820, @as(u32, 0x0802FCC3) },
         .{ func_08034C98, @as(u32, 0x0802FCC7) },
         .{ func_08034C74, @as(u32, 0x0802FCCB) },
-        .{ sprite_anim.func_080149E0, @as(u32, 0x0802FCCF) },
+        .{ sprite_anim.oamPoolInitAbi, @as(u32, 0x0802FCCF) },
         .{ proc.procFadeStepClusterAbi, @as(u32, 0x0802FCD3) },
         .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x0802FCD7) },
         .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FCDB) },
