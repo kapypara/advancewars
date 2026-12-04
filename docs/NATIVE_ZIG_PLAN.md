@@ -97,7 +97,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
 ## Phase 11 — De-ARM, Idiomatic Zig Rewrite & Structure Breakdown
 > **Goal:** Eliminate ARM/C ABI restrictions (`callconv(.c)`, `rt.r[]`, `abi.enter`, `abi.fetches`, `abi.pushRegs`/`popRegsSeq`, `blk: switch (@as(u32, 0))` basic-block state machines, `dispatch.zig`, `abi.zig`, and `clusters.zig`) and drop all in-code cross-compatibility shims. Keep `GBA_INTERP=1` strictly as an **external black-box oracle** comparing whole-frame/turn memory hashes and game state.
 
-- [ ] **11A — Core Runtime, Math, BIOS, DMA & Audio (`crt.zig`, `bios.zig`, `dma.zig`, `math.zig`, `save_flash.zig`, `lz77.zig`, `sound.zig`):** Remove `callconv(.c)`/`rt.r[]`/`blk: switch` wrappers; convert to direct typed Zig functions and structs.
+- [x] **11A — Core Runtime, Math, BIOS, DMA & Audio (`crt.zig`, `bios.zig`, `dma.zig`, `math.zig`, `save_flash.zig`, `lz77.zig`, `sound.zig`):** Remove `callconv(.c)`/`rt.r[]`/`blk: switch` wrappers; convert to direct typed Zig functions and structs.
 - [ ] **11B — Engine Core: Display, Proc, Cutscenes & SpriteAnim (`hw.zig`, `proc.zig`, `cutscene.zig`, `sprite_anim.zig`):** Replace ARM register conventions and `blk: switch` blocks with typed Zig state structs, enums, and direct function pointers/callbacks.
 - [ ] **11C — Core Gameplay Domains (`unit/`, `turn/`, `map/`, `pathfinding.zig`, `co.zig`, `ai/`, `battle/`):**
   - Remove remaining `rt.r[]`/`blk: switch` bodies in gameplay modules and `battle/scene.zig` (`31k` lines → split into `battle/scene_anim.zig`, `battle/scene_bg.zig`, `battle/scene_hud.zig`).

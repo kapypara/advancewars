@@ -149,19 +149,9 @@ test "game.bios module compiles cleanly" {
 
 pub fn multiBootSwiAbi() callconv(.c) void {
     if (!abi.enter(0x080796E0)) return;
-    blk: switch (@as(u32, 0)) {
-        0 => {
-            abi.fetches(4);
-            abi.setRegNz(&rt.r[1], 0x1);
-            hal.bios.invoke(.multiboot);
-            continue :blk 1;
-        },
-        1 => {
-            abi.fetches(3);
-            rt.recompReturn(rt.r[14]); return;
-        },
-        else => unreachable,
-    }
+    rt.r[1] = 0x1;
+    hal.bios.invoke(.multiboot);
+    abi.retLr();
 }
 
 pub fn softResetToRomAbi() callconv(.c) void {
