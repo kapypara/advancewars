@@ -562,7 +562,7 @@ fn callCutscene18B28(comptime mode: u32, comptime pool_ref: u32, comptime ret_ad
     rt.r[1] = abi.read32(script +% 4);
     abi.setRegNz(&rt.r[0], mode);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(menu.func_08018B28, ret_addr)) return;
+    if (!abi.call(menu.setup.menuGuardBatchRegisterAbi, ret_addr)) return;
 
     abi.fetches(9);
     abi.write32(entry_ptr, abi.read32(entry_ptr) +% 0x10);
@@ -654,25 +654,25 @@ pub fn procCmdEndScriptDefAbi() callconv(.c) void {
 /// Proc script opcode: spawn menu proc `0x0800F63C(half4)` (`0x08013F80`).
 pub fn procCmdSpawnMenuAAbi() callconv(.c) void {
     if (!abi.enter(0x08013F80)) return;
-    runProcScriptStep(0x08013FA8, .u16_4_r0, menu.func_0800F63C, 0, 0x08013F9B);
+    runProcScriptStep(0x08013FA8, .u16_4_r0, menu.setup.menuSpawnIndexedProcAAbi, 0, 0x08013F9B);
 }
 
 /// Proc script opcode: spawn menu proc `0x0800F66C(half4)` (`0x08013FAC`).
 pub fn procCmdSpawnMenuBAbi() callconv(.c) void {
     if (!abi.enter(0x08013FAC)) return;
-    runProcScriptStep(0x08013FD4, .u16_4_r0, menu.func_0800F66C, 0, 0x08013FC7);
+    runProcScriptStep(0x08013FD4, .u16_4_r0, menu.setup.menuSpawnIndexedProcBAbi, 0, 0x08013FC7);
 }
 
 /// Proc script opcode: spawn menu proc `0x0800F69C(half4)` (`0x08013FD8`).
 pub fn procCmdSpawnMenuCAbi() callconv(.c) void {
     if (!abi.enter(0x08013FD8)) return;
-    runProcScriptStep(0x08014000, .u16_4_r0, menu.func_0800F69C, 0, 0x08013FF3);
+    runProcScriptStep(0x08014000, .u16_4_r0, menu.setup.menuSpawnIndexedProcBit80AAbi, 0, 0x08013FF3);
 }
 
 /// Proc script opcode: spawn menu proc `0x0800F6DC(half4)` (`0x08014004`).
 pub fn procCmdSpawnMenuDAbi() callconv(.c) void {
     if (!abi.enter(0x08014004)) return;
-    runProcScriptStep(0x0801402C, .u16_4_r0, menu.func_0800F6DC, 0, 0x0801401F);
+    runProcScriptStep(0x0801402C, .u16_4_r0, menu.setup.menuSpawnIndexedProcBit80BAbi, 0, 0x0801401F);
 }
 
 /// Proc script opcode: play music track `i16(half4)` via `0x0803D8C8` (`0x080140A0`).
@@ -690,13 +690,13 @@ pub fn procCmdPlaySfxAbi() callconv(.c) void {
 /// Proc script opcode: spawn menu proc `0x0800F71C(half4)` (`0x08014100`).
 pub fn procCmdSpawnMenuEAbi() callconv(.c) void {
     if (!abi.enter(0x08014100)) return;
-    runProcScriptStep(0x08014128, .u16_4_r0, menu.func_0800F71C, 0, 0x0801411B);
+    runProcScriptStep(0x08014128, .u16_4_r0, menu.setup.menuSpawnParamProcAAbi, 0, 0x0801411B);
 }
 
 /// Proc script opcode: spawn menu proc `0x0800F738(half4)` (`0x0801412C`).
 pub fn procCmdSpawnMenuFAbi() callconv(.c) void {
     if (!abi.enter(0x0801412C)) return;
-    runProcScriptStep(0x08014154, .u16_4_r0, menu.func_0800F738, 0, 0x08014147);
+    runProcScriptStep(0x08014154, .u16_4_r0, menu.setup.menuSpawnParamProcBAbi, 0, 0x08014147);
 }
 
 /// Proc script opcode: bind animator callback `word0` via `0x08013678` (`0x08014760`).

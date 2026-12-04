@@ -298,7 +298,7 @@ pub fn campaignStopWarRoomMusicToMenuAbi() callconv(.c) void {
     if (!abi.call(sound.startWarRoomMusicProcAbi, 0x0803DE03)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(menu.func_08000C54, 0x0803DE09)) return;
+    if (!abi.call(menu.system.menuSetFlagAndSpawnProcAbi, 0x0803DE09)) return;
     abi.fetches(4);
     abi.popReturn();
 }

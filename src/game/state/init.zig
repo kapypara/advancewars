@@ -2657,7 +2657,7 @@ pub fn stateBuildWindowMenuPanelAAbi() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(menu.func_08018B68, 0x0801931B)) return;
+            if (!abi.call(menu.setup.menuGuardLookupByteAbi, 0x0801931B)) return;
             continue :blk 5;
         },
         4 => {
@@ -4599,7 +4599,7 @@ pub fn stateBuildWindowMenuPanelBAbi() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[5] +% 0x0);
-            if (!abi.call(menu.func_08018B68, 0x080194BD)) return;
+            if (!abi.call(menu.setup.menuGuardLookupByteAbi, 0x080194BD)) return;
             continue :blk 10;
         },
         9 => {
@@ -8561,7 +8561,7 @@ pub fn stateForwardMenuLookupAbi() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[4] +% 0x0);
             rt.r[2] = abi.read32(rt.r[4] +% 0x4);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(menu.func_08018AC0, 0x080180C3)) return;
+            if (!abi.call(menu.setup.menuGuardInsertOrUpdateAbi, 0x080180C3)) return;
             continue :blk 4;
         },
         3 => {
@@ -8924,7 +8924,7 @@ pub fn stateDispatchMenuPromptAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[4] << 1);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(menu.func_08018B68, 0x080184D9)) return;
+            if (!abi.call(menu.setup.menuGuardLookupByteAbi, 0x080184D9)) return;
             continue :blk 4;
         },
         4 => {

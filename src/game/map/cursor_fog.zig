@@ -3054,7 +3054,7 @@ pub fn drawContextMapCursor() callconv(.c) void {
 /// Draw context map cursor at `(x, y)` if menu state `0x13` is inactive (`0x08020B48`).
 pub fn drawMapCursorIfMenuInactiveNative(x: i16, y: i16, cursor_kind: i16) void {
     rt.r[0] = 0x13;
-    _ = shared.callAbiPreservingLr(menu.func_08018B68, 0x08020B5D);
+    _ = shared.callAbiPreservingLr(menu.setup.menuGuardLookupByteAbi, 0x08020B5D);
     if (@as(u8, @truncate(rt.r[0])) == 1) return;
     drawContextMapCursorNative(x, y, cursor_kind);
 }
@@ -3083,7 +3083,7 @@ pub fn drawMapCursorIfMenuInactive() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[6], rt.r[2] >> 16);
             abi.setRegNz(&rt.r[0], 0x13);
-            if (!abi.call(menu.func_08018B68, 0x08020B5D)) return;
+            if (!abi.call(menu.setup.menuGuardLookupByteAbi, 0x08020B5D)) return;
             continue :blk 1;
         },
         1 => {

@@ -624,7 +624,7 @@ pub fn mapRenderFogOverlayBandBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x08008ECF)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x08008ECF)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -1960,7 +1960,7 @@ pub fn mapGridTileAttrBranchBAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
-            if (!abi.call(menu.func_0800124C, 0x0800A30B)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x0800A30B)) return;
             continue :blk 1;
         },
         1 => {
@@ -3162,7 +3162,7 @@ pub fn mapTileGridAndMenuSyncAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x0800B5CB)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x0800B5CB)) return;
             continue :blk 4;
         },
         3 => {
@@ -3238,7 +3238,7 @@ pub fn mapTileGridAndMenuSyncAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!abi.call(menu.func_08000DAC, 0x0800B62B)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800B62B)) return;
             continue :blk 12;
         },
         12 => {
@@ -3427,7 +3427,7 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
-            if (!abi.call(menu.func_0800124C, 0x0800BC0B)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x0800BC0B)) return;
             continue :blk 1;
         },
         1 => {
@@ -3509,14 +3509,14 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BC23)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BC23)) return;
             continue :blk 11;
         },
         10 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x0800BCB3)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x0800BCB3)) return;
             continue :blk 12;
         },
         11 => {
@@ -3612,7 +3612,7 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800BC73)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800BC73)) return;
             continue :blk 20;
         },
         20 => {
@@ -3799,14 +3799,14 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
             rt.r[1] = abi.read32(rt.r[13] +% 0x4);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x0800BF77)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BF77)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BF7F)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BF7F)) return;
             continue :blk 3;
         },
         3 => {
@@ -3837,7 +3837,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_08000EE4, 0x0800BFA5)) return;
+            if (!abi.call(menu.system.menuIndirectDispatchBAbi, 0x0800BFA5)) return;
             continue :blk 6;
         },
         6 => {
@@ -3846,7 +3846,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[7], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BFB1)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BFB1)) return;
             continue :blk 7;
         },
         7 => {
@@ -3904,7 +3904,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x0800BFED)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BFED)) return;
             continue :blk 13;
         },
         13 => {
@@ -3946,7 +3946,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800C01D)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800C01D)) return;
             continue :blk 19;
         },
         19 => {
@@ -4813,7 +4813,7 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800CA0F)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800CA0F)) return;
             continue :blk 1;
         },
         1 => {
@@ -4909,7 +4909,7 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x87);
-            if (!abi.call(menu.func_08007C3C, 0x0800CA71)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800CA71)) return;
             continue :blk 12;
         },
         11 => {
@@ -4923,14 +4923,14 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007AA8, 0x0800CA79)) return;
+            if (!abi.call(menu.setup.menuTileWriteDirectAbi, 0x0800CA79)) return;
             continue :blk 7;
         },
         13 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800CA99)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800CA99)) return;
             continue :blk 14;
         },
         14 => {
@@ -5080,7 +5080,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x080081CB)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080081CB)) return;
             continue :blk 4;
         },
         13 => {
@@ -5126,7 +5126,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x08008127)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008127)) return;
             continue :blk 6;
         },
         17 => {
@@ -5146,7 +5146,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x08008155)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008155)) return;
             continue :blk 18;
         },
         18 => {
@@ -5179,7 +5179,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x08008207)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008207)) return;
             continue :blk 9;
         },
         20 => {
@@ -5246,7 +5246,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x08008249)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008249)) return;
             continue :blk 21;
         },
         27 => {
@@ -5266,7 +5266,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x08008277)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008277)) return;
             continue :blk 28;
         },
         28 => {
@@ -5299,7 +5299,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x08008195)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008195)) return;
             continue :blk 1;
         },
         30 => {
@@ -5335,7 +5335,7 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x080082B3)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080082B3)) return;
             continue :blk 15;
         },
         else => unreachable,
@@ -5425,7 +5425,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008381)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008381)) return;
             continue :blk 16;
         },
         6 => {
@@ -5439,14 +5439,14 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x080083DF)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x080083DF)) return;
             continue :blk 18;
         },
         8 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x08008425)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x08008425)) return;
             continue :blk 19;
         },
         9 => {
@@ -5460,7 +5460,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x08008491)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x08008491)) return;
             continue :blk 21;
         },
         11 => {
@@ -5499,7 +5499,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800851F)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800851F)) return;
             continue :blk 26;
         },
         16 => {
@@ -5594,7 +5594,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x080083AD)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x080083AD)) return;
             continue :blk 44;
         },
         29 => {
@@ -5771,7 +5771,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x0800853F)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800853F)) return;
             continue :blk 61;
         },
         54 => {
@@ -5786,7 +5786,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080083FF)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080083FF)) return;
             continue :blk 31;
         },
         56 => {
@@ -5802,7 +5802,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x08008445)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008445)) return;
             continue :blk 33;
         },
         58 => {
@@ -5821,7 +5821,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080084B1)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080084B1)) return;
             continue :blk 36;
         },
         61 => {
@@ -5859,7 +5859,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080083CD)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080083CD)) return;
             continue :blk 29;
         },
         else => unreachable,
@@ -5979,7 +5979,7 @@ pub fn mapRenderUnitsAndOverlayAbi() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(menu.func_0800856C, 0x080086F9)) return;
+            if (!abi.call(menu.setup.menuCacheModeFactionValuesAbi, 0x080086F9)) return;
             continue :blk 12;
         },
         12 => {
@@ -8317,7 +8317,7 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x08009B9D)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x08009B9D)) return;
             continue :blk 35;
         },
         34 => {
@@ -8346,14 +8346,14 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x08009BEF)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x08009BEF)) return;
             continue :blk 39;
         },
         37 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x08009C05)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x08009C05)) return;
             continue :blk 40;
         },
         38 => {
@@ -8383,7 +8383,7 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(menu.func_08007AA8, 0x08009BB3)) return;
+            if (!abi.call(menu.setup.menuTileWriteDirectAbi, 0x08009BB3)) return;
             continue :blk 44;
         },
         42 => {
@@ -8391,7 +8391,7 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x08009BFD)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08009BFD)) return;
             continue :blk 37;
         },
         43 => {
@@ -8507,7 +8507,7 @@ pub fn mapGridTileUpdateChainAbi() callconv(.c) void {
             rt.cpuSub(&rt.r[6], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800124C, 0x08009C69)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x08009C69)) return;
             continue :blk 9;
         },
         6 => {
@@ -8527,7 +8527,7 @@ pub fn mapGridTileUpdateChainAbi() callconv(.c) void {
             rt.cpuSub(&rt.r[6], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800124C, 0x08009D65)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x08009D65)) return;
             continue :blk 11;
         },
         8 => {
@@ -8555,7 +8555,7 @@ pub fn mapGridTileUpdateChainAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[6], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800124C, 0x08009CE7)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x08009CE7)) return;
             continue :blk 14;
         },
         11 => {
@@ -8571,7 +8571,7 @@ pub fn mapGridTileUpdateChainAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[6], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800124C, 0x08009DE7)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x08009DE7)) return;
             continue :blk 16;
         },
         13 => {
@@ -9522,7 +9522,7 @@ pub fn mapGridFullLayerRefreshAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C90, 0x0800A12F)) return;
+            if (!abi.call(menu.setup.menuTileGridWriteBatchAbi, 0x0800A12F)) return;
             continue :blk 24;
         },
         19 => {
@@ -9538,7 +9538,7 @@ pub fn mapGridFullLayerRefreshAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C90, 0x0800A177)) return;
+            if (!abi.call(menu.setup.menuTileGridWriteBatchAbi, 0x0800A177)) return;
             continue :blk 26;
         },
         21 => {
@@ -9592,7 +9592,7 @@ pub fn mapGridFullLayerRefreshAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C90, 0x0800A1BB)) return;
+            if (!abi.call(menu.setup.menuTileGridWriteBatchAbi, 0x0800A1BB)) return;
             continue :blk 33;
         },
         29 => {
@@ -9642,7 +9642,7 @@ pub fn mapGridFullLayerRefreshAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C90, 0x0800A203)) return;
+            if (!abi.call(menu.setup.menuTileGridWriteBatchAbi, 0x0800A203)) return;
             continue :blk 38;
         },
         36 => {
@@ -10619,7 +10619,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuSub(&rt.r[4], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800AB69)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AB69)) return;
             continue :blk 1;
         },
         1 => {
@@ -10636,7 +10636,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800ABBD)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800ABBD)) return;
             continue :blk 4;
         },
         3 => {
@@ -10644,7 +10644,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AB77)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AB77)) return;
             continue :blk 5;
         },
         4 => {
@@ -10676,7 +10676,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AC45)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AC45)) return;
             continue :blk 10;
         },
         8 => {
@@ -10685,7 +10685,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AB87)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AB87)) return;
             continue :blk 11;
         },
         9 => {
@@ -10730,7 +10730,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800AC53)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AC53)) return;
             continue :blk 19;
         },
         15 => {
@@ -10761,7 +10761,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800ABE3)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800ABE3)) return;
             continue :blk 23;
         },
         19 => {
@@ -10778,7 +10778,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AC79)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AC79)) return;
             continue :blk 25;
         },
         21 => {
@@ -10819,7 +10819,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x2, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AB9F)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AB9F)) return;
             continue :blk 33;
         },
         27 => {
@@ -10840,7 +10840,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800ABF3)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800ABF3)) return;
             continue :blk 36;
         },
         29 => {
@@ -10849,7 +10849,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AC27)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AC27)) return;
             continue :blk 37;
         },
         30 => {
@@ -10886,7 +10886,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800ACCF)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800ACCF)) return;
             continue :blk 41;
         },
         35 => {
@@ -10916,7 +10916,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x2, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AC91)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AC91)) return;
             continue :blk 46;
         },
         39 => {
@@ -10944,7 +10944,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800AC01)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AC01)) return;
             continue :blk 50;
         },
         43 => {
@@ -11016,7 +11016,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800ACE7)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800ACE7)) return;
             continue :blk 55;
         },
         53 => {
@@ -12181,7 +12181,7 @@ pub fn mapMinimapCompositeRenderAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BA87)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BA87)) return;
             continue :blk 4;
         },
         3 => {
@@ -12574,7 +12574,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
             rt.r[7] = abi.read8(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_08007B08, 0x0800BDD5)) return;
+            if (!abi.call(menu.setup.menuTileAttrEvalModeAAbi, 0x0800BDD5)) return;
             continue :blk 1;
         },
         1 => {
@@ -12739,7 +12739,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x0800BEB1)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BEB1)) return;
             continue :blk 20;
         },
         17 => {
@@ -12840,7 +12840,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_080012D0, 0x0800BEE1)) return;
+            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800BEE1)) return;
             continue :blk 31;
         },
         29 => {
@@ -12851,7 +12851,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_080012D0, 0x0800BF09)) return;
+            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800BF09)) return;
             continue :blk 32;
         },
         31 => {
@@ -12912,7 +12912,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BF43)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BF43)) return;
             continue :blk 4;
         },
         3 => {
@@ -12941,7 +12941,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BF7F)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BF7F)) return;
             continue :blk 9;
         },
         7 => {
@@ -12994,7 +12994,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
         12 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_08000EE4, 0x0800BFA5)) return;
+            if (!abi.call(menu.system.menuIndirectDispatchBAbi, 0x0800BFA5)) return;
             continue :blk 14;
         },
         13 => {
@@ -13002,7 +13002,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[13] +% 0x0);
             rt.r[1] = abi.read32(rt.r[13] +% 0x4);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x0800BF77)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BF77)) return;
             continue :blk 6;
         },
         14 => {
@@ -13011,7 +13011,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[7], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800BFB1)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800BFB1)) return;
             continue :blk 15;
         },
         15 => {
@@ -13062,7 +13062,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
-            if (!abi.call(menu.func_08007C3C, 0x0800BFED)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BFED)) return;
             continue :blk 20;
         },
         20 => {
@@ -13104,7 +13104,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800C01D)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800C01D)) return;
             continue :blk 26;
         },
         26 => {
@@ -13886,7 +13886,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008CAF)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008CAF)) return;
             continue :blk 17;
         },
         25 => {
@@ -13910,7 +13910,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008BF3)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008BF3)) return;
             continue :blk 28;
         },
         28 => {
@@ -13940,7 +13940,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008C57)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008C57)) return;
             continue :blk 32;
         },
         32 => {
@@ -13955,7 +13955,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008C7D)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008C7D)) return;
             continue :blk 34;
         },
         34 => {
@@ -14079,7 +14079,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008C31)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008C31)) return;
             continue :blk 52;
         },
         52 => {
@@ -14120,7 +14120,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x08008C99)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x08008C99)) return;
             continue :blk 62;
         },
         57 => {
@@ -15884,7 +15884,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800ADA3)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800ADA3)) return;
             continue :blk 8;
         },
         6 => {
@@ -15920,7 +15920,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AED1)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AED1)) return;
             continue :blk 13;
         },
         10 => {
@@ -15943,7 +15943,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AE3D)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AE3D)) return;
             continue :blk 16;
         },
         13 => {
@@ -15961,7 +15961,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08000DAC, 0x0800AF6F)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AF6F)) return;
             continue :blk 19;
         },
         15 => {
@@ -16079,7 +16079,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AFB5)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AFB5)) return;
             continue :blk 39;
         },
         29 => {
@@ -16187,7 +16187,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(menu.func_08001304, 0x0800ADF5)) return;
+            if (!abi.call(menu.system.menuTileTableEntryStepAAbi, 0x0800ADF5)) return;
             continue :blk 55;
         },
         45 => {
@@ -16216,7 +16216,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08001604, 0x0800AF0F)) return;
+            if (!abi.call(menu.system.menuTileTableEntryStepCAbi, 0x0800AF0F)) return;
             continue :blk 60;
         },
         49 => {
@@ -16324,7 +16324,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08001604, 0x0800AF9D)) return;
+            if (!abi.call(menu.system.menuTileTableEntryStepCAbi, 0x0800AF9D)) return;
             continue :blk 72;
         },
         63 => {
@@ -16376,7 +16376,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(menu.func_08001304, 0x0800AE83)) return;
+            if (!abi.call(menu.system.menuTileTableEntryStepAAbi, 0x0800AE83)) return;
             continue :blk 80;
         },
         71 => {
@@ -39528,7 +39528,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_080079D8, 0x08008381)) return;
+            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008381)) return;
             continue :blk 15;
         },
         5 => {
@@ -39542,14 +39542,14 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x080083DF)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x080083DF)) return;
             continue :blk 17;
         },
         7 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x08008425)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x08008425)) return;
             continue :blk 18;
         },
         8 => {
@@ -39563,7 +39563,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x08008491)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x08008491)) return;
             continue :blk 20;
         },
         10 => {
@@ -39602,7 +39602,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x0800851F)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800851F)) return;
             continue :blk 25;
         },
         15 => {
@@ -39697,7 +39697,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x080083AD)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x080083AD)) return;
             continue :blk 43;
         },
         28 => {
@@ -39874,7 +39874,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x0800853F)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800853F)) return;
             continue :blk 60;
         },
         53 => {
@@ -39889,7 +39889,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080083FF)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080083FF)) return;
             continue :blk 30;
         },
         55 => {
@@ -39905,7 +39905,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x08008445)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08008445)) return;
             continue :blk 32;
         },
         57 => {
@@ -39924,7 +39924,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080084B1)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080084B1)) return;
             continue :blk 35;
         },
         60 => {
@@ -39962,7 +39962,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080083CD)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080083CD)) return;
             continue :blk 28;
         },
         else => unreachable,
@@ -40515,7 +40515,7 @@ pub fn mapMinimapFogTileClearAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x13);
-            if (!abi.call(menu.func_08000DAC, 0x0800B9BD)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800B9BD)) return;
             continue :blk 1;
         },
         1 => {
@@ -40580,7 +40580,7 @@ pub fn mapMinimapFullSyncAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800C01D)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800C01D)) return;
             continue :blk 3;
         },
         3 => {
@@ -40725,7 +40725,7 @@ pub fn mapMinimapTerrainTileSetAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(menu.func_08000DAC, 0x0800C9C1)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800C9C1)) return;
             continue :blk 1;
         },
         1 => {
@@ -40782,7 +40782,7 @@ pub fn mapMinimapTerrainTileSetBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(menu.func_080012D0, 0x0800C9EF)) return;
+            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800C9EF)) return;
             continue :blk 3;
         },
         3 => {
@@ -40819,7 +40819,7 @@ pub fn mapRenderViewportPassCAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(menu.func_0800C314, 0x080083AD)) return;
+            if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x080083AD)) return;
             continue :blk 4;
         },
         3 => {
@@ -40876,7 +40876,7 @@ pub fn mapRenderViewportPassCAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(menu.func_08007C3C, 0x080083CD)) return;
+            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080083CD)) return;
             continue :blk 3;
         },
         11 => {
@@ -40957,7 +40957,7 @@ pub fn mapRenderFocusCursorUnitAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(menu.func_0800856C, 0x08008753)) return;
+            if (!abi.call(menu.setup.menuCacheModeFactionValuesAbi, 0x08008753)) return;
             continue :blk 7;
         },
         7 => {
@@ -41616,7 +41616,7 @@ pub fn mapTileOverlayChainAAbi() callconv(.c) void {
             rt.cpuSub(&rt.r[6], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AA49)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AA49)) return;
             continue :blk 5;
         },
         3 => {
@@ -41625,7 +41625,7 @@ pub fn mapTileOverlayChainAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(menu.func_08000DAC, 0x0800AA6D)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AA6D)) return;
             continue :blk 6;
         },
         4 => {
@@ -41676,7 +41676,7 @@ pub fn mapTileOverlayChainBAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
-            if (!abi.call(menu.func_0800128C, 0x0800AA8F)) return;
+            if (!abi.call(menu.system.menuTileCoordQueryBAbi, 0x0800AA8F)) return;
             continue :blk 1;
         },
         1 => {
@@ -41728,7 +41728,7 @@ pub fn mapTileOverlayChainBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800AAC7)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800AAC7)) return;
             continue :blk 8;
         },
         8 => {

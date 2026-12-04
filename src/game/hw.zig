@@ -2265,7 +2265,7 @@ pub fn drawMapTileRowAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(menu.func_08000DAC, 0x0800E3DB)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800E3DB)) return;
             continue :blk 9;
         },
         6 => {
@@ -2273,7 +2273,7 @@ pub fn drawMapTileRowAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(menu.func_08000DAC, 0x0800E409)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800E409)) return;
             continue :blk 10;
         },
         7 => {
@@ -2281,7 +2281,7 @@ pub fn drawMapTileRowAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(menu.func_08000DAC, 0x0800E437)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800E437)) return;
             continue :blk 11;
         },
         8 => {
@@ -2348,7 +2348,7 @@ pub fn drawMapTileRowAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(menu.func_08000DAC, 0x0800E469)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800E469)) return;
             continue :blk 17;
         },
         15 => {
@@ -2393,7 +2393,7 @@ pub fn drawMapTileRowAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(menu.func_08000DAC, 0x0800E49D)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800E49D)) return;
             continue :blk 19;
         },
         19 => {
@@ -2956,7 +2956,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(menu.func_08000DAC, 0x0800F019)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800F019)) return;
             continue :blk 1;
         },
         1 => {
@@ -2976,7 +2976,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(menu.func_08000DAC, 0x0800F027)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800F027)) return;
             continue :blk 5;
         },
         4 => {
@@ -3033,7 +3033,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080012D0, 0x0800F059)) return;
+            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800F059)) return;
             continue :blk 12;
         },
         12 => {
@@ -3062,7 +3062,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800F07B)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800F07B)) return;
             continue :blk 16;
         },
         16 => {
@@ -6966,7 +6966,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(menu.func_08000DAC, 0x0800F027)) return;
+            if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800F027)) return;
             continue :blk 4;
         },
         3 => {
@@ -7023,7 +7023,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_080012D0, 0x0800F059)) return;
+            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800F059)) return;
             continue :blk 11;
         },
         11 => {
@@ -7052,7 +7052,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(menu.func_08007CC4, 0x0800F07B)) return;
+            if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800F07B)) return;
             continue :blk 15;
         },
         15 => {
@@ -8458,7 +8458,7 @@ pub fn initPaletteFlashStateAbi() callconv(.c) void {
     rt.r[0] = (rt.r[2] >> 24) << 12;
     rt.cpuAdd(&rt.r[3], rt.r[3], 0x88, true);
     abi.setRegNz(&rt.r[0], rt.r[0] << 12);
-    menu.func_0800F71C();
+    menu.setup.menuSpawnParamProcAAbi();
 }
 
 fn hwBgSyncHelper(start_block: u32) void {
