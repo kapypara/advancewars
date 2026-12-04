@@ -1244,7 +1244,7 @@ pub fn startMenuUnloadSlot0() callconv(.c) void {
 pub fn commitMenuSupplyActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
     _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E319);
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08066E7C, 0x0802E31D);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleAiEnableOverlayBit20Abi, 0x0802E31D);
     unit.records.commitActiveUnitWaitActionNative();
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = 0xA;
@@ -1276,7 +1276,7 @@ pub fn commitMenuSupplyAction() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_08066E7C, 0x0802E31D)) return;
+            if (!abi.call(facade.scene_ui.battleAiEnableOverlayBit20Abi, 0x0802E31D)) return;
             continue :blk 2;
         },
         2 => {
@@ -1321,7 +1321,7 @@ pub fn commitMenuSupplyAction() callconv(.c) void {
 pub fn commitMenuHideOrSurfaceActionNative() void {
     mem.writeU8(types.addr.action_menu_done_flag, 1);
     _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E355);
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08066E98, 0x0802E359);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleAiDisableOverlayBit20Abi, 0x0802E359);
     unit.records.commitActiveUnitWaitActionNative();
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = 0xB;
@@ -1353,7 +1353,7 @@ pub fn commitMenuHideOrSurfaceAction() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_08066E98, 0x0802E359)) return;
+            if (!abi.call(facade.scene_ui.battleAiDisableOverlayBit20Abi, 0x0802E359)) return;
             continue :blk 2;
         },
         2 => {
@@ -3421,7 +3421,7 @@ pub fn stepProductionBuyMenuProcNative() void {
             if (rt.r[0] == 2) return;
         }
         if (unit.records.allocArmyUnitSlotNative() == 0) {
-            _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802EF18, 0x0802EDC7);
+            _ = shared.callAbiPreservingLr(facade.scene_ui.battleEnqueueMessageScriptAbi, 0x0802EDC7);
             return;
         }
         const sx = mem.readI16(types.addr.saved_cursor_tile);
@@ -3762,7 +3762,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
         },
         28 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802EF18, 0x0802EDC7)) return;
+            if (!abi.call(facade.scene_ui.battleEnqueueMessageScriptAbi, 0x0802EDC7)) return;
             continue :blk 34;
         },
         29 => {
@@ -4473,7 +4473,7 @@ pub fn startEnemyAttackRangePreviewNative(tx: i16, ty: i16) bool {
     mem.writeU32(types.addr.active_unit_ptr, unit_ptr);
 
     if (unit_idx == 0) {
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802F634, 0x0802F69F);
+        _ = shared.callAbiPreservingLr(facade.scene_ui.battleSetBlendMode3AndPhase8Abi, 0x0802F69F);
         return true;
     }
 
@@ -4597,7 +4597,7 @@ pub fn startEnemyAttackRangePreview() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802F634, 0x0802F69F)) return;
+            if (!abi.call(facade.scene_ui.battleSetBlendMode3AndPhase8Abi, 0x0802F69F)) return;
             continue :blk 4;
         },
         3 => {
@@ -5861,7 +5861,7 @@ pub fn stepBattleIdleStateNative() void {
 
         if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.game_mode_off) != 0) {
             if ((new_keys & 0x8) != 0) {
-                _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802F5C4, 0x0802F023);
+                _ = shared.callAbiPreservingLr(facade.scene_ui.battlePlayCancelAndCloseSubmenuAbi, 0x0802F023);
                 return;
             }
             if ((new_keys & 0x4) != 0) {
@@ -5911,7 +5911,7 @@ pub fn stepBattleIdleStateNative() void {
         }
 
         if ((new_keys & 0x200) != 0) {
-            _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08023B88, 0x0802F0FB);
+            _ = shared.callAbiPreservingLr(facade.scene_ui.battleFindNextUnactedUnitSaveAbi, 0x0802F0FB);
             if (rt.r[0] != 0) {
                 rt.r[0] = 0x10;
                 _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x0802F105);
@@ -5926,7 +5926,7 @@ pub fn stepBattleIdleStateNative() void {
                 _ = shared.callAbiPreservingLr(proc.procFindSlotByScriptDefAbi, 0x0802F121);
                 const slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
                 if (slot != -1) {
-                    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802EFD8, 0x0802F131);
+                    _ = shared.callAbiPreservingLr(facade.scene_ui.battleCommitDisplayWindowRegsAbi, 0x0802F131);
                     return;
                 }
             }
@@ -6086,7 +6086,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802F5C4, 0x0802F023)) return;
+            if (!abi.call(facade.scene_ui.battlePlayCancelAndCloseSubmenuAbi, 0x0802F023)) return;
             continue :blk 22;
         },
         16 => {
@@ -6113,7 +6113,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_08023B88, 0x0802F0FB)) return;
+            if (!abi.call(facade.scene_ui.battleFindNextUnactedUnitSaveAbi, 0x0802F0FB)) return;
             continue :blk 26;
         },
         20 => {
@@ -6341,7 +6341,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
         },
         48 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802EFD8, 0x0802F131)) return;
+            if (!abi.call(facade.scene_ui.battleCommitDisplayWindowRegsAbi, 0x0802F131)) return;
             continue :blk 49;
         },
         49 => {
@@ -7091,11 +7091,11 @@ pub fn dispatchBattleSubstateNative() void {
         0 => stepBattleIdleStateNative(),
         1 => stepBattleUnitMovePathStateNative(),
         2 => stepBattleUnloadTargetStateNative(),
-        3 => _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802F9E0, 0x0802EFB7),
+        3 => _ = shared.callAbiPreservingLr(facade.scene_ui.battleApplyCursorFocusPhase4Abi, 0x0802EFB7),
         4 => stepBattlePostActionReturnStateNative(),
-        5 => _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802FA40, 0x0802EFC3),
+        5 => _ = shared.callAbiPreservingLr(facade.scene_ui.battleSelectCursorPairAndWaitAbi, 0x0802EFC3),
         6 => stepBattleEnemyRangePreviewStateNative(),
-        7 => _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802F5D4, 0x0802EFCF),
+        7 => _ = shared.callAbiPreservingLr(facade.scene_ui.battleFinalizeCombatCleanupAbi, 0x0802EFCF),
         8 => stepBattleWindowShadowPreviewStateNative(),
         else => {},
     }
@@ -7167,7 +7167,7 @@ pub fn dispatchBattleSubstate() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802F9E0, 0x0802EFB7)) return;
+            if (!abi.call(facade.scene_ui.battleApplyCursorFocusPhase4Abi, 0x0802EFB7)) return;
             continue :blk 15;
         },
         7 => {
@@ -7177,7 +7177,7 @@ pub fn dispatchBattleSubstate() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802FA40, 0x0802EFC3)) return;
+            if (!abi.call(facade.scene_ui.battleSelectCursorPairAndWaitAbi, 0x0802EFC3)) return;
             continue :blk 17;
         },
         9 => {
@@ -7187,7 +7187,7 @@ pub fn dispatchBattleSubstate() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802F5D4, 0x0802EFCF)) return;
+            if (!abi.call(facade.scene_ui.battleFinalizeCombatCleanupAbi, 0x0802EFCF)) return;
             continue :blk 19;
         },
         11 => {

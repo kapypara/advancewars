@@ -165,7 +165,7 @@ pub fn renderBattleInfoHudNative() void {
             if (mem.readU8(types.addr.co_data_table +% co_off +% 0x24) == 0) {
                 rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 6)) +% @as(i32, side_x_off_unit) +% @as(i32, hud_px_x))) & 0xFFFF;
                 rt.r[1] = (@as(u32, mem.readU8(layout +% 7)) +% panel_y) & 0xFFFF;
-                _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802BF48, 0x0802B329);
+                _ = shared.callAbiPreservingLr(battle.scene_ui.battleDrawOverlayTableAbi, 0x0802B329);
                 break :blk false;
             }
             break :blk true;
@@ -1419,7 +1419,7 @@ pub fn renderBattleInfoHud() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[4], true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
-            if (!abi.call(battle.legacy_wrap.func_0802BF48, 0x0802B329)) return;
+            if (!abi.call(battle.scene_ui.battleDrawOverlayTableAbi, 0x0802B329)) return;
             continue :blk 68;
         },
         66 => {
@@ -2177,7 +2177,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     for (0..4) |slot| {
         rt.r[0] = tile_idx;
         rt.r[1] = vram_slot;
-        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, 0x0803238B);
+        _ = shared.callAbiPreservingLr(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, 0x0803238B);
         tile_idx +%= @truncate(rt.r[0]);
 
         const pal_idx = mem.readU8(types.addr.battle_menu_icon_gfx_table +% (0xD2 << 2) +% (@as(u32, @intCast(slot)) *% 8) +% 4);
@@ -2199,7 +2199,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     const local_slot_arg: u32 = @as(u32, @bitCast((@as(i32, local_slot) << 16) +% (0xD2 << 15))) >> 16;
     rt.r[0] = 0x14D;
     rt.r[1] = local_slot_arg;
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, 0x080323DF);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, 0x080323DF);
 
     const local_gfx_off: u32 = @bitCast((@as(i32, local_slot) << 3) +% (0xD2 << 2));
     const local_pal_idx = mem.readU8(types.addr.battle_menu_icon_gfx_table +% local_gfx_off +% 4);
@@ -2212,7 +2212,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     inline for (.{ .{ @as(u32, 0x43), @as(u32, 0x08032409) }, .{ @as(u32, 0x44), @as(u32, 0x08032417) }, .{ @as(u32, 0x45), @as(u32, 0x08032425) } }) |step| {
         rt.r[0] = banner_tile;
         rt.r[1] = step[0];
-        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, step[1]);
+        _ = shared.callAbiPreservingLr(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, step[1]);
         banner_tile +%= @truncate(rt.r[0]);
     }
 

@@ -328,13 +328,13 @@ pub fn cutsceneCmdLockAbi() callconv(.c) void {
 /// Cutscene script opcode: set flag `[state+5] = 1`, call `0x0802EFD8`, advance `+0x10` (`0x08017AB0`).
 pub fn cutsceneCmdSetStateFlag5Abi() callconv(.c) void {
     if (!abi.enter(0x08017AB0)) return;
-    proc.runCutsceneStep10(.set_flag5_one_call, 0x08017AE0, 0, battle.legacy_wrap.func_0802EFD8, 0x08017AE4, 1, 0x08017AC3);
+    proc.runCutsceneStep10(.set_flag5_one_call, 0x08017AE0, 0, battle.scene_ui.battleCommitDisplayWindowRegsAbi, 0x08017AE4, 1, 0x08017AC3);
 }
 
 /// Cutscene script opcode: clear `[state+5] = 0`, call `0x0802EFD8`, advance `+0x10` (`0x08017AE8`).
 pub fn cutsceneCmdClearStateFlag5Abi() callconv(.c) void {
     if (!abi.enter(0x08017AE8)) return;
-    proc.runCutsceneStep10(.set_flag5_zero_call, 0x08017B18, 0, battle.legacy_wrap.func_0802EFD8, 0x08017B1C, 1, 0x08017AFB);
+    proc.runCutsceneStep10(.set_flag5_zero_call, 0x08017B18, 0, battle.scene_ui.battleCommitDisplayWindowRegsAbi, 0x08017B1C, 1, 0x08017AFB);
 }
 
 /// Cutscene script opcode: mark byte `8`, focus cursor via `0x08019970`, advance `+0x10` (`0x08017B80`).
@@ -2027,7 +2027,7 @@ pub fn cutsceneActorsTickAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
             rt.r[1] = abi.read32(0x08016424);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(battle.legacy_wrap.func_080226A4, 0x08016319)) return;
+            if (!abi.call(battle.scene_ui.battleUiProc4228ReleaseAbi, 0x08016319)) return;
             continue :blk 18;
         },
         23 => {
@@ -2638,7 +2638,7 @@ pub fn cutsceneSceneTeardownAbi() callconv(.c) void {
         },
         29 => {
             abi.fetches(4);
-            if (!abi.call(battle.legacy_wrap.func_080226A4, 0x0801667F)) return;
+            if (!abi.call(battle.scene_ui.battleUiProc4228ReleaseAbi, 0x0801667F)) return;
             continue :blk 32;
         },
         30 => {

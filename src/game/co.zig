@@ -6212,7 +6212,7 @@ pub fn func_0801BA08() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(battle.scene.func_08052230, 0x0801BA4D)) return;
+            if (!abi.call(battle.scene.sceneInitContextBuffersAbi, 0x0801BA4D)) return;
             continue :blk 7;
         },
         6 => {

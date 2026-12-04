@@ -1166,7 +1166,7 @@ pub fn unitDrawTerrainStatBadgeBarAbi() callconv(.c) void {
     abi.write16(sp +% 0x8, 0xB);
     abi.write16(sp +% 0xA, 0);
     rt.r[0] = sp;
-    if (!abi.call(battle.scene.func_0805E5F0, 0x0805E3F5)) return;
+    if (!abi.call(battle.scene.sceneDrawBadgeBarAndCommitAbi, 0x0805E3F5)) return;
 
     shared.finishStackWindow12AndSetFlag(0x0805E410);
 }
@@ -1198,7 +1198,7 @@ pub fn unitDrawCoPortraitEmblemStripAbi() callconv(.c) void {
     abi.write16(sp +% 0x8, abi.read16((a0 << 1) +% abi.read32(0x0805E5E4)));
     abi.write16(sp +% 0xA, abi.read16((a0 << 1) +% abi.read32(0x0805E5E8)));
     rt.r[0] = sp;
-    if (!abi.call(battle.scene.func_0805E5F0, 0x0805E5C1)) return;
+    if (!abi.call(battle.scene.sceneDrawBadgeBarAndCommitAbi, 0x0805E5C1)) return;
 
     shared.finishStackWindow12AndSetFlag(0x0805E5EC);
 }
@@ -1266,7 +1266,7 @@ pub fn unitDrawInfoPanelBadgeSlotAbi() callconv(.c) void {
     abi.write16(sp +% 0x8, 0);
     abi.write16(sp +% 0xA, 0);
     rt.r[0] = sp;
-    if (!abi.call(battle.scene.func_0805E8BC, 0x0805E89B)) return;
+    if (!abi.call(battle.scene.sceneDrawUnitBadgeSlotCoreAbi, 0x0805E89B)) return;
 
     shared.finishStackWindow12AndSetFlag(0x0805E8B8);
 }
@@ -1278,13 +1278,13 @@ pub fn unitResetPreviewPanelsAndOamAbi() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = 0;
-    if (!abi.call(battle.scene.func_0805D580, 0x0805E939)) return;
+    if (!abi.call(battle.scene.sceneClearPreviewVramAndPanelsAbi, 0x0805E939)) return;
     abi.fetches(5);
     rt.r[0] = 0;
-    if (!abi.call(battle.scene.func_08053068, 0x0805E93F)) return;
+    if (!abi.call(battle.scene.sceneInitSidePortraitAndBarsAbi, 0x0805E93F)) return;
     abi.fetches(5);
     rt.r[0] = 1;
-    if (!abi.call(battle.scene.func_08053068, 0x0805E945)) return;
+    if (!abi.call(battle.scene.sceneInitSidePortraitAndBarsAbi, 0x0805E945)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x0805E954);
     rt.r[1] = abi.read32(0x0805E958);

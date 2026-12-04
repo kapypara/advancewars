@@ -2360,7 +2360,7 @@ fn executeAiScratchActionPhaseImpl() bool {
 
     switch (action) {
         1 => {
-            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066AC8, 0x0806_6A4D)) return false;
+            if (!callAbiPreservingLr(battle.scene_ui.battleAiSpawnUnitAndSetPhase6Abi, 0x0806_6A4D)) return false;
         },
         2 => {
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
@@ -2389,23 +2389,23 @@ fn executeAiScratchActionPhaseImpl() bool {
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
         0xA => {
-            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066E7C, 0x0806_6A9D)) return false;
+            if (!callAbiPreservingLr(battle.scene_ui.battleAiEnableOverlayBit20Abi, 0x0806_6A9D)) return false;
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
         0xB => {
-            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066E98, 0x0806_6AA3)) return false;
+            if (!callAbiPreservingLr(battle.scene_ui.battleAiDisableOverlayBit20Abi, 0x0806_6AA3)) return false;
             if (!callExternalVoidAbi(0x0802_6061, 0x0806_6A69)) return false;
         },
         0xC => scoring.restoreAiTurnScratchAndResetActedNative(),
         0xD => {
-            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066AE8, 0x0806_6A53)) return false;
+            if (!callAbiPreservingLr(battle.scene_ui.battleAiApplyPreviewAndSetMode6Abi, 0x0806_6A53)) return false;
         },
         0xE => {
-            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066BA0, 0x0806_6A5F)) return false;
+            if (!callAbiPreservingLr(battle.scene_ui.battleAiRefreshUnitByte24Abi, 0x0806_6A5F)) return false;
         },
         0xF => {},
         0x10 => {
-            if (!callAbiPreservingLr(battle.legacy_wrap.func_08066EB4, 0x0806_6AA9)) return false;
+            if (!callAbiPreservingLr(battle.scene_ui.battleAiAdvanceFocusSlotAbi, 0x0806_6AA9)) return false;
         },
         0x11 => {
             if (!callAbiPreservingLr(unit.overlay.unitDispatchActionAndFinalizeAbi, 0x0806_6AAF)) return false;
@@ -2436,9 +2436,9 @@ fn dispatchAiUnitActionSubstateImpl() bool {
     if (@as(u32, @bitCast(@as(i32, substate))) > 6) return true;
     return switch (substate) {
         0 => startAiUnitActionExecutionImpl(),
-        1 => callAbiPreservingLr(battle.legacy_wrap.func_08066964, 0x0806_67F7),
+        1 => callAbiPreservingLr(battle.scene_ui.battlePrepareResultTransitionMode2Abi, 0x0806_67F7),
         2 => executeAiScratchActionPhaseImpl(),
-        3 => callAbiPreservingLr(battle.legacy_wrap.func_08066C88, 0x0806_6803),
+        3 => callAbiPreservingLr(battle.scene_ui.battleAiClearUnitSelectionAbi, 0x0806_6803),
         4 => panCameraToAiTargetUnitImpl(),
         5 => finalizeAiUnitMoveSubstateImpl(),
         6 => blk: {

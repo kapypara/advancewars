@@ -7400,7 +7400,7 @@ pub fn refreshMapFogAndDisplay() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[5] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(battle.legacy_wrap.func_08023D2C, 0x08024063)) return;
+            if (!abi.call(battle.scene_ui.battleUnitVisibleWithAlliesAbi, 0x08024063)) return;
             continue :blk 30;
         },29 => {
             abi.fetches(4);

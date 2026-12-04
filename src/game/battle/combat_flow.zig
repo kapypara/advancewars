@@ -2888,7 +2888,7 @@ pub fn drawCornerBattlePreviewForCursorNative() void {
     const table_off: u32 = if (rel_y > 0x40 or rel_x > 0x7F) 0 else 2;
     const x_off = mem.readI16(types.addr.battle_preview_corner_x_table +% table_off);
     rt.r[0] = @bitCast(@as(i32, x_off));
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802BFB0, 0x0802C0A5);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleRenderPreviewRowsAndBadgesAbi, 0x0802C0A5);
 }
 
 
@@ -2945,7 +2945,7 @@ pub fn drawCornerBattlePreviewForCursor() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
-            if (!abi.call(facade.legacy_wrap.func_0802BFB0, 0x0802C0A5)) return;
+            if (!abi.call(facade.scene_ui.battleRenderPreviewRowsAndBadgesAbi, 0x0802C0A5)) return;
             continue :blk 5;
         },
         4 => {
@@ -5703,7 +5703,7 @@ pub fn launchCombatResolutionNative(target_unit_idx: u8, proc_timer: u8) void {
         anim_mode = if (ctrl == 1) 2 else 0;
     }
 
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_0802EFD8, if (anim_mode == 0) 0x0802D605 else 0x0802D5CF);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleCommitDisplayWindowRegsAbi, if (anim_mode == 0) 0x0802D605 else 0x0802D5CF);
     rt.r[0] = if (anim_mode == 0) types.addr.map_battle_proc_def else types.addr.anim_battle_proc_def;
     rt.r[1] = 0;
     _ = shared.callAbiPreservingLr(proc.procSpawnRootAbi, if (anim_mode == 0) 0x0802D60D else 0x0802D5D7);
@@ -5794,7 +5794,7 @@ pub fn launchCombatResolution() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(0x0802D190);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_0802389C, 0x0802CFB9)) return;
+            if (!abi.call(facade.scene_ui.battleSimulateCombatPairBAbi, 0x0802CFB9)) return;
             continue :blk 3;
         },
         2 => {
@@ -6800,12 +6800,12 @@ pub fn launchCombatResolution() callconv(.c) void {
         },
         76 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802EFD8, 0x0802D5CF)) return;
+            if (!abi.call(facade.scene_ui.battleCommitDisplayWindowRegsAbi, 0x0802D5CF)) return;
             continue :blk 78;
         },
         77 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap.func_0802EFD8, 0x0802D605)) return;
+            if (!abi.call(facade.scene_ui.battleCommitDisplayWindowRegsAbi, 0x0802D605)) return;
             continue :blk 79;
         },
         78 => {

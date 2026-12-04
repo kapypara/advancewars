@@ -1351,7 +1351,7 @@ pub fn turnResetPhaseScratchpadBoundsAbi() callconv(.c) void {
     rt.r[6] = 0;
     rt.r[0] = 0xFF;
     rt.updateNz(0xFF);
-    if (!abi.call(battle.legacy_wrap.func_080305E4, 0x0803075D)) return;
+    if (!abi.call(battle.scene_ui.battleResetAnimHeaderAbi, 0x0803075D)) return;
     abi.fetches(4);
     if (!abi.call(state.link.resetLinkSessionState, 0x08030761)) return;
     abi.fetches(4);

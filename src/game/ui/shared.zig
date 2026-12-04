@@ -486,7 +486,7 @@ pub fn callUIMaskU16Step53368(comptime ret_addr: u32) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] &= 0xFFFF;
-    if (!abi.call(battle.scene.func_08053368, ret_addr)) return;
+    if (!abi.call(battle.scene.sceneSpawnSideCoBackdropAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

@@ -1390,7 +1390,7 @@ pub fn enterLinkBattleInputModeNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU16(tm +% 4, 0);
     mem.writeU8(tm +% 1, 0);
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x08031897);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleResetAnimHeaderAbi, 0x08031897);
 
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0xA);
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0);
@@ -1424,7 +1424,7 @@ pub fn enterLinkBattleInputMode() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x4, @truncate(rt.r[4]));
             rt.r[2] = abi.read8(rt.r[0] +% 0x1);
             abi.write8(rt.r[0] +% 0x1, @truncate(rt.r[1]));
-            if (!abi.call(battle.legacy_wrap.func_080305E4, 0x08031897)) return;
+            if (!abi.call(battle.scene_ui.battleResetAnimHeaderAbi, 0x08031897)) return;
             continue :blk 1;
         },
         1 => {
@@ -1674,7 +1674,7 @@ pub fn enterLinkLobbyClientWaitMode() callconv(.c) void {
 pub fn enterLinkResumeSyncModeNative() void {
     const tm = mem.readU32(types.addr.turn_mode_ptr);
     mem.writeU8(tm +% 1, 3);
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x080319EF);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleResetAnimHeaderAbi, 0x080319EF);
 
     mem.writeU16(types.addr.link_sio_timer_state +% 6, 0xA);
     mem.writeU16(types.addr.link_sio_timer_state +% 0xA, 0);
@@ -1706,7 +1706,7 @@ pub fn enterLinkResumeSyncMode() callconv(.c) void {
             abi.setRegNz(&rt.r[4], 0x0);
             abi.setRegNz(&rt.r[0], 0x3);
             abi.write8(rt.r[1] +% 0x1, @truncate(rt.r[0]));
-            if (!abi.call(battle.legacy_wrap.func_080305E4, 0x080319EF)) return;
+            if (!abi.call(battle.scene_ui.battleResetAnimHeaderAbi, 0x080319EF)) return;
             continue :blk 1;
         },
         1 => {
@@ -4097,7 +4097,7 @@ pub fn resetLinkTurnSessionIfState7ProcNative() void {
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1C, 0);
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1D, 0);
     mem.writeU8(mem.readU32(tm_ptr) +% 0x1E, 0);
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080305E4, 0x080336A5);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleResetAnimHeaderAbi, 0x080336A5);
     state.link.resetLinkSessionStateNative();
     state.link.initLinkSessionAfterHandshakeNative();
     mem.writeU16(types.addr.reg_rcnt, 0x8000);
@@ -4161,7 +4161,7 @@ pub fn resetLinkTurnSessionIfState7Proc() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[3] +% 0x0);
             _ = abi.read8(rt.r[0] +% 0x1E);
             abi.write8(rt.r[0] +% 0x1E, @truncate(rt.r[2]));
-            if (!abi.call(battle.legacy_wrap.func_080305E4, 0x080336A5)) return;
+            if (!abi.call(battle.scene_ui.battleResetAnimHeaderAbi, 0x080336A5)) return;
             continue :blk 3;
         },
         3 => {

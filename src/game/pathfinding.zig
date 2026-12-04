@@ -3022,7 +3022,7 @@ pub fn markAttackableEnemiesInRange() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = types.addr.unit_move_target;
-            if (!abi.call(battle.legacy_wrap.func_08023888, 0x0801E56B)) return;
+            if (!abi.call(battle.scene_ui.battleSimulateCombatPairAAbi, 0x0801E56B)) return;
             continue :blk 18;
         },
         18 => {

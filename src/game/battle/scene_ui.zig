@@ -32,7 +32,7 @@ const shared = @import("shared.zig");
 
 
 /// Forward to `0x080220F8` (`0x08022220`).
-pub fn func_08022220() callconv(.c) void {
+pub fn battleUiOverlayForwardAbi() callconv(.c) void {
     if (!abi.enter(0x08022220)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -43,7 +43,7 @@ pub fn func_08022220() callconv(.c) void {
 
 
 /// Trigger effect `0x08015824(0x0802_2329, 0xA)` (`0x080224C8`).
-pub fn func_080224C8() callconv(.c) void {
+pub fn battleUiEffectEnqueueAbi() callconv(.c) void {
     if (!abi.enter(0x080224C8)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -56,7 +56,7 @@ pub fn func_080224C8() callconv(.c) void {
 
 
 /// Release proc `*(0x0300_4228)` via `0x08012E14` (`0x080226A4`).
-pub fn func_080226A4() callconv(.c) void {
+pub fn battleUiProc4228ReleaseAbi() callconv(.c) void {
     if (!abi.enter(0x080226A4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -68,7 +68,7 @@ pub fn func_080226A4() callconv(.c) void {
 
 
 /// Forward signed 16-bit pair `(i16(r0), i16(r1))` to `0x08023550` (`0x08023888`).
-pub fn func_08023888() callconv(.c) void {
+pub fn battleSimulateCombatPairAAbi() callconv(.c) void {
     if (!abi.enter(0x08023888)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -82,7 +82,7 @@ pub fn func_08023888() callconv(.c) void {
 
 
 /// Forward signed 16-bit pair `(i16(r0), i16(r1))` to `0x08023550` (`0x0802389C`).
-pub fn func_0802389C() callconv(.c) void {
+pub fn battleSimulateCombatPairBAbi() callconv(.c) void {
     if (!abi.enter(0x0802389C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -96,7 +96,7 @@ pub fn func_0802389C() callconv(.c) void {
 
 
 /// Run `0x08023AA8` while preserving/restoring `[0x0300_3570]` halfword, returning callee `r0` (`0x08023B88`).
-pub fn func_08023B88() callconv(.c) void {
+pub fn battleFindNextUnactedUnitSaveAbi() callconv(.c) void {
     if (!abi.enter(0x08023B88)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -126,7 +126,7 @@ pub fn func_08023B88() callconv(.c) void {
 
 
 /// Look up entity/unit `u16(r0)` (stride `12` at `*(0x0828_2CB8)`), test `0x08023BFC`, return `u8` in `r0` (`0x08023D2C`).
-pub fn func_08023D2C() callconv(.c) void {
+pub fn battleUnitVisibleWithAlliesAbi() callconv(.c) void {
     if (!abi.enter(0x08023D2C)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -149,7 +149,7 @@ pub fn func_08023D2C() callconv(.c) void {
 
 
 /// Clear `[0x0300_3570] = 0` and call `0x0801E188` (`0x08024D88`).
-pub fn func_08024D88() callconv(.c) void {
+pub fn battleClearSlotAndUpdateFogAbi() callconv(.c) void {
     if (!abi.enter(0x08024D88)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -162,7 +162,7 @@ pub fn func_08024D88() callconv(.c) void {
 
 
 /// Forward to `0x08024D9C` (`0x08024EB8`).
-pub fn func_08024EB8() callconv(.c) void {
+pub fn battleBeginArmyTurnForwardAbi() callconv(.c) void {
     if (!abi.enter(0x08024EB8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -173,7 +173,7 @@ pub fn func_08024EB8() callconv(.c) void {
 
 
 /// Dispatch combat indicator `0x0802C11C` for object `*(0x0828_A6B4)` (`0x08027578`).
-pub fn func_08027578() callconv(.c) void {
+pub fn battleDispatchAltDigitsIndicatorAbi() callconv(.c) void {
     if (!abi.enter(0x08027578)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -190,7 +190,7 @@ pub fn func_08027578() callconv(.c) void {
 
 
 /// Copy `0x200` words from `0x080B_D0FC + (u16(r0) << 9)` into VRAM `0x0601_29A0 + (u16(r1) << 9)` (`0x08027E18`).
-pub fn func_08027E18() callconv(.c) void {
+pub fn battleUploadPortraitVramSliceAbi() callconv(.c) void {
     if (!abi.enter(0x08027E18)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -206,7 +206,7 @@ pub fn func_08027E18() callconv(.c) void {
 
 
 /// Update HUD card for `[0x0300_36AC]` via `0x080199A0` (`0x08027F44`).
-pub fn func_08027F44() callconv(.c) void {
+pub fn battleUpdateHudCardTilesetAbi() callconv(.c) void {
     if (!abi.enter(0x08027F44)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -218,7 +218,7 @@ pub fn func_08027F44() callconv(.c) void {
 
 
 /// Clear `[0x0300_4200]`, sync tile cursor `0x0300_36A4` from `0x0300_33AC`, spawn proc `0x080290CC` (`0x0802962C`).
-pub fn func_0802962C() callconv(.c) void {
+pub fn battleSyncCursorAndSpawnRangeAbi() callconv(.c) void {
     if (!abi.enter(0x0802962C)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -238,7 +238,7 @@ pub fn func_0802962C() callconv(.c) void {
 
 
 /// Draw unit overlay at `(u8(r0.0x20), u8(r0.0x22))` via `0x08026934` (`0x08029F6C`).
-pub fn func_08029F6C() callconv(.c) void {
+pub fn battleSpawnLowFuelOverlayAbi() callconv(.c) void {
     if (!abi.enter(0x08029F6C)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -256,7 +256,7 @@ pub fn func_08029F6C() callconv(.c) void {
 
 
 /// Trigger combat marker at active entity's `(0x2B, 0x2C)` tile via `0x0802928C` (`0x0802A97C`).
-pub fn func_0802A97C() callconv(.c) void {
+pub fn battleTriggerMarkerAtActiveEntityAbi() callconv(.c) void {
     if (!abi.enter(0x0802A97C)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -273,7 +273,7 @@ pub fn func_0802A97C() callconv(.c) void {
 
 
 /// Forward `0` to `0x08026FC8` (`0x0802A9A8`).
-pub fn func_0802A9A8() callconv(.c) void {
+pub fn battleAttachPreviewModeZeroAbi() callconv(.c) void {
     if (!abi.enter(0x0802A9A8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -285,7 +285,7 @@ pub fn func_0802A9A8() callconv(.c) void {
 
 
 /// Draw battle overlay `0x0828_AE34` via `hw.callIwramHandler6725Abi` (`0x0802BF48`).
-pub fn func_0802BF48() callconv(.c) void {
+pub fn battleDrawOverlayTableAbi() callconv(.c) void {
     if (!abi.enter(0x0802BF48)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -301,7 +301,7 @@ pub fn func_0802BF48() callconv(.c) void {
 
 
 /// Invoke `0x0802BFB0` for `(active_cursor - 1)` entry in `0x0808_1850` (`0x0802C034`).
-pub fn func_0802C034() callconv(.c) void {
+pub fn battleRenderPreviewForCursorAbi() callconv(.c) void {
     if (!abi.enter(0x0802C034)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -311,14 +311,14 @@ pub fn func_0802C034() callconv(.c) void {
     rt.r[1] = 0;
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(tbl +% (idx << 1))));
     rt.updateNz(rt.r[1]);
-    if (!abi.call(func_0802BFB0, 0x0802C04B)) return;
+    if (!abi.call(battleRenderPreviewRowsAndBadgesAbi, 0x0802C04B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Enqueue battle transition callback `0x0802_C035` via `0x08015824` (`0x0802C0AC`).
-pub fn func_0802C0AC() callconv(.c) void {
+pub fn battleEnqueueTransitionCallbackAbi() callconv(.c) void {
     if (!abi.enter(0x0802C0AC)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -331,28 +331,28 @@ pub fn func_0802C0AC() callconv(.c) void {
 
 
 /// Battle outcome overlay `0` (`0x0802C49C` -> `0x0802C368(0)`).
-pub fn func_0802C49C() callconv(.c) void {
+pub fn battleOutcomeOverlayMode0Abi() callconv(.c) void {
     if (!abi.enter(0x0802C49C)) return;
     shared.call2C368WithId(0, 0x0802C4A5);
 }
 
 
 /// Battle outcome overlay `1` (`0x0802C4A8` -> `0x0802C368(1)`).
-pub fn func_0802C4A8() callconv(.c) void {
+pub fn battleOutcomeOverlayMode1Abi() callconv(.c) void {
     if (!abi.enter(0x0802C4A8)) return;
     shared.call2C368WithId(1, 0x0802C4B1);
 }
 
 
 /// Battle outcome overlay `2` (`0x0802C4B4` -> `0x0802C368(2)`).
-pub fn func_0802C4B4() callconv(.c) void {
+pub fn battleOutcomeOverlayMode2Abi() callconv(.c) void {
     if (!abi.enter(0x0802C4B4)) return;
     shared.call2C368WithId(2, 0x0802C4BD);
 }
 
 
 /// Forward directly to `0x08019608` battle UI refresh (`0x0802D724`).
-pub fn func_0802D724() callconv(.c) void {
+pub fn battleSubmenuRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x0802D724)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -363,7 +363,7 @@ pub fn func_0802D724() callconv(.c) void {
 
 
 /// Record battle animation parameter `u8(r1)`, refresh via `0x08019608`, and set phase `2` (`0x0802D968`).
-pub fn func_0802D968() callconv(.c) void {
+pub fn battleAnimParamRecordAndPhase2Abi() callconv(.c) void {
     if (!abi.enter(0x0802D968)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -376,46 +376,46 @@ pub fn func_0802D968() callconv(.c) void {
 
 
 /// Dispatch combat sprite/overlay descriptor `0x0802E5C0` via `0x0802E508` (`0x0802E5B4`).
-pub fn func_0802E5B4() callconv(.c) void {
+pub fn battleDispatchOverlayDescAAbi() callconv(.c) void {
     if (!abi.enter(0x0802E5B4)) return;
     shared.call2E508WithPool(0x0802E5C0, 0x0802E5BD);
 }
 
 
 /// Dispatch combat sprite/overlay descriptor `0x0802E5D0` via `0x0802E508` (`0x0802E5C4`).
-pub fn func_0802E5C4() callconv(.c) void {
+pub fn battleDispatchOverlayDescBAbi() callconv(.c) void {
     if (!abi.enter(0x0802E5C4)) return;
     shared.call2E508WithPool(0x0802E5D0, 0x0802E5CD);
 }
 
 
 /// Dispatch combat sprite/overlay descriptor `0x0802E5E0` via `0x0802E508` (`0x0802E5D4`).
-pub fn func_0802E5D4() callconv(.c) void {
+pub fn battleDispatchOverlayDescCAbi() callconv(.c) void {
     if (!abi.enter(0x0802E5D4)) return;
     shared.call2E508WithPool(0x0802E5E0, 0x0802E5DD);
 }
 
 
 /// Dispatch combat sprite/overlay descriptor `0x0802E5F0` via `0x0802E508` (`0x0802E5E4`).
-pub fn func_0802E5E4() callconv(.c) void {
+pub fn battleDispatchOverlayDescDAbi() callconv(.c) void {
     if (!abi.enter(0x0802E5E4)) return;
     shared.call2E508WithPool(0x0802E5F0, 0x0802E5ED);
 }
 
 
 /// Flush pending combat overlay effects via `0x0802E558` (`0x0802E5F4`).
-pub fn func_0802E5F4() callconv(.c) void {
+pub fn battleFlushPopupWindowBgAbi() callconv(.c) void {
     if (!abi.enter(0x0802E5F4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0802E558, 0x0802E5FB)) return;
+    if (!abi.call(battleClearPopupWindowBgBoxesAbi, 0x0802E5FB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Enqueue battle message/effect script `0x0802EF28` at `(0, 0)` (`0x0802EF18`).
-pub fn func_0802EF18() callconv(.c) void {
+pub fn battleEnqueueMessageScriptAbi() callconv(.c) void {
     if (!abi.enter(0x0802EF18)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -429,7 +429,7 @@ pub fn func_0802EF18() callconv(.c) void {
 
 
 /// Advance unit/battle state via `0x08022148` and enter phase `8` (`0x0802F634`).
-pub fn func_0802F634() callconv(.c) void {
+pub fn battleSetBlendMode3AndPhase8Abi() callconv(.c) void {
     if (!abi.enter(0x0802F634)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -441,7 +441,7 @@ pub fn func_0802F634() callconv(.c) void {
 
 
 /// Dispatch `[0x08066AE0]` bytes `(+2, +3, +1)` to `0x080243DC` and set phase `[0x08066AE4] = 6` (`0x08066AC8`).
-pub fn func_08066AC8() callconv(.c) void {
+pub fn battleAiSpawnUnitAndSetPhase6Abi() callconv(.c) void {
     if (!abi.enter(0x08066AC8)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -460,7 +460,7 @@ pub fn func_08066AC8() callconv(.c) void {
 
 
 /// Invoke `0x0801C120` with byte `[0x08066BB0]+6` (`0x08066BA0`).
-pub fn func_08066BA0() callconv(.c) void {
+pub fn battleAiRefreshUnitByte24Abi() callconv(.c) void {
     if (!abi.enter(0x08066BA0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -472,7 +472,7 @@ pub fn func_08066BA0() callconv(.c) void {
 
 
 /// Clear unit selection via `0x0802615C([0x08066CA4]+6)` and set phases `(2, 0)` (`0x08066C88`).
-pub fn func_08066C88() callconv(.c) void {
+pub fn battleAiClearUnitSelectionAbi() callconv(.c) void {
     if (!abi.enter(0x08066C88)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -489,11 +489,11 @@ pub fn func_08066C88() callconv(.c) void {
 
 
 /// Enable battle overlay via `0x0802C4A8` and set flag bit `0x20` on `*(0x08066E94)+1` (`0x08066E7C`).
-pub fn func_08066E7C() callconv(.c) void {
+pub fn battleAiEnableOverlayBit20Abi() callconv(.c) void {
     if (!abi.enter(0x08066E7C)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0802C4A8, 0x08066E83)) return;
+    if (!abi.call(battleOutcomeOverlayMode1Abi, 0x08066E83)) return;
 
     abi.fetches(10);
     rt.r[1] = abi.read32(abi.read32(0x08066E94));
@@ -505,11 +505,11 @@ pub fn func_08066E7C() callconv(.c) void {
 
 
 /// Disable battle overlay via `0x0802C49C` and clear flag bit `0x20` on `*(0x08066EB0)+1` (`0x08066E98`).
-pub fn func_08066E98() callconv(.c) void {
+pub fn battleAiDisableOverlayBit20Abi() callconv(.c) void {
     if (!abi.enter(0x08066E98)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0802C49C, 0x08066E9F)) return;
+    if (!abi.call(battleOutcomeOverlayMode0Abi, 0x08066E9F)) return;
 
     abi.fetches(10);
     rt.r[1] = abi.read32(abi.read32(0x08066EB0));
@@ -521,7 +521,7 @@ pub fn func_08066E98() callconv(.c) void {
 
 
 /// Advance battle state `[0x08066EC4]` via `0x0802AAF8` (`0x08066EB4`).
-pub fn func_08066EB4() callconv(.c) void {
+pub fn battleAiAdvanceFocusSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08066EB4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -533,21 +533,21 @@ pub fn func_08066EB4() callconv(.c) void {
 
 
 /// Set battle flag `[0x0802D748] = u8(r1)`, open overlay `0x08019608`, and trigger `0x0802E650` (`0x0802D730`).
-pub fn func_0802D730() callconv(.c) void {
+pub fn battleSubmenuFallbackSetFlagAAbi() callconv(.c) void {
     if (!abi.enter(0x0802D730)) return;
     shared.writeArg1Byte19608AndThen(0x0802D748, 0x0802D73F, facade.preview.openBattleSubmenuFallback, 0x0802D743);
 }
 
 
 /// Set battle flag `[0x0802D764] = u8(r1)`, open overlay `0x08019608`, and trigger `0x0802E650` (`0x0802D74C`).
-pub fn func_0802D74C() callconv(.c) void {
+pub fn battleSubmenuFallbackSetFlagBAbi() callconv(.c) void {
     if (!abi.enter(0x0802D74C)) return;
     shared.writeArg1Byte19608AndThen(0x0802D764, 0x0802D75B, facade.preview.openBattleSubmenuFallback, 0x0802D75F);
 }
 
 
 /// Dispatch battle menu entry `[0x0802D960][read8([0x0802D964]+2) - 0x82]` via `0x08018400` (`0x0802D944`).
-pub fn func_0802D944() callconv(.c) void {
+pub fn battleMenuEntryDispatchStringAbi() callconv(.c) void {
     if (!abi.enter(0x0802D944)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -563,28 +563,28 @@ pub fn func_0802D944() callconv(.c) void {
 
 
 /// Close battle submenu (`0x08019A1C`, `0x08019608`) and run `0x0802E668` (`0x0802DEBC`).
-pub fn func_0802DEBC() callconv(.c) void {
+pub fn battleCloseSubmenuOpenFieldOptsAbi() callconv(.c) void {
     if (!abi.enter(0x0802DEBC)) return;
     shared.runBattleAction19A1C(facade.preview.openFieldOptionsMenu, 0x0802DEC3, 0x0802DEC7, 0x0802DECB);
 }
 
 
 /// Close battle submenu (`0x08019A1C`, `0x08019608`) and run `0x0802E6BC` (`0x0802DED0`).
-pub fn func_0802DED0() callconv(.c) void {
+pub fn battleCloseSubmenuOpenCoCmdAbi() callconv(.c) void {
     if (!abi.enter(0x0802DED0)) return;
     shared.runBattleAction19A1C(facade.preview.openCoCommandMenu, 0x0802DED7, 0x0802DEDB, 0x0802DEDF);
 }
 
 
 /// Set battle flag `[0x0802E008] = u8(r1)`, open overlay `0x08019608`, and trigger `0x0802C530` (`0x0802DFF0`).
-pub fn func_0802DFF0() callconv(.c) void {
+pub fn battleSubmenuActionScriptAAbi() callconv(.c) void {
     if (!abi.enter(0x0802DFF0)) return;
     shared.writeArg1Byte19608AndThen(0x0802E008, 0x0802DFFF, unit.overlay.unitActionScriptRunAAbi, 0x0802E003);
 }
 
 
 /// Set battle flag `[0x0802E028] = u8(r1)`, open overlay `0x08019608`, and apply `0x08018D84(read8([0x0802E02C]), 0x10)` (`0x0802E00C`).
-pub fn func_0802E00C() callconv(.c) void {
+pub fn battleSubmenuActionScript18D84Abi() callconv(.c) void {
     if (!abi.enter(0x0802E00C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -604,14 +604,14 @@ pub fn func_0802E00C() callconv(.c) void {
 
 
 /// Set battle flag `[0x0802E048] = u8(r1)`, open overlay `0x08019608`, and trigger `0x0802C5A0` (`0x0802E030`).
-pub fn func_0802E030() callconv(.c) void {
+pub fn battleSubmenuActionScriptBAbi() callconv(.c) void {
     if (!abi.enter(0x0802E030)) return;
     shared.writeArg1Byte19608AndThen(0x0802E048, 0x0802E03F, unit.overlay.unitActionScriptRunBAbi, 0x0802E043);
 }
 
 
 /// Close menu `0x08019608`, query unit state `0x08015E3C`, and invoke `0x08015EF8` (`0x0802E128`).
-pub fn func_0802E128() callconv(.c) void {
+pub fn battleCloseMenuAndTeardownPoolAbi() callconv(.c) void {
     if (!abi.enter(0x0802E128)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -629,7 +629,7 @@ pub fn func_0802E128() callconv(.c) void {
 
 
 /// Reset battle window `0x08026724` and open overlay `0x08019608` (`0x0802E2A4`).
-pub fn func_0802E2A4() callconv(.c) void {
+pub fn battleResetWindowAndOpenOverlayAbi() callconv(.c) void {
     if (!abi.enter(0x0802E2A4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -642,7 +642,7 @@ pub fn func_0802E2A4() callconv(.c) void {
 
 
 /// Mark `[0x0802E308] = 1`, dispatch `0x08029BEC(1)`, `0x08019608`, and `0x08035220` (`0x0802E2EC`).
-pub fn func_0802E2EC() callconv(.c) void {
+pub fn battleCaptureSpawnAndUnlockAbi() callconv(.c) void {
     if (!abi.enter(0x0802E2EC)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -661,7 +661,7 @@ pub fn func_0802E2EC() callconv(.c) void {
 
 
 /// Update tactical HUD (`0x08020D6C`, `0x080381C4`) and reset overlay cursor via `0x08021DF8` (`0x0802E710`).
-pub fn func_0802E710() callconv(.c) void {
+pub fn battleUpdateTacticalHudAndCursorAbi() callconv(.c) void {
     if (!abi.enter(0x0802E710)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -676,7 +676,7 @@ pub fn func_0802E710() callconv(.c) void {
 
 
 /// Prepare battle submenu slot `u16(r0)` (`0x0802E984`) and commit `i16(r0)` (`0x0802EA80`) (`0x0802ECC0`).
-pub fn func_0802ECC0() callconv(.c) void {
+pub fn battlePrepareAndDrawBuyMenuAbi() callconv(.c) void {
     if (!abi.enter(0x0802ECC0)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -699,7 +699,7 @@ pub fn func_0802ECC0() callconv(.c) void {
 
 
 /// Commit display/window registers via `0x080104B0` then `0x080104D4` (`0x0802EFD8`).
-pub fn func_0802EFD8() callconv(.c) void {
+pub fn battleCommitDisplayWindowRegsAbi() callconv(.c) void {
     if (!abi.enter(0x0802EFD8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -712,7 +712,7 @@ pub fn func_0802EFD8() callconv(.c) void {
 
 
 /// Play cancel cue `0x76` and close submenu via `0x0802C694` (`0x0802F5C4`).
-pub fn func_0802F5C4() callconv(.c) void {
+pub fn battlePlayCancelAndCloseSubmenuAbi() callconv(.c) void {
     if (!abi.enter(0x0802F5C4)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -725,7 +725,7 @@ pub fn func_0802F5C4() callconv(.c) void {
 
 
 /// Select map cursor from pair `[0x0802FA64]` via `0x08020538`, set `[0x0802FA68] = 1`, notify `0x08026060`, zero `[0x0802FA6C]` (`0x0802FA40`).
-pub fn func_0802FA40() callconv(.c) void {
+pub fn battleSelectCursorPairAndWaitAbi() callconv(.c) void {
     if (!abi.enter(0x0802FA40)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -748,7 +748,7 @@ pub fn func_0802FA40() callconv(.c) void {
 
 
 /// Copy battle icon tiles (`u16 r1` entry in `[0x0802FCB0]`) via `0x0800FDA4` and return `width * height` (`0x0802FC70`).
-pub fn func_0802FC70() callconv(.c) void {
+pub fn battleCopyIconTilesAndReturnAreaAbi() callconv(.c) void {
     if (!abi.enter(0x0802FC70)) return;
     abi.fetches(26);
     abi.pushLr();
@@ -788,7 +788,7 @@ pub fn func_0802FC70() callconv(.c) void {
 
 
 /// Reset battle animation header `*[0x08030624]` (`0x080305E4`).
-pub fn func_080305E4() callconv(.c) void {
+pub fn battleResetAnimHeaderAbi() callconv(.c) void {
     if (!abi.enter(0x080305E4)) return;
     abi.fetches(38);
     abi.pushLr();
@@ -831,7 +831,7 @@ pub fn func_080305E4() callconv(.c) void {
 
 
 /// Copy 8-byte sound cue table `[0x08030DF4]` onto stack and play halfword entry `u8(r0)` via `0x0803D880` (`0x08030DC8`).
-pub fn func_08030DC8() callconv(.c) void {
+pub fn battlePlayIndexedSoundCueAbi() callconv(.c) void {
     if (!abi.enter(0x08030DC8)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -861,7 +861,7 @@ pub fn func_08030DC8() callconv(.c) void {
 
 
 /// Apply action preview `0x080243DC`, clear map unit bytes `+9/+0xA`, copy `b6 -> +0xB`, and set mode `6` (`0x08066AE8`).
-pub fn func_08066AE8() callconv(.c) void {
+pub fn battleAiApplyPreviewAndSetMode6Abi() callconv(.c) void {
     if (!abi.enter(0x08066AE8)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -899,7 +899,7 @@ pub fn func_08066AE8() callconv(.c) void {
 
 
 /// Update unit status `[0x08066CC8]+6` via `0x0802615C` and clear script flag `0x08013BD0` (`0x08066CB0`).
-pub fn func_08066CB0() callconv(.c) void {
+pub fn battleAiUpdateUnitStatusClearFlagAbi() callconv(.c) void {
     if (!abi.enter(0x08066CB0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -916,7 +916,7 @@ pub fn func_08066CB0() callconv(.c) void {
 
 
 /// Refresh tactical board `0x08020D6C` and spawn combat proc `[0x08066CE4]` (`0x08066CD0`).
-pub fn func_08066CD0() callconv(.c) void {
+pub fn battleAiRefreshBoardAndSpawnProcAbi() callconv(.c) void {
     if (!abi.enter(0x08066CD0)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -933,7 +933,7 @@ pub fn func_08066CD0() callconv(.c) void {
 
 
 /// DMA battle UI tiles `[0x0806A2F4]`, upload palette `[0x0806A2FC]`, and init `0x0806CB34(0xA)` (`0x0806A2D0`).
-pub fn func_0806A2D0() callconv(.c) void {
+pub fn battleAnimDmaTilesAndInitBankAbi() callconv(.c) void {
     if (!abi.enter(0x0806A2D0)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -958,7 +958,7 @@ pub fn func_0806A2D0() callconv(.c) void {
 
 
 /// Configure cursor overlay box via `0x08010C70`, finish `0x0806A7EC`, and clear flag `[0x0806A7E8]` (`0x0806A798`).
-pub fn func_0806A798() callconv(.c) void {
+pub fn battleAnimConfigCursorBoxAndClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806A798)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -996,7 +996,7 @@ pub fn func_0806A798() callconv(.c) void {
 
 
 /// Draw battle cursor box via `0x080498C4` and clear script flag `[0x0806A8B0]` (`0x0806A890`).
-pub fn func_0806A890() callconv(.c) void {
+pub fn battleAnimDrawCursorBoxAndClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806A890)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -1023,7 +1023,7 @@ pub fn func_0806A890() callconv(.c) void {
 
 
 /// Tear down battle panel (`0x0806A324`, `0x0806A300`), set `+0x44 = 8`, and run `0x0806B2EC` (`0x0806AC9C`).
-pub fn func_0806AC9C() callconv(.c) void {
+pub fn battleAnimTeardownPanelAndRunAbi() callconv(.c) void {
     if (!abi.enter(0x0806AC9C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1049,7 +1049,7 @@ pub fn func_0806AC9C() callconv(.c) void {
 
 
 /// Clear `[0x0806AEAC]` and `r0+0x44`, then call `0x0806AEB0` and `0x0806B40C` (`0x0806AE90`).
-pub fn func_0806AE90() callconv(.c) void {
+pub fn battleAnimClearField44AndDrawPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0806AE90)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -1057,14 +1057,14 @@ pub fn func_0806AE90() callconv(.c) void {
     abi.write16(rt.r[0] +% 0x44, 0);
     if (!abi.call(link.func_0806AEB0, 0x0806AEA3)) return;
     abi.fetches(4);
-    if (!abi.call(func_0806B40C, 0x0806AEA7)) return;
+    if (!abi.call(battleAnimDrawLeftRightPanelsAbi, 0x0806AEA7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Clear flag `[0x0806B138]`, set `r0+0x44 = 8`, and advance panel via `0x0806B13C` (`0x0806B118`).
-pub fn func_0806B118() callconv(.c) void {
+pub fn battleAnimClearFlagAndAdvancePanelAbi() callconv(.c) void {
     if (!abi.enter(0x0806B118)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -1088,7 +1088,7 @@ pub fn func_0806B118() callconv(.c) void {
 
 
 /// Render battle preview rows/badges via `0x0802C11C` x2 and `0x0801B888` x2, then set `[0x0802C030] = 1` (`0x0802BFB0`).
-pub fn func_0802BFB0() callconv(.c) void {
+pub fn battleRenderPreviewRowsAndBadgesAbi() callconv(.c) void {
     if (!abi.enter(0x0802BFB0)) return;
     abi.fetches(20);
     abi.pushLr();
@@ -1141,28 +1141,28 @@ pub fn func_0802BFB0() callconv(.c) void {
 
 
 /// Set `[0x0802DF04] = u8(r1)`, reset UI, and enter `0x08040AEC` (`0x0802DEE4`).
-pub fn func_0802DEE4() callconv(.c) void {
+pub fn battleSubmenuEnter40AECAbi() callconv(.c) void {
     if (!abi.enter(0x0802DEE4)) return;
     shared.enterBattleSubmenu(0x0802DF04, 0, ui.legacy_wrap_1.func_08040AEC, 0x0802DEF3, 0x0802DEF7, 0x0802DEFB, 0x0802DEFF);
 }
 
 
 /// Set `[0x0802DF28] = u8(r1)`, reset UI, and enter `0x08041F20` (`0x0802DF08`).
-pub fn func_0802DF08() callconv(.c) void {
+pub fn battleSubmenuEnter41F20Abi() callconv(.c) void {
     if (!abi.enter(0x0802DF08)) return;
     shared.enterBattleSubmenu(0x0802DF28, 0, ui.legacy_wrap_1.func_08041F20, 0x0802DF17, 0x0802DF1B, 0x0802DF1F, 0x0802DF23);
 }
 
 
 /// Set `[0x0802DF50] = u8(r1)`, reset UI, and spawn `[0x0802DF54]` (`0x0802DF2C`).
-pub fn func_0802DF2C() callconv(.c) void {
+pub fn battleSubmenuEnterProcAbi() callconv(.c) void {
     if (!abi.enter(0x0802DF2C)) return;
     shared.enterBattleSubmenu(0x0802DF50, 0x0802DF54, null, 0x0802DF3B, 0x0802DF3F, 0x0802DF43, 0x0802DF4B);
 }
 
 
 /// Focus target (`0x0801D048`, `0x0801E5F8`), spawn `[0x0802E438]`, reset HUD, set map mode `0x08022074`, release lock (`0x0802E3FC`).
-pub fn func_0802E3FC() callconv(.c) void {
+pub fn battleFocusTargetAndSetMode2Abi() callconv(.c) void {
     if (!abi.enter(0x0802E3FC)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1194,7 +1194,7 @@ pub fn func_0802E3FC() callconv(.c) void {
 
 
 /// Draw battle window `0x080197D8(..., 0xE, 0xD, 6)`, focus `[0x0802E550]`, and open overlay `0x08012340` (`0x0802E508`).
-pub fn func_0802E508() callconv(.c) void {
+pub fn battleDrawPopupWindowAndOverlayAbi() callconv(.c) void {
     if (!abi.enter(0x0802E508)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1243,7 +1243,7 @@ pub fn func_0802E508() callconv(.c) void {
 
 
 /// Clear battle window BG boxes (`0xE x 0xD`) via `0x08010C70` x2 and commit BG layers (`0x0802E558`).
-pub fn func_0802E558() callconv(.c) void {
+pub fn battleClearPopupWindowBgBoxesAbi() callconv(.c) void {
     if (!abi.enter(0x0802E558)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1295,7 +1295,7 @@ pub fn func_0802E558() callconv(.c) void {
 
 
 /// Complete battle confirmation (`0x08026FC8(1)`, `0x08021E1C`, `0x08012830(0)`, `0x08035230`) (`0x0802EEFC`).
-pub fn func_0802EEFC() callconv(.c) void {
+pub fn battleCompleteConfirmationAbi() callconv(.c) void {
     if (!abi.enter(0x0802EEFC)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1314,7 +1314,7 @@ pub fn func_0802EEFC() callconv(.c) void {
 
 
 /// Finalize combat/supply cleanup (`0x080212B8`, `0x08021010`, `0x08021398`, `0x0802EF2C`) (`0x0802F5D4`).
-pub fn func_0802F5D4() callconv(.c) void {
+pub fn battleFinalizeCombatCleanupAbi() callconv(.c) void {
     if (!abi.enter(0x0802F5D4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1331,7 +1331,7 @@ pub fn func_0802F5D4() callconv(.c) void {
 
 
 /// Tear down battle display layers/VRAM/palettes, reset IRQ/DMA masks, and set battle end flags (`0x0802FD30`).
-pub fn func_0802FD30() callconv(.c) void {
+pub fn battleTeardownDisplayAndIrqAbi() callconv(.c) void {
     if (!abi.enter(0x0802FD30)) return;
     abi.fetches(22);
     abi.pushLr();
@@ -1387,7 +1387,7 @@ pub fn func_0802FD30() callconv(.c) void {
 
 
 /// Initialize tactical range/cursor preview overlays and clear offset registers (`0x0802EC3C`).
-pub fn func_0802EC3C() callconv(.c) void {
+pub fn battleInitRangePreviewOverlaysAbi() callconv(.c) void {
     if (!abi.enter(0x0802EC3C)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1441,7 +1441,7 @@ pub fn func_0802EC3C() callconv(.c) void {
 
 
 /// Dispatch tactical forecast / HP / terrain card draws for current active battle slot (`0x080539B4`).
-pub fn func_080539B4() callconv(.c) void {
+pub fn battleSceneDispatchForecastCardsAbi() callconv(.c) void {
     if (!abi.enter(0x080539B4)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -1461,13 +1461,13 @@ pub fn func_080539B4() callconv(.c) void {
 
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
-    if (!abi.call(scene.func_08053A08, 0x080539DB)) return;
+    if (!abi.call(scene.sceneTickCombatantCardStepAbi, 0x080539DB)) return;
 
     abi.fetches(8);
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(rt.r[6])));
-    if (!abi.call(scene.func_08052E2C, 0x080539E7)) return;
+    if (!abi.call(scene.sceneApplyScrollDeltaOamAbi, 0x080539E7)) return;
 
     abi.fetches(8);
     rt.r[0] = rt.r[5];
@@ -1478,7 +1478,7 @@ pub fn func_080539B4() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
-    if (!abi.call(scene.func_0805DD00, 0x080539FB)) return;
+    if (!abi.call(scene.sceneClearBattleWindowTileRowAbi, 0x080539FB)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1492,15 +1492,15 @@ pub fn func_080539B4() callconv(.c) void {
 
 
 /// Tear down tactical sub-controllers and clear active OAM/sprite state (`0x08059E50`).
-pub fn func_08059E50() callconv(.c) void {
+pub fn battleSceneTeardownControllersOamAbi() callconv(.c) void {
     if (!abi.enter(0x08059E50)) return;
     abi.fetches(5);
     abi.pushLr();
     const steps = .{
         .{ sound.setAudioConfigWordAbi, @as(u32, 0x08059E57) },
-        .{ scene.func_0805B5E0, @as(u32, 0x08059E5B) },
-        .{ scene.func_0805B9CC, @as(u32, 0x08059E5F) },
-        .{ scene.func_0805EA78, @as(u32, 0x08059E63) },
+        .{ scene.sceneResetAndFastSetUiTilesAbi, @as(u32, 0x08059E5B) },
+        .{ scene.sceneClearOamHudTableAbi, @as(u32, 0x08059E5F) },
+        .{ scene.sceneFadeOutAndInitBlendAbi, @as(u32, 0x08059E63) },
         .{ dma.copyBgTilemapBlockA, @as(u32, 0x08059E67) },
     };
     inline for (steps) |s| {
@@ -1512,15 +1512,15 @@ pub fn func_08059E50() callconv(.c) void {
 
 
 /// Initialize both sides (0 and 1) of combat UI status/badge panels (`0x0805AEC8`).
-pub fn func_0805AEC8() callconv(.c) void {
+pub fn battleSceneInitBothSideBadgesAbi() callconv(.c) void {
     if (!abi.enter(0x0805AEC8)) return;
     abi.fetches(6);
     abi.pushLr();
     const steps = .{
-        .{ scene.func_0805B1A0, @as(u32, 0), @as(u32, 0x0805AED1) },
-        .{ scene.func_0805B1A0, @as(u32, 1), @as(u32, 0x0805AED7) },
-        .{ scene.func_0805B388, @as(u32, 0), @as(u32, 0x0805AEDD) },
-        .{ scene.func_0805B388, @as(u32, 1), @as(u32, 0x0805AEE3) },
+        .{ scene.sceneInvokeHudInitR2AAbi, @as(u32, 0), @as(u32, 0x0805AED1) },
+        .{ scene.sceneInvokeHudInitR2AAbi, @as(u32, 1), @as(u32, 0x0805AED7) },
+        .{ scene.sceneInvokeHudInitR2BAbi, @as(u32, 0), @as(u32, 0x0805AEDD) },
+        .{ scene.sceneInvokeHudInitR2BAbi, @as(u32, 1), @as(u32, 0x0805AEE3) },
         .{ ui.legacy_wrap_1.func_0805A5B4, @as(u32, 0), @as(u32, 0x0805AEE9) },
         .{ ui.legacy_wrap_1.func_0805A5B4, @as(u32, 1), @as(u32, 0x0805AEEF) },
     };
@@ -1535,7 +1535,7 @@ pub fn func_0805AEC8() callconv(.c) void {
 
 
 /// Prepare battle-result/replay summary screen transition and trigger mode `2` (`0x08066964`).
-pub fn func_08066964() callconv(.c) void {
+pub fn battlePrepareResultTransitionMode2Abi() callconv(.c) void {
     if (!abi.enter(0x08066964)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1566,7 +1566,7 @@ pub fn func_08066964() callconv(.c) void {
 
 
 /// Reset battle animation sub-state, palettes, and sound tracks (`0x0806A5DC`).
-pub fn func_0806A5DC() callconv(.c) void {
+pub fn battleAnimResetSubStateAndAudioAbi() callconv(.c) void {
     if (!abi.enter(0x0806A5DC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1607,7 +1607,7 @@ pub fn func_0806A5DC() callconv(.c) void {
 
 
 /// Transform 3D particle position `[r0+0x24..0x2C]` and spawn sprite via `0x0806CF50`/`0x0806A988` (`0x0806AB1C`).
-pub fn func_0806AB1C() callconv(.c) void {
+pub fn battleAnimTransform3dParticleAbi() callconv(.c) void {
     if (!abi.enter(0x0806AB1C)) return;
     abi.fetches(50);
     abi.pushLr();
@@ -1661,7 +1661,7 @@ pub fn func_0806AB1C() callconv(.c) void {
 
 
 /// Draw left and right battle combatant unit/terrain panels (`0x0806B40C`).
-pub fn func_0806B40C() callconv(.c) void {
+pub fn battleAnimDrawLeftRightPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0806B40C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1691,7 +1691,7 @@ pub fn func_0806B40C() callconv(.c) void {
 
 
 /// Spawn primary combat animation particle proc at `(r0, r1)` and return proc ptr (`0x0806BDC4`).
-pub fn func_0806BDC4() callconv(.c) void {
+pub fn battleAnimSpawnPrimaryParticleProcAbi() callconv(.c) void {
     if (!abi.enter(0x0806BDC4)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1751,7 +1751,7 @@ pub fn func_0806BDC4() callconv(.c) void {
 
 
 /// Spawn secondary combat projectile/effect animation proc at `(r0, r1)` (`0x0806BE94`).
-pub fn func_0806BE94() callconv(.c) void {
+pub fn battleAnimSpawnProjectileProcAbi() callconv(.c) void {
     if (!abi.enter(0x0806BE94)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1816,7 +1816,7 @@ pub fn func_0806BE94() callconv(.c) void {
 
 
 /// Queue dual half-frame sprites for combatant effect `r0` via `0x0801B888` (`0x0806C378`).
-pub fn func_0806C378() callconv(.c) void {
+pub fn battleAnimQueueHalfFrameSpritesAbi() callconv(.c) void {
     if (!abi.enter(0x0806C378)) return;
     abi.fetches(23);
     abi.pushLr();
@@ -1861,7 +1861,7 @@ pub fn func_0806C378() callconv(.c) void {
 
 
 /// Spawn damage/FX burst proc at `(r0, r1)` with slot index `r2` and mode `r3` (`0x0806C3D4`).
-pub fn func_0806C3D4() callconv(.c) void {
+pub fn battleAnimSpawnDamageBurstProcAbi() callconv(.c) void {
     if (!abi.enter(0x0806C3D4)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -1916,7 +1916,7 @@ pub fn func_0806C3D4() callconv(.c) void {
 
 
 /// Tear down secondary combat screen panels, terrain view, and sound hooks (`0x0806C90C`).
-pub fn func_0806C90C() callconv(.c) void {
+pub fn battleAnimTeardownSecondaryScreenAbi() callconv(.c) void {
     if (!abi.enter(0x0806C90C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1938,7 +1938,7 @@ pub fn func_0806C90C() callconv(.c) void {
 
 
 /// Update primary combat backdrop OAM animator slot via `0x080135C8` / `0x08013598` / `0x08013550` (`0x08052410`).
-pub fn func_08052410() callconv(.c) void {
+pub fn battleSceneBackdropAnimUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x08052410)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -2009,7 +2009,7 @@ pub fn func_08052410() callconv(.c) void {
 
 
 /// Update combat portrait OAM attributes for `(a0, a1, a2)` and commit side flags (`0x08052F10`).
-pub fn func_08052F10() callconv(.c) void {
+pub fn battleScenePortraitOamUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x08052F10)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -2066,7 +2066,7 @@ pub fn func_08052F10() callconv(.c) void {
 
 
 /// Spawn unit portrait effect slot for side `(a0, a1)` and store handle in `+0x18` (`0x080531BC`).
-pub fn func_080531BC() callconv(.c) void {
+pub fn battleScenePortraitFxSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x080531BC)) return;
     abi.fetches(78);
     abi.pushLr();
@@ -2123,7 +2123,7 @@ pub fn func_080531BC() callconv(.c) void {
 
 
 /// Spawn unit backdrop effect slot for side `a0` and store handle in `+0x18` (`0x0805329C`).
-pub fn func_0805329C() callconv(.c) void {
+pub fn battleSceneBackdropFxSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0805329C)) return;
     abi.fetches(62);
     abi.pushLr();
@@ -2179,7 +2179,7 @@ pub fn func_0805329C() callconv(.c) void {
 
 
 /// Set up CO name/bar sub-sprite & palette for battle side `a0` (`0x08053420`).
-pub fn func_08053420() callconv(.c) void {
+pub fn battleSceneCoBarSubSpriteSetupAbi() callconv(.c) void {
     if (!abi.enter(0x08053420)) return;
     abi.fetches(29);
     abi.pushLr();
@@ -2205,7 +2205,7 @@ pub fn func_08053420() callconv(.c) void {
     const aux_id = abi.read16(arr_base +% 8);
 
     rt.r[0] = a0;
-    if (!abi.call(scene.func_08053368, 0x08053457)) return;
+    if (!abi.call(scene.sceneSpawnSideCoBackdropAbi, 0x08053457)) return;
 
     abi.fetches(18);
     const gfx_tbl = abi.read32(0x080534D8);
@@ -2236,7 +2236,7 @@ pub fn func_08053420() callconv(.c) void {
 
 
 /// Initialize primary combatant portrait OAM card (`0x08053648`).
-pub fn func_08053648() callconv(.c) void {
+pub fn battleSceneInitPrimaryPortraitOamAbi() callconv(.c) void {
     if (!abi.enter(0x08053648)) return;
     shared.initCombatPortraitOam(.{
         .slot_pool = 0x0805376C,
@@ -2260,7 +2260,7 @@ pub fn func_08053648() callconv(.c) void {
 
 
 /// Initialize primary combatant stat/weapon badge OAM (`0x08053798`).
-pub fn func_08053798() callconv(.c) void {
+pub fn battleSceneInitPrimaryStatOamAbi() callconv(.c) void {
     if (!abi.enter(0x08053798)) return;
     shared.initCombatStatIconOam(.{
         .anim_pool = 0x08053828,
@@ -2275,7 +2275,7 @@ pub fn func_08053798() callconv(.c) void {
 
 
 /// Initialize secondary combatant portrait OAM card (`0x08053B90`).
-pub fn func_08053B90() callconv(.c) void {
+pub fn battleSceneInitSecondaryPortraitOamAbi() callconv(.c) void {
     if (!abi.enter(0x08053B90)) return;
     shared.initCombatPortraitOam(.{
         .slot_pool = 0x08053CB4,
@@ -2299,7 +2299,7 @@ pub fn func_08053B90() callconv(.c) void {
 
 
 /// Initialize secondary combatant stat/weapon badge OAM (`0x08053CE0`).
-pub fn func_08053CE0() callconv(.c) void {
+pub fn battleSceneInitSecondaryStatOamAbi() callconv(.c) void {
     if (!abi.enter(0x08053CE0)) return;
     shared.initCombatStatIconOam(.{
         .anim_pool = 0x08053D70,
@@ -2314,7 +2314,7 @@ pub fn func_08053CE0() callconv(.c) void {
 
 
 /// Initialize primary combatant unit sprites, terrain panel & position (`0x080541C8`).
-pub fn func_080541C8() callconv(.c) void {
+pub fn battleSceneInitPrimaryUnitSpritesAbi() callconv(.c) void {
     if (!abi.enter(0x080541C8)) return;
     shared.initCombatUnitPanelSprites(.{
         .xor_prio = true,
@@ -2345,7 +2345,7 @@ pub fn func_080541C8() callconv(.c) void {
 
 
 /// Configure combat HUD badge OAM variant A (`0x08054680`).
-pub fn func_08054680() callconv(.c) void {
+pub fn battleSceneHudBadgeConfigAAbi() callconv(.c) void {
     if (!abi.enter(0x08054680)) return;
     shared.initCombatHudBadgeOam(.{
         .clear_zero_fields = false,
@@ -2366,7 +2366,7 @@ pub fn func_08054680() callconv(.c) void {
 
 
 /// Configure combat HUD badge OAM variant B (`0x08054760`).
-pub fn func_08054760() callconv(.c) void {
+pub fn battleSceneHudBadgeConfigBAbi() callconv(.c) void {
     if (!abi.enter(0x08054760)) return;
     shared.initCombatHudBadgeOam(.{
         .clear_zero_fields = false,
@@ -2387,7 +2387,7 @@ pub fn func_08054760() callconv(.c) void {
 
 
 /// Configure combat HUD badge OAM variant C with `0x080138CC` tail (`0x08054870`).
-pub fn func_08054870() callconv(.c) void {
+pub fn battleSceneHudBadgeConfigCAbi() callconv(.c) void {
     if (!abi.enter(0x08054870)) return;
     shared.initCombatHudBadgeOam(.{
         .clear_zero_fields = true,
@@ -2410,7 +2410,7 @@ pub fn func_08054870() callconv(.c) void {
 
 
 /// Load battle backdrop tiles/palette & spawn effect sub-layer for side `a0` (`0x08054A5C`).
-pub fn func_08054A5C() callconv(.c) void {
+pub fn battleSceneLoadBackdropAndFxAbi() callconv(.c) void {
     if (!abi.enter(0x08054A5C)) return;
     abi.fetches(30);
     abi.pushLr();
@@ -2441,7 +2441,7 @@ pub fn func_08054A5C() callconv(.c) void {
     const aux_id = abi.read16(arr +% 8);
 
     rt.r[0] = a0;
-    if (!abi.call(scene.func_08053368, 0x08054A95)) return;
+    if (!abi.call(scene.sceneSpawnSideCoBackdropAbi, 0x08054A95)) return;
 
     abi.fetches(44);
     const tile_dst_off = ((a0 << 13) +% 0x800) & 0xFFFF;
@@ -2490,7 +2490,7 @@ pub fn func_08054A5C() callconv(.c) void {
 
 
 /// Initialize secondary combatant unit sprites, terrain panel & position (`0x08054BF4`).
-pub fn func_08054BF4() callconv(.c) void {
+pub fn battleSceneInitSecondaryUnitSpritesAbi() callconv(.c) void {
     if (!abi.enter(0x08054BF4)) return;
     shared.initCombatUnitPanelSprites(.{
         .xor_prio = false,
@@ -2521,7 +2521,7 @@ pub fn func_08054BF4() callconv(.c) void {
 
 
 /// Configure combat HUD badge OAM variant D (`0x08055090`).
-pub fn func_08055090() callconv(.c) void {
+pub fn battleSceneHudBadgeConfigDAbi() callconv(.c) void {
     if (!abi.enter(0x08055090)) return;
     shared.initCombatHudBadgeOam(.{
         .clear_zero_fields = false,
@@ -2542,7 +2542,7 @@ pub fn func_08055090() callconv(.c) void {
 
 
 /// Configure combat HUD badge OAM variant E with `0x080138CC` tail (`0x08055170`).
-pub fn func_08055170() callconv(.c) void {
+pub fn battleSceneHudBadgeConfigEAbi() callconv(.c) void {
     if (!abi.enter(0x08055170)) return;
     shared.initCombatHudBadgeOam(.{
         .clear_zero_fields = false,
@@ -2565,7 +2565,7 @@ pub fn func_08055170() callconv(.c) void {
 
 
 /// Configure combat HUD badge OAM variant F (`clear_zero_fields` + `0x080138CC`, `0x08055310`).
-pub fn func_08055310() callconv(.c) void {
+pub fn battleSceneHudBadgeConfigFAbi() callconv(.c) void {
     if (!abi.enter(0x08055310)) return;
     shared.initCombatHudBadgeOam(.{
         .clear_zero_fields = true,
@@ -2588,7 +2588,7 @@ pub fn func_08055310() callconv(.c) void {
 
 
 /// Set up combat unit panel sub-animator (variant A: clears `+0x28` to `idx << 3`, `0x08055E48`).
-pub fn func_08055E48() callconv(.c) void {
+pub fn battleSceneUnitPanelSubAnimInitAbi() callconv(.c) void {
     if (!abi.enter(0x08055E48)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -2671,7 +2671,7 @@ pub fn func_08055E48() callconv(.c) void {
 
 
 /// Apply battle sprite camera scroll delta via `0x08052E2C` and reposition OAM (`0x08056048`).
-pub fn func_08056048() callconv(.c) void {
+pub fn battleSceneSpriteScrollDeltaAbi() callconv(.c) void {
     if (!abi.enter(0x08056048)) return;
     abi.fetches(25);
     abi.pushLr();
@@ -2696,7 +2696,7 @@ pub fn func_08056048() callconv(.c) void {
     const other = abi.read16(anim_base +% a_off +% 0x34);
     rt.r[0] = side;
     rt.r[1] = other;
-    if (!abi.call(scene.func_08052E2C, 0x08056077)) return;
+    if (!abi.call(scene.sceneApplyScrollDeltaOamAbi, 0x08056077)) return;
 
     abi.fetches(49);
     const off_y_ptr = abi.read32(abi.read32(0x080560E8) +% (@as(u32, side) << 2));
@@ -2724,7 +2724,7 @@ pub fn func_08056048() callconv(.c) void {
 
 
 /// Set up secondary unit combat panel sprite, tile base & position (`0x08056994`).
-pub fn func_08056994() callconv(.c) void {
+pub fn battleSceneSecondaryUnitPanelSetupAbi() callconv(.c) void {
     if (!abi.enter(0x08056994)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -2808,7 +2808,7 @@ pub fn func_08056994() callconv(.c) void {
     rt.r[1] = o_idx;
     abi.setRegNz(&rt.r[2], 0);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(scene.func_08052C3C, 0x08056B91)) return;
+    if (!abi.call(scene.sceneBindUnitAnimAndFlipAbi, 0x08056B91)) return;
 
     abi.fetches(23);
     const p_entry2 = pos_tbl +% (abi.read16(other_ref) *% 0x24) +% (abi.read16(side_ref) *% 0xB4);
@@ -2836,7 +2836,7 @@ pub fn func_08056994() callconv(.c) void {
 
 
 /// Set up terrain backdrop OAM badge `+0xF0`, copy LUT halfword & set timer `0x96` (`0x08056F90`).
-pub fn func_08056F90() callconv(.c) void {
+pub fn battleSceneTerrainBackdropBadgeAbi() callconv(.c) void {
     if (!abi.enter(0x08056F90)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -2885,7 +2885,7 @@ pub fn func_08056F90() callconv(.c) void {
 
 
 /// Configure weapon flash/projectile OAM badge and run `0x0807B454` (`0x08057AE8`).
-pub fn func_08057AE8() callconv(.c) void {
+pub fn battleSceneWeaponFlashBadgeAbi() callconv(.c) void {
     if (!abi.enter(0x08057AE8)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -2946,7 +2946,7 @@ pub fn func_08057AE8() callconv(.c) void {
 
 
 /// Set up combat HP gauge OAM A and draw via `0x080574BC` (`0x08058970`).
-pub fn func_08058970() callconv(.c) void {
+pub fn battleSceneHpGaugeOamSetupAAbi() callconv(.c) void {
     if (!abi.enter(0x08058970)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -2994,7 +2994,7 @@ pub fn func_08058970() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(p_entry +% 8)));
     rt.r[3] = @bitCast(abi.signExtend16(abi.read16(p_entry +% 0xA)));
-    if (!abi.call(scene.func_080574BC, 0x08058A33)) return;
+    if (!abi.call(scene.sceneStepGaugeSpriteAnimAbi, 0x08058A33)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -3004,7 +3004,7 @@ pub fn func_08058970() callconv(.c) void {
 
 
 /// Set up combat gauge HUD variant B (`0x08058CEC`).
-pub fn func_08058CEC() callconv(.c) void {
+pub fn battleSceneGaugeHudSetupBAbi() callconv(.c) void {
     if (!abi.enter(0x08058CEC)) return;
     shared.initCombatGaugeHud(.{
         .clear_zero28 = false,
@@ -3031,7 +3031,7 @@ pub fn func_08058CEC() callconv(.c) void {
 
 
 /// Set up combat HP/ammo bar OAM C (clears `+0x28`, direct `pos_tbl +0x8/+0xA`, `0x0805906C`).
-pub fn func_0805906C() callconv(.c) void {
+pub fn battleSceneHpAmmoBarOamCAbi() callconv(.c) void {
     if (!abi.enter(0x0805906C)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -3088,7 +3088,7 @@ pub fn func_0805906C() callconv(.c) void {
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(slot_ref)));
     rt.r[2] = @bitCast(abi.signExtend16(@truncate(hud_x)));
     rt.r[3] = @bitCast(abi.signExtend16(hud_y));
-    if (!abi.call(scene.func_080574BC, 0x0805915D)) return;
+    if (!abi.call(scene.sceneStepGaugeSpriteAnimAbi, 0x0805915D)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -3098,7 +3098,7 @@ pub fn func_0805906C() callconv(.c) void {
 
 
 /// Spawn battle cue effect with SFX cues (`0x3B`, `0x3C`, `0x51`) and scale `0x100` (`0x0805930C`).
-pub fn func_0805930C() callconv(.c) void {
+pub fn battleSceneCueEffectPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0805930C)) return;
     shared.spawnBattleCueEffect(.{
         .has_sfx = true,
@@ -3125,7 +3125,7 @@ pub fn func_0805930C() callconv(.c) void {
 
 
 /// Set up combat gauge HUD variant D (LUT palette + `clear_zero28`, `0x080593E4`).
-pub fn func_080593E4() callconv(.c) void {
+pub fn battleSceneGaugeHudSetupDAbi() callconv(.c) void {
     if (!abi.enter(0x080593E4)) return;
     shared.initCombatGaugeHud(.{
         .clear_zero28 = true,
@@ -3153,7 +3153,7 @@ pub fn func_080593E4() callconv(.c) void {
 
 
 /// Set up combat gauge HUD variant E (`clear_zero28` + fixed `0x80` high tile nibble, `0x080598A4`).
-pub fn func_080598A4() callconv(.c) void {
+pub fn battleSceneGaugeHudSetupEAbi() callconv(.c) void {
     if (!abi.enter(0x080598A4)) return;
     shared.initCombatGaugeHud(.{
         .clear_zero28 = true,
@@ -3180,7 +3180,7 @@ pub fn func_080598A4() callconv(.c) void {
 
 
 /// Spawn battle cue effect via `0x0805743C(a0, 0x23)`, scale `0x180`, write active flag (`0x08059AEC`).
-pub fn func_08059AEC() callconv(.c) void {
+pub fn battleSceneCueEffectSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x08059AEC)) return;
     shared.spawnBattleCueEffect(.{
         .has_sfx = false,
@@ -3206,7 +3206,7 @@ pub fn func_08059AEC() callconv(.c) void {
 
 
 /// Set up combat gauge HUD variant F (`pre_hook_9d30`, priority `8`, 2-term offsets, `0x08059BD4`).
-pub fn func_08059BD4() callconv(.c) void {
+pub fn battleSceneGaugeHudSetupFAbi() callconv(.c) void {
     if (!abi.enter(0x08059BD4)) return;
     shared.initCombatGaugeHud(.{
         .clear_zero28 = true,
@@ -3232,7 +3232,7 @@ pub fn func_08059BD4() callconv(.c) void {
 
 
 /// Upload combat UI sprite bank (primary side order, `0x0805A7A0`).
-pub fn func_0805A7A0() callconv(.c) void {
+pub fn battleSceneUploadUiBankPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0805A7A0)) return;
     shared.uploadCombatUiTileBank(.{
         .invert_sides = false,
@@ -3261,7 +3261,7 @@ pub fn func_0805A7A0() callconv(.c) void {
 
 
 /// Upload combat UI sprite bank (inverted side order + set `[0x0805AE2C] = 1`, `0x0805AAF4`).
-pub fn func_0805AAF4() callconv(.c) void {
+pub fn battleSceneUploadUiBankInvertedAbi() callconv(.c) void {
     if (!abi.enter(0x0805AAF4)) return;
     shared.uploadCombatUiTileBank(.{
         .invert_sides = true,
@@ -3291,7 +3291,7 @@ pub fn func_0805AAF4() callconv(.c) void {
 
 
 /// Initialize both combat scene panels, side HUDs, and status overlays (`0x0805AE88`).
-pub fn func_0805AE88() callconv(.c) void {
+pub fn battleSceneInitBothSidePanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0805AE88)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -3301,17 +3301,17 @@ pub fn func_0805AE88() callconv(.c) void {
     const side_ptr = abi.read32(0x0805AEC4);
     rt.r[4] = side_ptr;
     rt.r[0] = abi.read16(side_ptr);
-    if (!abi.call(scene.func_0805AEF4, 0x0805AE93)) return;
+    if (!abi.call(scene.sceneSetupPrimaryHudPanelAbi, 0x0805AE93)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read16(side_ptr);
-    if (!abi.call(scene.func_0805B064, 0x0805AE99)) return;
+    if (!abi.call(scene.sceneInitPrimaryHudSideAbi, 0x0805AE99)) return;
 
     const steps = [_]struct { f: *const fn () callconv(.c) void, a0: u32, ret: u32 }{
-        .{ .f = scene.func_0805B1A0, .a0 = 0, .ret = 0x0805AE9F },
-        .{ .f = scene.func_0805B1A0, .a0 = 1, .ret = 0x0805AEA5 },
-        .{ .f = scene.func_0805B388, .a0 = 0, .ret = 0x0805AEAB },
-        .{ .f = scene.func_0805B388, .a0 = 1, .ret = 0x0805AEB1 },
+        .{ .f = scene.sceneInvokeHudInitR2AAbi, .a0 = 0, .ret = 0x0805AE9F },
+        .{ .f = scene.sceneInvokeHudInitR2AAbi, .a0 = 1, .ret = 0x0805AEA5 },
+        .{ .f = scene.sceneInvokeHudInitR2BAbi, .a0 = 0, .ret = 0x0805AEAB },
+        .{ .f = scene.sceneInvokeHudInitR2BAbi, .a0 = 1, .ret = 0x0805AEB1 },
         .{ .f = ui.legacy_wrap_1.func_0805A5B4, .a0 = 0, .ret = 0x0805AEB7 },
         .{ .f = ui.legacy_wrap_1.func_0805A5B4, .a0 = 1, .ret = 0x0805AEBD },
     };
@@ -3329,7 +3329,7 @@ pub fn func_0805AE88() callconv(.c) void {
 
 
 /// Spawn battle animation slot with signed `(x, y)` position and layer/tile priority (`0x08027B7C`).
-pub fn func_08027B7C() callconv(.c) void {
+pub fn battleSpawnAnimSlotAtPosAbi() callconv(.c) void {
     if (!abi.enter(0x08027B7C)) return;
     abi.fetches(3);
     abi.pushLr();
@@ -3422,7 +3422,7 @@ pub fn func_08027B7C() callconv(.c) void {
 
 
 /// Apply cursor map focus from `[0x0802FA00]`, reset preview state, and set battle phase to 4 (`0x0802F9E0`).
-pub fn func_0802F9E0() callconv(.c) void {
+pub fn battleApplyCursorFocusPhase4Abi() callconv(.c) void {
     if (!abi.enter(0x0802F9E0)) return;
     abi.fetches(10);
     abi.pushLr();

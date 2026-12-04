@@ -1812,7 +1812,7 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
         const co_m1: u32 = @as(u32, mem.readU8(ent +% 0x1A)) -% 1;
         rt.r[0] = 0x14D;
         rt.r[1] = @as(u16, @truncate(co_m1));
-        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802FC70, 0x08034F21);
+        _ = shared.callAbiPreservingLr(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, 0x08034F21);
 
         const pal_idx = mem.readU8(types.addr.battle_menu_icon_gfx_table +% (co_m1 << 3) +% 4);
         rt.r[0] = types.addr.turn_banner_pal_rom +% (@as(u32, pal_idx) << 5);
@@ -1841,7 +1841,7 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
     }
 
     facade.cycle.advanceActiveArmyAndDayNative();
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08024EB8, 0x08034F99);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleBeginArmyTurnForwardAbi, 0x08034F99);
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(co.func_0801BFE8, 0x08034FA1);
     _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x08034FA5);
@@ -1894,7 +1894,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(battle.legacy_wrap.func_08024EB8, 0x08034F99)) return;
+            if (!abi.call(battle.scene_ui.battleBeginArmyTurnForwardAbi, 0x08034F99)) return;
             continue :blk 6;
         },
         5 => {

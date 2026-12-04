@@ -154,7 +154,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
             const post_steps = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
                 .{ .func = proc.procTreeTickPrimaryAbi, .ret = 0x080384D9 },
                 .{ .func = map.cursor_fog.syncCameraScrollStrips, .ret = 0x080384DD },
-                .{ .func = battle.legacy_wrap.func_080224C8, .ret = 0x080384E1 },
+                .{ .func = battle.scene_ui.battleUiEffectEnqueueAbi, .ret = 0x080384E1 },
                 .{ .func = hw.flushOamQueueA, .ret = 0x080384E5 },
                 .{ .func = sprite_anim.oamTaskQueueDrainAbi, .ret = 0x080384E9 },
                 .{ .func = sound.audioFrameNoopAbi, .ret = 0x080384ED },

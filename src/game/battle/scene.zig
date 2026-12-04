@@ -2,7 +2,7 @@
 
 const rt = @import("runtime");
 const ai = @import("../ai.zig");
-const legacy_wrap = @import("legacy_wrap.zig");
+const scene_ui = @import("scene_ui.zig");
 const legacy_clusters = @import("../legacy_clusters.zig");
 const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
@@ -34,24 +34,24 @@ const unit = @import("../unit.zig");
 
 
 
-pub fn func_0805220E() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x0805220E); }
+pub fn sceneNoopReturnAbi() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x0805220E); }
 
-pub fn func_08052368() callconv(.c) void {
+pub fn sceneAudioStepClusterAbi() callconv(.c) void {
     if (!abi.enter(0x08052368)) return;
     legacy_clusters.clusterBattleSceneAudioStep(0);
 }
 
-pub fn func_0805EDEC() callconv(.c) void {
+pub fn scenePaletteStepNoopAAbi() callconv(.c) void {
     if (!abi.enter(0x0805EDEC)) return;
-    run0805EC80(31);
+    battleSceneFadePaletteStep(31);
 }
 
-pub fn func_0805EDF2() callconv(.c) void {
+pub fn scenePaletteStepNoopBAbi() callconv(.c) void {
     if (!abi.enter(0x0805EDF2)) return;
-    run0805EC80(32);
+    battleSceneFadePaletteStep(32);
 }
 
-pub fn func_08052230() callconv(.c) void {
+pub fn sceneInitContextBuffersAbi() callconv(.c) void {
     if (!abi.enter(0x08052230)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -307,7 +307,7 @@ pub fn func_08052230() callconv(.c) void {
     }
 }
 
-pub fn func_080525C4() callconv(.c) void {
+pub fn sceneResetCombatantTimersAbi() callconv(.c) void {
     if (!abi.enter(0x080525C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -428,7 +428,7 @@ pub fn func_080525C4() callconv(.c) void {
     }
 }
 
-pub fn func_080526B4() callconv(.c) void {
+pub fn sceneLoadSideGraphicsAndPalAbi() callconv(.c) void {
     if (!abi.enter(0x080526B4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -509,7 +509,7 @@ pub fn func_080526B4() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_0805277C, 0x08052701)) return;
+            if (!abi.call(sceneLookupUnitGfxDescAbi, 0x08052701)) return;
             continue :blk 9;
         },
         9 => {
@@ -517,7 +517,7 @@ pub fn func_080526B4() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805277C, 0x0805270B)) return;
+            if (!abi.call(sceneLookupUnitGfxDescAbi, 0x0805270B)) return;
             continue :blk 10;
         },
         10 => {
@@ -525,7 +525,7 @@ pub fn func_080526B4() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08052828, 0x08052715)) return;
+            if (!abi.call(sceneDispatchSideGraphicsCopyAbi, 0x08052715)) return;
             continue :blk 11;
         },
         11 => {
@@ -540,7 +540,7 @@ pub fn func_080526B4() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x8, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_0805279C, 0x0805272D)) return;
+            if (!abi.call(sceneUploadCompressedSideGfxAbi, 0x0805272D)) return;
             continue :blk 12;
         },
         12 => {
@@ -555,7 +555,7 @@ pub fn func_080526B4() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x8, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805279C, 0x08052745)) return;
+            if (!abi.call(sceneUploadCompressedSideGfxAbi, 0x08052745)) return;
             continue :blk 13;
         },
         13 => {
@@ -569,7 +569,7 @@ pub fn func_080526B4() callconv(.c) void {
     }
 }
 
-pub fn func_0805279C() callconv(.c) void {
+pub fn sceneUploadCompressedSideGfxAbi() callconv(.c) void {
     if (!abi.enter(0x0805279C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -614,7 +614,7 @@ pub fn func_0805279C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(func_08052AE4, 0x080527D7)) return;
+            if (!abi.call(sceneDecompressAndCopyGfxAbi, 0x080527D7)) return;
             continue :blk 4;
         },
         4 => {
@@ -796,7 +796,7 @@ pub fn func_0805279C() callconv(.c) void {
     }
 }
 
-pub fn func_08052A34() callconv(.c) void {
+pub fn sceneUploadSidePaletteFastSetAbi() callconv(.c) void {
     if (!abi.enter(0x08052A34)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1038,7 +1038,7 @@ pub fn func_08052A34() callconv(.c) void {
     }
 }
 
-pub fn func_08052D48() callconv(.c) void {
+pub fn sceneSyncSideOamPositionAbi() callconv(.c) void {
     if (!abi.enter(0x08052D48)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1191,7 +1191,7 @@ pub fn func_08052D48() callconv(.c) void {
     }
 }
 
-pub fn func_08052E2C() callconv(.c) void {
+pub fn sceneApplyScrollDeltaOamAbi() callconv(.c) void {
     if (!abi.enter(0x08052E2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1344,7 +1344,7 @@ pub fn func_08052E2C() callconv(.c) void {
     }
 }
 
-pub fn func_0805351C() callconv(.c) void {
+pub fn sceneTickPrimaryPortraitFlowAbi() callconv(.c) void {
     if (!abi.enter(0x0805351C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1409,7 +1409,7 @@ pub fn func_0805351C() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08053A08, 0x080535F5)) return;
+            if (!abi.call(sceneTickCombatantCardStepAbi, 0x080535F5)) return;
             continue :blk 4;
         },
         3 => {
@@ -1431,14 +1431,14 @@ pub fn func_0805351C() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08052E2C, 0x08053601)) return;
+            if (!abi.call(sceneApplyScrollDeltaOamAbi, 0x08053601)) return;
             continue :blk 7;
         },
         5 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[12];
-            if (!abi.call(func_0805753C, 0x0805358F)) return;
+            if (!abi.call(sceneSpawnGaugeEffectSlotAbi, 0x0805358F)) return;
             continue :blk 8;
         },
         6 => {
@@ -1502,7 +1502,7 @@ pub fn func_0805351C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_0805DD00, 0x08053615)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08053615)) return;
             continue :blk 11;
         },
         10 => {
@@ -1525,7 +1525,7 @@ pub fn func_0805351C() callconv(.c) void {
     }
 }
 
-pub fn func_08054044() callconv(.c) void {
+pub fn sceneTickPrimaryUnitEntranceAbi() callconv(.c) void {
     if (!abi.enter(0x08054044)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1565,7 +1565,7 @@ pub fn func_08054044() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_08053A08, 0x080540BB)) return;
+            if (!abi.call(sceneTickCombatantCardStepAbi, 0x080540BB)) return;
             continue :blk 4;
         },
         3 => {
@@ -1608,7 +1608,7 @@ pub fn func_08054044() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[1], true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805753C, 0x080540A1)) return;
+            if (!abi.call(sceneSpawnGaugeEffectSlotAbi, 0x080540A1)) return;
             continue :blk 8;
         },
         6 => {
@@ -1622,7 +1622,7 @@ pub fn func_08054044() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805DD00, 0x080540CF)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x080540CF)) return;
             continue :blk 9;
         },
         8 => {
@@ -1642,7 +1642,7 @@ pub fn func_08054044() callconv(.c) void {
     }
 }
 
-pub fn func_080540E4() callconv(.c) void {
+pub fn sceneDmaUnitSlice200Abi() callconv(.c) void {
     if (!abi.enter(0x080540E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1751,7 +1751,7 @@ pub fn func_080540E4() callconv(.c) void {
     }
 }
 
-pub fn func_0805443C() callconv(.c) void {
+pub fn sceneTickPrimaryUnitAttackAbi() callconv(.c) void {
     if (!abi.enter(0x0805443C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1791,7 +1791,7 @@ pub fn func_0805443C() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_08053A08, 0x080544ED)) return;
+            if (!abi.call(sceneTickCombatantCardStepAbi, 0x080544ED)) return;
             continue :blk 4;
         },
         3 => {
@@ -1834,7 +1834,7 @@ pub fn func_0805443C() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[1], true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805753C, 0x08054499)) return;
+            if (!abi.call(sceneSpawnGaugeEffectSlotAbi, 0x08054499)) return;
             continue :blk 8;
         },
         6 => {
@@ -1848,7 +1848,7 @@ pub fn func_0805443C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805DD00, 0x08054501)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08054501)) return;
             continue :blk 9;
         },
         8 => {
@@ -1900,7 +1900,7 @@ pub fn func_0805443C() callconv(.c) void {
     }
 }
 
-pub fn func_08054E68() callconv(.c) void {
+pub fn sceneTickSecondaryUnitEntranceAbi() callconv(.c) void {
     if (!abi.enter(0x08054E68)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1942,7 +1942,7 @@ pub fn func_08054E68() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_08053A08, 0x08054F7D)) return;
+            if (!abi.call(sceneTickCombatantCardStepAbi, 0x08054F7D)) return;
             continue :blk 4;
         },
         3 => {
@@ -1986,7 +1986,7 @@ pub fn func_08054E68() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[1], true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805753C, 0x08054ECB)) return;
+            if (!abi.call(sceneSpawnGaugeEffectSlotAbi, 0x08054ECB)) return;
             continue :blk 8;
         },
         6 => {
@@ -2013,7 +2013,7 @@ pub fn func_08054E68() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_0805DD00, 0x08054F91)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08054F91)) return;
             continue :blk 11;
         },
         8 => {
@@ -2106,7 +2106,7 @@ pub fn func_08054E68() callconv(.c) void {
     }
 }
 
-pub fn func_08054FAC() callconv(.c) void {
+pub fn sceneDmaUnitSlice800Abi() callconv(.c) void {
     if (!abi.enter(0x08054FAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2215,7 +2215,7 @@ pub fn func_08054FAC() callconv(.c) void {
     }
 }
 
-pub fn func_08055428() callconv(.c) void {
+pub fn sceneEnqueueUnitOverlayCopyAbi() callconv(.c) void {
     if (!abi.enter(0x08055428)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2325,7 +2325,7 @@ pub fn func_08055428() callconv(.c) void {
     }
 }
 
-pub fn func_08055714() callconv(.c) void {
+pub fn sceneTickSecondaryUnitAttackAbi() callconv(.c) void {
     if (!abi.enter(0x08055714)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2363,7 +2363,7 @@ pub fn func_08055714() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805DD00, 0x08055755)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08055755)) return;
             continue :blk 2;
         },
         2 => {
@@ -2373,7 +2373,7 @@ pub fn func_08055714() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[3] +% rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_08052D48, 0x08055763)) return;
+            if (!abi.call(sceneSyncSideOamPositionAbi, 0x08055763)) return;
             continue :blk 3;
         },
         3 => {
@@ -2501,7 +2501,7 @@ pub fn func_08055714() callconv(.c) void {
     }
 }
 
-pub fn func_08055D60() callconv(.c) void {
+pub fn sceneTriggerUnitHitSfxAbi() callconv(.c) void {
     if (!abi.enter(0x08055D60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2638,7 +2638,7 @@ pub fn func_08055D60() callconv(.c) void {
     }
 }
 
-pub fn func_08056ED8() callconv(.c) void {
+pub fn sceneSpawnTerrainFxAndFastSetAbi() callconv(.c) void {
     if (!abi.enter(0x08056ED8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2739,7 +2739,7 @@ pub fn func_08056ED8() callconv(.c) void {
     }
 }
 
-pub fn func_080570C4() callconv(.c) void {
+pub fn sceneUploadCompactBadgeLeftAbi() callconv(.c) void {
     if (!abi.enter(0x080570C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2845,7 +2845,7 @@ pub fn func_080570C4() callconv(.c) void {
     }
 }
 
-pub fn func_080572F4() callconv(.c) void {
+pub fn sceneUploadCompactBadgeRightAbi() callconv(.c) void {
     if (!abi.enter(0x080572F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2951,7 +2951,7 @@ pub fn func_080572F4() callconv(.c) void {
     }
 }
 
-pub fn func_0805753C() callconv(.c) void {
+pub fn sceneSpawnGaugeEffectSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0805753C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3104,7 +3104,7 @@ pub fn func_0805753C() callconv(.c) void {
     }
 }
 
-pub fn func_08057C00() callconv(.c) void {
+pub fn sceneConsumeGaugeAnimStateAbi() callconv(.c) void {
     if (!abi.enter(0x08057C00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3251,7 +3251,7 @@ pub fn func_08057C00() callconv(.c) void {
     }
 }
 
-pub fn func_08057CB8() callconv(.c) void {
+pub fn sceneUpdateGaugeValueAAbi() callconv(.c) void {
     if (!abi.enter(0x08057CB8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3332,7 +3332,7 @@ pub fn func_08057CB8() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[3] << 16);
             abi.setRegNz(&rt.r[3], rt.asrConst(rt.r[3], 16));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_080574BC, 0x08057D4F)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x08057D4F)) return;
             continue :blk 3;
         },
         2 => {
@@ -3352,7 +3352,7 @@ pub fn func_08057CB8() callconv(.c) void {
     }
 }
 
-pub fn func_08057D70() callconv(.c) void {
+pub fn sceneUpdateGaugeValueBAbi() callconv(.c) void {
     if (!abi.enter(0x08057D70)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3477,7 +3477,7 @@ pub fn func_08057D70() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[3] << 16);
             abi.setRegNz(&rt.r[3], rt.asrConst(rt.r[3], 16));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_080574BC, 0x08057E67)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x08057E67)) return;
             continue :blk 4;
         },
         4 => {
@@ -3493,7 +3493,7 @@ pub fn func_08057D70() callconv(.c) void {
     }
 }
 
-pub fn func_08058250() callconv(.c) void {
+pub fn sceneReleaseGaugeAndConsumeAbi() callconv(.c) void {
     if (!abi.enter(0x08058250)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3592,7 +3592,7 @@ pub fn func_08058250() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[3]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08058328, 0x08058305)) return;
+            if (!abi.call(sceneConsumeGaugeStatePairAbi, 0x08058305)) return;
             continue :blk 7;
         },
         5 => {
@@ -3630,7 +3630,7 @@ pub fn func_08058250() callconv(.c) void {
     }
 }
 
-pub fn func_0805870C() callconv(.c) void {
+pub fn sceneUpdateGaugeBarStepAbi() callconv(.c) void {
     if (!abi.enter(0x0805870C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3736,7 +3736,7 @@ pub fn func_0805870C() callconv(.c) void {
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[3] = rt.sext16(abi.read16(rt.r[3] +% rt.r[4]));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_080574BC, 0x0805882B)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x0805882B)) return;
             continue :blk 3;
         },
         2 => {
@@ -3765,7 +3765,7 @@ pub fn func_0805870C() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[5] +% rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_08058328, 0x08058837)) return;
+            if (!abi.call(sceneConsumeGaugeStatePairAbi, 0x08058837)) return;
             continue :blk 6;
         },
         4 => {
@@ -3803,14 +3803,14 @@ pub fn func_0805870C() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[4]));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805884C, 0x080587A5)) return;
+            if (!abi.call(sceneReleaseSecondaryGaugeSlotAbi, 0x080587A5)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080588B8() callconv(.c) void {
+pub fn sceneSpawnBattleEffectSlotAbi() callconv(.c) void {
     if (!abi.enter(0x080588B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3908,7 +3908,7 @@ pub fn func_080588B8() callconv(.c) void {
     }
 }
 
-pub fn func_0805918C() callconv(.c) void {
+pub fn sceneSetGaugeCoordsAndStepAbi() callconv(.c) void {
     if (!abi.enter(0x0805918C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3983,7 +3983,7 @@ pub fn func_0805918C() callconv(.c) void {
             rt.r[3] = rt.sext16(abi.read16(rt.r[1] +% rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_080574BC, 0x08059217)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x08059217)) return;
             continue :blk 3;
         },
         2 => {
@@ -4050,7 +4050,7 @@ pub fn func_0805918C() callconv(.c) void {
     }
 }
 
-pub fn func_08059584() callconv(.c) void {
+pub fn sceneSetEffectCoordsAndResetAbi() callconv(.c) void {
     if (!abi.enter(0x08059584)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4125,7 +4125,7 @@ pub fn func_08059584() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(func_08059D30, 0x080595F1)) return;
+            if (!abi.call(sceneResetEffectTimerHelperAbi, 0x080595F1)) return;
             continue :blk 4;
         },
         4 => {
@@ -4167,7 +4167,7 @@ pub fn func_08059584() callconv(.c) void {
     }
 }
 
-pub fn func_0805964C() callconv(.c) void {
+pub fn sceneSpawnHiddenProjectileFxAbi() callconv(.c) void {
     if (!abi.enter(0x0805964C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4245,14 +4245,14 @@ pub fn func_0805964C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(func_0805743C, 0x080596E9)) return;
+            if (!abi.call(scenePlayCueAndFadeAudioAbi, 0x080596E9)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x23);
-            if (!abi.call(func_0805743C, 0x080596CB)) return;
+            if (!abi.call(scenePlayCueAndFadeAudioAbi, 0x080596CB)) return;
             continue :blk 6;
         },
         5 => {
@@ -4308,7 +4308,7 @@ pub fn func_0805964C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08059748, 0x08059733)) return;
+            if (!abi.call(sceneActivateEffectSlotAbi, 0x08059733)) return;
             continue :blk 11;
         },
         11 => {
@@ -4324,7 +4324,7 @@ pub fn func_0805964C() callconv(.c) void {
     }
 }
 
-pub fn func_08059A24() callconv(.c) void {
+pub fn sceneSetSecondaryEffectCoordsAbi() callconv(.c) void {
     if (!abi.enter(0x08059A24)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4399,7 +4399,7 @@ pub fn func_08059A24() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(func_08059D30, 0x08059A91)) return;
+            if (!abi.call(sceneResetEffectTimerHelperAbi, 0x08059A91)) return;
             continue :blk 4;
         },
         4 => {
@@ -4441,7 +4441,7 @@ pub fn func_08059A24() callconv(.c) void {
     }
 }
 
-pub fn func_0805A080() callconv(.c) void {
+pub fn sceneSpawnBattleTransitionRootAbi() callconv(.c) void {
     if (!abi.enter(0x0805A080)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4452,7 +4452,7 @@ pub fn func_0805A080() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0805B5E0, 0x0805A08B)) return;
+            if (!abi.call(sceneResetAndFastSetUiTilesAbi, 0x0805A08B)) return;
             continue :blk 2;
         },
         2 => {
@@ -4481,12 +4481,12 @@ pub fn func_0805A080() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_0805C284, 0x0805A0A5)) return;
+            if (!abi.call(sceneBuildTerrainHorizonBgAbi, 0x0805A0A5)) return;
             continue :blk 6;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_0805BAC0, 0x0805A0A9)) return;
+            if (!abi.call(sceneLoadBackdropTilemapsAbi, 0x0805A0A9)) return;
             continue :blk 7;
         },
         7 => {
@@ -4503,12 +4503,12 @@ pub fn func_0805A080() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[0] = abi.read32(0x0805A108);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_0805EA78, 0x0805A0BF)) return;
+            if (!abi.call(sceneFadeOutAndInitBlendAbi, 0x0805A0BF)) return;
             continue :blk 9;
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(func_080529BC, 0x0805A0C3)) return;
+            if (!abi.call(sceneClearStateMaskBitAbi, 0x0805A0C3)) return;
             continue :blk 10;
         },
         10 => {
@@ -4563,18 +4563,18 @@ pub fn func_0805A080() callconv(.c) void {
     }
 }
 
-pub fn func_0805A11C() callconv(.c) void {
+pub fn sceneSetupFullBattleSceneAbi() callconv(.c) void {
     if (!abi.enter(0x0805A11C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 14 });
-            if (!abi.call(func_0805AE44, 0x0805A123)) return;
+            if (!abi.call(sceneInvokeCallbackR2Abi, 0x0805A123)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0805A4A8, 0x0805A127)) return;
+            if (!abi.call(sceneDrawInitialCombatPanelsAbi, 0x0805A127)) return;
             continue :blk 2;
         },
         2 => {
@@ -4628,7 +4628,7 @@ pub fn func_0805A11C() callconv(.c) void {
         7 => {
             abi.fetches(4);
             rt.r[14] = 0x0805A15B;
-            rt.g_ret = 0; func_0805A760();
+            rt.g_ret = 0; sceneUploadUiSpriteBanksAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0805A15B)) return;
             continue :blk 9;
@@ -4799,7 +4799,7 @@ pub fn func_0805A11C() callconv(.c) void {
     }
 }
 
-pub fn func_0805A3E8() callconv(.c) void {
+pub fn scenePlayBattleBgmOrWaitAbi() callconv(.c) void {
     if (!abi.enter(0x0805A3E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4917,7 +4917,7 @@ pub fn func_0805A3E8() callconv(.c) void {
     }
 }
 
-pub fn func_0805A61C() callconv(.c) void {
+pub fn sceneDispatchPanelCallbackR12Abi() callconv(.c) void {
     if (!abi.enter(0x0805A61C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5110,7 +5110,7 @@ pub fn func_0805A61C() callconv(.c) void {
     }
 }
 
-pub fn func_0805B064() callconv(.c) void {
+pub fn sceneInitPrimaryHudSideAbi() callconv(.c) void {
     if (!abi.enter(0x0805B064)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5186,7 +5186,7 @@ pub fn func_0805B064() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805B114, 0x0805B0C3)) return;
+            if (!abi.call(sceneActivateHudPanelAndBgmAbi, 0x0805B0C3)) return;
             continue :blk 5;
         },
         5 => {
@@ -5217,7 +5217,7 @@ pub fn func_0805B064() callconv(.c) void {
     }
 }
 
-pub fn func_0805B114() callconv(.c) void {
+pub fn sceneActivateHudPanelAndBgmAbi() callconv(.c) void {
     if (!abi.enter(0x0805B114)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5447,7 +5447,7 @@ pub fn func_0805B114() callconv(.c) void {
     }
 }
 
-pub fn func_0805B214() callconv(.c) void {
+pub fn sceneStartPrimaryHudEntranceAbi() callconv(.c) void {
     if (!abi.enter(0x0805B214)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5514,7 +5514,7 @@ pub fn func_0805B214() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805753C, 0x0805B271)) return;
+            if (!abi.call(sceneSpawnGaugeEffectSlotAbi, 0x0805B271)) return;
             continue :blk 8;
         },
         7 => {
@@ -5625,7 +5625,7 @@ pub fn func_0805B214() callconv(.c) void {
     }
 }
 
-pub fn func_0805B494() callconv(.c) void {
+pub fn sceneRefreshCombatPreviewGaugeAbi() callconv(.c) void {
     if (!abi.enter(0x0805B494)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5831,7 +5831,7 @@ pub fn func_0805B494() callconv(.c) void {
     }
 }
 
-pub fn func_0805BAC0() callconv(.c) void {
+pub fn sceneLoadBackdropTilemapsAbi() callconv(.c) void {
     if (!abi.enter(0x0805BAC0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5840,7 +5840,7 @@ pub fn func_0805BAC0() callconv(.c) void {
             rt.r[1] = abi.read32(0x0805BAEC);
             rt.r[0] = abi.read16(rt.r[1] +% 0x6);
             rt.r[1] = abi.read16(rt.r[1] +% 0x16);
-            if (!abi.call(func_080526B4, 0x0805BACD)) return;
+            if (!abi.call(sceneLoadSideGraphicsAndPalAbi, 0x0805BACD)) return;
             continue :blk 1;
         },
         1 => {
@@ -5922,7 +5922,7 @@ pub fn func_0805BAC0() callconv(.c) void {
         10 => {
             abi.fetches(4);
             rt.r[14] = 0x0805BB15;
-            rt.g_ret = 0; func_0805BB2C();
+            rt.g_ret = 0; sceneUploadTerrainBackdropLayersAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0805BB15)) return;
             continue :blk 13;
@@ -6048,7 +6048,7 @@ pub fn func_0805BAC0() callconv(.c) void {
     }
 }
 
-pub fn func_0805BD50() callconv(.c) void {
+pub fn sceneCopyTerrainLayerSetAbi() callconv(.c) void {
     if (!abi.enter(0x0805BD50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6088,13 +6088,13 @@ pub fn func_0805BD50() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0805BE14, 0x0805BD83)) return;
+            if (!abi.call(sceneFastSetTerrainTilesBAbi, 0x0805BD83)) return;
             continue :blk 7;
         },
         4 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0805BDA4, 0x0805BD8D)) return;
+            if (!abi.call(sceneFastSetTerrainTilesAAbi, 0x0805BD8D)) return;
             continue :blk 8;
         },
         5 => {
@@ -6150,7 +6150,7 @@ pub fn func_0805BD50() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x0805BD9B;
-            rt.g_ret = 0; func_0805BEC8();
+            rt.g_ret = 0; sceneFastSetTerrainTilesCAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x0805BD9B)) return;
             continue :blk 14;
@@ -6283,7 +6283,7 @@ pub fn func_0805BD50() callconv(.c) void {
     }
 }
 
-pub fn func_0805BE14() callconv(.c) void {
+pub fn sceneFastSetTerrainTilesBAbi() callconv(.c) void {
     if (!abi.enter(0x0805BE14)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6382,7 +6382,7 @@ pub fn func_0805BE14() callconv(.c) void {
     }
 }
 
-pub fn func_0805CE30() callconv(.c) void {
+pub fn scenePrepForegroundStripParamsAbi() callconv(.c) void {
     if (!abi.enter(0x0805CE30)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6511,7 +6511,7 @@ pub fn func_0805CE30() callconv(.c) void {
     }
 }
 
-pub fn func_0805D36C() callconv(.c) void {
+pub fn sceneSetColumnDrawBoundsAAbi() callconv(.c) void {
     if (!abi.enter(0x0805D36C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6625,7 +6625,7 @@ pub fn func_0805D36C() callconv(.c) void {
     }
 }
 
-pub fn func_0805D3F4() callconv(.c) void {
+pub fn sceneSetColumnDrawBoundsBAbi() callconv(.c) void {
     if (!abi.enter(0x0805D3F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6817,7 +6817,7 @@ pub fn func_0805D3F4() callconv(.c) void {
     }
 }
 
-pub fn func_0805D4F0() callconv(.c) void {
+pub fn sceneWriteColumnTileEntryAbi() callconv(.c) void {
     if (!abi.enter(0x0805D4F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6950,7 +6950,7 @@ pub fn func_0805D4F0() callconv(.c) void {
     }
 }
 
-pub fn func_0805E6F6() callconv(.c) void {
+pub fn sceneDrawCoEmblemTailCommitAbi() callconv(.c) void {
     if (!abi.enter(0x0805E6F6)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7019,7 +7019,7 @@ pub fn func_0805E6F6() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0805E729;
-            rt.g_ret = 0; func_0805E740();
+            rt.g_ret = 0; sceneDrawCoPortraitStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0805E729)) return;
             continue :blk 9;
@@ -7029,7 +7029,7 @@ pub fn func_0805E6F6() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[4] +% 0xA);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[14] = 0x0805E731;
-            rt.g_ret = 0; func_0805E740();
+            rt.g_ret = 0; sceneDrawCoPortraitStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0805E731)) return;
             continue :blk 11;
@@ -7163,7 +7163,7 @@ pub fn func_0805E6F6() callconv(.c) void {
     }
 }
 
-pub fn func_0805E7B4() callconv(.c) void {
+pub fn sceneDrawUnitInfoBadgeAbi() callconv(.c) void {
     if (!abi.enter(0x0805E7B4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7359,7 +7359,7 @@ pub fn func_0805E7B4() callconv(.c) void {
     }
 }
 
-pub fn func_0805E8BC() callconv(.c) void {
+pub fn sceneDrawUnitBadgeSlotCoreAbi() callconv(.c) void {
     if (!abi.enter(0x0805E8BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7558,7 +7558,7 @@ pub fn func_0805E8BC() callconv(.c) void {
     }
 }
 
-pub fn func_0805E95C() callconv(.c) void {
+pub fn sceneResetPreviewPanelStateAbi() callconv(.c) void {
     if (!abi.enter(0x0805E95C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7738,7 +7738,7 @@ pub fn func_0805E95C() callconv(.c) void {
     }
 }
 
-pub fn func_08052AE4() callconv(.c) void {
+pub fn sceneDecompressAndCopyGfxAbi() callconv(.c) void {
     if (!abi.enter(0x08052AE4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7990,7 +7990,7 @@ pub fn func_08052AE4() callconv(.c) void {
     }
 }
 
-pub fn func_08053068() callconv(.c) void {
+pub fn sceneInitSidePortraitAndBarsAbi() callconv(.c) void {
     if (!abi.enter(0x08053068)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8019,7 +8019,7 @@ pub fn func_08053068() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08056ED8, 0x08053097)) return;
+            if (!abi.call(sceneSpawnTerrainFxAndFastSetAbi, 0x08053097)) return;
             continue :blk 2;
         },
         2 => {
@@ -8121,7 +8121,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(legacy_wrap.func_080531BC, 0x080530CB)) return;
+            if (!abi.call(scene_ui.battleScenePortraitFxSpawnAbi, 0x080530CB)) return;
             continue :blk 11;
         },
         11 => {
@@ -8147,7 +8147,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x08053117;
-            rt.g_ret = 0; func_08053368();
+            rt.g_ret = 0; sceneSpawnSideCoBackdropAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08053117)) return;
             continue :blk 14;
@@ -8170,7 +8170,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x080530DB;
-            rt.g_ret = 0; func_08053004();
+            rt.g_ret = 0; sceneDmaAutoCopyUnitTilesAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080530DB)) return;
             continue :blk 20;
@@ -8287,7 +8287,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x08053143;
-            rt.g_ret = 0; legacy_wrap.func_08054A5C();
+            rt.g_ret = 0; scene_ui.battleSceneLoadBackdropAndFxAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08053143)) return;
             continue :blk 26;
@@ -8364,7 +8364,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x08053159;
-            rt.g_ret = 0; func_08053E54();
+            rt.g_ret = 0; sceneSetupSideBackdropAndVramAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08053159)) return;
             continue :blk 33;
@@ -8416,7 +8416,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x08053185;
-            rt.g_ret = 0; legacy_wrap.func_08053420();
+            rt.g_ret = 0; scene_ui.battleSceneCoBarSubSpriteSetupAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08053185)) return;
             continue :blk 38;
@@ -8448,7 +8448,7 @@ pub fn func_08053068() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x080531A1;
-            rt.g_ret = 0; func_08053004();
+            rt.g_ret = 0; sceneDmaAutoCopyUnitTilesAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080531A1)) return;
             continue :blk 28;
@@ -8457,7 +8457,7 @@ pub fn func_08053068() callconv(.c) void {
     }
 }
 
-pub fn func_08053838() callconv(.c) void {
+pub fn sceneQueuePrimaryStatDmaAbi() callconv(.c) void {
     if (!abi.enter(0x08053838)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8720,7 +8720,7 @@ pub fn func_08053838() callconv(.c) void {
     }
 }
 
-pub fn func_08053A08() callconv(.c) void {
+pub fn sceneTickCombatantCardStepAbi() callconv(.c) void {
     if (!abi.enter(0x08053A08)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9112,7 +9112,7 @@ pub fn func_08053A08() callconv(.c) void {
     }
 }
 
-pub fn func_08053D80() callconv(.c) void {
+pub fn sceneQueueSecondaryStatDmaAbi() callconv(.c) void {
     if (!abi.enter(0x08053D80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9375,7 +9375,7 @@ pub fn func_08053D80() callconv(.c) void {
     }
 }
 
-pub fn func_08053E54() callconv(.c) void {
+pub fn sceneSetupSideBackdropAndVramAbi() callconv(.c) void {
     if (!abi.enter(0x08053E54)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9407,7 +9407,7 @@ pub fn func_08053E54() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             abi.write32(rt.r[13] +% 0x8, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_08053368, 0x08053E8F)) return;
+            if (!abi.call(sceneSpawnSideCoBackdropAbi, 0x08053E8F)) return;
             continue :blk 1;
         },
         1 => {
@@ -9624,7 +9624,7 @@ pub fn func_08053E54() callconv(.c) void {
     }
 }
 
-pub fn func_08054520() callconv(.c) void {
+pub fn sceneDmaUnitSlice400AndAnimAbi() callconv(.c) void {
     if (!abi.enter(0x08054520)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9922,7 +9922,7 @@ pub fn func_08054520() callconv(.c) void {
     }
 }
 
-pub fn func_08054988() callconv(.c) void {
+pub fn sceneQueueUnitBadgeVramDmaAbi() callconv(.c) void {
     if (!abi.enter(0x08054988)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10185,7 +10185,7 @@ pub fn func_08054988() callconv(.c) void {
     }
 }
 
-pub fn func_080554E0() callconv(.c) void {
+pub fn sceneUpdateSideUnitFlipAndAnimAbi() callconv(.c) void {
     if (!abi.enter(0x080554E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10222,7 +10222,7 @@ pub fn func_080554E0() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[6], 0x0);
             rt.r[2] = rt.sext16(abi.read16(rt.r[3] +% rt.r[6]));
-            if (!abi.call(legacy_wrap.func_08052F10, 0x08055525)) return;
+            if (!abi.call(scene_ui.battleScenePortraitOamUpdateAbi, 0x08055525)) return;
             continue :blk 1;
         },
         1 => {
@@ -10374,7 +10374,7 @@ pub fn func_080554E0() callconv(.c) void {
             abi.setRegNz(&rt.r[6], 0x0);
             rt.r[2] = rt.sext16(abi.read16(rt.r[2] +% rt.r[6]));
             abi.setRegNz(&rt.r[3], 0x32);
-            if (!abi.call(func_08052C3C, 0x0805564D)) return;
+            if (!abi.call(sceneBindUnitAnimAndFlipAbi, 0x0805564D)) return;
             continue :blk 4;
         },
         3 => {
@@ -10474,7 +10474,7 @@ pub fn func_080554E0() callconv(.c) void {
     }
 }
 
-pub fn func_0805585C() callconv(.c) void {
+pub fn sceneUploadSecondaryBadgeTilesAbi() callconv(.c) void {
     if (!abi.enter(0x0805585C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10835,7 +10835,7 @@ pub fn func_0805585C() callconv(.c) void {
     }
 }
 
-pub fn func_08055AE8() callconv(.c) void {
+pub fn sceneTickUnitScrollAndSfxAbi() callconv(.c) void {
     if (!abi.enter(0x08055AE8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10898,7 +10898,7 @@ pub fn func_08055AE8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_0805DD00, 0x08055BC1)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08055BC1)) return;
             continue :blk 3;
         },
         2 => {
@@ -10921,7 +10921,7 @@ pub fn func_08055AE8() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08052E2C, 0x08055BCF)) return;
+            if (!abi.call(sceneApplyScrollDeltaOamAbi, 0x08055BCF)) return;
             continue :blk 6;
         },
         4 => {
@@ -10975,7 +10975,7 @@ pub fn func_08055AE8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
             abi.write16(rt.r[2] +% 0xA, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_08058FD0, 0x08055BB9)) return;
+            if (!abi.call(sceneSpawnCueAndEffectSlotAbi, 0x08055BB9)) return;
             continue :blk 1;
         },
         6 => {
@@ -11056,7 +11056,7 @@ pub fn func_08055AE8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
             rt.r[14] = 0x08055C45;
-            rt.g_ret = 0; func_08055D04();
+            rt.g_ret = 0; sceneSetAnimationDoneFlagAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x08055C45)) return;
             continue :blk 12;
@@ -11261,7 +11261,7 @@ pub fn func_08055AE8() callconv(.c) void {
     }
 }
 
-pub fn func_080560FC() callconv(.c) void {
+pub fn sceneUpdatePrimaryUnitPosAbi() callconv(.c) void {
     if (!abi.enter(0x080560FC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11489,7 +11489,7 @@ pub fn func_080560FC() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[5] +% 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x32);
-            if (!abi.call(func_08052C3C, 0x080562B1)) return;
+            if (!abi.call(sceneBindUnitAnimAndFlipAbi, 0x080562B1)) return;
             continue :blk 5;
         },
         4 => {
@@ -11545,7 +11545,7 @@ pub fn func_080560FC() callconv(.c) void {
     }
 }
 
-pub fn func_08056324() callconv(.c) void {
+pub fn sceneTickPrimaryUnitRecoilAbi() callconv(.c) void {
     if (!abi.enter(0x08056324)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11664,7 +11664,7 @@ pub fn func_08056324() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[9];
-            if (!abi.call(func_0805DD00, 0x080564FF)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x080564FF)) return;
             continue :blk 9;
         },
         5 => {
@@ -11715,14 +11715,14 @@ pub fn func_08056324() callconv(.c) void {
             abi.write16(rt.r[3] +% 0xA, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_08058FD0, 0x080563ED)) return;
+            if (!abi.call(sceneSpawnCueAndEffectSlotAbi, 0x080563ED)) return;
             continue :blk 1;
         },
         7 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(func_0805753C, 0x08056435)) return;
+            if (!abi.call(sceneSpawnGaugeEffectSlotAbi, 0x08056435)) return;
             continue :blk 10;
         },
         8 => {
@@ -11749,7 +11749,7 @@ pub fn func_08056324() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[9];
-            if (!abi.call(func_08052E2C, 0x0805650F)) return;
+            if (!abi.call(sceneApplyScrollDeltaOamAbi, 0x0805650F)) return;
             continue :blk 13;
         },
         10 => {
@@ -11851,7 +11851,7 @@ pub fn func_08056324() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[9];
-            if (!abi.call(func_08055D60, 0x0805655F)) return;
+            if (!abi.call(sceneTriggerUnitHitSfxAbi, 0x0805655F)) return;
             continue :blk 16;
         },
         14 => {
@@ -11913,7 +11913,7 @@ pub fn func_08056324() callconv(.c) void {
     }
 }
 
-pub fn func_080565A8() callconv(.c) void {
+pub fn sceneUpdateSecondaryUnitPosAbi() callconv(.c) void {
     if (!abi.enter(0x080565A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12182,7 +12182,7 @@ pub fn func_080565A8() callconv(.c) void {
             abi.setRegNz(&rt.r[5], 0x0);
             rt.r[2] = rt.sext16(abi.read16(rt.r[2] +% rt.r[5]));
             abi.setRegNz(&rt.r[3], 0x32);
-            if (!abi.call(func_08052C3C, 0x080567AF)) return;
+            if (!abi.call(sceneBindUnitAnimAndFlipAbi, 0x080567AF)) return;
             continue :blk 5;
         },
         4 => {
@@ -12238,7 +12238,7 @@ pub fn func_080565A8() callconv(.c) void {
     }
 }
 
-pub fn func_08056828() callconv(.c) void {
+pub fn sceneTickSecondaryUnitRecoilAbi() callconv(.c) void {
     if (!abi.enter(0x08056828)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12275,7 +12275,7 @@ pub fn func_08056828() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_0805DD00, 0x08056867)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08056867)) return;
             continue :blk 2;
         },
         2 => {
@@ -12294,7 +12294,7 @@ pub fn func_08056828() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_08052D48, 0x080568E3)) return;
+            if (!abi.call(sceneSyncSideOamPositionAbi, 0x080568E3)) return;
             continue :blk 5;
         },
         4 => {
@@ -12400,7 +12400,7 @@ pub fn func_08056828() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[3] +% rt.r[5]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_08055D04, 0x08056947)) return;
+            if (!abi.call(sceneSetAnimationDoneFlagAbi, 0x08056947)) return;
             continue :blk 9;
         },
         8 => {
@@ -12478,7 +12478,7 @@ pub fn func_08056828() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[10];
             rt.r[14] = 0x080568E3;
-            rt.g_ret = 0; func_08052D48();
+            rt.g_ret = 0; sceneSyncSideOamPositionAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x080568E3)) return;
             continue :blk 17;
@@ -12606,7 +12606,7 @@ pub fn func_08056828() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[10];
             rt.r[14] = 0x08056947;
-            rt.g_ret = 0; func_08055D04();
+            rt.g_ret = 0; sceneSetAnimationDoneFlagAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x08056947)) return;
             continue :blk 26;
@@ -12689,7 +12689,7 @@ pub fn func_08056828() callconv(.c) void {
     }
 }
 
-pub fn func_08056C3C() callconv(.c) void {
+pub fn sceneTickTerrainBackdropStepAbi() callconv(.c) void {
     if (!abi.enter(0x08056C3C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12736,7 +12736,7 @@ pub fn func_08056C3C() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x8, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_0805DD00, 0x08056C8F)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x08056C8F)) return;
             continue :blk 2;
         },
         2 => {
@@ -12746,7 +12746,7 @@ pub fn func_08056C3C() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[3] +% rt.r[4]));
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08052D48, 0x08056C9D)) return;
+            if (!abi.call(sceneSyncSideOamPositionAbi, 0x08056C9D)) return;
             continue :blk 3;
         },
         3 => {
@@ -13027,7 +13027,7 @@ pub fn func_08056C3C() callconv(.c) void {
     }
 }
 
-pub fn func_08056DAC() callconv(.c) void {
+pub fn sceneUploadTerrainBadgeTilesAbi() callconv(.c) void {
     if (!abi.enter(0x08056DAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13388,7 +13388,7 @@ pub fn func_08056DAC() callconv(.c) void {
     }
 }
 
-pub fn func_0805716C() callconv(.c) void {
+pub fn sceneTickWeaponFlashStepAbi() callconv(.c) void {
     if (!abi.enter(0x0805716C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13425,7 +13425,7 @@ pub fn func_0805716C() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[5]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[1] = rt.r[9];
-            if (!abi.call(func_0805DD00, 0x080571AB)) return;
+            if (!abi.call(sceneClearBattleWindowTileRowAbi, 0x080571AB)) return;
             continue :blk 2;
         },
         2 => {
@@ -13729,7 +13729,7 @@ pub fn func_0805716C() callconv(.c) void {
     }
 }
 
-pub fn func_0805763C() callconv(.c) void {
+pub fn sceneStepHpGaugeScrollAAbi() callconv(.c) void {
     if (!abi.enter(0x0805763C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14027,7 +14027,7 @@ pub fn func_0805763C() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[7], true);
             abi.setRegNz(&rt.r[5], 0x0);
             rt.r[3] = rt.sext16(abi.read16(rt.r[3] +% rt.r[5]));
-            if (!abi.call(func_080574BC, 0x08057873)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x08057873)) return;
             continue :blk 10;
         },
         9 => {
@@ -14074,7 +14074,7 @@ pub fn func_0805763C() callconv(.c) void {
     }
 }
 
-pub fn func_080578D0() callconv(.c) void {
+pub fn sceneStepHpGaugeScrollBAbi() callconv(.c) void {
     if (!abi.enter(0x080578D0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14252,7 +14252,7 @@ pub fn func_080578D0() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[3] = rt.sext16(abi.read16(rt.r[4] +% rt.r[0]));
             rt.r[0] = abi.read32(rt.r[13] +% 0x10);
-            if (!abi.call(func_080574BC, 0x080579E7)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x080579E7)) return;
             continue :blk 8;
         },
         8 => {
@@ -14309,7 +14309,7 @@ pub fn func_080578D0() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[1] = abi.read32(rt.r[13] +% 0x14);
-            if (!abi.call(func_08057A64, 0x08057A17)) return;
+            if (!abi.call(sceneReleaseActiveGaugeSlotAbi, 0x08057A17)) return;
             continue :blk 15;
         },
         13 => {
@@ -14331,7 +14331,7 @@ pub fn func_080578D0() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[3] +% rt.r[0]));
             rt.r[0] = abi.read32(rt.r[13] +% 0x8);
             rt.r[1] = abi.read32(rt.r[13] +% 0xC);
-            if (!abi.call(func_08057A64, 0x08057A53)) return;
+            if (!abi.call(sceneReleaseActiveGaugeSlotAbi, 0x08057A53)) return;
             continue :blk 5;
         },
         15 => {
@@ -14342,7 +14342,7 @@ pub fn func_080578D0() callconv(.c) void {
     }
 }
 
-pub fn func_08058A60() callconv(.c) void {
+pub fn sceneResetGaugeTimerAndAnimAbi() callconv(.c) void {
     if (!abi.enter(0x08058A60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14377,7 +14377,7 @@ pub fn func_08058A60() callconv(.c) void {
             abi.setRegNz(&rt.r[6], 0xA);
             rt.r[3] = rt.sext16(abi.read16(rt.r[0] +% rt.r[6]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080574BC, 0x08058AA1)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x08058AA1)) return;
             continue :blk 1;
         },
         1 => {
@@ -14607,7 +14607,7 @@ pub fn func_08058A60() callconv(.c) void {
     }
 }
 
-pub fn func_08058B10() callconv(.c) void {
+pub fn sceneSpawnProjectileSpriteAAbi() callconv(.c) void {
     if (!abi.enter(0x08058B10)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14694,7 +14694,7 @@ pub fn func_08058B10() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(func_0805743C, 0x08058BAD)) return;
+            if (!abi.call(scenePlayCueAndFadeAudioAbi, 0x08058BAD)) return;
             continue :blk 3;
         },
         3 => {
@@ -14798,7 +14798,7 @@ pub fn func_08058B10() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(rt.r[13] +% 0x4);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_08058C80, 0x08058C41)) return;
+            if (!abi.call(sceneActivateSpriteAndResetTimerAbi, 0x08058C41)) return;
             continue :blk 11;
         },
         11 => {
@@ -14816,7 +14816,7 @@ pub fn func_08058B10() callconv(.c) void {
     }
 }
 
-pub fn func_08058E64() callconv(.c) void {
+pub fn sceneSpawnProjectileSpriteBAbi() callconv(.c) void {
     if (!abi.enter(0x08058E64)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14895,7 +14895,7 @@ pub fn func_08058E64() callconv(.c) void {
             abi.write16(rt.r[6] +% 0x0, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(func_0805743C, 0x08058EF7)) return;
+            if (!abi.call(scenePlayCueAndFadeAudioAbi, 0x08058EF7)) return;
             continue :blk 2;
         },
         2 => {
@@ -15024,14 +15024,14 @@ pub fn func_08058E64() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(rt.r[13] +% 0x4);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_08058C80, 0x08058FC1)) return;
+            if (!abi.call(sceneActivateSpriteAndResetTimerAbi, 0x08058FC1)) return;
             continue :blk 12;
         },
         14 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[9];
-            if (!abi.call(func_08058C80, 0x08058F61)) return;
+            if (!abi.call(sceneActivateSpriteAndResetTimerAbi, 0x08058F61)) return;
             continue :blk 15;
         },
         15 => {
@@ -15042,7 +15042,7 @@ pub fn func_08058E64() callconv(.c) void {
     }
 }
 
-pub fn func_08059748() callconv(.c) void {
+pub fn sceneActivateEffectSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08059748)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -15295,7 +15295,7 @@ pub fn func_08059748() callconv(.c) void {
     }
 }
 
-pub fn func_08059EB8() callconv(.c) void {
+pub fn sceneTeardownAllSubControllersAbi() callconv(.c) void {
     if (!abi.enter(0x08059EB8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -15334,12 +15334,12 @@ pub fn func_08059EB8() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_08059E6C, 0x08059ED7)) return;
+            if (!abi.call(sceneClearControllerMaskAbi, 0x08059ED7)) return;
             continue :blk 2;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_0805BA60, 0x08059EE7)) return;
+            if (!abi.call(sceneResetHudStateFlagsAbi, 0x08059EE7)) return;
             continue :blk 5;
         },
         5 => {
@@ -15667,7 +15667,7 @@ pub fn func_08059EB8() callconv(.c) void {
     }
 }
 
-pub fn func_0805A198() callconv(.c) void {
+pub fn sceneTeardownFullBattleSceneAbi() callconv(.c) void {
     if (!abi.enter(0x0805A198)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16119,7 +16119,7 @@ pub fn func_0805A198() callconv(.c) void {
     }
 }
 
-pub fn func_0805AEF4() callconv(.c) void {
+pub fn sceneSetupPrimaryHudPanelAbi() callconv(.c) void {
     if (!abi.enter(0x0805AEF4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16174,7 +16174,7 @@ pub fn func_0805AEF4() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_0805B008, 0x0805AF35)) return;
+            if (!abi.call(sceneSpawnPrimaryHudEffectAbi, 0x0805AF35)) return;
             continue :blk 4;
         },
         4 => {
@@ -16446,7 +16446,7 @@ pub fn func_0805AEF4() callconv(.c) void {
     }
 }
 
-pub fn func_0805BB2C() callconv(.c) void {
+pub fn sceneUploadTerrainBackdropLayersAbi() callconv(.c) void {
     if (!abi.enter(0x0805BB2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16574,7 +16574,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[3] = abi.read32(rt.r[13] +% 0x28);
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[7], true);
             rt.r[3] = abi.read16(rt.r[3] +% 0x0);
-            if (!abi.call(func_0805BF1C, 0x0805BC0D)) return;
+            if (!abi.call(sceneFastSetTerrainPaletteAbi, 0x0805BC0D)) return;
             continue :blk 4;
         },
         4 => {
@@ -16583,7 +16583,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             abi.setRegNz(&rt.r[7], rt.r[0] >> 16);
             rt.r[0] = abi.read16(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805C230, 0x0805BC19)) return;
+            if (!abi.call(sceneFastSetSkyBackdropDAbi, 0x0805BC19)) return;
             continue :blk 5;
         },
         5 => {
@@ -16594,7 +16594,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[6] +% 0x0);
             rt.r[0] = rt.r[10];
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805C0DC, 0x0805BC29)) return;
+            if (!abi.call(sceneFastSetSkyBackdropAAbi, 0x0805BC29)) return;
             continue :blk 6;
         },
         6 => {
@@ -16608,7 +16608,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[6] +% 0x0);
             abi.write32(rt.r[13] +% 0x0, rt.r[7]);
             rt.r[0] = rt.r[10];
-            if (!abi.call(func_0805C148, 0x0805BC3F)) return;
+            if (!abi.call(sceneFastSetSkyBackdropBAbi, 0x0805BC3F)) return;
             continue :blk 7;
         },
         7 => {
@@ -16619,7 +16619,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[6] +% 0x0);
             rt.r[0] = rt.r[10];
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805C1C8, 0x0805BC4F)) return;
+            if (!abi.call(sceneFastSetSkyBackdropCAbi, 0x0805BC4F)) return;
             continue :blk 8;
         },
         8 => {
@@ -16689,7 +16689,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[4] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(func_0805BD50, 0x0805BD07)) return;
+            if (!abi.call(sceneCopyTerrainLayerSetAbi, 0x0805BD07)) return;
             continue :blk 13;
         },
         11 => {
@@ -16715,7 +16715,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[4] +% 0x0);
             rt.r[0] = rt.r[9];
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805C0DC, 0x0805BCCF)) return;
+            if (!abi.call(sceneFastSetSkyBackdropAAbi, 0x0805BCCF)) return;
             continue :blk 14;
         },
         13 => {
@@ -16727,7 +16727,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[0] +% 0x2);
             rt.r[2] = abi.read16(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0805BD50, 0x0805BD19)) return;
+            if (!abi.call(sceneCopyTerrainLayerSetAbi, 0x0805BD19)) return;
             continue :blk 15;
         },
         14 => {
@@ -16742,7 +16742,7 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[4] +% 0x0);
             abi.write32(rt.r[13] +% 0x0, rt.r[7]);
             rt.r[0] = rt.r[9];
-            if (!abi.call(func_0805C148, 0x0805BCE7)) return;
+            if (!abi.call(sceneFastSetSkyBackdropBAbi, 0x0805BCE7)) return;
             continue :blk 16;
         },
         15 => {
@@ -16764,14 +16764,14 @@ pub fn func_0805BB2C() callconv(.c) void {
             rt.r[2] = abi.read16(rt.r[4] +% 0x0);
             rt.r[0] = rt.r[9];
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805C1C8, 0x0805BCF7)) return;
+            if (!abi.call(sceneFastSetSkyBackdropCAbi, 0x0805BCF7)) return;
             continue :blk 10;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0805BF1C() callconv(.c) void {
+pub fn sceneFastSetTerrainPaletteAbi() callconv(.c) void {
     if (!abi.enter(0x0805BF1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17213,7 +17213,7 @@ pub fn func_0805BF1C() callconv(.c) void {
     }
 }
 
-pub fn func_0805C548() callconv(.c) void {
+pub fn sceneBuildGroundTileStripAbi() callconv(.c) void {
     if (!abi.enter(0x0805C548)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -17434,7 +17434,7 @@ pub fn func_0805C548() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0805C631;
-            rt.g_ret = 0; func_0805C64C();
+            rt.g_ret = 0; sceneWriteGroundTilePatternAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 24; }
             if (!rt.recompCalled(0x0805C631)) return;
             continue :blk 23;
@@ -17451,7 +17451,7 @@ pub fn func_0805C548() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[0] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[14] = 0x0805C63B;
-            rt.g_ret = 0; func_0805C64C();
+            rt.g_ret = 0; sceneWriteGroundTilePatternAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 24; }
             if (!rt.recompCalled(0x0805C63B)) return;
             continue :blk 25;
@@ -17590,7 +17590,7 @@ pub fn func_0805C548() callconv(.c) void {
     }
 }
 
-pub fn func_0805C64C() callconv(.c) void {
+pub fn sceneWriteGroundTilePatternAbi() callconv(.c) void {
     if (!abi.enter(0x0805C64C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18029,7 +18029,7 @@ pub fn func_0805C64C() callconv(.c) void {
     }
 }
 
-pub fn func_0805C82C() callconv(.c) void {
+pub fn sceneBuildMidgroundTileStripAbi() callconv(.c) void {
     if (!abi.enter(0x0805C82C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18254,7 +18254,7 @@ pub fn func_0805C82C() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x1);
             rt.r[14] = 0x0805C8EB;
-            rt.g_ret = 0; func_0805C908();
+            rt.g_ret = 0; sceneWriteMidgroundTilePatternAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C8EB)) return;
             continue :blk 25;
@@ -18265,7 +18265,7 @@ pub fn func_0805C82C() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x2);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[14] = 0x0805C8F5;
-            rt.g_ret = 0; func_0805C908();
+            rt.g_ret = 0; sceneWriteMidgroundTilePatternAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C8F5)) return;
             continue :blk 27;
@@ -18400,7 +18400,7 @@ pub fn func_0805C82C() callconv(.c) void {
     }
 }
 
-pub fn func_0805CC24() callconv(.c) void {
+pub fn sceneDrawForegroundBackdropAAbi() callconv(.c) void {
     if (!abi.enter(0x0805CC24)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -18448,7 +18448,7 @@ pub fn func_0805CC24() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0805CE30, 0x0805CC6B)) return;
+            if (!abi.call(scenePrepForegroundStripParamsAbi, 0x0805CC6B)) return;
             continue :blk 3;
         },
         3 => {
@@ -18456,7 +18456,7 @@ pub fn func_0805CC24() callconv(.c) void {
             rt.r[1] = rt.r[13] +% 0x4;
             abi.write16(rt.r[1] +% 0x2, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0805CE30, 0x0805CC75)) return;
+            if (!abi.call(scenePrepForegroundStripParamsAbi, 0x0805CC75)) return;
             continue :blk 4;
         },
         4 => {
@@ -18691,7 +18691,7 @@ pub fn func_0805CC24() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[3]);
             abi.setRegNz(&rt.r[3], 0x2);
             rt.r[14] = 0x0805CDB3;
-            rt.g_ret = 0; func_0805CF54();
+            rt.g_ret = 0; sceneEmitForegroundTileSpanAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x0805CDB3)) return;
             continue :blk 19;
@@ -18723,7 +18723,7 @@ pub fn func_0805CC24() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[0] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0805CDCB;
-            rt.g_ret = 0; func_0805CECC();
+            rt.g_ret = 0; sceneEmitForegroundColumnsAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x0805CDCB)) return;
             continue :blk 25;
@@ -18767,7 +18767,7 @@ pub fn func_0805CC24() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[14] = 0x0805CDDB;
-            rt.g_ret = 0; func_0805CECC();
+            rt.g_ret = 0; sceneEmitForegroundColumnsAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x0805CDDB)) return;
             continue :blk 22;
@@ -18909,7 +18909,7 @@ pub fn func_0805CC24() callconv(.c) void {
     }
 }
 
-pub fn func_0805CCD6() callconv(.c) void {
+pub fn sceneDrawForegroundBackdropBAbi() callconv(.c) void {
     if (!abi.enter(0x0805CCD6)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19123,7 +19123,7 @@ pub fn func_0805CCD6() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[3]);
             abi.setRegNz(&rt.r[3], 0x2);
             rt.r[14] = 0x0805CDB3;
-            rt.g_ret = 0; func_0805CF54();
+            rt.g_ret = 0; sceneEmitForegroundTileSpanAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x0805CDB3)) return;
             continue :blk 14;
@@ -19155,7 +19155,7 @@ pub fn func_0805CCD6() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[0] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0805CDCB;
-            rt.g_ret = 0; func_0805CECC();
+            rt.g_ret = 0; sceneEmitForegroundColumnsAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x0805CDCB)) return;
             continue :blk 20;
@@ -19199,7 +19199,7 @@ pub fn func_0805CCD6() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[14] = 0x0805CDDB;
-            rt.g_ret = 0; func_0805CECC();
+            rt.g_ret = 0; sceneEmitForegroundColumnsAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 15; }
             if (!rt.recompCalled(0x0805CDDB)) return;
             continue :blk 17;
@@ -19341,7 +19341,7 @@ pub fn func_0805CCD6() callconv(.c) void {
     }
 }
 
-pub fn func_0805CECC() callconv(.c) void {
+pub fn sceneEmitForegroundColumnsAbi() callconv(.c) void {
     if (!abi.enter(0x0805CECC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19374,7 +19374,7 @@ pub fn func_0805CECC() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] ^ rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(func_0805D200, 0x0805CF4B)) return;
+            if (!abi.call(sceneDrawOverlayColumnPassAAbi, 0x0805CF4B)) return;
             continue :blk 3;
         },
         2 => {
@@ -19418,7 +19418,7 @@ pub fn func_0805CECC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x2);
-            if (!abi.call(func_0805CF54, 0x0805CF23)) return;
+            if (!abi.call(sceneEmitForegroundTileSpanAbi, 0x0805CF23)) return;
             continue :blk 7;
         },
         6 => {
@@ -19451,7 +19451,7 @@ pub fn func_0805CECC() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x2);
             rt.r[14] = 0x0805CF23;
-            rt.g_ret = 0; func_0805CF54();
+            rt.g_ret = 0; sceneEmitForegroundTileSpanAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0805CF23)) return;
             continue :blk 11;
@@ -19464,7 +19464,7 @@ pub fn func_0805CECC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
             rt.r[14] = 0x0805CF3B;
-            rt.g_ret = 0; func_0805D200();
+            rt.g_ret = 0; sceneDrawOverlayColumnPassAAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0805CF3B)) return;
             continue :blk 13;
@@ -19607,7 +19607,7 @@ pub fn func_0805CECC() callconv(.c) void {
     }
 }
 
-pub fn func_0805D200() callconv(.c) void {
+pub fn sceneDrawOverlayColumnPassAAbi() callconv(.c) void {
     if (!abi.enter(0x0805D200)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -19634,7 +19634,7 @@ pub fn func_0805D200() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805D3F4, 0x0805D227)) return;
+            if (!abi.call(sceneSetColumnDrawBoundsBAbi, 0x0805D227)) return;
             continue :blk 3;
         },
         2 => {
@@ -19647,7 +19647,7 @@ pub fn func_0805D200() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[8];
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
-            if (!abi.call(func_0805D36C, 0x0805D233)) return;
+            if (!abi.call(sceneSetColumnDrawBoundsAAbi, 0x0805D233)) return;
             continue :blk 5;
         },
         4 => {
@@ -19764,7 +19764,7 @@ pub fn func_0805D200() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
             rt.r[14] = 0x0805D335;
-            rt.g_ret = 0; func_0805D4F0();
+            rt.g_ret = 0; sceneWriteColumnTileEntryAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x0805D335)) return;
             continue :blk 13;
@@ -19986,7 +19986,7 @@ pub fn func_0805D200() callconv(.c) void {
     }
 }
 
-pub fn func_0805D2A6() callconv(.c) void {
+pub fn sceneDrawOverlayColumnPassBAbi() callconv(.c) void {
     if (!abi.enter(0x0805D2A6)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20061,7 +20061,7 @@ pub fn func_0805D2A6() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
             rt.r[14] = 0x0805D335;
-            rt.g_ret = 0; func_0805D4F0();
+            rt.g_ret = 0; sceneWriteColumnTileEntryAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0805D335)) return;
             continue :blk 6;
@@ -20276,7 +20276,7 @@ pub fn func_0805D2A6() callconv(.c) void {
     }
 }
 
-pub fn func_0805E414() callconv(.c) void {
+pub fn sceneLz77UploadUnitCardGfxAbi() callconv(.c) void {
     if (!abi.enter(0x0805E414)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -20642,7 +20642,7 @@ pub fn func_0805E414() callconv(.c) void {
     }
 }
 
-pub fn func_0805E5F0() callconv(.c) void {
+pub fn sceneDrawBadgeBarAndCommitAbi() callconv(.c) void {
     if (!abi.enter(0x0805E5F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21049,7 +21049,7 @@ pub fn func_0805E5F0() callconv(.c) void {
     }
 }
 
-pub fn func_0805E6A8() callconv(.c) void {
+pub fn sceneDrawCoEmblemAndCommitAbi() callconv(.c) void {
     if (!abi.enter(0x0805E6A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21120,7 +21120,7 @@ pub fn func_0805E6A8() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0805E729;
-            rt.g_ret = 0; func_0805E740();
+            rt.g_ret = 0; sceneDrawCoPortraitStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0805E729)) return;
             continue :blk 8;
@@ -21142,7 +21142,7 @@ pub fn func_0805E6A8() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[4] +% 0xA);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[14] = 0x0805E731;
-            rt.g_ret = 0; func_0805E740();
+            rt.g_ret = 0; sceneDrawCoPortraitStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0805E731)) return;
             continue :blk 11;
@@ -21337,7 +21337,7 @@ pub fn func_0805E6A8() callconv(.c) void {
     }
 }
 
-pub fn func_0805EA78() callconv(.c) void {
+pub fn sceneFadeOutAndInitBlendAbi() callconv(.c) void {
     if (!abi.enter(0x0805EA78)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21695,7 +21695,7 @@ pub fn func_0805EA78() callconv(.c) void {
     }
 }
 
-pub fn func_08052828() callconv(.c) void {
+pub fn sceneDispatchSideGraphicsCopyAbi() callconv(.c) void {
     if (!abi.enter(0x08052828)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -21847,7 +21847,7 @@ pub fn func_08052828() callconv(.c) void {
             abi.write32(rt.r[3] +% 0x14, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_080529D4, 0x08052929)) return;
+            if (!abi.call(sceneCopySideTileBufferAbi, 0x08052929)) return;
             continue :blk 13;
         },
         12 => {
@@ -21867,7 +21867,7 @@ pub fn func_08052828() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_080529D4, 0x08052931)) return;
+            if (!abi.call(sceneCopySideTileBufferAbi, 0x08052931)) return;
             continue :blk 16;
         },
         14 => {
@@ -21907,7 +21907,7 @@ pub fn func_08052828() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.r[14] = 0x08052929;
-            rt.g_ret = 0; func_080529D4();
+            rt.g_ret = 0; sceneCopySideTileBufferAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 21; }
             if (!rt.recompCalled(0x08052929)) return;
             continue :blk 20;
@@ -21938,7 +21938,7 @@ pub fn func_08052828() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x1);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.r[14] = 0x08052931;
-            rt.g_ret = 0; func_080529D4();
+            rt.g_ret = 0; sceneCopySideTileBufferAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 21; }
             if (!rt.recompCalled(0x08052931)) return;
             continue :blk 24;
@@ -22273,7 +22273,7 @@ pub fn func_08052828() callconv(.c) void {
     }
 }
 
-pub fn func_08057F48() callconv(.c) void {
+pub fn sceneTickCombatPreviewCounterAbi() callconv(.c) void {
     if (!abi.enter(0x08057F48)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -22638,7 +22638,7 @@ pub fn func_08057F48() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[3] << 16);
             abi.setRegNz(&rt.r[3], rt.asrConst(rt.r[3], 16));
             rt.r[14] = 0x08058213;
-            rt.g_ret = 0; func_080574BC();
+            rt.g_ret = 0; sceneStepGaugeSpriteAnimAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x08058213)) return;
             continue :blk 15;
@@ -22872,7 +22872,7 @@ pub fn func_08057F48() callconv(.c) void {
     }
 }
 
-pub fn func_08058380() callconv(.c) void {
+pub fn sceneTickGaugeDrainAndBlendAbi() callconv(.c) void {
     if (!abi.enter(0x08058380)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23488,7 +23488,7 @@ pub fn func_08058380() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             abi.setRegNz(&rt.r[3], rt.r[5] << 16);
             abi.setRegNz(&rt.r[3], rt.asrConst(rt.r[3], 16));
-            if (!abi.call(func_080574BC, 0x080586E5)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x080586E5)) return;
             continue :blk 33;
         },
         28 => {
@@ -23679,7 +23679,7 @@ pub fn func_08058380() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[5] << 16);
             abi.setRegNz(&rt.r[3], rt.asrConst(rt.r[3], 16));
             rt.r[14] = 0x080586E5;
-            rt.g_ret = 0; func_080574BC();
+            rt.g_ret = 0; sceneStepGaugeSpriteAnimAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x080586E5)) return;
             continue :blk 37;
@@ -23705,7 +23705,7 @@ pub fn func_08058380() callconv(.c) void {
     }
 }
 
-pub fn func_0805B5E0() callconv(.c) void {
+pub fn sceneResetAndFastSetUiTilesAbi() callconv(.c) void {
     if (!abi.enter(0x0805B5E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24368,7 +24368,7 @@ pub fn func_0805B5E0() callconv(.c) void {
     }
 }
 
-pub fn func_0805C284() callconv(.c) void {
+pub fn sceneBuildTerrainHorizonBgAbi() callconv(.c) void {
     if (!abi.enter(0x0805C284)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -24887,7 +24887,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[6] +% 0xC);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[14] = 0x0805C46D;
-            rt.g_ret = 0; func_0805E95C();
+            rt.g_ret = 0; sceneResetPreviewPanelStateAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C46D)) return;
             continue :blk 50;
@@ -24898,7 +24898,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[6] +% 0x1C);
             abi.setRegNz(&rt.r[2], 0x1);
             rt.r[14] = 0x0805C477;
-            rt.g_ret = 0; func_0805E95C();
+            rt.g_ret = 0; sceneResetPreviewPanelStateAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C477)) return;
             continue :blk 51;
@@ -24909,7 +24909,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[5] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0805C481;
-            rt.g_ret = 0; func_0805C4E4();
+            rt.g_ret = 0; sceneCalcTerrainParallaxOffsetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C481)) return;
             continue :blk 52;
@@ -24919,7 +24919,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[5] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x1);
             rt.r[14] = 0x0805C489;
-            rt.g_ret = 0; func_0805C4E4();
+            rt.g_ret = 0; sceneCalcTerrainParallaxOffsetAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C489)) return;
             continue :blk 53;
@@ -24930,7 +24930,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             rt.r[14] = 0x0805C493;
-            rt.g_ret = 0; func_0805C548();
+            rt.g_ret = 0; sceneBuildGroundTileStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C493)) return;
             continue :blk 54;
@@ -24940,7 +24940,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             rt.r[14] = 0x0805C49B;
-            rt.g_ret = 0; func_0805C82C();
+            rt.g_ret = 0; sceneBuildMidgroundTileStripAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C49B)) return;
             continue :blk 55;
@@ -24950,7 +24950,7 @@ pub fn func_0805C284() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
             rt.r[1] = abi.read16(rt.r[4] +% 0x2);
             rt.r[14] = 0x0805C4A3;
-            rt.g_ret = 0; func_0805CC24();
+            rt.g_ret = 0; sceneDrawForegroundBackdropAAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 26; }
             if (!rt.recompCalled(0x0805C4A3)) return;
             continue :blk 56;
@@ -25003,7 +25003,7 @@ pub fn func_0805C284() callconv(.c) void {
     }
 }
 
-pub fn func_0805C908() callconv(.c) void {
+pub fn sceneWriteMidgroundTilePatternAbi() callconv(.c) void {
     if (!abi.enter(0x0805C908)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -25993,7 +25993,7 @@ pub fn func_0805C908() callconv(.c) void {
     }
 }
 
-pub fn func_0805CF54() callconv(.c) void {
+pub fn sceneEmitForegroundTileSpanAbi() callconv(.c) void {
     if (!abi.enter(0x0805CF54)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26368,7 +26368,7 @@ pub fn func_0805CF54() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x0805D1D5;
-            rt.g_ret = 0; func_0805D4F0();
+            rt.g_ret = 0; sceneWriteColumnTileEntryAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 31; }
             if (!rt.recompCalled(0x0805D1D5)) return;
             continue :blk 30;
@@ -26589,7 +26589,7 @@ pub fn func_0805CF54() callconv(.c) void {
     }
 }
 
-pub fn func_0805D580() callconv(.c) void {
+pub fn sceneClearPreviewVramAndPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0805D580)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26760,7 +26760,7 @@ pub fn func_0805D580() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[3] +% 0x0);
             rt.r[3] = abi.read32(rt.r[13] +% 0x28);
             rt.r[2] = abi.read16(rt.r[3] +% 0x0);
-            if (!abi.call(func_0805DBCC, 0x0805D697)) return;
+            if (!abi.call(sceneClearPanelStateStructAAbi, 0x0805D697)) return;
             continue :blk 8;
         },
         7 => {
@@ -26779,7 +26779,7 @@ pub fn func_0805D580() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[13] +% 0x34);
             rt.r[1] = abi.read16(rt.r[2] +% 0x2);
             rt.r[2] = abi.read16(rt.r[4] +% 0x2);
-            if (!abi.call(func_0805DBCC, 0x0805D6A9)) return;
+            if (!abi.call(sceneClearPanelStateStructAAbi, 0x0805D6A9)) return;
             continue :blk 9;
         },
         9 => {
@@ -27409,7 +27409,7 @@ pub fn func_0805D580() callconv(.c) void {
             rt.r[4] = abi.read32(rt.r[13] +% 0x28);
             rt.r[2] = abi.read16(rt.r[4] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0805DBE8, 0x0805DBAF)) return;
+            if (!abi.call(sceneClearPanelStateStructBAbi, 0x0805DBAF)) return;
             continue :blk 18;
         },
         18 => {
@@ -27418,7 +27418,7 @@ pub fn func_0805D580() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[5] +% 0x2);
             rt.r[2] = abi.read16(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0805DBE8, 0x0805DBBB)) return;
+            if (!abi.call(sceneClearPanelStateStructBAbi, 0x0805DBBB)) return;
             continue :blk 19;
         },
         19 => {
@@ -27436,7 +27436,7 @@ pub fn func_0805D580() callconv(.c) void {
     }
 }
 
-pub fn func_080529BC() callconv(.c) void {
+pub fn sceneClearStateMaskBitAbi() callconv(.c) void {
     if (!abi.enter(0x080529BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27466,7 +27466,7 @@ pub fn func_080529BC() callconv(.c) void {
     }
 }
 
-pub fn func_0805277C() callconv(.c) void {
+pub fn sceneLookupUnitGfxDescAbi() callconv(.c) void {
     if (!abi.enter(0x0805277C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27500,7 +27500,7 @@ pub fn func_0805277C() callconv(.c) void {
     }
 }
 
-pub fn func_080575DE() callconv(.c) void {
+pub fn sceneSpawnGaugeSubEffectSlotAbi() callconv(.c) void {
     if (!abi.enter(0x080575DE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27543,13 +27543,13 @@ pub fn func_080575DE() callconv(.c) void {
     }
 }
 
-pub fn func_0805A018() callconv(.c) void {
+pub fn sceneReleaseControllerProcAbi() callconv(.c) void {
     if (!abi.enter(0x0805A018)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0805AE44, 0x0805A01F)) return;
+            if (!abi.call(sceneInvokeCallbackR2Abi, 0x0805A01F)) return;
             continue :blk 1;
         },
         1 => {
@@ -27588,7 +27588,7 @@ pub fn func_0805A018() callconv(.c) void {
     }
 }
 
-pub fn func_0805AE44() callconv(.c) void {
+pub fn sceneInvokeCallbackR2Abi() callconv(.c) void {
     if (!abi.enter(0x0805AE44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27643,7 +27643,7 @@ pub fn func_0805AE44() callconv(.c) void {
     }
 }
 
-pub fn func_0805DBCC() callconv(.c) void {
+pub fn sceneClearPanelStateStructAAbi() callconv(.c) void {
     if (!abi.enter(0x0805DBCC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27683,7 +27683,7 @@ pub fn func_0805DBCC() callconv(.c) void {
     }
 }
 
-pub fn func_0805DD00() callconv(.c) void {
+pub fn sceneClearBattleWindowTileRowAbi() callconv(.c) void {
     if (!abi.enter(0x0805DD00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27740,7 +27740,7 @@ pub fn func_0805DD00() callconv(.c) void {
     }
 }
 
-pub fn func_080520BC() callconv(.c) void {
+pub fn sceneReleaseSavedWindowProcAbi() callconv(.c) void {
     if (!abi.enter(0x080520BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27838,7 +27838,7 @@ pub fn func_080520BC() callconv(.c) void {
     }
 }
 
-pub fn func_0805213C() callconv(.c) void {
+pub fn sceneDispatchFlaggedDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0805213C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27927,7 +27927,7 @@ pub fn func_0805213C() callconv(.c) void {
     }
 }
 
-pub fn func_0805237C() callconv(.c) void {
+pub fn sceneSpawnBackdropProcAbi() callconv(.c) void {
     if (!abi.enter(0x0805237C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28007,7 +28007,7 @@ pub fn func_0805237C() callconv(.c) void {
     }
 }
 
-pub fn func_0805253C() callconv(.c) void {
+pub fn sceneStepBackdropAnimAbi() callconv(.c) void {
     if (!abi.enter(0x0805253C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28087,7 +28087,7 @@ pub fn func_0805253C() callconv(.c) void {
     }
 }
 
-pub fn func_0805266C() callconv(.c) void {
+pub fn sceneGetSideFlagPtrAbi() callconv(.c) void {
     if (!abi.enter(0x0805266C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28150,7 +28150,7 @@ pub fn func_0805266C() callconv(.c) void {
     }
 }
 
-pub fn func_080529D4() callconv(.c) void {
+pub fn sceneCopySideTileBufferAbi() callconv(.c) void {
     if (!abi.enter(0x080529D4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28219,7 +28219,7 @@ pub fn func_080529D4() callconv(.c) void {
     }
 }
 
-pub fn func_08052C3C() callconv(.c) void {
+pub fn sceneBindUnitAnimAndFlipAbi() callconv(.c) void {
     if (!abi.enter(0x08052C3C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28295,7 +28295,7 @@ pub fn func_08052C3C() callconv(.c) void {
     }
 }
 
-pub fn func_08052CD0() callconv(.c) void {
+pub fn sceneZeroTilemapFastSetAbi() callconv(.c) void {
     if (!abi.enter(0x08052CD0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28376,7 +28376,7 @@ pub fn func_08052CD0() callconv(.c) void {
     }
 }
 
-pub fn func_08053004() callconv(.c) void {
+pub fn sceneDmaAutoCopyUnitTilesAbi() callconv(.c) void {
     if (!abi.enter(0x08053004)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28427,7 +28427,7 @@ pub fn func_08053004() callconv(.c) void {
     }
 }
 
-pub fn func_08053368() callconv(.c) void {
+pub fn sceneSpawnSideCoBackdropAbi() callconv(.c) void {
     if (!abi.enter(0x08053368)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28441,7 +28441,7 @@ pub fn func_08053368() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[1] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(legacy_wrap.func_0805329C, 0x0805337F)) return;
+            if (!abi.call(scene_ui.battleSceneBackdropFxSpawnAbi, 0x0805337F)) return;
             continue :blk 1;
         },
         1 => {
@@ -28516,7 +28516,7 @@ pub fn func_08053368() callconv(.c) void {
     }
 }
 
-pub fn func_08055290() callconv(.c) void {
+pub fn sceneReadHudBadgeVecPairAbi() callconv(.c) void {
     if (!abi.enter(0x08055290)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28603,7 +28603,7 @@ pub fn func_08055290() callconv(.c) void {
     }
 }
 
-pub fn func_08055D04() callconv(.c) void {
+pub fn sceneSetAnimationDoneFlagAbi() callconv(.c) void {
     if (!abi.enter(0x08055D04)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28663,7 +28663,7 @@ pub fn func_08055D04() callconv(.c) void {
     }
 }
 
-pub fn func_0805743C() callconv(.c) void {
+pub fn scenePlayCueAndFadeAudioAbi() callconv(.c) void {
     if (!abi.enter(0x0805743C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28759,7 +28759,7 @@ pub fn func_0805743C() callconv(.c) void {
     }
 }
 
-pub fn func_080574BC() callconv(.c) void {
+pub fn sceneStepGaugeSpriteAnimAbi() callconv(.c) void {
     if (!abi.enter(0x080574BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28848,7 +28848,7 @@ pub fn func_080574BC() callconv(.c) void {
     }
 }
 
-pub fn func_08057A64() callconv(.c) void {
+pub fn sceneReleaseActiveGaugeSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08057A64)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28947,7 +28947,7 @@ pub fn func_08057A64() callconv(.c) void {
     }
 }
 
-pub fn func_08058328() callconv(.c) void {
+pub fn sceneConsumeGaugeStatePairAbi() callconv(.c) void {
     if (!abi.enter(0x08058328)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29019,7 +29019,7 @@ pub fn func_08058328() callconv(.c) void {
     }
 }
 
-pub fn func_0805884C() callconv(.c) void {
+pub fn sceneReleaseSecondaryGaugeSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0805884C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29111,7 +29111,7 @@ pub fn func_0805884C() callconv(.c) void {
     }
 }
 
-pub fn func_08058C80() callconv(.c) void {
+pub fn sceneActivateSpriteAndResetTimerAbi() callconv(.c) void {
     if (!abi.enter(0x08058C80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29186,7 +29186,7 @@ pub fn func_08058C80() callconv(.c) void {
     }
 }
 
-pub fn func_08058FD0() callconv(.c) void {
+pub fn sceneSpawnCueAndEffectSlotAbi() callconv(.c) void {
     if (!abi.enter(0x08058FD0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29268,14 +29268,14 @@ pub fn func_08058FD0() callconv(.c) void {
             abi.write16(rt.r[6] +% 0x0, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(func_0805743C, 0x0805904F)) return;
+            if (!abi.call(scenePlayCueAndFadeAudioAbi, 0x0805904F)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0805927C() callconv(.c) void {
+pub fn sceneStepGaugeCoordUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x0805927C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29342,7 +29342,7 @@ pub fn func_0805927C() callconv(.c) void {
             rt.r[3] = rt.sext16(abi.read16(rt.r[3] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_080574BC, 0x080592F7)) return;
+            if (!abi.call(sceneStepGaugeSpriteAnimAbi, 0x080592F7)) return;
             continue :blk 3;
         },
         2 => {
@@ -29362,7 +29362,7 @@ pub fn func_0805927C() callconv(.c) void {
     }
 }
 
-pub fn func_08059D30() callconv(.c) void {
+pub fn sceneResetEffectTimerHelperAbi() callconv(.c) void {
     if (!abi.enter(0x08059D30)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29413,7 +29413,7 @@ pub fn func_08059D30() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08058C80, 0x08059D6D)) return;
+            if (!abi.call(sceneActivateSpriteAndResetTimerAbi, 0x08059D6D)) return;
             continue :blk 4;
         },
         4 => {
@@ -29446,7 +29446,7 @@ pub fn func_08059D30() callconv(.c) void {
     }
 }
 
-pub fn func_08059E6C() callconv(.c) void {
+pub fn sceneClearControllerMaskAbi() callconv(.c) void {
     if (!abi.enter(0x08059E6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29505,7 +29505,7 @@ pub fn func_08059E6C() callconv(.c) void {
     }
 }
 
-pub fn func_0805A368() callconv(.c) void {
+pub fn sceneStartBattleBgmHelperAbi() callconv(.c) void {
     if (!abi.enter(0x0805A368)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29528,7 +29528,7 @@ pub fn func_0805A368() callconv(.c) void {
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0805A3E8, 0x0805A3BF)) return;
+            if (!abi.call(scenePlayBattleBgmOrWaitAbi, 0x0805A3BF)) return;
             continue :blk 3;
         },
         2 => {
@@ -29561,7 +29561,7 @@ pub fn func_0805A368() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0805A3E8, 0x0805A3C5)) return;
+            if (!abi.call(scenePlayBattleBgmOrWaitAbi, 0x0805A3C5)) return;
             continue :blk 5;
         },
         4 => {
@@ -29583,7 +29583,7 @@ pub fn func_0805A368() callconv(.c) void {
     }
 }
 
-pub fn func_0805A4A8() callconv(.c) void {
+pub fn sceneDrawInitialCombatPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0805A4A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29601,7 +29601,7 @@ pub fn func_0805A4A8() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0805A4EC, 0x0805A4D5)) return;
+            if (!abi.call(sceneDrawBothUnitDetailTablesAbi, 0x0805A4D5)) return;
             continue :blk 3;
         },
         2 => {
@@ -29616,18 +29616,18 @@ pub fn func_0805A4A8() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_0805E6A8, 0x0805A4D9)) return;
+            if (!abi.call(sceneDrawCoEmblemAndCommitAbi, 0x0805A4D9)) return;
             continue :blk 6;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_0805A4EC, 0x0805A4C3)) return;
+            if (!abi.call(sceneDrawBothUnitDetailTablesAbi, 0x0805A4C3)) return;
             continue :blk 7;
         },
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_080525C4, 0x0805A4E3)) return;
+            if (!abi.call(sceneResetCombatantTimersAbi, 0x0805A4E3)) return;
             continue :blk 8;
         },
         6 => {
@@ -29637,13 +29637,13 @@ pub fn func_0805A4A8() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(func_0805E6A8, 0x0805A4C7)) return;
+            if (!abi.call(sceneDrawCoEmblemAndCommitAbi, 0x0805A4C7)) return;
             continue :blk 9;
         },
         8 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_080525C4, 0x0805A4E9)) return;
+            if (!abi.call(sceneResetCombatantTimersAbi, 0x0805A4E9)) return;
             continue :blk 10;
         },
         9 => {
@@ -29664,7 +29664,7 @@ pub fn func_0805A4A8() callconv(.c) void {
     }
 }
 
-pub fn func_0805A4EC() callconv(.c) void {
+pub fn sceneDrawBothUnitDetailTablesAbi() callconv(.c) void {
     if (!abi.enter(0x0805A4EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29786,7 +29786,7 @@ pub fn func_0805A4EC() callconv(.c) void {
     }
 }
 
-pub fn func_0805A568() callconv(.c) void {
+pub fn sceneSetPanelSlotActiveAndVecAbi() callconv(.c) void {
     if (!abi.enter(0x0805A568)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29853,7 +29853,7 @@ pub fn func_0805A568() callconv(.c) void {
     }
 }
 
-pub fn func_0805A5C4() callconv(.c) void {
+pub fn sceneInvokePanelCallbackR12Abi() callconv(.c) void {
     if (!abi.enter(0x0805A5C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29909,14 +29909,14 @@ pub fn func_0805A5C4() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0805A61C, 0x0805A60B)) return;
+            if (!abi.call(sceneDispatchPanelCallbackR12Abi, 0x0805A60B)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0805A760() callconv(.c) void {
+pub fn sceneUploadUiSpriteBanksAbi() callconv(.c) void {
     if (!abi.enter(0x0805A760)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29948,12 +29948,12 @@ pub fn func_0805A760() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap.func_0805A7A0, 0x0805A773)) return;
+            if (!abi.call(scene_ui.battleSceneUploadUiBankPrimaryAbi, 0x0805A773)) return;
             continue :blk 5;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap.func_0805AAF4, 0x0805A78F)) return;
+            if (!abi.call(scene_ui.battleSceneUploadUiBankInvertedAbi, 0x0805A78F)) return;
             continue :blk 6;
         },
         4 => {
@@ -29982,7 +29982,7 @@ pub fn func_0805A760() callconv(.c) void {
     }
 }
 
-pub fn func_0805B008() callconv(.c) void {
+pub fn sceneSpawnPrimaryHudEffectAbi() callconv(.c) void {
     if (!abi.enter(0x0805B008)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30014,7 +30014,7 @@ pub fn func_0805B008() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_080588B8, 0x0805B055)) return;
+            if (!abi.call(sceneSpawnBattleEffectSlotAbi, 0x0805B055)) return;
             continue :blk 3;
         },
         2 => {
@@ -30054,7 +30054,7 @@ pub fn func_0805B008() callconv(.c) void {
     }
 }
 
-pub fn func_0805B1A0() callconv(.c) void {
+pub fn sceneInvokeHudInitR2AAbi() callconv(.c) void {
     if (!abi.enter(0x0805B1A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30126,7 +30126,7 @@ pub fn func_0805B1A0() callconv(.c) void {
     }
 }
 
-pub fn func_0805B2F8() callconv(.c) void {
+pub fn sceneStartSecondaryHudEntranceAbi() callconv(.c) void {
     if (!abi.enter(0x0805B2F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30229,7 +30229,7 @@ pub fn func_0805B2F8() callconv(.c) void {
     }
 }
 
-pub fn func_0805B388() callconv(.c) void {
+pub fn sceneInvokeHudInitR2BAbi() callconv(.c) void {
     if (!abi.enter(0x0805B388)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30301,7 +30301,7 @@ pub fn func_0805B388() callconv(.c) void {
     }
 }
 
-pub fn func_0805B3FC() callconv(.c) void {
+pub fn sceneUpdateHudCombatGaugeAbi() callconv(.c) void {
     if (!abi.enter(0x0805B3FC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30404,7 +30404,7 @@ pub fn func_0805B3FC() callconv(.c) void {
     }
 }
 
-pub fn func_0805B9CC() callconv(.c) void {
+pub fn sceneClearOamHudTableAbi() callconv(.c) void {
     if (!abi.enter(0x0805B9CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30459,7 +30459,7 @@ pub fn func_0805B9CC() callconv(.c) void {
     }
 }
 
-pub fn func_0805BA60() callconv(.c) void {
+pub fn sceneResetHudStateFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x0805BA60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30563,7 +30563,7 @@ pub fn func_0805BA60() callconv(.c) void {
     }
 }
 
-pub fn func_0805BDA4() callconv(.c) void {
+pub fn sceneFastSetTerrainTilesAAbi() callconv(.c) void {
     if (!abi.enter(0x0805BDA4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30635,7 +30635,7 @@ pub fn func_0805BDA4() callconv(.c) void {
     }
 }
 
-pub fn func_0805BEC8() callconv(.c) void {
+pub fn sceneFastSetTerrainTilesCAbi() callconv(.c) void {
     if (!abi.enter(0x0805BEC8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30697,7 +30697,7 @@ pub fn func_0805BEC8() callconv(.c) void {
     }
 }
 
-pub fn func_0805C0DC() callconv(.c) void {
+pub fn sceneFastSetSkyBackdropAAbi() callconv(.c) void {
     if (!abi.enter(0x0805C0DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30770,7 +30770,7 @@ pub fn func_0805C0DC() callconv(.c) void {
     }
 }
 
-pub fn func_0805C148() callconv(.c) void {
+pub fn sceneFastSetSkyBackdropBAbi() callconv(.c) void {
     if (!abi.enter(0x0805C148)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30860,7 +30860,7 @@ pub fn func_0805C148() callconv(.c) void {
     }
 }
 
-pub fn func_0805C1C8() callconv(.c) void {
+pub fn sceneFastSetSkyBackdropCAbi() callconv(.c) void {
     if (!abi.enter(0x0805C1C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30924,7 +30924,7 @@ pub fn func_0805C1C8() callconv(.c) void {
     }
 }
 
-pub fn func_0805C230() callconv(.c) void {
+pub fn sceneFastSetSkyBackdropDAbi() callconv(.c) void {
     if (!abi.enter(0x0805C230)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30979,7 +30979,7 @@ pub fn func_0805C230() callconv(.c) void {
     }
 }
 
-pub fn func_0805C4E4() callconv(.c) void {
+pub fn sceneCalcTerrainParallaxOffsetAbi() callconv(.c) void {
     if (!abi.enter(0x0805C4E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -31073,7 +31073,7 @@ pub fn func_0805C4E4() callconv(.c) void {
     }
 }
 
-pub fn func_0805D52E() callconv(.c) void {
+pub fn sceneWriteColumnTileBlankAbi() callconv(.c) void {
     if (!abi.enter(0x0805D52E)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -31188,7 +31188,7 @@ pub fn func_0805D52E() callconv(.c) void {
     }
 }
 
-pub fn func_0805DBE8() callconv(.c) void {
+pub fn sceneClearPanelStateStructBAbi() callconv(.c) void {
     if (!abi.enter(0x0805DBE8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -31289,7 +31289,7 @@ pub fn func_0805DBE8() callconv(.c) void {
     }
 }
 
-pub fn func_0805E740() callconv(.c) void {
+pub fn sceneDrawCoPortraitStripAbi() callconv(.c) void {
     if (!abi.enter(0x0805E740)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -31353,7 +31353,7 @@ pub fn func_0805E740() callconv(.c) void {
     }
 }
 
-pub fn func_08059DD4() callconv(.c) void {
+pub fn sceneInitFadeAndHwStatusAbi() callconv(.c) void {
     if (!abi.enter(0x08059DD4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -31391,7 +31391,7 @@ pub fn func_08059DD4() callconv(.c) void {
 }
 
 
-fn run0805EC80(start_block: u32) void {
+fn battleSceneFadePaletteStep(start_block: u32) void {
     if (start_block == 31) {
         abi.fetches(5);
         abi.setRegNz(&rt.r[1], 0x20);

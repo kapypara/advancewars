@@ -274,7 +274,7 @@ pub fn func_080386B4() callconv(.c) void {
     rt.r[0] = abi.read32(0x080386D4);
     if (!abi.call(func_08038260, 0x080386C7)) return;
     abi.fetches(4);
-    if (!abi.call(battle.scene.func_08052368, 0x080386CB)) return;
+    if (!abi.call(battle.scene.sceneAudioStepClusterAbi, 0x080386CB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -853,7 +853,7 @@ pub fn func_08037F58() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(turn.cycle.advanceActiveArmyAndDay, 0x08037F5F)) return;
     abi.fetches(4);
-    if (!abi.call(battle.legacy_wrap.func_08024EB8, 0x08037F63)) return;
+    if (!abi.call(battle.scene_ui.battleBeginArmyTurnForwardAbi, 0x08037F63)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1334,7 +1334,7 @@ pub fn func_080168E8() callconv(.c) void {
     if (!abi.call(sprite_anim.spritePoolTeardownAndClearAbi, 0x080168F7)) return;
 
     abi.fetches(4);
-    if (!abi.call(battle.legacy_wrap.func_08024D88, 0x080168FB)) return;
+    if (!abi.call(battle.scene_ui.battleClearSlotAndUpdateFogAbi, 0x080168FB)) return;
 
     abi.fetches(4);
     if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x080168FF)) return;

@@ -4467,7 +4467,7 @@ pub fn collectAttackTargetsInRange() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = abi.read32(0x08025D38);
-            if (!abi.call(battle.legacy_wrap.func_08023888, 0x08025CEB)) return;
+            if (!abi.call(battle.scene_ui.battleSimulateCombatPairAAbi, 0x08025CEB)) return;
             continue :blk 12;
         },
         12 => {

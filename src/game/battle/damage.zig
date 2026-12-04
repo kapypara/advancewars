@@ -28,9 +28,9 @@ const unit = @import("../unit.zig");
 const facade = @import("../battle.zig");
 const shared = @import("shared.zig");
 
-/// Typed cross-module bridge resolving combat state (`func_0802FC70`).
+/// Typed cross-module bridge resolving combat state (`battleCopyIconTilesAndReturnAreaAbi`).
 pub inline fn resolveCombatStateCall(comptime ret_addr: u32) bool {
-    return abi.call(facade.legacy_wrap.func_0802FC70, ret_addr);
+    return abi.call(facade.scene_ui.battleCopyIconTilesAndReturnAreaAbi, ret_addr);
 }
 
 
@@ -7055,7 +7055,7 @@ pub fn stepCaptureClearSpritesProc() callconv(.c) void {
 /// Step capture flash proc animating bounce offset table `capture_flash_offset_table` and SFX `0x6E` (`0x0802759C`).
 pub fn stepCaptureFlashProcNative(proc_ptr: u32) void {
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x080275A5);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x080275A5);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     const frame = mem.readU16(cap) +% 1;
@@ -7089,7 +7089,7 @@ pub fn stepCaptureFlashProc() callconv(.c) void {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_08027578, 0x080275A5)) return;
+            if (!abi.call(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x080275A5)) return;
             continue :blk 1;
         },
         1 => {
@@ -7151,7 +7151,7 @@ pub fn stepCaptureFlashProc() callconv(.c) void {
 /// Step capture raising/lowering gauge proc toward target capture points (`0x08027620`).
 pub fn stepCaptureRaisingProcNative(proc_ptr: u32) void {
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x0802762B);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x0802762B);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[13] -%= 4;
@@ -7207,7 +7207,7 @@ pub fn stepCaptureRaisingProc() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_08027578, 0x0802762B)) return;
+            if (!abi.call(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x0802762B)) return;
             continue :blk 1;
         },
         1 => {
@@ -7385,7 +7385,7 @@ pub fn stepCaptureHoldTimerProcNative(proc_ptr: u32) void {
         mem.writeU32(proc_ptr +% 8, 0);
     }
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x08027707);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x08027707);
 }
 
 
@@ -7419,7 +7419,7 @@ pub fn stepCaptureHoldTimerProc() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_08027578, 0x08027707)) return;
+            if (!abi.call(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x08027707)) return;
             continue :blk 3;
         },
         2 => {
@@ -7443,7 +7443,7 @@ pub fn stepCaptureHoldTimerProc() callconv(.c) void {
 /// Step capture owner flip animation over 20 frames, transitioning to `stepCaptureHoldTimerProc` (`0x08027710`).
 pub fn stepCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     rt.r[0] = proc_ptr;
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x0802771B);
+    _ = shared.callAbiPreservingLr(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x0802771B);
 
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[13] -%= 4;
@@ -7510,7 +7510,7 @@ pub fn stepCaptureFlipOwnerProc() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_08027578, 0x0802771B)) return;
+            if (!abi.call(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x0802771B)) return;
             continue :blk 1;
         },
         1 => {
@@ -7670,7 +7670,7 @@ pub fn initCaptureFlipOwnerProcNative(proc_ptr: u32) void {
     const cap = mem.readU32(types.addr.capture_anim_state_ptr);
     if (mem.readI8(cap +% 4) != 0) {
         rt.r[0] = proc_ptr;
-        _ = shared.callAbiPreservingLr(facade.legacy_wrap.func_08027578, 0x08027847);
+        _ = shared.callAbiPreservingLr(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x08027847);
         mem.writeU32(proc_ptr +% 8, 0);
         return;
     }
@@ -7724,7 +7724,7 @@ pub fn initCaptureFlipOwnerProc() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(facade.legacy_wrap.func_08027578, 0x08027847)) return;
+            if (!abi.call(facade.scene_ui.battleDispatchAltDigitsIndicatorAbi, 0x08027847)) return;
             continue :blk 3;
         },
         2 => {

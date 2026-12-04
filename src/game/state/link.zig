@@ -2758,7 +2758,7 @@ pub fn processLinkIncomingPacketsNative() void {
                             0x39 => {
                                 if (mem.readU16(types.addr.turn_phase) == 5) {
                                     rt.r[0] = mem.readU8(pkt +% 1);
-                                    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08030DC8, 0x080310BB);
+                                    _ = shared.callAbiPreservingLr(battle.scene_ui.battlePlayIndexedSoundCueAbi, 0x080310BB);
                                 }
                             },
                             0x3A => {
@@ -3566,7 +3566,7 @@ pub fn processLinkIncomingPackets() callconv(.c) void {
         100 => {
             abi.fetches(3);
             rt.r[0] = abi.read8(rt.r[5] +% 0x1);
-            if (!abi.call(battle.legacy_wrap.func_08030DC8, 0x080310BB)) return;
+            if (!abi.call(battle.scene_ui.battlePlayIndexedSoundCueAbi, 0x080310BB)) return;
             continue :blk 109;
         },
         101 => {

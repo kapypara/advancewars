@@ -2066,7 +2066,7 @@ pub fn func_0806C430() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0806C487;
-            rt.g_ret = 0; battle.legacy_wrap.func_0806C3D4();
+            rt.g_ret = 0; battle.scene_ui.battleAnimSpawnDamageBurstProcAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 11; }
             if (!rt.recompCalled(0x0806C487)) return;
             continue :blk 12;
@@ -12253,7 +12253,7 @@ pub fn func_0806BFF4() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(battle.legacy_wrap.func_0806BE94, 0x0806C021)) return;
+            if (!abi.call(battle.scene_ui.battleAnimSpawnProjectileProcAbi, 0x0806C021)) return;
             continue :blk 5;
         },
         4 => {

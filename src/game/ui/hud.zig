@@ -993,7 +993,7 @@ pub fn stepDayBannerSequenceProcNative(proc_ptr: u32) void {
             rt.r[0] = px;
             rt.r[1] = 0x50;
             rt.r[2] = (@as(u32, @bitCast(q)) << 20) >> 16;
-            _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08027B7C, 0x08027DFD);
+            _ = shared.callAbiPreservingLr(battle.scene_ui.battleSpawnAnimSlotAtPosAbi, 0x08027DFD);
             mem.writeU16(proc_ptr +% types.ProcSlot.param_20_off, mem.readU16(proc_ptr +% types.ProcSlot.param_20_off) +% 0x18);
         }
     }
@@ -1137,7 +1137,7 @@ pub fn stepDayBannerSequenceProc() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x50);
-            if (!abi.call(battle.legacy_wrap.func_08027B7C, 0x08027DFD)) return;
+            if (!abi.call(battle.scene_ui.battleSpawnAnimSlotAtPosAbi, 0x08027DFD)) return;
             continue :blk 15;
         },
         14 => {
@@ -1193,7 +1193,7 @@ pub fn drawDayBannerDigitsNative(proc_ptr: u32) void {
         const digit: u16 = @truncate(math.modUnsigned32(day, 10));
         rt.r[0] = digit;
         rt.r[1] = slot;
-        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08027E18, 0x08027E5F);
+        _ = shared.callAbiPreservingLr(battle.scene_ui.battleUploadPortraitVramSliceAbi, 0x08027E5F);
         slot -%= 1;
         day = day / 10;
         if (day == 0) break;
@@ -1207,7 +1207,7 @@ pub fn drawDayBannerDigitsNative(proc_ptr: u32) void {
     inline for (label_glyphs) |g| {
         rt.r[0] = g.tile;
         rt.r[1] = g.dst;
-        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08027E18, g.ret);
+        _ = shared.callAbiPreservingLr(battle.scene_ui.battleUploadPortraitVramSliceAbi, g.ret);
     }
 
     rt.r[0] = 0x080B_EAFC;
@@ -1283,7 +1283,7 @@ pub fn drawDayBannerDigits() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(battle.legacy_wrap.func_08027E18, 0x08027E5F)) return;
+            if (!abi.call(battle.scene_ui.battleUploadPortraitVramSliceAbi, 0x08027E5F)) return;
             continue :blk 3;
         },
         3 => {
@@ -1310,21 +1310,21 @@ pub fn drawDayBannerDigits() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xA);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(battle.legacy_wrap.func_08027E18, 0x08027E7D)) return;
+            if (!abi.call(battle.scene_ui.battleUploadPortraitVramSliceAbi, 0x08027E7D)) return;
             continue :blk 6;
         },
         6 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xB);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(battle.legacy_wrap.func_08027E18, 0x08027E85)) return;
+            if (!abi.call(battle.scene_ui.battleUploadPortraitVramSliceAbi, 0x08027E85)) return;
             continue :blk 7;
         },
         7 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xC);
             abi.setRegNz(&rt.r[1], 0x2);
-            if (!abi.call(battle.legacy_wrap.func_08027E18, 0x08027E8D)) return;
+            if (!abi.call(battle.scene_ui.battleUploadPortraitVramSliceAbi, 0x08027E8D)) return;
             continue :blk 8;
         },
         8 => {
@@ -4140,7 +4140,7 @@ pub fn stepAttackTargetSelectProcNative() void {
         _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, 0x08029623);
         facade.menus.enableBattleInfoOverlayNative();
     } else {
-        _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_0802EFD8, 0x08029601);
+        _ = shared.callAbiPreservingLr(battle.scene_ui.battleCommitDisplayWindowRegsAbi, 0x08029601);
     }
 }
 
@@ -4478,7 +4478,7 @@ pub fn stepAttackTargetSelectProc() callconv(.c) void {
         },
         31 => {
             abi.fetches(4);
-            if (!abi.call(battle.legacy_wrap.func_0802EFD8, 0x08029601)) return;
+            if (!abi.call(battle.scene_ui.battleCommitDisplayWindowRegsAbi, 0x08029601)) return;
             continue :blk 33;
         },
         32 => {
@@ -7076,7 +7076,7 @@ pub fn drawHudUnitPreviewTextNative(x: i16, y: i16, side: i16) void {
     rt.r[0] = selected_idx;
     rt.r[1] = target_idx;
     rt.r[2] = types.addr.unit_move_target;
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08023888, 0x0802B82D);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleSimulateCombatPairAAbi, 0x0802B82D);
 
     const card_off = mem.readI16(types.addr.hud_card_x_offsets_table +% 2 +% @as(u32, @bitCast(@as(i32, side) *% 6)));
     const text_x: i32 = @as(i32, x) +% @as(i32, card_off) +% 0x1B;
@@ -7171,7 +7171,7 @@ pub fn drawHudUnitPreviewText() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[1], true);
             rt.r[1] = abi.read8(rt.r[2] +% 0x0);
             rt.r[2] = abi.read32(0x0802B884);
-            if (!abi.call(battle.legacy_wrap.func_08023888, 0x0802B82D)) return;
+            if (!abi.call(battle.scene_ui.battleSimulateCombatPairAAbi, 0x0802B82D)) return;
             continue :blk 5;
         },
         5 => {

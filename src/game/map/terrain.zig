@@ -5266,7 +5266,7 @@ pub fn loadMapLayoutNative(map_id: u16) void {
         }
     }
 
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_080226A4, 0x0801F25D);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleUiProc4228ReleaseAbi, 0x0801F25D);
 }
 
 
@@ -5378,7 +5378,7 @@ pub fn loadMapLayout() callconv(.c) void {
             continue :blk 12;
         },11 => {
             abi.fetches(4);
-            if (!abi.call(battle.legacy_wrap.func_080226A4, 0x0801F25D)) return;
+            if (!abi.call(battle.scene_ui.battleUiProc4228ReleaseAbi, 0x0801F25D)) return;
             continue :blk 6;
         },12 => {
             abi.fetches(10);
@@ -7319,7 +7319,7 @@ pub fn drawMapUnitAtTileNative(x: u16, y: u16) void {
     }
 
     rt.r[0] = unit_idx;
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08023D2C, 0x0801FE2F);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleUnitVisibleWithAlliesAbi, 0x0801FE2F);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
         shared.clearMapTile2x2Native(x, y);
         return;
@@ -7424,7 +7424,7 @@ pub fn drawMapUnitAtTile() callconv(.c) void {
         },6 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(battle.legacy_wrap.func_08023D2C, 0x0801FE2F)) return;
+            if (!abi.call(battle.scene_ui.battleUnitVisibleWithAlliesAbi, 0x0801FE2F)) return;
             continue :blk 8;
         },7 => {
             abi.fetches(9);
@@ -7647,7 +7647,7 @@ pub fn drawViewportOverlayTileNative(tile_x: i16, tile_y: i16) void {
     }
 
     rt.r[0] = unit_idx;
-    _ = shared.callAbiPreservingLr(battle.legacy_wrap.func_08023D2C, 0x0802006F);
+    _ = shared.callAbiPreservingLr(battle.scene_ui.battleUnitVisibleWithAlliesAbi, 0x0802006F);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
         clear_overlay(dst);
         return;
@@ -7774,7 +7774,7 @@ pub fn drawViewportOverlayTile() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[4], rt.r[6] << 16);
             abi.setRegNz(&rt.r[0], rt.r[4] >> 16);
-            if (!abi.call(battle.legacy_wrap.func_08023D2C, 0x0802006F)) return;
+            if (!abi.call(battle.scene_ui.battleUnitVisibleWithAlliesAbi, 0x0802006F)) return;
             continue :blk 8;
         },7 => {
             abi.fetches(3);

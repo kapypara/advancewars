@@ -904,7 +904,7 @@ pub fn mapApplyLayerPaletteAndSyncAbi() callconv(.c) void {
     abi.write8(abi.read32(0x08039790), 0xF0);
     abi.write8(abi.read32(0x08039794), 0);
     abi.write8(abi.read32(0x08039798), 0xA0);
-    if (!abi.call(battle.legacy_wrap.func_080226A4, 0x08039777)) return;
+    if (!abi.call(battle.scene_ui.battleUiProc4228ReleaseAbi, 0x08039777)) return;
 
     abi.fetches(4);
     abi.popReturn();

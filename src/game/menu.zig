@@ -1059,7 +1059,7 @@ pub fn func_08002A9C() callconv(.c) void {
         if (idx > 0) abi.fetches(6);
         rt.r[0] = abi.read32(ent.ref);
         abi.setRegNz(&rt.r[1], @intCast(idx));
-        if (!abi.call(battle.legacy_wrap.func_0802FC70, ent.ret)) return;
+        if (!abi.call(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, ent.ret)) return;
     }
 
     abi.fetches(12);
@@ -1841,7 +1841,7 @@ fn runUiMetricAccumAndPalDma(comptime cfg: ScreenUiAccumCfg) bool {
     rt.r[0] = cfg.init_sum;
     rt.r[1] = 0;
     rt.updateNz(0);
-    if (!abi.call(battle.legacy_wrap.func_0802FC70, cfg.rets[0])) return false;
+    if (!abi.call(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, cfg.rets[0])) return false;
 
     inline for (slot_ids, 0..) |_, i| {
         const is_last = (i == slot_ids.len - 1);
@@ -1853,7 +1853,7 @@ fn runUiMetricAccumAndPalDma(comptime cfg: ScreenUiAccumCfg) bool {
             rt.r[0] = total & 0xFFFF;
             rt.r[1] = slot_ids[i + 1];
             rt.updateNz(rt.r[1]);
-            if (!abi.call(battle.legacy_wrap.func_0802FC70, cfg.rets[i + 1])) return false;
+            if (!abi.call(battle.scene_ui.battleCopyIconTilesAndReturnAreaAbi, cfg.rets[i + 1])) return false;
         }
     }
 
@@ -11457,7 +11457,7 @@ pub fn func_08000AC4() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(battle.legacy_wrap.func_08024EB8, 0x08000B3D)) return;
+            if (!abi.call(battle.scene_ui.battleBeginArmyTurnForwardAbi, 0x08000B3D)) return;
             continue :blk 12;
         },
         12 => {
