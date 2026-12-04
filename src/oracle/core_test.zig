@@ -2886,5 +2886,114 @@ test "oracle 10C: commitActiveUnitPostMoveFlags and consumeActiveUnitMoveFuel" {
     }
 }
 
+test "oracle 10E: campaign unlocks/minimap, DMA copy, and CRT memory/string ops" {
+    oracle.resetWram();
+
+    // 1. campaign.minimap.isMapAvailableForModeNative (0x08038DB8) & populateAvailableMapsForModeNative (0x08038E10)
+    for ([_]u8{ 0, 1 }) |flag32| {
+        for ([_]u8{ 2, 3, 4 }) |mode| {
+            oracle.resetWram();
+            _ = oracle.seedEntity(1, 0, 0, 0);
+            _ = oracle.seedEntity(2, 0, 0, 0);
+            rt.bus_write8(types.addr.battle_ui_state +% 0x32, flag32);
+            rt.bus_write8(types.addr.battle_ui_state +% 1, mode);
+            for ([_]u16{ 0, 5, 0xA7, 0xAF }) |map_id| {
+                const nat = game.campaign.minimap.isMapAvailableForModeNative(map_id, 2);
+                const int = @as(u8, @truncate(oracle.runInterp(0x08038DB8, .{ map_id, 2, 0, 0 })));
+                try std.testing.expectEqual(int, nat);
+            }
+
+            const nat_pop = game.campaign.minimap.populateAvailableMapsForModeNative(0);
+            var nat_list: [52]u8 = undefined;
+            oracle.readBytes(0x0201_F8F0, &nat_list);
+
+            oracle.resetWram();
+            _ = oracle.seedEntity(1, 0, 0, 0);
+            _ = oracle.seedEntity(2, 0, 0, 0);
+            rt.bus_write8(types.addr.battle_ui_state +% 0x32, flag32);
+            rt.bus_write8(types.addr.battle_ui_state +% 1, mode);
+            const int_pop = @as(u8, @truncate(oracle.runInterp(0x08038E10, .{ 0, 0, 0, 0 })));
+            var int_list: [52]u8 = undefined;
+            oracle.readBytes(0x0201_F8F0, &int_list);
+            try std.testing.expectEqual(int_pop, nat_pop);
+            try std.testing.expectEqualSlices(u8, &int_list, &nat_list);
+        }
+    }
+
+    // 2. campaign.minimap.countMapTerrainTotalsNative (0x08039668)
+    oracle.resetWram();
+    const pb: u32 = 0x0203_3000;
+    const lut: u32 = 0x0203_3200;
+    rt.bus_write32(types.addr.tile_info_proc_ptr, pb);
+    rt.bus_write32(types.addr.terrain_tile_lut_ptr, lut);
+    rt.bus_write16(pb +% 0, 4); // width
+    rt.bus_write16(pb +% 2, 2); // height
+    // Tile IDs 0..7 map to terrain types: 6(Base), 0xA(City), 0xB(Port), 0xE(Airport), 1(Plains), 6, 0xA, 0xB
+    const ttypes = [_]u8{ 6, 0xA, 0xB, 0xE, 1, 6, 0xA, 0xB };
+    for (ttypes, 0..) |tt, i| {
+        rt.bus_write16(pb +% 4 +% @as(u32, @intCast(i * 2)), @intCast(i));
+        rt.bus_write8(lut +% @as(u32, @intCast(i)), tt);
+    }
+    game.campaign.minimap.countMapTerrainTotalsNative();
+    const nat_counts = rt.bus_read32(0x0201_F8EC);
+    rt.bus_write32(0x0201_F8EC, 0xDEAD_BEEF);
+    _ = oracle.runInterp(0x08039668, .{ 0, 0, 0, 0 });
+    try std.testing.expectEqual(rt.bus_read32(0x0201_F8EC), nat_counts);
+
+    // 3. dma.cpuCopy16 (0x0800FD94), dma.cpuFastCopy32 (0x0800FDCC), dma.cpuCopyAuto (0x0800FDA4)
+    const src_addr: u32 = 0x0203_3400;
+    const dst_nat: u32 = 0x0203_3500;
+    const dst_int: u32 = 0x0203_3600;
+    for (0..64) |i| rt.bus_write8(src_addr +% @as(u32, @intCast(i)), @truncate(i * 3 + 7));
+
+    for ([_]struct { fn_ptr: u32, kind: u8, len: u32 }{
+        .{ .fn_ptr = 0x0800FD94, .kind = 0, .len = 24 },
+        .{ .fn_ptr = 0x0800FDCC, .kind = 1, .len = 64 },
+        .{ .fn_ptr = 0x0800FDA4, .kind = 2, .len = 32 },
+        .{ .fn_ptr = 0x0800FDA4, .kind = 2, .len = 20 },
+    }) |tc| {
+        for (0..64) |i| {
+            rt.bus_write8(dst_nat +% @as(u32, @intCast(i)), 0xCC);
+            rt.bus_write8(dst_int +% @as(u32, @intCast(i)), 0xCC);
+        }
+        switch (tc.kind) {
+            0 => game.dma.cpuCopy16(src_addr, dst_nat, tc.len),
+            1 => game.dma.cpuFastCopy32(src_addr, dst_nat, tc.len),
+            else => game.dma.cpuCopyAuto(src_addr, dst_nat, tc.len),
+        }
+        _ = oracle.runInterp(tc.fn_ptr, .{ src_addr, dst_int, tc.len, 0 });
+        for (0..64) |i| {
+            try std.testing.expectEqual(
+                rt.bus_read8(dst_int +% @as(u32, @intCast(i))),
+                rt.bus_read8(dst_nat +% @as(u32, @intCast(i))),
+            );
+        }
+    }
+
+    // 4. crt: cStrcpyNative (0x0807A830), cStrcmpNative (0x0807A84C), cStrlenNative (0x0807A868), cMemsetNative (0x0807A87C), cMemcpyNative (0x0807A8A0)
+    const str_a: u32 = 0x0203_3700;
+    const str_b: u32 = 0x0203_3720;
+    const str_c: u32 = 0x0203_3740;
+    oracle.writeBytes(str_a, "ADVANCE_WARS\x00");
+    _ = game.crt.cStrcpyNative(str_b, str_a);
+    _ = oracle.runInterp(0x0807A830, .{ str_c, str_a, 0, 0 });
+    for (0..16) |i| {
+        try std.testing.expectEqual(rt.bus_read8(str_c +% @as(u32, @intCast(i))), rt.bus_read8(str_b +% @as(u32, @intCast(i))));
+    }
+    try std.testing.expectEqual(oracle.runInterp(0x0807A868, .{ str_a, 0, 0, 0 }), game.crt.cStrlenNative(str_a));
+    try std.testing.expectEqual(@as(i32, @bitCast(oracle.runInterp(0x0807A84C, .{ str_a, str_b, 0, 0 }))), game.crt.cStrcmpNative(str_a, str_b));
+    rt.bus_write8(str_b +% 3, 'Z');
+    try std.testing.expectEqual(@as(i32, @bitCast(oracle.runInterp(0x0807A84C, .{ str_a, str_b, 0, 0 }))), game.crt.cStrcmpNative(str_a, str_b));
+
+    _ = game.crt.cMemsetNative(dst_nat, 0x5A, 19);
+    _ = oracle.runInterp(0x0807A87C, .{ dst_int, 0x5A, 19, 0 });
+    _ = game.crt.cMemcpyNative(dst_nat +% 32, src_addr, 17);
+    _ = oracle.runInterp(0x0807A8A0, .{ dst_int +% 32, src_addr, 17, 0 });
+    for (0..64) |i| {
+        try std.testing.expectEqual(rt.bus_read8(dst_int +% @as(u32, @intCast(i))), rt.bus_read8(dst_nat +% @as(u32, @intCast(i))));
+    }
+}
+
+
 
 
