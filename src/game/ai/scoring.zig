@@ -1170,7 +1170,7 @@ pub fn rollAiProductionTier() callconv(.c) void {
     abi.pushReg(5);
     abi.pushReg(4);
     const uclass: u8 = @truncate(rt.r[0]);
-    if (!abi.call(math.func_08010A84, 0x08067BDD)) return;
+    if (!abi.call(math.advanceRngAbi, 0x08067BDD)) return;
     abi.fetches(5);
     rt.r[1] = 100;
     if (!math.modUnsigned32Call(0x08067BE3)) return;

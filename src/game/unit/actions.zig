@@ -1034,7 +1034,7 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(math.func_0807C384, 0x08024C15)) return;
+            if (!abi.call(math.fixdfsiAbi, 0x08024C15)) return;
             continue :blk 11;
         },
         9 => {
@@ -1074,14 +1074,14 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
             abi.fetches(6);
             rt.r[2] = abi.read32(0x08024CAC);
             rt.r[3] = abi.read32(0x08024CB0);
-            if (!abi.call(math.func_0807BBF8, 0x08024C21)) return;
+            if (!abi.call(math.adddf3Abi, 0x08024C21)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(6);
             rt.r[2] = abi.read32(0x08024CB4);
             rt.r[3] = abi.read32(0x08024CB8);
-            if (!abi.call(math.func_0807BC60, 0x08024C29)) return;
+            if (!abi.call(math.divdf3Abi, 0x08024C29)) return;
             continue :blk 16;
         },
         15 => {
@@ -1092,7 +1092,7 @@ pub fn awardArmyParDaysBonus() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(math.func_0807B520, 0x08024C2D)) return;
+            if (!abi.call(math.div0HandlerAbi, 0x08024C2D)) return;
             continue :blk 18;
         },
         17 => {
@@ -2062,14 +2062,14 @@ pub fn applyResupplyFnAndNotify() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(math.func_0807B458, 0x0802A89B)) return;
+            if (!abi.call(math.callViaR3, 0x0802A89B)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(6);
             rt.r[5] = abi.read32(0x0802A890);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(math.func_0807B458, 0x0802A865)) return;
+            if (!abi.call(math.callViaR3, 0x0802A865)) return;
             continue :blk 4;
         },
         3 => {

@@ -5,6 +5,7 @@ const rt = @import("runtime");
 const link = @import("../link.zig");
 const turn = @import("../turn.zig");
 const save_flash = @import("../save_flash.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -838,7 +839,7 @@ pub fn func_080320E4() callconv(.c) void {
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 1);
     rt.r[1] = 0 -% @as(u32, 0xC1);
-    if (!abi.call(math.func_0807AE60, 0x0803210F)) return;
+    if (!abi.call(math.testHwFlagMaskAbi, 0x0803210F)) return;
 
     abi.fetches(13);
     const target_obj = abi.read32(abi.read32(0x08032128));
@@ -1218,7 +1219,7 @@ pub fn func_08034E7C() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = y;
-    if (!abi.call(math.func_0807A868, 0x08034EBF)) return;
+    if (!abi.call(crt.cStrlen, 0x08034EBF)) return;
 
     abi.fetches(12);
     const right_x: u32 = @bitCast(abi.signExtend16(@truncate(center_x +% (rt.r[0] << 3))));

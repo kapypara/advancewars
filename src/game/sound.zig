@@ -473,7 +473,7 @@ pub fn func_08078608() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[1] = abi.read32(abi.read32(0x08078618));
-    if (!abi.call(math.func_0807B450, 0x08078613)) return;
+    if (!abi.call(math.callViaR1, 0x08078613)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -484,7 +484,7 @@ pub fn func_0807861C() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[1] = abi.read32(abi.read32(0x0807862C));
-    if (!abi.call(math.func_0807B450, 0x08078627)) return;
+    if (!abi.call(math.callViaR1, 0x08078627)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -501,7 +501,7 @@ pub fn func_08079580() callconv(.c) void {
     const slot = (op << 2) +% abi.read32(0x0807959C);
     rt.r[3] = slot;
     rt.r[2] = abi.read32(slot);
-    if (!abi.call(math.func_0807B454, 0x08079597)) return;
+    if (!abi.call(math.callViaR2, 0x08079597)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -512,7 +512,7 @@ pub fn func_080795A0() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[2] = abi.read32(abi.read32(0x080795B0));
-    if (!abi.call(math.func_0807B454, 0x080795AB)) return;
+    if (!abi.call(math.callViaR2, 0x080795AB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2253,7 +2253,7 @@ pub fn func_08079428() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(math.func_0807B454, 0x0807956D)) return;
+            if (!abi.call(math.callViaR2, 0x0807956D)) return;
             continue :blk 35;
         },
         24 => {
@@ -6025,7 +6025,7 @@ pub fn func_08078864() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[5] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = abi.read32(rt.r[6] +% 0x2C);
-            if (!abi.call(math.func_0807B450, 0x0807889D)) return;
+            if (!abi.call(math.callViaR1, 0x0807889D)) return;
             continue :blk 8;
         },
         8 => {

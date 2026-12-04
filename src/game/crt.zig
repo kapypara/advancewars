@@ -105,3 +105,103 @@ pub fn setjmpAbi() callconv(.c) void { legacy_clusters.tailCall0(0x080796AC, set
 
 pub fn longjmpAbi() callconv(.c) void { legacy_clusters.tailCall0(0x080796B4, longjmpBodyAbi); }
 
+
+/// Native `strcpy` (`0x0807A830`).
+pub fn cStrcpyNative(dst: u32, src: u32) u32 {
+    var d = dst;
+    var s = src;
+    while (true) {
+        const b = mem.readU8(s);
+        mem.writeU8(d, b);
+        if (b == 0) break;
+        s +%= 1;
+        d +%= 1;
+    }
+    return dst;
+}
+
+pub fn cStrcpy() callconv(.c) void {
+    if (!abi.enter(0x0807A830)) return;
+    abi.fetches(16);
+    rt.r[0] = cStrcpyNative(rt.r[0], rt.r[1]);
+    rt.recompReturn(rt.r[14]);
+}
+
+/// Native `strcmp` (`0x0807A84C`).
+pub fn cStrcmpNative(a: u32, b: u32) i32 {
+    var pa = a;
+    var pb = b;
+    while (true) {
+        const ca: i32 = mem.readU8(pa);
+        const cb: i32 = mem.readU8(pb);
+        if (ca != cb) return ca - cb;
+        if (ca == 0) return 0;
+        pa +%= 1;
+        pb +%= 1;
+    }
+}
+
+pub fn cStrcmp() callconv(.c) void {
+    if (!abi.enter(0x0807A84C)) return;
+    abi.fetches(14);
+    rt.r[0] = @bitCast(cStrcmpNative(rt.r[0], rt.r[1]));
+    rt.recompReturn(rt.r[14]);
+}
+
+/// Native `strlen` (`0x0807A868`).
+pub fn cStrlenNative(s: u32) u32 {
+    var n: u32 = 0;
+    while (mem.readU8(s +% n) != 0) : (n +%= 1) {}
+    return n;
+}
+
+pub fn cStrlen() callconv(.c) void {
+    if (!abi.enter(0x0807A868)) return;
+    abi.fetches(14);
+    rt.r[0] = cStrlenNative(rt.r[0]);
+    rt.recompReturn(rt.r[14]);
+}
+
+/// Native `memset` (`0x0807A87C`).
+pub fn cMemsetNative(dst: u32, byte: u8, len: u32) u32 {
+    var i: u32 = 0;
+    while (i < len) : (i +%= 1) {
+        mem.writeU8(dst +% i, byte);
+    }
+    return dst;
+}
+
+pub fn cMemset() callconv(.c) void {
+    if (!abi.enter(0x0807A87C)) return;
+    abi.fetches(16);
+    const dst = rt.r[0];
+    const len = rt.r[2];
+    rt.r[0] = cMemsetNative(dst, @truncate(rt.r[1]), len);
+    rt.r[3] = dst +% len;
+    rt.r[2] = 0xFFFF_FFFF;
+    rt.r[1] = rt.r[14];
+    rt.r[15] = rt.r[14];
+    rt.recompReturn(rt.r[14]);
+}
+
+/// Native `memcpy` (`0x0807A8A0`).
+pub fn cMemcpyNative(dst: u32, src: u32, len: u32) u32 {
+    var i: u32 = 0;
+    while (i < len) : (i +%= 1) {
+        mem.writeU8(dst +% i, mem.readU8(src +% i));
+    }
+    return dst;
+}
+
+pub fn cMemcpy() callconv(.c) void {
+    if (!abi.enter(0x0807A8A0)) return;
+    abi.fetches(19);
+    const dst = rt.r[0];
+    const len = rt.r[2];
+    rt.r[0] = cMemcpyNative(dst, rt.r[1], len);
+    rt.r[3] = dst +% len;
+    rt.r[2] = 0xFFFF_FFFF;
+    rt.r[1] = rt.r[14];
+    rt.r[15] = rt.r[14];
+    rt.recompReturn(rt.r[14]);
+}

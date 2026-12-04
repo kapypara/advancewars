@@ -3,6 +3,7 @@
 const std = @import("std");
 const rt = @import("runtime");
 const link = @import("../link.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -946,7 +947,7 @@ pub fn drawPanelCopy1B888(comptime tbl_copy: u32, comptime tbl_pal: u32, comptim
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(tbl_copy);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(math.func_0807A8A0, ret1)) return;
+    if (!abi.call(crt.cMemcpy, ret1)) return;
 
     abi.fetches(21);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(panel_ptr +% 0x28)));
@@ -1047,7 +1048,7 @@ pub fn drawAnimatedMenuIconPalette(
     abi.fetches(8);
     abi.setRegNz(&rt.r[0], abi.read32(abi.read32(cnt_ref)) >> 2);
     abi.setRegNz(&rt.r[1], 0xF);
-    if (!abi.call(math.func_0807B6AC, ret2)) return;
+    if (!abi.call(math.umodsi3Abi, ret2)) return;
 
     abi.fetches(14);
     rt.r[0] = abi.read32(spr_ref) +% (rt.r[0] << 1);

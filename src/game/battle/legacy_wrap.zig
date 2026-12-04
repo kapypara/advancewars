@@ -5,6 +5,7 @@ const state = @import("../state.zig");
 const scene = @import("scene.zig");
 const rt = @import("runtime");
 const link = @import("../link.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
 const campaign = @import("../campaign.zig");
@@ -843,7 +844,7 @@ pub fn func_08030DC8() callconv(.c) void {
     rt.r[0] = rt.r[13];
     rt.r[1] = abi.read32(0x08030DF4);
     abi.setRegNz(&rt.r[2], 8);
-    if (!abi.call(math.func_0807A8A0, 0x08030DDD)) return;
+    if (!abi.call(crt.cMemcpy, 0x08030DDD)) return;
 
     abi.fetches(9);
     rt.r[4] = idx << 1;
@@ -1374,7 +1375,7 @@ pub fn func_0802FD30() callconv(.c) void {
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], 1);
     rt.r[1] = 0 -% @as(u32, 0xC1);
-    if (!abi.call(math.func_0807AE60, 0x0802FD97)) return;
+    if (!abi.call(math.testHwFlagMaskAbi, 0x0802FD97)) return;
 
     abi.fetches(13);
     abi.write8(abi.read32(abi.read32(0x0802FDCC)) +% 6, 0xFF);
@@ -1633,7 +1634,7 @@ pub fn func_0806AB1C() callconv(.c) void {
     rt.r[0] = tmp_in;
     rt.r[1] = abi.read32(0x0806ABA4);
     rt.r[2] = rt.r[7];
-    if (!abi.call(math.func_0806CF50, 0x0806AB7D)) return;
+    if (!abi.call(math.mulMat3Vec3Q12Abi, 0x0806AB7D)) return;
 
     abi.fetches(15);
     const sx: u32 = @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x44)));
@@ -2935,7 +2936,7 @@ pub fn func_08057AE8() callconv(.c) void {
     const div_arg = abi.read16(abi.read32(0x08057BF8) +% (@as(u32, idx) *% 20) +% 4);
     rt.r[2] = abi.read32(abi.read32(0x08057BF4) +% (@as(u32, div_arg) << 2));
     rt.r[1] = abi.read16(other_ref);
-    if (!abi.call(math.func_0807B454, 0x08057BC5)) return;
+    if (!abi.call(math.callViaR2, 0x08057BC5)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;

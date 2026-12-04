@@ -7,6 +7,7 @@ const legacy_clusters = @import("../legacy_clusters.zig");
 const link = @import("../link.zig");
 const save_flash = @import("../save_flash.zig");
 const proc = @import("../proc.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -5153,7 +5154,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
             if (ov_slot != local_slot) {
                 rt.r[0] = types.addr.link_player_name_buf +% name_off;
                 rt.r[1] = types.addr.link_empty_slot_name_str;
-                _ = shared.callAbiPreservingLr(math.func_0807A830, 0x08033F81);
+                _ = shared.callAbiPreservingLr(crt.cStrcpy, 0x08033F81);
                 const cnt_addr = types.addr.link_player_ready_counts +% s_u32;
                 mem.writeU8(cnt_addr, mem.readU8(cnt_addr) +% 1);
                 const ov2 = mem.readU32(ov_ptr);
@@ -5330,7 +5331,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
             rt.r[0] = types.addr.link_player_name_buf;
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[0], true);
             rt.r[1] = types.addr.link_empty_slot_name_str;
-            if (!abi.call(math.func_0807A830, 0x08033F81)) return;
+            if (!abi.call(crt.cStrcpy, 0x08033F81)) return;
             continue :blk 17;
         },
         15 => {
@@ -5632,7 +5633,7 @@ pub fn initRainWeatherParticles() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(math.func_08010A84, 0x0803549F)) return;
+            if (!abi.call(math.advanceRngAbi, 0x0803549F)) return;
             continue :blk 3;
         },
         3 => {
@@ -5651,7 +5652,7 @@ pub fn initRainWeatherParticles() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[0] << 8);
             abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(math.func_08010A84, 0x080354B9)) return;
+            if (!abi.call(math.advanceRngAbi, 0x080354B9)) return;
             continue :blk 5;
         },
         5 => {
@@ -5907,7 +5908,7 @@ pub fn initSnowWeatherParticles() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(math.func_08010A84, 0x080355CB)) return;
+            if (!abi.call(math.advanceRngAbi, 0x080355CB)) return;
             continue :blk 3;
         },
         3 => {
@@ -5926,7 +5927,7 @@ pub fn initSnowWeatherParticles() callconv(.c) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[0] << 8);
             abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(math.func_08010A84, 0x080355E5)) return;
+            if (!abi.call(math.advanceRngAbi, 0x080355E5)) return;
             continue :blk 5;
         },
         5 => {

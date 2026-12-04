@@ -806,7 +806,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[4] +% 2);
             rt.r[6] = abi.read32(0x080643C0);
             rt.r[7] = abi.read8(s_ptr +% 1);
-            switch (callCheckJumpTarget(math.func_08010A84, 0x080643A1, 0x080643CF)) {
+            switch (callCheckJumpTarget(math.advanceRngAbi, 0x080643A1, 0x080643CF)) {
                 .jumped => continue :blk 14,
                 .ret => return,
                 .next => continue :blk 9,
@@ -816,7 +816,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
             abi.fetches(6);
             rt.r[4] = abi.read32(rt.r[5]);
             abi.setRegNz(&rt.r[1], 0x64);
-            switch (callCheckJumpTarget(math.func_0807B6AC, 0x080643A9, 0x080643CF)) {
+            switch (callCheckJumpTarget(math.umodsi3Abi, 0x080643A9, 0x080643CF)) {
                 .jumped => continue :blk 14,
                 .ret => return,
                 .next => continue :blk 10,

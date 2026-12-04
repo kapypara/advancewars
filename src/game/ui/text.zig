@@ -5969,7 +5969,7 @@ pub fn func_0806E748() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806444C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; math.func_0807B44C();
+            rt.g_ret = 0; math.callViaR0();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 14; }
             if (!rt.recompCalled(0x080643F5)) return;
             continue :blk 19;
@@ -6298,7 +6298,7 @@ pub fn func_0806EEBC() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806444C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; math.func_0807B44C();
+            rt.g_ret = 0; math.callViaR0();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 18; }
             if (!rt.recompCalled(0x080643F5)) return;
             continue :blk 20;
@@ -6592,7 +6592,7 @@ pub fn func_0806EF38() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806444C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; math.func_0807B44C();
+            rt.g_ret = 0; math.callViaR0();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 18; }
             if (!rt.recompCalled(0x080643F5)) return;
             continue :blk 21;
@@ -6854,7 +6854,7 @@ pub fn func_0806F1A8() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806444C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; math.func_0807B44C();
+            rt.g_ret = 0; math.callViaR0();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x080643F5)) return;
             continue :blk 13;
@@ -7167,7 +7167,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[5], true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             rt.r[14] = 0x0806F3EF;
-            rt.g_ret = 0; math.func_0807B564();
+            rt.g_ret = 0; math.modsi3Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x0806F3EF)) return;
             continue :blk 24;
@@ -7361,7 +7361,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806444C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; math.func_0807B44C();
+            rt.g_ret = 0; math.callViaR0();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x080643F5)) return;
             continue :blk 31;
@@ -7402,7 +7402,7 @@ pub fn func_0806F2F8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[5], true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
             rt.r[14] = 0x0806F3B9;
-            rt.g_ret = 0; math.func_0807B564();
+            rt.g_ret = 0; math.modsi3Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 23; }
             if (!rt.recompCalled(0x0806F3B9)) return;
             continue :blk 45;
@@ -7690,7 +7690,7 @@ pub fn func_0806F448() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806444C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[14] = 0x080643F5;
-            rt.g_ret = 0; math.func_0807B44C();
+            rt.g_ret = 0; math.callViaR0();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x080643F5)) return;
             continue :blk 16;

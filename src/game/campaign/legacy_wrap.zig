@@ -172,7 +172,7 @@ pub fn func_0803BAA0() callconv(.c) void {
     rt.r[1] = co_id;
     rt.r[3] = ent_idx;
     rt.r[0] = abi.read32(tbl_base +% (@as(u32, co_id) *% 292));
-    if (!abi.call(math.func_0807B44C, 0x0803BAD7)) return;
+    if (!abi.call(math.callViaR0, 0x0803BAD7)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -397,7 +397,7 @@ pub fn func_0803FCEC() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(rt.r[0] +% 0x18);
-    if (!abi.call(math.func_0807B44C, 0x0803FCF5)) return;
+    if (!abi.call(math.callViaR0, 0x0803FCF5)) return;
     abi.fetches(6);
     abi.popReturn();
 }
@@ -4515,7 +4515,7 @@ pub fn func_0803E170() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read32(rt.r[4] +% 0x4);
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
-            if (!abi.call(math.func_0807B44C, 0x0803E193)) return;
+            if (!abi.call(math.callViaR0, 0x0803E193)) return;
             continue :blk 5;
         },
         3 => {
@@ -4993,7 +4993,7 @@ pub fn func_0803EC50() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(math.func_0807B454, 0x0803ECE5)) return;
+            if (!abi.call(math.callViaR2, 0x0803ECE5)) return;
             continue :blk 20;
         },
         19 => {
@@ -5177,7 +5177,7 @@ pub fn func_0803EC5C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(math.func_0807B454, 0x0803ECE5)) return;
+            if (!abi.call(math.callViaR2, 0x0803ECE5)) return;
             continue :blk 19;
         },
         18 => {
@@ -5338,7 +5338,7 @@ pub fn func_0803EC70() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(math.func_0807B454, 0x0803ECE5)) return;
+            if (!abi.call(math.callViaR2, 0x0803ECE5)) return;
             continue :blk 16;
         },
         15 => {
@@ -5443,7 +5443,7 @@ pub fn func_0803ED44() callconv(.c) void {
             rt.r[1] = rt.r[8];
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
-            if (!abi.call(math.func_0807B450, 0x0803ED8F)) return;
+            if (!abi.call(math.callViaR1, 0x0803ED8F)) return;
             continue :blk 6;
         },
         6 => {
@@ -16891,7 +16891,7 @@ pub fn func_0803D4FC() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(math.func_08010A84, 0x0803D51F)) return;
+            if (!abi.call(math.advanceRngAbi, 0x0803D51F)) return;
             continue :blk 3;
         },
         2 => {
@@ -20843,7 +20843,7 @@ pub fn func_0803E074() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[2] +% 0x8);
-            if (!abi.call(math.func_0807B44C, 0x0803E0A3)) return;
+            if (!abi.call(math.callViaR0, 0x0803E0A3)) return;
             continue :blk 5;
         },
         5 => {
@@ -22006,7 +22006,7 @@ pub fn func_0803EDE0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-            if (!abi.call(math.func_0807B450, 0x0803EE09)) return;
+            if (!abi.call(math.callViaR1, 0x0803EE09)) return;
             continue :blk 5;
         },
         5 => {
@@ -22094,7 +22094,7 @@ pub fn func_0803EE5C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(math.func_0807B454, 0x0803EE97)) return;
+            if (!abi.call(math.callViaR2, 0x0803EE97)) return;
             continue :blk 5;
         },
         5 => {

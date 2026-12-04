@@ -8,6 +8,7 @@ const proc = @import("../proc.zig");
 const legacy_wrap_2 = @import("legacy_wrap_2.zig");
 const hud = @import("hud.zig");
 const legacy_clusters = @import("../legacy_clusters.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -1572,7 +1573,7 @@ pub fn func_0803EE30() callconv(.c) void {
     rt.r[0] = abi.read32(entry +% 0x10);
     abi.setRegNz(&rt.r[1], 1);
     rt.r[2] = abi.read32(entry +% 0xC);
-    if (!abi.call(math.func_0807B454, 0x0803EE53)) return;
+    if (!abi.call(math.callViaR2, 0x0803EE53)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -21484,7 +21485,7 @@ pub fn func_0804625C() callconv(.c) void {
             rt.r[1] = abi.read32(0x08046284);
             rt.r[0] = rt.r[13] +% 0xC;
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(math.func_0807A8A0, 0x08046275)) return;
+            if (!abi.call(crt.cMemcpy, 0x08046275)) return;
             continue :blk 1;
         },
         1 => {

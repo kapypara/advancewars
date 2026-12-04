@@ -1403,7 +1403,7 @@ pub fn computeSidePowerAndLuck() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(math.func_08010A84, 0x0802333F)) return;
+            if (!abi.call(math.advanceRngAbi, 0x0802333F)) return;
             continue :blk 18;
         },
         17 => {
@@ -7694,7 +7694,7 @@ pub fn initCaptureFlipOwnerProcNative(proc_ptr: u32) void {
 
     rt.r[0] = proc_ptr;
     rt.r[1] = mem.readU32(proc_ptr +% 8);
-    _ = shared.callAbiPreservingLr(math.func_0807B450, 0x0802782F);
+    _ = shared.callAbiPreservingLr(math.callViaR1, 0x0802782F);
 }
 
 
@@ -7782,7 +7782,7 @@ pub fn initCaptureFlipOwnerProc() callconv(.c) void {
             abi.fetches(6);
             rt.r[1] = abi.read32(rt.r[4] +% 0x8);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(math.func_0807B450, 0x0802782F)) return;
+            if (!abi.call(math.callViaR1, 0x0802782F)) return;
             continue :blk 8;
         },
         8 => {

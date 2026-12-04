@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const link = @import("../link.zig");
 const legacy_clusters = @import("../legacy_clusters.zig");
+const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
 const ai = @import("../ai.zig");
 const battle = @import("../battle.zig");
@@ -142,7 +143,7 @@ pub fn computeCenteredBannerX() callconv(.c) void {
     if (!abi.enter(0x08034E44)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(math.func_0807A868, 0x08034E4B)) return;
+    if (!abi.call(crt.cStrlen, 0x08034E4B)) return;
     abi.fetches(9);
     abi.setRegNz(&rt.r[0], centerTileSpanX(rt.r[0]));
     shared.popReturnValue();
@@ -4879,7 +4880,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         rt.r[1] = types.addr.multiboot_loader_ewram_dst;
         _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x08034397);
         rt.r[4] = types.addr.multiboot_loader_ewram_dst;
-        _ = shared.callAbiPreservingLr(math.func_0807B45C, 0x0803439B);
+        _ = shared.callAbiPreservingLr(math.callViaR4, 0x0803439B);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.func_08013BD0, 0x080343A3);
     }

@@ -229,7 +229,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[6], true);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(math.func_0807B450, 0x08013A2B)) return;
+            if (!abi.call(math.callViaR1, 0x08013A2B)) return;
             continue :blk 5;
         },
         5 => {
@@ -475,7 +475,7 @@ pub fn enter_080139D4(start_block: u32) void {
 }
 
 pub fn callViaR4Call(comptime ret_addr: u32) bool {
-    return abi.call(math.func_0807B45C, ret_addr);
+    return abi.call(math.callViaR4, ret_addr);
 }
 
 pub fn zeroExt8(comptime reg: u5) void {
@@ -651,7 +651,7 @@ pub fn enter_0800FC58(start_block: u32) void {
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(math.func_0807B454, 0x0801B71F)) return;
+            if (!abi.call(math.callViaR2, 0x0801B71F)) return;
             continue :blk 5;
         },
         5 => {

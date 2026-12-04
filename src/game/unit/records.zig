@@ -3769,7 +3769,7 @@ pub fn pickRandomAllowedCoId() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(math.func_08010A84, 0x080247C7)) return;
+            if (!abi.call(math.advanceRngAbi, 0x080247C7)) return;
             continue :blk 3;
         },
         2 => {
