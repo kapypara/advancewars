@@ -7,10 +7,13 @@ For completed Phases 1–8 and `9A`–`9I.4`, see [archive/HISTORY.md](archive/H
 
 ---
 
-## Current Status (`be2b3c8`)
+## Current Status (`23481bc`)
 - **Phases 1–8:** Complete (HAL, runtime split, `-Dnative-hal=true`, legacy quarantine).
-- **Phase 9 (`9A`–`9H`, `9I.1`–`9I.14b`):** Legacy lifting complete (`2,962 / 2,962` legacy functions removed; `src/game/legacy/` deleted; `100%` of Tactical AI lifted; duplicate asm helpers centralized in `src/game/legacy_clusters.zig`).
-- **Remaining in Phase 9 (`9J`):** **`3,353` `func_08*` + `20` `enter_*` + `18` `run*` (`3,391` total)** and asm-in-Zig helpers (`legacy_clusters.zig`, `pushRegs`/`popRegsSeq`/`stmRegs`/`ldmRegs`/`popReturnTo`/`bxRegLegacy`/`tailCall0`/`callViaR4Call`) to convert into idiomatic named `*Native` Zig, relocating any misfiled ROM-range functions to their true domain modules.
+- **Phase 9 (`9A`–`9J.5c`):** Complete (`src/game/legacy/`, all `legacy_wrap*.zig` files, and `src/game/legacy_clusters.zig` deleted; `0` `func_08*`, `enter_*`, or `run08*` definitions remain anywhere in `src/game/`).
+- **Next Up (`Phase 10` → `Phase 11` → `Phase 12`):**
+  1. **Phase 10:** Audit & oracle-verify all early hand-lifted, non-visual logic functions against `GBA_INTERP=1` **first** (while per-function ABI/register differential testing still works).
+  2. **Phase 11:** Strip ARM/C ABI restrictions (`rt.r[]`, `callconv(.c)`, `pushRegs`/`popRegsSeq`, `blk: switch`, `dispatch.zig`, `abi.zig`, `clusters.zig`), split remaining mega-files, and rewrite into clean idiomatic Zig (treating `GBA_INTERP=1` purely as an external black-box oracle, with no in-code cross-compatibility shims).
+  3. **Phase 12:** Run full snapshot & replay verification across tutorials, VS mode, combat, captures, CO powers, and AI turns **before** starting the Native 2D Renderer.
 
 ---
 
@@ -80,23 +83,54 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
 
 ---
 
-## Phase 10 — Snapshot Suite Verification (Tutorials, AI Turns & VS Mode)
-- [ ] **10A — Capture Feature Save/State Snapshots:** Record `.sav` + `--dump-at` snapshots covering each Field Training tutorial, a live VS game (menus, movement, combat, captures, CO powers), and full AI turns.
-- [ ] **10B — Unified `GBA_INTERP=1` Replay Verification:** Run `tools/state_hash_diff.py` (`--load-state` + `GBA_STATE_HASH`) across the intro (`1..1032`) and every captured tutorial/VS/AI snapshot to verify all features bit-for-bit against the ROM interpreter.
+## Phase 10 — Audit & Oracle-Verify All Hand-Lifted Logic (Before Removing ABI Shims)
+> **Why Phase 10 MUST precede Phase 11:** Right now every function still has its exact `0x080XXXXX` entry point in `dispatch.zig`, so we can differentially test every early hand-lifted logic function **one-by-one** (exact registers + WRAM delta across fuzzed/synthetic inputs) against `GBA_INTERP=1`. Once Phase 11 removes `rt.r[]` / `dispatch.zig` / ARM ABI shims, we can only verify at whole-frame or whole-turn granularity. Fixing hidden non-visual logic bugs here is 10x faster and catches edge cases with no visual indicator.
 
-## Phase 11 — ROM Asset Extraction, Campaign Scripts & Pure Zig Simulation
-- [ ] **11A — ROM Asset & Data Extractor (`tools/extract_assets.zig`):** Extract maps, unit/terrain/CO tables, tilesets, sprites, portraits, palettes, UI/dialogue text, and `m4a` audio banks from `game/aw.gba`.
-- [ ] **11B — Campaign Scripts & Meta-Progression Extractor:** Extract briefings, scripted mission events/tutorials, unlock graph, Hachi's Shop, Records, and Sound Room metadata.
-- [ ] **11C — Standalone Pure Zig Headless `GameEngine`:** Decouple `GameState`, tactical rules, and AI from GBA WRAM addresses and `rt.r[]`, verified against `v2` replays.
+- [ ] **10A — Combat Math, Damage Formula, RNG & CO Powers (`battle/damage.zig`, `battle/combat_flow.zig`, `battle/preview.zig`, `co.zig`, `math.zig`):** Differential-test all hand-lifted damage calculations, luck rolls, terrain defense stars, CO attack/defense/power multipliers, ammo/counterattack rules, and CO meter charge/activation against `GBA_INTERP=1` across fuzzed unit/CO/weather/terrain combinations.
+- [ ] **10B — Pathfinding, Movement Costs, Terrain & Fog of War (`pathfinding.zig`, `map/terrain.zig`, `map/cursor_fog.zig`):** Differential-test BFS reachability, fuel limits, weather movement costs, vision ranges, forest/reef hiding, hidden-unit traps, and shortest-path packing/unpacking against `GBA_INTERP=1`.
+- [ ] **10C — Unit Actions, Economy, Captures & Turn/Mission Rules (`unit/records.zig`, `unit/actions.zig`, `turn/cycle.zig`, `turn/missions.zig`):** Differential-test unit creation/deletion, fuel burn/crash/sink, resupply/repair, load/unload/join, property capture/income, day/weather transitions, and victory/defeat/HQ-capture conditions against `GBA_INTERP=1`.
+- [ ] **10D — Tactical AI Scoring, Targeting & Execution (`ai/scoring.zig`, `ai/actions.zig`, `ai/turn.zig`):** Differential-test all `84+` hand-lifted AI scoring, threat-map, production, capture, transport, and attack-selection functions against `GBA_INTERP=1` on varied board states (including Fog of War, naval/air maps, and CO powers).
+- [ ] **10E — Save Flags, Campaign Progression, Tutorials & Link/BIOS/DMA Helpers (`campaign/save_flags.zig`, `campaign/tutorials.zig`, `campaign/minimap.zig`, `state/link.zig`, `save_flash.zig`, `bios.zig`, `dma.zig`, `crt.zig`):** Differential-test campaign unlock bitsets, mission rank/scoring math, tutorial trigger predicates, flash save integrity (`.sav` SHA-256), and low-level BIOS/DMA helpers against `GBA_INTERP=1`.
 
-## Phase 12 — Native 2D Renderer, Native Audio, Full UI & All Modes
-- [ ] **12A — Native 2D Tactical & Battle-Scene Renderer (SDL2 + WASM)**
-- [ ] **12B — Native Audio Mixer (SDL2 + WebAudio)**
-- [ ] **12C — Native UI, Campaign/Field Training/War Room/VS Flow, Shop, Records & Saves**
-- [ ] **12D — Native Design Maps Editor**
+---
 
-## Phase 13 — Final Cutover (`v3` Pure Native Zig)
-- [ ] **13A — Tag `v2` Baseline & Delete GBA/ABI Layers:** Tag `v2` as the permanent oracle baseline, then delete `src/gba/`, `src/game/dispatch.zig`, `src/game/abi.zig`, and `rt.r[]` shims.
+## Phase 11 — De-ARM, Idiomatic Zig Rewrite & Structure Breakdown
+> **Goal:** Eliminate ARM/C ABI restrictions (`callconv(.c)`, `rt.r[]`, `abi.enter`, `abi.fetches`, `abi.pushRegs`/`popRegsSeq`, `blk: switch (@as(u32, 0))` basic-block state machines, `dispatch.zig`, `abi.zig`, and `clusters.zig`) and drop all in-code cross-compatibility shims. Keep `GBA_INTERP=1` strictly as an **external black-box oracle** comparing whole-frame/turn memory hashes and game state.
+
+- [ ] **11A — Core Runtime, Math, BIOS, DMA & Audio (`crt.zig`, `bios.zig`, `dma.zig`, `math.zig`, `save_flash.zig`, `lz77.zig`, `sound.zig`):** Remove `callconv(.c)`/`rt.r[]`/`blk: switch` wrappers; convert to direct typed Zig functions and structs.
+- [ ] **11B — Engine Core: Display, Proc, Cutscenes & SpriteAnim (`hw.zig`, `proc.zig`, `cutscene.zig`, `sprite_anim.zig`):** Replace ARM register conventions and `blk: switch` blocks with typed Zig state structs, enums, and direct function pointers/callbacks.
+- [ ] **11C — Core Gameplay Domains (`unit/`, `turn/`, `map/`, `pathfinding.zig`, `co.zig`, `ai/`, `battle/`):**
+  - Remove remaining `rt.r[]`/`blk: switch` bodies in gameplay modules and `battle/scene.zig` (`31k` lines → split into `battle/scene_anim.zig`, `battle/scene_bg.zig`, `battle/scene_hud.zig`).
+  - Split `map/render.zig` (`42k` lines) into `map/autotile.zig`, `map/minimap.zig`, and `map/viewport.zig`.
+  - Split `link.zig` (`14k` lines): keep true SIO/MultiBoot in `link.zig` and relocate CO-power/3D-rotation FX into `battle/fx.zig` / `ui/fx.zig`.
+- [ ] **11D — Campaign, State & System Menus (`campaign/`, `state/`, `menu/`):**
+  - Split `campaign/scoring.zig` (`22k` lines) into `campaign/briefings.zig`, `campaign/scoring.zig`, and `campaign/world_map.zig`.
+  - Rewrite `state/init.zig`, `menu/system.zig`, and `menu/setup.zig` into compact idiomatic Zig; relocate map-gen/tile-grid helpers out of `menu/` into `map/`.
+- [ ] **11E — UI Panels, Dialogs & Text (`ui/dialogs.zig`, `ui/screens.zig`, `ui/text.zig`, `ui/hud.zig`, `ui/menus.zig`):**
+  - Split `ui/dialogs.zig` (`46k` lines) into `ui/dialogs.zig`, `ui/world_map.zig`, `ui/design_maps.zig`, and `ui/credits.zig`.
+  - Split `ui/screens.zig` (`27k` lines) into `ui/screens.zig`, `ui/intel.zig`, and `ui/shop.zig`.
+  - Rewrite `ui/text.zig` into idiomatic Zig glyph/text layout.
+- [ ] **11F — Delete `dispatch.zig`, `abi.zig` & `clusters.zig`:** Remove the `bx_table` indirection layer, register-emulation helpers, and cluster wrappers once all callers invoke typed Zig functions directly.
+
+---
+
+## Phase 12 — Full Snapshot & Replay Verification Suite (Before Native 2D Renderer)
+- [ ] **12A — Capture Feature Save/State Snapshots:** Record `.sav` + `--dump-at` snapshots covering each Field Training tutorial, a live VS game (menus, movement, combat, captures, CO powers), Fog of War, and full AI turns.
+- [ ] **12B — Black-Box `GBA_INTERP=1` Replay Verification:** Run `tools/state_hash_diff.py` (`--load-state` + `GBA_STATE_HASH`) and end-of-turn game-state diffs across the intro (`1..1032`) and every captured tutorial/VS/AI snapshot to verify the de-ARMed Zig codebase matches `GBA_INTERP=1` before building the native renderer.
+
+## Phase 13 — ROM Asset Extraction, Campaign Scripts & Pure Headless `GameEngine`
+- [ ] **13A — ROM Asset & Data Extractor (`tools/extract_assets.zig`):** Extract maps, unit/terrain/CO tables, tilesets, sprites, portraits, palettes, UI/dialogue text, and `m4a` audio banks from `game/aw.gba`.
+- [ ] **13B — Campaign Scripts & Meta-Progression Extractor:** Extract briefings, scripted mission events/tutorials, unlock graph, Hachi's Shop, Records, and Sound Room metadata.
+- [ ] **13C — Standalone Pure Zig Headless `GameEngine`:** Decouple `GameState`, tactical rules, and AI from fixed GBA WRAM addresses into owned Zig structs, verified against Phase 12 replays.
+
+## Phase 14 — Native 2D Renderer, Native Audio, Full UI & All Modes
+- [ ] **14A — Native 2D Tactical & Battle-Scene Renderer (SDL2 + WASM)**
+- [ ] **14B — Native Audio Mixer (SDL2 + WebAudio)**
+- [ ] **14C — Native UI, Campaign/Field Training/War Room/VS Flow, Shop, Records & Saves**
+- [ ] **14D — Native Design Maps Editor**
+
+## Phase 15 — Final Cutover (`v3` Pure Native Zig)
+- [ ] **15A — Tag `v2` Oracle Baseline & Delete `src/gba/`:** Tag `v2` as the permanent interpreter oracle baseline, then delete `src/gba/` and any remaining GBA bus/MMIO glue.
 
 ---
 
