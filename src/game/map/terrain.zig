@@ -518,7 +518,7 @@ pub fn setMapFogOverlayByte() callconv(.c) void {
         abi.fetches(6);
         rt.r[0] = x;
         rt.r[1] = y;
-        if (!abi.call(render.func_080087A4, 0x08000E2F)) return;
+        if (!abi.call(render.mapRenderCursorCommitAbi, 0x08000E2F)) return;
     }
     abi.fetches(5);
     rt.r[4] = abi.popReg();
@@ -550,7 +550,7 @@ pub fn isMapTileFogClear() callconv(.c) void {
         abi.fetches(6);
         rt.r[0] = x;
         rt.r[1] = y;
-        if (!abi.call(render.func_080090B4, 0x0800120F)) return;
+        if (!abi.call(render.mapGridBoundsCheckAbi, 0x0800120F)) return;
         abi.fetches(4);
         hidden_flag = rt.r[0];
     } else {
@@ -559,7 +559,7 @@ pub fn isMapTileFogClear() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = x;
     rt.r[1] = y;
-    if (!abi.call(render.func_08008818, 0x0800122B)) return;
+    if (!abi.call(render.mapRenderTileModePrimaryAbi, 0x0800122B)) return;
     abi.fetches(5);
     const sight_block = rt.r[0];
     var clear: u32 = 0;

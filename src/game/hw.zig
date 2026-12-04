@@ -2983,7 +2983,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_08008E28, 0x0800F033)) return;
+            if (!abi.call(map.render.mapRenderFogOverlayBandBAbi, 0x0800F033)) return;
             continue :blk 6;
         },
         5 => {
@@ -3048,14 +3048,14 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_0800A100, 0x0800F06B)) return;
+            if (!abi.call(map.render.mapGridFullLayerRefreshAbi, 0x0800F06B)) return;
             continue :blk 14;
         },
         14 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_0800A6F8, 0x0800F073)) return;
+            if (!abi.call(map.render.mapTileLayerPassAAbi, 0x0800F073)) return;
             continue :blk 15;
         },
         15 => {
@@ -3069,7 +3069,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_0800B9DC, 0x0800F083)) return;
+            if (!abi.call(map.render.mapMinimapFogTileStepAbi, 0x0800F083)) return;
             continue :blk 17;
         },
         17 => {
@@ -3521,7 +3521,7 @@ pub fn renderMapTerrainOverlayAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
             continue :blk 28;
         },
         13 => {
@@ -4413,7 +4413,7 @@ pub fn renderMapFogOverlayStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
             continue :blk 4;
         },
         4 => {
@@ -4478,7 +4478,7 @@ pub fn renderMapCursorOverlayStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
             continue :blk 8;
         },
         8 => {
@@ -4534,7 +4534,7 @@ pub fn setMapTerrainTileAndRefreshAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
             continue :blk 6;
         },
         6 => {
@@ -4566,7 +4566,7 @@ pub fn refreshMapOverlayTailAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
             continue :blk 2;
         },
         2 => {
@@ -6499,7 +6499,7 @@ pub fn renderMapUnitOverlayStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.func_0800C9D4, 0x0800EE05)) return;
+            if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
             continue :blk 11;
         },
         11 => {
@@ -6973,7 +6973,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_08008E28, 0x0800F033)) return;
+            if (!abi.call(map.render.mapRenderFogOverlayBandBAbi, 0x0800F033)) return;
             continue :blk 5;
         },
         4 => {
@@ -7038,14 +7038,14 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_0800A100, 0x0800F06B)) return;
+            if (!abi.call(map.render.mapGridFullLayerRefreshAbi, 0x0800F06B)) return;
             continue :blk 13;
         },
         13 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_0800A6F8, 0x0800F073)) return;
+            if (!abi.call(map.render.mapTileLayerPassAAbi, 0x0800F073)) return;
             continue :blk 14;
         },
         14 => {
@@ -7059,7 +7059,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.func_0800B9DC, 0x0800F083)) return;
+            if (!abi.call(map.render.mapMinimapFogTileStepAbi, 0x0800F083)) return;
             continue :blk 16;
         },
         16 => {
