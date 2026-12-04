@@ -1840,7 +1840,7 @@ test "oracle: func_08052F10 battle portrait OAM tile and anim slot update" {
     const anim_stride: u32 = types.anim_slot_stride;
     for (cases) |tc| {
         seed(tc[0], tc[2], tc[3]);
-        _ = oracle.runAbi(battle.legacy_wrap.func_08052F10, .{ tc[0], tc[1], tc[2], 0 });
+        _ = oracle.runAbi(battle.scene_ui.battleScenePortraitOamUpdateAbi, .{ tc[0], tc[1], tc[2], 0 });
         const nat_w0 = rt.bus_read32(types.addr.anim_pool +% 3 *% anim_stride +% 0x30);
         const nat_w1 = rt.bus_read32(types.addr.anim_pool +% 3 *% anim_stride +% 0x34);
         const nat_out = rt.bus_read32(rt.bus_read32(0x08052FF0));

@@ -2537,3 +2537,169 @@ test "oracle 9G: turn cycle, S-rank scoring, weather state machine & mission day
 // Phase 9H.1 — Tactical AI Foundation, Reachability Counters & Production
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Phase 10A — Differential Verification: Full Combat Simulation, CO Power, Math
+// ---------------------------------------------------------------------------
+
+test "oracle 10A: full combat simulation, CO power cost/ready, and math edge cases" {
+    oracle.resetWram();
+
+    const ws = oracle.seedMapDimensions(10, 10);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    const atk_ctx = types.addr.battle_ctx_attacker;
+    const def_ctx = types.addr.battle_ctx_defender;
+    const atk_pos_ptr: u32 = 0x0203_3000;
+
+    // 1. simulateCombatNative (0x08023550) -> exercises simulateCombatAtNative, computeScaledDamage,
+    //    computeCounterAttackPower, clampCombatRemainingHp, visualHp across COs, terrains, weather & HP.
+    const setTerrain = struct {
+        fn s(map_ws: u32, x: u32, y: u32, tid: u8) void {
+            const row = rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y));
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(map_ws, types.MapWorkspace.fog_overlay_layer_off, @as(u32, row) +% x), tid);
+        }
+    }.s;
+    const writeUnit = struct {
+        fn w(base: u32, idx: u32, utype: u8, status: u8, x: u8, y: u8, hp: u8, ammo: u8, fuel: u8) void {
+            const p: u32 = base +% idx *% @as(u32, types.unit_record_stride);
+            rt.bus_write8(p +% 0, utype);
+            rt.bus_write8(p +% 1, status);
+            rt.bus_write8(p +% 2, x);
+            rt.bus_write8(p +% 3, y);
+            const word: u16 = (@as(u16, hp & 0x7F)) | ((@as(u16, ammo & 0x0F)) << 7);
+            rt.bus_write16(p +% 4, word);
+            rt.bus_write8(p +% 6, fuel);
+        }
+    }.w;
+
+    const CombatCase = struct {
+        atk_co: u8,
+        atk_pwr: u8,
+        def_co: u8,
+        def_pwr: u8,
+        atk_type: u8,
+        atk_hp: u8,
+        atk_ammo: u8,
+        atk_t: u8,
+        def_type: u8,
+        def_hp: u8,
+        def_ammo: u8,
+        def_t: u8,
+        ax: u16,
+        ay: u16,
+        dx: u8,
+        dy: u8,
+        co_en: u8,
+        fixed_luck: u8,
+    };
+
+    const combat_cases = [_]CombatCase{
+        // Direct Tank vs MdTank on Woods vs City (Andy vs Kanbei w/ COP)
+        .{ .atk_co = 1, .atk_pwr = 0, .def_co = 4, .def_pwr = 1, .atk_type = 5, .atk_hp = 100, .atk_ammo = 9, .atk_t = 0x04, .def_type = 3, .def_hp = 85, .def_ammo = 5, .def_t = 0x06, .ax = 3, .ay = 4, .dx = 4, .dy = 4, .co_en = 1, .fixed_luck = 0 },
+        // Nell COP (+50 luck) Infantry vs Mech on Mountain vs HQ
+        .{ .atk_co = 0, .atk_pwr = 1, .def_co = 3, .def_pwr = 0, .atk_type = 1, .atk_hp = 55, .atk_ammo = 9, .atk_t = 0x03, .def_type = 2, .def_hp = 10, .def_ammo = 3, .def_t = 0x08, .ax = 2, .ay = 2, .dx = 2, .dy = 3, .co_en = 1, .fixed_luck = 0 },
+        // Sonja luck clamping + out-of-ammo Tank vs Anti-Air on Plains
+        .{ .atk_co = 7, .atk_pwr = 0, .def_co = 2, .def_pwr = 1, .atk_type = 5, .atk_hp = 71, .atk_ammo = 0, .atk_t = 0x01, .def_type = 7, .def_hp = 100, .def_ammo = 9, .def_t = 0x01, .ax = 5, .ay = 5, .dx = 5, .dy = 6, .co_en = 1, .fixed_luck = 1 },
+        // Max COP direct attack vs Grit indirect Artillery (dist 2 -> no counterattack)
+        .{ .atk_co = 2, .atk_pwr = 1, .def_co = 5, .def_pwr = 0, .atk_type = 3, .atk_hp = 100, .atk_ammo = 8, .atk_t = 0x01, .def_type = 10, .def_hp = 100, .def_ammo = 9, .def_t = 0x04, .ax = 1, .ay = 1, .dx = 3, .dy = 1, .co_en = 1, .fixed_luck = 0 },
+        // Eagle Air (Fighter vs B-Copter) with co_en = 0
+        .{ .atk_co = 8, .atk_pwr = 1, .def_co = 9, .def_pwr = 1, .atk_type = 16, .atk_hp = 90, .atk_ammo = 9, .atk_t = 0x0F, .def_type = 19, .def_hp = 60, .def_ammo = 6, .def_t = 0x0F, .ax = 6, .ay = 6, .dx = 7, .dy = 6, .co_en = 0, .fixed_luck = 0 },
+        // Sturm (CO 11) vs Drake (CO 10) Battleship vs Cruiser on Sea
+        .{ .atk_co = 11, .atk_pwr = 0, .def_co = 10, .def_pwr = 1, .atk_type = 21, .atk_hp = 100, .atk_ammo = 9, .atk_t = 0x0F, .def_type = 22, .def_hp = 100, .def_ammo = 9, .def_t = 0x0F, .ax = 2, .ay = 7, .dx = 5, .dy = 7, .co_en = 1, .fixed_luck = 0 },
+    };
+
+    for (combat_cases) |tc| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.co_enabled_off, tc.co_en);
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fixed_luck_off, tc.fixed_luck);
+        _ = oracle.seedEntity(1, tc.atk_co, tc.atk_pwr, 0);
+        _ = oracle.seedEntity(2, tc.def_co, tc.def_pwr, 0);
+        setTerrain(ws, tc.ax, tc.ay, tc.atk_t);
+        setTerrain(ws, tc.dx, tc.dy, tc.def_t);
+        writeUnit(unit_list, 1, tc.atk_type, 0, @truncate(tc.ax), @truncate(tc.ay), tc.atk_hp, tc.atk_ammo, 50);
+        writeUnit(unit_list, 65, tc.def_type, 0, tc.dx, tc.dy, tc.def_hp, tc.def_ammo, 50);
+        rt.bus_write16(atk_pos_ptr, tc.ax);
+        rt.bus_write16(atk_pos_ptr +% 2, tc.ay);
+
+        var nat_a: [0x1A]u8 = undefined;
+        var nat_d: [0x1A]u8 = undefined;
+        var int_a: [0x1A]u8 = undefined;
+        var int_d: [0x1A]u8 = undefined;
+
+        rt.bus_write32(types.addr.rng_seed, 0xCAFE_BABE);
+        battle.damage.simulateCombatNative(1, 65, atk_pos_ptr);
+        oracle.readBytes(atk_ctx, &nat_a);
+        oracle.readBytes(def_ctx, &nat_d);
+        const nat_rng = rt.bus_read32(types.addr.rng_seed);
+
+        rt.bus_write32(types.addr.rng_seed, 0xCAFE_BABE);
+        _ = oracle.runInterp(0x08023550, .{ 1, 65, atk_pos_ptr, 0 });
+        oracle.readBytes(atk_ctx, &int_a);
+        oracle.readBytes(def_ctx, &int_d);
+        const int_rng = rt.bus_read32(types.addr.rng_seed);
+
+        try std.testing.expectEqualSlices(u8, &int_a, &nat_a);
+        try std.testing.expectEqualSlices(u8, &int_d, &nat_d);
+        try std.testing.expectEqual(int_rng, nat_rng);
+    }
+
+    // 2. co.getCoPowerCostNative (0x0801C018) & co.isCoPowerReadyNative (0x0801C07C)
+    const ent_tbl = game.mem.entityTableBase();
+    for ([_]u8{ 0, 1, 2, 4, 7, 10, 11 }) |co_id| {
+        for ([_]u8{ 0, 1, 5, 9, 10, 14 }) |uses| {
+            const slot = game.mem.entitySlotAddr(ent_tbl, 1);
+            rt.bus_write8(slot +% @offsetOf(types.UnitEntity, "co_id"), co_id);
+            rt.bus_write8(slot +% @offsetOf(types.UnitEntity, "counter25"), uses);
+
+            const nat_cost = co.getCoPowerCostNative(1);
+            const int_cost: i32 = @bitCast(oracle.runInterp(0x0801C018, .{ 1, 0, 0, 0 }));
+            try std.testing.expectEqual(int_cost, nat_cost);
+
+            const threshold: u32 = @intCast(@max(nat_cost, 1));
+            for ([_]u32{ threshold - 1, threshold, threshold + 1 }) |meter| {
+                rt.bus_write32(slot +% @offsetOf(types.UnitEntity, "funds"), meter);
+                const nat_ready = co.isCoPowerReadyNative(1);
+                const int_ready: u8 = @truncate(oracle.runInterp(0x0801C07C, .{ 1, 0, 0, 0 }));
+                try std.testing.expectEqual(int_ready, nat_ready);
+            }
+        }
+    }
+
+    // 3. math.divSigned32 (0x0807B488), modUnsigned32 (0x0807B6AC), modSigned32 (0x0807B564), mulMat3Vec3Q12 (0x0806CF50)
+    const div_cases = [_][2]i32{
+        .{ 0, 1 }, .{ 100, 7 }, .{ -100, 7 }, .{ 100, -7 }, .{ -100, -7 }, .{ -1, 10 }, .{ 0x7FFF_0000, 13 },
+    };
+    for (div_cases) |dc| {
+        const nat_q = math.divSigned32(dc[0], dc[1]);
+        const int_q: i32 = @bitCast(oracle.runInterp(0x0807B488, .{ @bitCast(dc[0]), @bitCast(dc[1]), 0, 0 }));
+        try std.testing.expectEqual(int_q, nat_q);
+
+        const nat_r = math.modSigned32(dc[0], dc[1]);
+        const int_r: i32 = @bitCast(oracle.runInterp(0x0807B564, .{ @bitCast(dc[0]), @bitCast(dc[1]), 0, 0 }));
+        try std.testing.expectEqual(int_r, nat_r);
+    }
+
+    for ([_][2]u32{ .{ 0, 1 }, .{ 12345, 7 }, .{ 0xFFFF_FFF0, 17 }, .{ 999, 1000 } }) |uc| {
+        const nat_m = math.modUnsigned32(uc[0], uc[1]);
+        const int_m = oracle.runInterp(0x0807B6AC, .{ uc[0], uc[1], 0, 0 });
+        try std.testing.expectEqual(int_m, nat_m);
+    }
+
+    const mat_in_addr: u32 = 0x0203_3100;
+    const mat_mat_addr: u32 = 0x0203_3120;
+    const mat_nat_out: u32 = 0x0203_3160;
+    const mat_int_out: u32 = 0x0203_3180;
+    const vec = [3]u32{ 0x0000_1000, @bitCast(@as(i32, -0x0000_0800)), 0x0000_2400 };
+    const mat = [9]u32{
+        0x0000_1000, 0x0000_0400, @bitCast(@as(i32, -0x0000_0200)),
+        0x0000_0000, 0x0000_1000, 0x0000_0800,
+        @bitCast(@as(i32, -0x0000_0400)), 0x0000_0200, 0x0000_1000,
+    };
+    const nat_vec = math.mulMat3Vec3Q12(vec, mat);
+    for (vec, 0..) |v, i| rt.bus_write32(mat_in_addr +% @as(u32, @intCast(i * 4)), v);
+    for (mat, 0..) |m_val, i| rt.bus_write32(mat_mat_addr +% @as(u32, @intCast(i * 4)), m_val);
+    _ = oracle.runInterp(0x0806CF50, .{ mat_in_addr, mat_mat_addr, mat_int_out, 0 });
+    for (nat_vec, 0..) |nv, i| {
+        rt.bus_write32(mat_nat_out +% @as(u32, @intCast(i * 4)), nv);
+        try std.testing.expectEqual(rt.bus_read32(mat_int_out +% @as(u32, @intCast(i * 4))), nv);
+    }
+}
+
