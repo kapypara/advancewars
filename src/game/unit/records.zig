@@ -3,7 +3,7 @@
 const std = @import("std");
 const state = @import("../state.zig");
 const rt = @import("runtime");
-const legacy_clusters = @import("../legacy_clusters.zig");
+const clusters = @import("../clusters.zig");
 const abi = @import("../abi.zig");
 const battle = @import("../battle.zig");
 const bios = @import("../bios.zig");
@@ -333,7 +333,7 @@ pub fn consumeUnitFuel() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 24);
@@ -368,8 +368,8 @@ pub fn consumeUnitFuel() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -435,7 +435,7 @@ pub fn areArmiesHostile() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(24);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -473,8 +473,8 @@ pub fn areArmiesHostile() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
@@ -493,7 +493,7 @@ pub fn isUnitAlliedWithActiveArmy() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(21);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0802543C);
             rt.r[1] = abi.read32(0x08025440);
             rt.r[4] = abi.read32(rt.r[1] +% 0x0);
@@ -528,8 +528,8 @@ pub fn isUnitAlliedWithActiveArmy() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
@@ -548,7 +548,7 @@ pub fn areUnitsSameTeam() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(22);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 22));
             rt.r[2] = abi.read32(0x08025478);
@@ -584,8 +584,8 @@ pub fn areUnitsSameTeam() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
@@ -665,9 +665,9 @@ pub fn resupplyUnitAmmo() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 24);
@@ -738,10 +738,10 @@ pub fn resupplyUnitAmmo() callconv(.c) void {
         6 => {
             abi.fetches(8);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -821,9 +821,9 @@ pub fn resupplyUnitFuel() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[7], rt.r[1] >> 24);
@@ -885,10 +885,10 @@ pub fn resupplyUnitFuel() callconv(.c) void {
         6 => {
             abi.fetches(8);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -967,11 +967,11 @@ pub fn repairUnitHp() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(43);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -1248,12 +1248,12 @@ pub fn repairUnitHp() callconv(.c) void {
         },
         23 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
@@ -1272,10 +1272,10 @@ pub fn resupplyTransportCargo() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(21);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[6], 0x0);
             abi.setRegNz(&rt.r[7], 0x0);
@@ -1298,11 +1298,11 @@ pub fn resupplyTransportCargo() callconv(.c) void {
         1 => {
             abi.fetches(9);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         2 => {
@@ -2515,7 +2515,7 @@ pub fn getArmyTeamRelation() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -2565,8 +2565,8 @@ pub fn getArmyTeamRelation() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2603,7 +2603,7 @@ pub fn hasOtherHumanTeammate() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 16);
@@ -2702,8 +2702,8 @@ pub fn hasOtherHumanTeammate() callconv(.c) void {
         12 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2759,7 +2759,7 @@ pub fn hasMultipleHostileHumanTeams() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[2] = abi.read32(0x0801E144);
             rt.r[0] = abi.read32(0x0801E148);
@@ -2788,8 +2788,8 @@ pub fn hasMultipleHostileHumanTeams() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -3708,7 +3708,7 @@ pub fn copyArmyUnitSlice() callconv(.c) void {
         return;
     }
     abi.fetches(12);
-    legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+    abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
     rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
     rt.r[2] = abi.read32(0x080247A0);
     rt.cpuSub(&rt.r[1], rt.r[1], 0x1, true);
@@ -3722,8 +3722,8 @@ pub fn copyArmyUnitSlice() callconv(.c) void {
         abi.fetches(11);
         rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
         rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-        legacy_clusters.ldmRegs(0, &.{ 5, 6, 7 });
-        legacy_clusters.stmRegs(1, &.{ 5, 6, 7 });
+        abi.ldmRegs(0, &.{ 5, 6, 7 });
+        abi.stmRegs(1, &.{ 5, 6, 7 });
         rt.cpuAdd(&rt.r[3], rt.r[3], 0xC, true);
         rt.cpuAdd(&rt.r[2], rt.r[2], 0xC, true);
         rt.cpuSub(&rt.r[4], rt.r[4], 0x1, true);
@@ -3731,7 +3731,7 @@ pub fn copyArmyUnitSlice() callconv(.c) void {
         if (!(rt.CPU_N == rt.CPU_V)) break;
     }
     abi.fetches(5);
-    legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+    abi.popRegsSeq(&.{ 4, 5, 6, 7 });
     abi.popReturn();
 }
 
@@ -3759,7 +3759,7 @@ pub fn pickRandomAllowedCoId() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[0] = abi.read32(0x080247D8);
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
@@ -3799,7 +3799,7 @@ pub fn pickRandomAllowedCoId() callconv(.c) void {
             abi.fetches(7);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 4, 5 });
             abi.popReturnR1();
         },
         else => unreachable,
@@ -3887,7 +3887,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(35);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[1] = abi.read32(0x08024E1C);
             rt.r[4] = abi.read32(0x08024E20);
             rt.r[2] = abi.read16(rt.r[4] +% 0x0);
@@ -3971,7 +3971,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
             abi.popReturn();
         },
         8 => {
@@ -4119,7 +4119,7 @@ pub fn initAllArmyEntitiesAndCounts() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             if (!abi.call(map.overlay.mapReadWorkspaceMetaFlagAbi, 0x08024EEF)) return;
             continue :blk 1;
         },
@@ -4298,7 +4298,7 @@ pub fn initAllArmyEntitiesAndCounts() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             abi.popReturn();
         },
         else => unreachable,
@@ -4345,11 +4345,11 @@ pub fn collectAttackTargetsInRange() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[0] = abi.read32(0x08025C84);
             rt.r[7] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
@@ -4373,11 +4373,11 @@ pub fn collectAttackTargetsInRange() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[0], rt.r[7], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 3));
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             abi.popReturnR1();
         },
         3 => {
@@ -4526,11 +4526,11 @@ pub fn collectFogHiddenTargetsInRange() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[1] = abi.read32(0x08025DE8);
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
@@ -4552,11 +4552,11 @@ pub fn collectFogHiddenTargetsInRange() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 3));
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             abi.popReturnR1();
         },
         2 => {
@@ -4688,10 +4688,10 @@ pub fn collectCaptureTargetsInRange() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x8;
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[0] = abi.read32(0x08025E20);
@@ -4743,10 +4743,10 @@ pub fn collectCaptureTargetsInRange() callconv(.c) void {
         5 => {
             abi.fetches(9);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             abi.popReturnR1();
         },
         6 => {
@@ -4865,11 +4865,11 @@ pub fn collectLoadableTransportsInRange() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[0] = abi.read32(0x08025EDC);
             rt.r[6] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[7], 0x0);
@@ -4893,11 +4893,11 @@ pub fn collectLoadableTransportsInRange() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuSub(&rt.r[0], rt.r[6], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 3));
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             abi.popReturnR1();
         },
         3 => {
@@ -5025,10 +5025,10 @@ pub fn collectSupplyTargetsInRange() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[0] = abi.read32(0x08025F98);
             rt.r[5] = abi.read32(rt.r[0] +% 0x0);
@@ -5054,10 +5054,10 @@ pub fn collectSupplyTargetsInRange() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[5], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 3));
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             abi.popReturnR1();
         },
         3 => {
@@ -5171,7 +5171,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             if (!abi.call(clearUnitMovedFlags, 0x08026067)) return;
             continue :blk 1;
         },
@@ -5243,7 +5243,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         9 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 4 });
             abi.popReturn();
         },
         else => unreachable,
@@ -5280,7 +5280,7 @@ pub fn commitActiveUnitPostMoveFlags() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             if (!abi.call(clearUnitMovedFlags, 0x080260D3)) return;
             continue :blk 1;
         },
@@ -5320,7 +5320,7 @@ pub fn commitActiveUnitPostMoveFlags() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 4, 5 });
             abi.popReturn();
         },
         5 => {
@@ -5376,7 +5376,7 @@ pub fn commitActiveUnitLoadAction() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(25);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[4] = abi.read32(0x080263B0);
             rt.r[0] = abi.read32(0x080263B4);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
@@ -5447,7 +5447,7 @@ pub fn commitActiveUnitLoadAction() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 4, 5 });
             abi.popReturn();
         },
         7 => {

@@ -597,7 +597,7 @@ pub fn mapResetPanelCursorAndUnlockAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 6);
     abi.setRegNz(&rt.r[3], 0xC);
-    if (!abi.call(ui.legacy_wrap_2.func_080198FC, 0x080191D7)) return;
+    if (!abi.call(ui.dialogs.uiDlgBgTileSetup2Abi, 0x080191D7)) return;
 
     abi.fetches(4);
     if (!abi.call(facade.terrain.refreshViewportTerrainTiles, 0x080191DB)) return;
@@ -709,7 +709,7 @@ pub fn mapClearOverlaysAndFocusAbi() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(facade.terrain.refreshViewportOverlayTiles, 0x080203F7)) return;
     abi.fetches(4);
-    if (!abi.call(ui.legacy_wrap_2.func_080220F8, 0x080203FB)) return;
+    if (!abi.call(ui.dialogs.uiDlgBgTileSetup6Abi, 0x080203FB)) return;
 
     abi.fetches(8);
     abi.write8(abi.read32(0x0802040C), 0);

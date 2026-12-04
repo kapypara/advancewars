@@ -1,7 +1,7 @@
 //! Lifted map auto-tiling, terrain & minimap rendering (`0x08008000..0x0800DFFF`).
 
 const rt = @import("runtime");
-const legacy_clusters = @import("../legacy_clusters.zig");
+const clusters = @import("../clusters.zig");
 const terrain = @import("terrain.zig");
 const unit = @import("../unit.zig");
 const abi = @import("../abi.zig");
@@ -38,8 +38,8 @@ pub fn mapGridSpanNoopReturnAbi() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         2 => {
@@ -104,7 +104,7 @@ pub fn mapRenderTileFlagsMaskAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x080089AC);
@@ -213,8 +213,8 @@ pub fn mapRenderTileFlagsMaskAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         9 => {
@@ -258,7 +258,7 @@ pub fn mapRenderTileGridWriteStepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(mapRenderGridRowStepAbi, 0x08008A23)) return;
@@ -274,8 +274,8 @@ pub fn mapRenderTileGridWriteStepAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -493,7 +493,7 @@ pub fn mapRenderFogOverlayBandBAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(mapGridNeighborMaskAbi, 0x08008E33)) return;
@@ -509,8 +509,8 @@ pub fn mapRenderFogOverlayBandBAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -636,7 +636,7 @@ pub fn mapGridCompositeEvalAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(mapGridTileAttrBranchAAbi, 0x0800974B)) return;
@@ -700,8 +700,8 @@ pub fn mapGridCompositeEvalAbi() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         8 => {
@@ -776,9 +776,9 @@ pub fn mapGridSpanFillAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[7], 0x0);
@@ -917,10 +917,10 @@ pub fn mapGridSpanFillAAbi() callconv(.c) void {
         13 => {
             abi.fetches(8);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         14 => {
@@ -1001,7 +1001,7 @@ pub fn mapGridSpanFillBAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[7], 0x0);
@@ -1160,8 +1160,8 @@ pub fn mapGridSpanFillBAbi() callconv(.c) void {
         13 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         14 => {
@@ -1249,7 +1249,7 @@ pub fn mapGridSpanFillCAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.r[2] = abi.read32(0x080099C8);
@@ -1287,8 +1287,8 @@ pub fn mapGridSpanFillCAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -1538,7 +1538,7 @@ pub fn mapGridTileReadWriteSwapAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[6], 0x0, true);
@@ -1652,8 +1652,8 @@ pub fn mapGridTileReadWriteSwapAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -1721,7 +1721,7 @@ pub fn mapGridTileAttrBranchAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(mapGridBoundsCheckAbi, 0x0800A22F)) return;
@@ -1750,8 +1750,8 @@ pub fn mapGridTileAttrBranchAAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         5 => {
@@ -1957,7 +1957,7 @@ pub fn mapGridTileAttrBranchBAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x0800A30B)) return;
@@ -2005,8 +2005,8 @@ pub fn mapGridTileAttrBranchBAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -2197,9 +2197,9 @@ pub fn mapGridTileAttrQueryOnlyAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[5], 0x0);
@@ -2328,10 +2328,10 @@ pub fn mapGridTileAttrQueryOnlyAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         15 => {
@@ -2402,9 +2402,9 @@ pub fn mapGridSecondaryScanDispatchAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[5], 0x0);
@@ -2531,10 +2531,10 @@ pub fn mapGridSecondaryScanDispatchAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[2]));
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         15 => {
@@ -2663,8 +2663,8 @@ pub fn mapTileLayerPassDAbi() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -2820,7 +2820,7 @@ pub fn mapTileCompositeDispatchAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(mapGridTileAttrBranchAAbi, 0x0800A9C7)) return;
@@ -2850,8 +2850,8 @@ pub fn mapTileCompositeDispatchAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         5 => {
@@ -2981,7 +2981,7 @@ pub fn mapTileAttrLookupCheckedAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.r[7] = abi.read32(0x0800B06C);
@@ -3017,8 +3017,8 @@ pub fn mapTileAttrLookupCheckedAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -3144,7 +3144,7 @@ pub fn mapTileGridAndMenuSyncAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(mapTileAttrLookupCheckedAbi, 0x0800B5BB)) return;
@@ -3192,8 +3192,8 @@ pub fn mapTileGridAndMenuSyncAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         6 => {
@@ -3270,7 +3270,7 @@ pub fn mapMinimapFogTileStepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[6], 0x0, true);
@@ -3370,8 +3370,8 @@ pub fn mapMinimapFogTileStepAbi() callconv(.c) void {
         },
         11 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -3422,9 +3422,9 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x0800BC0B)) return;
@@ -3499,10 +3499,10 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -3628,7 +3628,7 @@ pub fn mapMinimapBgWindowPrepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[6], 0x0, true);
@@ -3732,8 +3732,8 @@ pub fn mapMinimapBgWindowPrepAbi() callconv(.c) void {
         },
         11 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -3888,8 +3888,8 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
         10 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -3972,7 +3972,7 @@ pub fn mapMinimapDispatchLoopAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x0800C164);
@@ -4026,8 +4026,8 @@ pub fn mapMinimapDispatchLoopAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -4112,7 +4112,7 @@ pub fn mapMinimapColStepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             abi.setRegNz(&rt.r[7], 0x0);
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[6] = abi.read32(0x0800C3F8);
@@ -4159,8 +4159,8 @@ pub fn mapMinimapColStepAbi() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         5 => {
@@ -4262,7 +4262,7 @@ pub fn mapMinimapGridRenderCoreAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[2] = rt.r[13] +% 0x4;
@@ -4310,8 +4310,8 @@ pub fn mapMinimapGridRenderCoreAbi() callconv(.c) void {
         6 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -4440,9 +4440,9 @@ pub fn mapMinimapRenderWithUnitsAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             abi.setRegNz(&rt.r[5], 0x0);
             abi.setRegNz(&rt.r[0], 0x28);
             if (!abi.call(mapMinimapGridRenderCoreAbi, 0x0800C4D7)) return;
@@ -4655,10 +4655,10 @@ pub fn mapMinimapRenderWithUnitsAbi() callconv(.c) void {
         },
         30 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         31 => {
@@ -4699,11 +4699,11 @@ pub fn mapMinimapColorLookupAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(22);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[4], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = abi.read32(0x0800C5EC);
@@ -4775,12 +4775,12 @@ pub fn mapMinimapColorLookupAbi() callconv(.c) void {
         5 => {
             abi.fetches(10);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         6 => {
@@ -4810,7 +4810,7 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(menu.setup.menuResolveTileByteDispatchAbi, 0x0800CA0F)) return;
@@ -4942,8 +4942,8 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
         },
         15 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -4955,9 +4955,9 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[6], 0x0, true);
@@ -5102,10 +5102,10 @@ pub fn mapRenderTileAttrScanAbi() callconv(.c) void {
         },
         15 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         16 => {
@@ -5347,7 +5347,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(33);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[4] = abi.read32(0x08008318);
             rt.r[3] = abi.read32(rt.r[4] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x8);
@@ -5417,8 +5417,8 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -5871,11 +5871,11 @@ pub fn mapRenderUnitsAndOverlayAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(29);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[9] = rt.r[0];
             rt.r[2] = abi.read32(0x080085F4);
@@ -6046,12 +6046,12 @@ pub fn mapRenderUnitsAndOverlayAbi() callconv(.c) void {
         },
         16 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         17 => {
@@ -6154,7 +6154,7 @@ pub fn mapRenderTileScanLoopAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x08008F1C);
@@ -6223,8 +6223,8 @@ pub fn mapRenderTileScanLoopAAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         9 => {
@@ -6521,9 +6521,9 @@ pub fn mapGridTileAttrFetchAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[7], 0x0);
@@ -6650,10 +6650,10 @@ pub fn mapGridTileAttrFetchAbi() callconv(.c) void {
         },
         14 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         15 => {
@@ -7127,10 +7127,10 @@ pub fn mapGridRowScanPrimaryAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(25);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[7], 0x0);
@@ -7256,11 +7256,11 @@ pub fn mapGridRowScanPrimaryAbi() callconv(.c) void {
         },
         12 => {
             abi.fetches(8);
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         13 => {
@@ -7519,11 +7519,11 @@ pub fn mapGridRowScanSecondaryAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(26);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x0);
@@ -7650,12 +7650,12 @@ pub fn mapGridRowScanSecondaryAbi() callconv(.c) void {
         },
         12 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         13 => {
@@ -8049,9 +8049,9 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(mapGridTileAttrBranchAAbi, 0x08009AAF)) return;
@@ -8095,10 +8095,10 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -8435,11 +8435,11 @@ pub fn mapGridTileUpdateChainAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(29);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
@@ -8494,12 +8494,12 @@ pub fn mapGridTileUpdateChainAbi() callconv(.c) void {
         4 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -8921,7 +8921,7 @@ pub fn mapGridNeighborRebuildAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[7], 0x0, true);
@@ -9047,8 +9047,8 @@ pub fn mapGridNeighborRebuildAbi() callconv(.c) void {
         },
         15 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         16 => {
@@ -9368,7 +9368,7 @@ pub fn mapGridFullLayerRefreshAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[6], 0x0, true);
@@ -9480,8 +9480,8 @@ pub fn mapGridFullLayerRefreshAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -9687,9 +9687,9 @@ pub fn mapTileAttrCheckSpanAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[6], 0x0);
@@ -9846,10 +9846,10 @@ pub fn mapTileAttrCheckSpanAbi() callconv(.c) void {
         19 => {
             abi.fetches(8);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         20 => {
@@ -10211,8 +10211,8 @@ pub fn mapTileLayerPassCAbi() callconv(.c) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -10613,7 +10613,7 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuSub(&rt.r[4], rt.r[6], 0x1, true);
@@ -10891,8 +10891,8 @@ pub fn mapTileOverlayWriteAndDispatchAbi() callconv(.c) void {
         },
         35 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         36 => {
@@ -11258,10 +11258,10 @@ pub fn mapTileAttrEvalSecondaryAbi() callconv(.c) void {
         },
         26 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         27 => {
@@ -11396,7 +11396,7 @@ pub fn mapTileGridEvalAndWriteAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[7], 0x2A);
@@ -11509,8 +11509,8 @@ pub fn mapTileGridEvalAndWriteAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -11692,7 +11692,7 @@ pub fn mapTileBufferZeroFillAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(21);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[5], 0x0);
@@ -11753,8 +11753,8 @@ pub fn mapTileBufferZeroFillAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -12163,7 +12163,7 @@ pub fn mapMinimapCompositeRenderAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(mapTileWindowStateClearAbi, 0x0800BA77)) return;
@@ -12199,8 +12199,8 @@ pub fn mapMinimapCompositeRenderAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         6 => {
@@ -12552,11 +12552,11 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(26);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.r[8] = rt.r[2];
@@ -12804,12 +12804,12 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
         },
         24 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         25 => {
@@ -12885,7 +12885,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
@@ -12947,8 +12947,8 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -13267,12 +13267,12 @@ pub fn mapMinimapRenderVariantBAbi() callconv(.c) void {
             abi.fetches(11);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         14 => {
@@ -13686,7 +13686,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x08008B7C);
@@ -13809,8 +13809,8 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
         },
         14 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         15 => {
@@ -14348,7 +14348,7 @@ pub fn mapTileLayerPassAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[7], 0x0, true);
@@ -14510,8 +14510,8 @@ pub fn mapTileLayerPassAAbi() callconv(.c) void {
         },
         19 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         20 => {
@@ -15363,8 +15363,8 @@ pub fn mapTileLayerPassBAbi() callconv(.c) void {
         },
         29 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         30 => {
@@ -15826,11 +15826,11 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(29);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x0800ADC4);
@@ -15897,12 +15897,12 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
         },
         7 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -16579,9 +16579,9 @@ pub fn mapTileAttrEvalPrimaryAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[6], 0x0);
@@ -16793,10 +16793,10 @@ pub fn mapTileAttrEvalPrimaryAbi() callconv(.c) void {
         },
         24 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         25 => {
@@ -17999,11 +17999,11 @@ pub fn mapMinimapRenderVariantAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[9] = rt.r[0];
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
@@ -18082,12 +18082,12 @@ pub fn mapMinimapRenderVariantAAbi() callconv(.c) void {
             abi.fetches(11);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         8 => {
@@ -18604,11 +18604,11 @@ pub fn mapAutotileEmitBandAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(27);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x0800CB00);
@@ -24031,12 +24031,12 @@ pub fn mapAutotileEmitBandAAbi() callconv(.c) void {
         515 => {
             abi.fetches(10);
             abi.setRegNz(&rt.r[0], 0x0);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         516 => {
@@ -28771,12 +28771,12 @@ pub fn mapAutotileEmitBandBAbi() callconv(.c) void {
         443 => {
             abi.fetches(10);
             abi.setRegNz(&rt.r[0], 0x0);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         444 => {
@@ -32603,12 +32603,12 @@ pub fn mapAutotileUpdateRegionAAbi() callconv(.c) void {
         360 => {
             abi.fetches(10);
             abi.setRegNz(&rt.r[0], 0x0);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         361 => {
@@ -36068,12 +36068,12 @@ pub fn mapAutotileUpdateRegionBAbi() callconv(.c) void {
         320 => {
             abi.fetches(10);
             abi.setRegNz(&rt.r[0], 0x0);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         321 => {
@@ -38524,12 +38524,12 @@ pub fn mapAutotileUpdateRegionCAbi() callconv(.c) void {
         229 => {
             abi.fetches(10);
             abi.setRegNz(&rt.r[0], 0x0);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         230 => {
@@ -39453,12 +39453,12 @@ pub fn mapAutotileUpdateRegionDAbi() callconv(.c) void {
         81 => {
             abi.fetches(10);
             abi.setRegNz(&rt.r[0], 0x0);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         82 => {
@@ -39520,8 +39520,8 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -39974,7 +39974,7 @@ pub fn mapRenderCursorStateSyncAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[4], 0x19);
             rt.r[2] = abi.read32(0x08008798);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
@@ -39998,8 +39998,8 @@ pub fn mapRenderCursorStateSyncAbi() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         2 => {
@@ -40023,7 +40023,7 @@ pub fn mapRenderTileModePrimaryAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x0800884C);
@@ -40070,8 +40070,8 @@ pub fn mapRenderTileModePrimaryAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         6 => {
@@ -40118,8 +40118,8 @@ pub fn mapRenderTileModeSecondaryAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         5 => {
@@ -40136,7 +40136,7 @@ pub fn mapRenderTileModeApplyAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x08008888);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
@@ -40171,8 +40171,8 @@ pub fn mapRenderTileModeApplyAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -40247,8 +40247,8 @@ pub fn mapRenderTileScanLoopBAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         9 => {
@@ -40268,7 +40268,7 @@ pub fn mapGridFogAndTerrainSetAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(mapGridCompositeEvalAbi, 0x08009F33)) return;
@@ -40285,8 +40285,8 @@ pub fn mapGridFogAndTerrainSetAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -40314,7 +40314,7 @@ pub fn mapTileIndirectDispatchAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0800AB0C);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
@@ -40356,8 +40356,8 @@ pub fn mapTileIndirectDispatchAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -40374,7 +40374,7 @@ pub fn mapTileQueryParamPrepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[2] = abi.read32(0x0800B02C);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
@@ -40397,8 +40397,8 @@ pub fn mapTileQueryParamPrepAbi() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         2 => {
@@ -40415,7 +40415,7 @@ pub fn mapTileWindowBoundsResetAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0800B790);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
@@ -40449,8 +40449,8 @@ pub fn mapTileWindowBoundsResetAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -40467,7 +40467,7 @@ pub fn mapTileWindowStateClearAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0800B7C8);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
@@ -40498,8 +40498,8 @@ pub fn mapTileWindowStateClearAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
@@ -40511,7 +40511,7 @@ pub fn mapMinimapFogTileClearAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x13);
@@ -40528,8 +40528,8 @@ pub fn mapMinimapFogTileClearAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -40600,8 +40600,8 @@ pub fn mapMinimapFullSyncAbi() callconv(.c) void {
         5 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -40646,8 +40646,8 @@ pub fn mapMinimapTileFlagsClearAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -40721,7 +40721,7 @@ pub fn mapMinimapTerrainTileSetAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x4);
@@ -40738,8 +40738,8 @@ pub fn mapMinimapTerrainTileSetAAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -40759,7 +40759,7 @@ pub fn mapMinimapTerrainTileSetBAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x0800CA00);
@@ -40774,8 +40774,8 @@ pub fn mapMinimapTerrainTileSetBAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -40886,8 +40886,8 @@ pub fn mapRenderViewportPassCAbi() callconv(.c) void {
         },
         12 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -40899,7 +40899,7 @@ pub fn mapRenderFocusCursorUnitAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[0] = abi.read32(0x08008740);
@@ -40922,8 +40922,8 @@ pub fn mapRenderFocusCursorUnitAbi() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         2 => {
@@ -40974,7 +40974,7 @@ pub fn mapRenderCursorCommitAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             if (!abi.call(mapRenderCursorStateSyncAbi, 0x080087AF)) return;
@@ -40991,8 +40991,8 @@ pub fn mapRenderCursorCommitAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -41050,7 +41050,7 @@ pub fn mapRenderGridRowStepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[6], 0x0);
@@ -41138,8 +41138,8 @@ pub fn mapRenderGridRowStepAbi() callconv(.c) void {
         11 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         12 => {
@@ -41156,7 +41156,7 @@ pub fn mapRenderFogClearCheckAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             continue :blk 1;
@@ -41248,8 +41248,8 @@ pub fn mapRenderFogClearCheckAAbi() callconv(.c) void {
         12 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         13 => {
@@ -41351,8 +41351,8 @@ pub fn mapRenderFogClearCheckBAbi() callconv(.c) void {
         11 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         12 => {
@@ -41369,7 +41369,7 @@ pub fn mapGridBoundsCheckAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(21);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x080090F4);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
@@ -41410,8 +41410,8 @@ pub fn mapGridBoundsCheckAbi() callconv(.c) void {
         3 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -41432,7 +41432,7 @@ pub fn mapGridRowBoundsStepAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
@@ -41470,8 +41470,8 @@ pub fn mapGridRowBoundsStepAbi() callconv(.c) void {
         3 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -41523,7 +41523,7 @@ pub fn mapGridNeighborMaskAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.r[0] = abi.read32(0x0800972C);
@@ -41558,8 +41558,8 @@ pub fn mapGridNeighborMaskAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -41590,7 +41590,7 @@ pub fn mapTileOverlayChainAAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[4], 0x0, true);
@@ -41630,8 +41630,8 @@ pub fn mapTileOverlayChainAAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -41673,7 +41673,7 @@ pub fn mapTileOverlayChainBAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             if (!abi.call(menu.system.menuTileCoordQueryBAbi, 0x0800AA8F)) return;
@@ -41747,8 +41747,8 @@ pub fn mapTileOverlayChainBAbi() callconv(.c) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -41760,7 +41760,7 @@ pub fn mapTileCoordClampAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0800AD34);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
@@ -41795,8 +41795,8 @@ pub fn mapTileCoordClampAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         4 => {
@@ -41828,7 +41828,7 @@ pub fn mapTileAttrOffsetCalcAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[6], 0x0);
@@ -41916,8 +41916,8 @@ pub fn mapTileAttrOffsetCalcAbi() callconv(.c) void {
         11 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         12 => {
@@ -41934,7 +41934,7 @@ pub fn mapMinimapPaletteMaskSetAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[2], 0x0, true);
@@ -41951,8 +41951,8 @@ pub fn mapMinimapPaletteMaskSetAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42021,7 +42021,7 @@ pub fn mapMinimapRowComputeAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[7], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[4], 0x0);
@@ -42092,8 +42092,8 @@ pub fn mapMinimapRowComputeAbi() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         8 => {
@@ -42151,7 +42151,7 @@ pub fn mapMinimapColComputeAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[0], 0x48, true);
             if (rt.CPU_Z) {
@@ -42203,8 +42203,8 @@ pub fn mapMinimapColComputeAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -42247,7 +42247,7 @@ pub fn mapMinimapCellDrawAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuSub(null, rt.r[0], 0x48, true);
             if (rt.CPU_Z) {
                 continue :blk 1;
@@ -42303,8 +42303,8 @@ pub fn mapMinimapCellDrawAbi() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -42347,7 +42347,7 @@ pub fn mapMinimapBoundsCheckAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = abi.read32(0x0800C3A8);
@@ -42361,8 +42361,8 @@ pub fn mapMinimapBoundsCheckAbi() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         2 => {

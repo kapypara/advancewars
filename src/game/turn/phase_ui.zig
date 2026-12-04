@@ -399,7 +399,7 @@ pub fn turnSpawnCardSpriteAndClearAbi() callconv(.c) void {
     rt.r[1] = abi.read16(obj +% 0x1E);
     rt.r[2] = abi.read16(obj +% 0x20);
     abi.setRegNz(&rt.r[3], 0x80 << 2);
-    if (!abi.call(ui.legacy_wrap_2.func_080498C4, 0x080328FB)) return;
+    if (!abi.call(ui.dialogs.uiDlgResultMenuStep32Abi, 0x080328FB)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x08032908));

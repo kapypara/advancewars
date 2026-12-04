@@ -500,7 +500,7 @@ pub fn callMenuMetric54BA8(comptime tbl_ref: u32, comptime idx_ref: u32, comptim
     const off = ((idx << 1) +% idx) << 5;
     rt.r[0] = abi.read16(off +% rt.r[3] +% 0x30);
     rt.r[1] = abi.read16(off +% (rt.r[3] +% 0x34));
-    if (!abi.call(facade.legacy_wrap_2.func_08054BA8, ret_addr)) return;
+    if (!abi.call(facade.dialogs.uiDlgDesignCardStep64Abi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -647,7 +647,7 @@ pub fn setActiveCursorModeAndNotify(comptime flag: u32, comptime ret1: u32, comp
     rt.updateNz(id);
     rt.r[4] = id;
     rt.r[0] = id;
-    if (!abi.call(facade.legacy_wrap_2.func_08026118, ret1)) return;
+    if (!abi.call(facade.dialogs.uiDlgCursorUpdate4Abi, ret1)) return;
     abi.fetches(6);
     rt.r[0] = id;
     abi.setRegNz(&rt.r[1], flag);
@@ -911,7 +911,7 @@ pub fn openOverlayTilemap4C7C0(
     rt.r[1] = row_byte;
     rt.r[2] = abi.read32(tbl2_ref);
     rt.r[3] = abi.read8(sx +% abi.read32(off_ref));
-    if (!abi.call(facade.legacy_wrap_2.func_0804C7C0, r1)) return;
+    if (!abi.call(facade.dialogs.uiDlgTextPanelDraw2Abi, r1)) return;
 
     abi.fetches(4);
     if (!abi.call(proc_mod.bg0OffsetShadowSetAbi, r2)) return;

@@ -3,7 +3,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const legacy_clusters = @import("../legacy_clusters.zig");
+const clusters = @import("../clusters.zig");
 const abi = @import("../abi.zig");
 const scoring = @import("scoring.zig");
 const actions = @import("actions.zig");
@@ -688,7 +688,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             const flag = abi.read8(abi.read32(0x080642E8));
             rt.r[0] = flag;
             rt.cpuAdd(&rt.r[1], flag, 0, true);
@@ -948,7 +948,7 @@ pub fn processAiUnitQueue() callconv(.c) void {
         },
         24 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
             const lr = abi.popReg();
             rt.r[0] = lr;
             rt.r[15] = lr;

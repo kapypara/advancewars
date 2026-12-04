@@ -3,7 +3,7 @@
 const std = @import("std");
 const state = @import("../state.zig");
 const rt = @import("runtime");
-const legacy_clusters = @import("../legacy_clusters.zig");
+const clusters = @import("../clusters.zig");
 const link = @import("../link.zig");
 const abi = @import("../abi.zig");
 const bios = @import("../bios.zig");
@@ -219,7 +219,7 @@ pub fn menuCanUseCoPower() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -259,7 +259,7 @@ pub fn cycleBattleAnimModeAndPreview() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(24);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x10;
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 24);
@@ -269,8 +269,8 @@ pub fn cycleBattleAnimModeAndPreview() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] >> 24);
             rt.r[1] = rt.r[13];
             rt.r[0] = abi.read32(0x0802DFAC);
-            legacy_clusters.ldmRegs(0, &.{ 3, 4, 7 });
-            legacy_clusters.stmRegs(1, &.{ 3, 4, 7 });
+            abi.ldmRegs(0, &.{ 3, 4, 7 });
+            abi.stmRegs(1, &.{ 3, 4, 7 });
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
             rt.r[4] = abi.read32(0x0802DFB0);
@@ -313,8 +313,8 @@ pub fn cycleBattleAnimModeAndPreview() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x9);
             abi.write16(rt.r[1] +% 0x1A, @truncate(rt.r[0]));
             rt.r[13] +%= 0x10;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -398,7 +398,7 @@ pub fn toggleBattleSoundFlagAndRefresh() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -479,7 +479,7 @@ pub fn finishUnitActionWaitAndAdvance() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -523,7 +523,7 @@ pub fn openBattleStatusMenuCallback() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -598,7 +598,7 @@ pub fn executeEndTurnAction() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -671,7 +671,7 @@ pub fn cycleBattleUiMode2C() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -713,7 +713,7 @@ pub fn openBattleOptionsMenuCallback() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -806,7 +806,7 @@ pub fn commitMenuWaitAction() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -928,7 +928,7 @@ pub fn commitMenuCaptureAction() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1017,7 +1017,7 @@ pub fn commitMenuLoadAction() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1074,7 +1074,7 @@ pub fn commitMenuJoinAction() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[0] = abi.read32(0x0802E290);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
@@ -1157,8 +1157,8 @@ pub fn commitMenuJoinAction() callconv(.c) void {
         },
         11 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1230,7 +1230,7 @@ pub fn startMenuUnloadSlot0() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1297,7 +1297,7 @@ pub fn commitMenuSupplyAction() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1374,7 +1374,7 @@ pub fn commitMenuHideOrSurfaceAction() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1424,7 +1424,7 @@ pub fn commitMenuDeleteRefundAction() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[1] = abi.read32(0x0802E3C8);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
@@ -1501,8 +1501,8 @@ pub fn commitMenuDeleteRefundAction() callconv(.c) void {
         },
         9 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1558,7 +1558,7 @@ pub fn enterAttackTargetSelectCallback() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1628,7 +1628,7 @@ pub fn loadBattleMenuActionIcons() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[1] = abi.read32(0x0802E4D4);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
@@ -1646,8 +1646,8 @@ pub fn loadBattleMenuActionIcons() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1740,7 +1740,7 @@ pub fn getBattlePopupWindowRow() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1794,11 +1794,11 @@ pub fn populateProductionBuyList() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0xC;
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
@@ -1835,12 +1835,12 @@ pub fn populateProductionBuyList() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2062,7 +2062,7 @@ pub fn openProductionBuyMenu() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(24);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[4], 0x0);
             rt.r[2] = abi.read32(0x0802E7B0);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
@@ -2145,8 +2145,8 @@ pub fn openProductionBuyMenu() callconv(.c) void {
         },
         9 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2183,7 +2183,7 @@ pub fn openMapOrUnitActionMenu() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[4], 0x1);
             abi.setRegNz(&rt.r[0], 0x11);
             if (!abi.call(state.init.stateLockCutsceneScriptAbi, 0x0802E60B)) return;
@@ -2199,8 +2199,8 @@ pub fn openMapOrUnitActionMenu() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2299,7 +2299,7 @@ pub fn openBattleSubmenuFallback() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2346,7 +2346,7 @@ pub fn openFieldOptionsMenu() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[4], 0x1);
             rt.r[0] = abi.read32(0x0802E6AC);
@@ -2406,8 +2406,8 @@ pub fn openFieldOptionsMenu() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2444,7 +2444,7 @@ pub fn openCoCommandMenu() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[4], 0x1);
             rt.r[0] = abi.read32(0x0802E700);
@@ -2504,8 +2504,8 @@ pub fn openCoCommandMenu() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2539,7 +2539,7 @@ pub fn openUnitActionMenu() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[4], 0x1);
             rt.r[0] = abi.read32(0x0802E76C);
             rt.r[1] = abi.read16(rt.r[0] +% 0x0);
@@ -2594,8 +2594,8 @@ pub fn openUnitActionMenu() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2631,7 +2631,7 @@ pub fn clearBuyMenuBgTilemap() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[1], 0x5);
             rt.r[5] = abi.read32(0x0802E9C4);
             abi.setRegNz(&rt.r[4], 0xBA);
@@ -2683,8 +2683,8 @@ pub fn clearBuyMenuBgTilemap() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2759,7 +2759,7 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], 0x0);
             if (!abi.call(sprite_anim.spriteDescLoadSlotAAbi, 0x0802E9D1)) return;
             continue :blk 1;
@@ -2831,8 +2831,8 @@ pub fn drawBuyMenuUnitLabels() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2986,11 +2986,11 @@ pub fn drawBuyMenuVisibleRows() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x10;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
@@ -3023,12 +3023,12 @@ pub fn drawBuyMenuVisibleRows() callconv(.c) void {
         4 => {
             abi.fetches(10);
             rt.r[13] +%= 0x10;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -3294,7 +3294,7 @@ pub fn refreshBuyMenuScrollAndDesc() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x20);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[0]));
@@ -3381,8 +3381,8 @@ pub fn refreshBuyMenuScrollAndDesc() callconv(.c) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -3485,7 +3485,7 @@ pub fn stepProductionBuyMenuProcNative() void {
     rt.r[0] = 0x10;
     rt.r[1] = @bitCast(@as(i32, px_y));
     rt.r[2] = 3;
-    _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_08020CDC, 0x0802EEBD);
+    _ = shared.callAbiPreservingLr(ui.dialogs.uiDlgBgTileSetup4Abi, 0x0802EEBD);
 
     if (mem.readI16(proc_ptr +% 0x1E) != 0) {
         rt.r[0] = 0x44;
@@ -3513,7 +3513,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], 0x1);
             if (!abi.call(facade.damage.attachBattlePreviewModeProc, 0x0802ED45)) return;
             continue :blk 1;
@@ -3586,8 +3586,8 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -3753,7 +3753,7 @@ pub fn stepProductionBuyMenuProc() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             abi.setRegNz(&rt.r[0], 0x10);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(ui.legacy_wrap_2.func_08020CDC, 0x0802EEBD)) return;
+            if (!abi.call(ui.dialogs.uiDlgBgTileSetup4Abi, 0x0802EEBD)) return;
             continue :blk 33;
         },
         27 => {
@@ -3896,11 +3896,11 @@ pub fn initBattleBgTilemapBuffer() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[1] = abi.read32(0x0802F498);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
@@ -4029,12 +4029,12 @@ pub fn initBattleBgTilemapBuffer() callconv(.c) void {
         },
         13 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -4152,11 +4152,11 @@ pub fn initBattleBg2ReachTilemapBuffer() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[1] = abi.read32(0x0802F5B8);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
@@ -4271,12 +4271,12 @@ pub fn initBattleBg2ReachTilemapBuffer() callconv(.c) void {
         },
         12 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -4488,7 +4488,7 @@ pub fn startEnemyAttackRangePreviewNative(tx: i16, ty: i16) bool {
     pathfinding.bindReachabilityGridNative(mem.cameraStateAddr() +% types.MapWorkspace.ai_reach_layer_off);
     rt.r[0] = mem.readU32(types.addr.active_unit_ptr);
     _ = shared.callAbiPreservingLr(turn.missions.bindUnitToAnimSlot, 0x0802F6F3);
-    _ = shared.callAbiPreservingLr(ui.legacy_wrap_2.func_08021F78, 0x0802F6F7);
+    _ = shared.callAbiPreservingLr(ui.dialogs.uiDlgBgTileSetup5Abi, 0x0802F6F7);
     map.cursor_fog.refreshMapFogAndDisplayNative();
 
     if (can_direct) {
@@ -4544,11 +4544,11 @@ pub fn startEnemyAttackRangePreview() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(43);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -4648,12 +4648,12 @@ pub fn startEnemyAttackRangePreview() callconv(.c) void {
         9 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -4678,7 +4678,7 @@ pub fn startEnemyAttackRangePreview() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08021F78, 0x0802F6F7)) return;
+            if (!abi.call(ui.dialogs.uiDlgBgTileSetup5Abi, 0x0802F6F7)) return;
             continue :blk 14;
         },
         14 => {
@@ -4875,7 +4875,7 @@ pub fn canActiveUnitStopAtTile() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(33);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[4] = abi.read32(0x0802FAF0);
             rt.r[2] = abi.read32(0x0802FAF4);
             rt.r[2] = abi.read32(rt.r[2] +% 0x0);
@@ -4931,8 +4931,8 @@ pub fn canActiveUnitStopAtTile() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -5073,11 +5073,11 @@ pub fn validateAndTruncatePath() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(24);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[5], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[3], rt.r[3] << 24);
@@ -5141,12 +5141,12 @@ pub fn validateAndTruncatePath() callconv(.c) void {
         7 => {
             abi.fetches(10);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -5396,7 +5396,7 @@ pub fn confirmUnitMovePath() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 16);
@@ -5462,8 +5462,8 @@ pub fn confirmUnitMovePath() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -5584,11 +5584,11 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
@@ -5729,12 +5729,12 @@ pub fn selectTileOrUnitOnMap() callconv(.c) void {
         12 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -5962,7 +5962,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802EFEF)) return;
             continue :blk 1;
         },
@@ -6131,8 +6131,8 @@ pub fn stepBattleIdleState() callconv(.c) void {
         },
         21 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -6411,7 +6411,7 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802F197)) return;
             continue :blk 1;
         },
@@ -6499,8 +6499,8 @@ pub fn stepBattleUnitMovePathState() callconv(.c) void {
         },
         11 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -6642,7 +6642,7 @@ pub fn stepBattleUnloadTargetState() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802F277)) return;
             continue :blk 1;
         },
@@ -6678,8 +6678,8 @@ pub fn stepBattleUnloadTargetState() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -6836,7 +6836,7 @@ pub fn stepBattleEnemyRangePreviewState() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802F347)) return;
             continue :blk 1;
         },
@@ -6873,8 +6873,8 @@ pub fn stepBattleEnemyRangePreviewState() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -6934,7 +6934,7 @@ pub fn stepBattleWindowShadowPreviewState() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             if (!abi.call(map.cursor_fog.stepCameraTargetTowardsGoal, 0x0802F5F3)) return;
             continue :blk 1;
         },
@@ -6970,8 +6970,8 @@ pub fn stepBattleWindowShadowPreviewState() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -7056,7 +7056,7 @@ pub fn stepBattlePostActionReturnState() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -7124,7 +7124,7 @@ pub fn dispatchBattleSubstate() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -7273,7 +7273,7 @@ pub fn clearCameraOffsetAndWaitKeyProc() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -7336,7 +7336,7 @@ pub fn initLinkSioTransfer() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(24);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x0802FE74);
             abi.setRegNz(&rt.r[3], 0x0);
@@ -7407,8 +7407,8 @@ pub fn initLinkSioTransfer() callconv(.c) void {
             rt.r[1] = abi.read32(0x0802FEA4);
             abi.setRegNz(&rt.r[0], 0xF0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -7513,7 +7513,7 @@ pub fn stepLinkSioTransfer() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[5] = abi.read32(0x0802FEE8);
             rt.r[3] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuSub(null, rt.r[3], 0x0, true);
@@ -7568,7 +7568,7 @@ pub fn stepLinkSioTransfer() callconv(.c) void {
         },
         7 => {
             abi.fetches(3);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 4, 5 });
             continue :blk 11;
         },
         8 => {
@@ -7615,7 +7615,7 @@ pub fn stepLinkSioTransfer() callconv(.c) void {
         },
         11 => {
             abi.fetches(3);
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 1 });
             continue :blk 16;
         },
         12 => {

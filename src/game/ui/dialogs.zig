@@ -7,7 +7,7 @@ const save_flash = @import("../save_flash.zig");
 const proc = @import("../proc.zig");
 const cutscene = @import("../cutscene.zig");
 const screens = @import("screens.zig");
-const legacy_clusters = @import("../legacy_clusters.zig");
+const clusters = @import("../clusters.zig");
 const text = @import("text.zig");
 const crt = @import("../crt.zig");
 const abi = @import("../abi.zig");
@@ -36,7 +36,7 @@ const shared = @import("shared.zig");
 
 
 /// Load shifted offset `i16([0x0806BDBC][i16(r0+0x46)]) << 11` to `r0+0x2C`, zero `+0x44`, and signal `0x08013BD0` (`0x0806BD90`).
-pub fn func_0806BD90() callconv(.c) void {
+pub fn uiDlgWorldMapStep1Abi() callconv(.c) void {
     if (!abi.enter(0x0806BD90)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -54,35 +54,35 @@ pub fn func_0806BD90() callconv(.c) void {
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x0806C278)) != -1`, else `0` (`0x0806C25C`).
-pub fn func_0806C25C() callconv(.c) void {
+pub fn uiDlgCheckProcActive1Abi() callconv(.c) void {
     if (!abi.enter(0x0806C25C)) return;
     shared.checkUIProc13B70Active(0x0806C278, 0x0806C265);
 }
 
 
 /// End `0x0806C374` UI proc (`0x0806C368`).
-pub fn func_0806C368() callconv(.c) void {
+pub fn uiDlgProcTeardown11Abi() callconv(.c) void {
     if (!abi.enter(0x0806C368)) return;
     shared.endProcPool(0x0806C374, 0x0806C371);
 }
 
 
 /// Spawn `0x0806C93C` UI proc at priority `1` (`0x0806C92C`).
-pub fn func_0806C92C() callconv(.c) void {
+pub fn uiDlgProcSpawn13Abi() callconv(.c) void {
     if (!abi.enter(0x0806C92C)) return;
     shared.callUIProc320C(0x0806C93C, 1, null, 0x0806C937);
 }
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x0806C95C)) != -1`, else `0` (`0x0806C940`).
-pub fn func_0806C940() callconv(.c) void {
+pub fn uiDlgCheckProcActive2Abi() callconv(.c) void {
     if (!abi.enter(0x0806C940)) return;
     shared.checkUIProc13B70Active(0x0806C95C, 0x0806C949);
 }
 
 
 /// Look up `u16([0x0806C978]+0xAC + [0x0806C97C][2]*2)` and dispatch to `0x08075808` (`0x0806C960`).
-pub fn func_0806C960() callconv(.c) void {
+pub fn uiDlgDispatchStep1Abi() callconv(.c) void {
     if (!abi.enter(0x0806C960)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -90,14 +90,14 @@ pub fn func_0806C960() callconv(.c) void {
     const idx: u32 = abi.read8(abi.read32(0x0806C97C) +% 2);
     rt.r[1] = tbl;
     rt.r[0] = abi.read16(tbl +% (idx << 1));
-    if (!abi.call(func_08075808, 0x0806C975)) return;
+    if (!abi.call(uiDlgTextPanelDraw9Abi, 0x0806C975)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Look up `u16([0x0806C998]+0xAC + [0x0806C99C][2]*2)` into `r1` and dispatch to `0x0806C6D8` (`0x0806C980`).
-pub fn func_0806C980() callconv(.c) void {
+pub fn uiDlgDispatchStep2Abi() callconv(.c) void {
     if (!abi.enter(0x0806C980)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -113,21 +113,21 @@ pub fn func_0806C980() callconv(.c) void {
 
 
 /// Spawn `0x08042D98` UI proc (`0x08042D88`).
-pub fn func_08042D88() callconv(.c) void {
+pub fn uiDlgProcSpawn5Abi() callconv(.c) void {
     if (!abi.enter(0x08042D88)) return;
     shared.spawnProcZero(0x08042D98, 0x08042D93);
 }
 
 
 /// Spawn `0x08042DE4` UI proc (`0x08042DD4`).
-pub fn func_08042DD4() callconv(.c) void {
+pub fn uiDlgProcSpawn6Abi() callconv(.c) void {
     if (!abi.enter(0x08042DD4)) return;
     shared.spawnProcZero(0x08042DE4, 0x08042DDF);
 }
 
 
 /// Spawn `0x0806E2D0` UI proc and trigger `0x0806DE20` using parent `+0x28` and `+0x1C` (`0x0806E2B0`).
-pub fn func_0806E2B0() callconv(.c) void {
+pub fn uiDlgProcSpawn14Abi() callconv(.c) void {
     if (!abi.enter(0x0806E2B0)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -152,49 +152,49 @@ pub fn func_0806E2B0() callconv(.c) void {
 
 
 /// Spawn `0x0806E948` UI proc with signed offsets `(0x1E, -1, 0xE)` (`0x0806E92C`).
-pub fn func_0806E92C() callconv(.c) void {
+pub fn uiDlgProcSpawn15Abi() callconv(.c) void {
     if (!abi.enter(0x0806E92C)) return;
     shared.spawnProcOffsetSet1E(0x0806E948, 0x0806E937);
 }
 
 
 /// Dispatch `0x0806E958` via `0x0806CB50` (`0x0806E94C`).
-pub fn func_0806E94C() callconv(.c) void {
+pub fn uiDlgDispatchStep3Abi() callconv(.c) void {
     if (!abi.enter(0x0806E94C)) return;
     shared.callUI6CB50(0x0806E958, 0x0806E955);
 }
 
 
 /// Dispatch `0x0806F194` via `0x0806CF28` (`0x0806F188`).
-pub fn func_0806F188() callconv(.c) void {
+pub fn uiDlgDispatchStep4Abi() callconv(.c) void {
     if (!abi.enter(0x0806F188)) return;
     shared.callUI6CF28(0x0806F194, 0x0806F191);
 }
 
 
 /// Dispatch `0x0806F1A4` via `0x0806CF28` (`0x0806F198`).
-pub fn func_0806F198() callconv(.c) void {
+pub fn uiDlgDispatchStep5Abi() callconv(.c) void {
     if (!abi.enter(0x0806F198)) return;
     shared.callUI6CF28(0x0806F1A4, 0x0806F1A1);
 }
 
 
 /// Dispatch `0x0806F434` via `0x0806CF28` (`0x0806F428`).
-pub fn func_0806F428() callconv(.c) void {
+pub fn uiDlgDispatchStep6Abi() callconv(.c) void {
     if (!abi.enter(0x0806F428)) return;
     shared.callUI6CF28(0x0806F434, 0x0806F431);
 }
 
 
 /// Dispatch `0x0806F444` via `0x0806CF28` (`0x0806F438`).
-pub fn func_0806F438() callconv(.c) void {
+pub fn uiDlgDispatchStep7Abi() callconv(.c) void {
     if (!abi.enter(0x0806F438)) return;
     shared.callUI6CF28(0x0806F444, 0x0806F441);
 }
 
 
 /// Spawn `0x0806F7C8` slot `r0` UI proc at `(r1, r2)` and register pointer/tag in `[0x0806F7CC]` (`0x0806F794`).
-pub fn func_0806F794() callconv(.c) void {
+pub fn uiDlgProcSpawn16Abi() callconv(.c) void {
     if (!abi.enter(0x0806F794)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -233,35 +233,35 @@ pub fn func_0806F794() callconv(.c) void {
 
 
 /// Clear `[0x08070280] = 0` and spawn `0x08070284` UI proc (`0x0807026C`).
-pub fn func_0807026C() callconv(.c) void {
+pub fn uiDlgProcSpawn17Abi() callconv(.c) void {
     if (!abi.enter(0x0807026C)) return;
     shared.setByteFlagSpawnUI320C(0x08070280, 0, 0x08070284, 0x0807027D);
 }
 
 
 /// Set `[0x0807029C] = 1` and spawn `0x080702A0` UI proc (`0x08070288`).
-pub fn func_08070288() callconv(.c) void {
+pub fn uiDlgProcSpawn18Abi() callconv(.c) void {
     if (!abi.enter(0x08070288)) return;
     shared.setByteFlagSpawnUI320C(0x0807029C, 1, 0x080702A0, 0x08070299);
 }
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x080702C0)) != -1`, else `0` (`0x080702A4`).
-pub fn func_080702A4() callconv(.c) void {
+pub fn uiDlgCheckProcActive3Abi() callconv(.c) void {
     if (!abi.enter(0x080702A4)) return;
     shared.checkUIProc13B70Active(0x080702C0, 0x080702AD);
 }
 
 
 /// Call `0x080114B0(-2)` and set `u16(r0+0x44) = 0x10` (`0x08070EB8`).
-pub fn func_08070EB8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep1Abi() callconv(.c) void {
     if (!abi.enter(0x08070EB8)) return;
     shared.setUIWait114B0(2, 0x10, 0x08070EC5);
 }
 
 
 /// Spawn `0x0807117C` UI proc at `(r0, r1, r2)` (`0x08071158`).
-pub fn func_08071158() callconv(.c) void {
+pub fn uiDlgProcSpawn19Abi() callconv(.c) void {
     if (!abi.enter(0x08071158)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -297,7 +297,7 @@ pub fn func_08071158() callconv(.c) void {
 
 
 /// Spawn `0x08071384` UI proc at `(r0, r1, r2, r3)` (`0x08071350`).
-pub fn func_08071350() callconv(.c) void {
+pub fn uiDlgProcSpawn20Abi() callconv(.c) void {
     if (!abi.enter(0x08071350)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -342,7 +342,7 @@ pub fn func_08071350() callconv(.c) void {
 
 
 /// Reset UI screens via `0x0806CDD0(0)` and `0x0806CD78(0)` (`0x08072130`).
-pub fn func_08072130() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep4Abi() callconv(.c) void {
     if (!abi.enter(0x08072130)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -359,7 +359,7 @@ pub fn func_08072130() callconv(.c) void {
 
 
 /// Signal UI proc `[0x08073000]` via `0x08013BD0` (`0x08072FF0`).
-pub fn func_08072FF0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep20Abi() callconv(.c) void {
     if (!abi.enter(0x08072FF0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -371,7 +371,7 @@ pub fn func_08072FF0() callconv(.c) void {
 
 
 /// Set `u16(r0+0x44) = 0x20` and clear `0x0801163C(1)` (`0x0807388C`).
-pub fn func_0807388C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep29Abi() callconv(.c) void {
     if (!abi.enter(0x0807388C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -385,18 +385,18 @@ pub fn func_0807388C() callconv(.c) void {
 
 
 /// Dispatch `0x08073B04` via `0x0806CB50` (`0x08073AF8`).
-pub fn func_08073AF8() callconv(.c) void {
+pub fn uiDlgDispatchStep8Abi() callconv(.c) void {
     if (!abi.enter(0x08073AF8)) return;
     shared.callUI6CB50(0x08073B04, 0x08073B01);
 }
 
 
 /// Dismiss UI menu via `0x08075A90` and signal `[0x08073C64]` via `0x08013BD0` (`0x08073C50`).
-pub fn func_08073C50() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep34Abi() callconv(.c) void {
     if (!abi.enter(0x08073C50)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_08075A90, 0x08073C57)) return;
+    if (!abi.call(uiDlgProcSpawn22Abi, 0x08073C57)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x08073C64));
@@ -408,7 +408,7 @@ pub fn func_08073C50() callconv(.c) void {
 
 
 /// Initialize audio via `0x0803D920`, clear `[0x08073CC0]`, and spawn `0x08073CC4` (`0x08073CA8`).
-pub fn func_08073CA8() callconv(.c) void {
+pub fn uiDlgAudioCueStep1Abi() callconv(.c) void {
     if (!abi.enter(0x08073CA8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -426,14 +426,14 @@ pub fn func_08073CA8() callconv(.c) void {
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x08073CE4)) != -1`, else `0` (`0x08073CC8`).
-pub fn func_08073CC8() callconv(.c) void {
+pub fn uiDlgCheckProcActive4Abi() callconv(.c) void {
     if (!abi.enter(0x08073CC8)) return;
     shared.checkUIProc13B70Active(0x08073CE4, 0x08073CD1);
 }
 
 
 /// Reset UI via `0x0801163C(1)` and set `u16(r0+0x44) = 8` (`0x08073E6C`).
-pub fn func_08073E6C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep39Abi() callconv(.c) void {
     if (!abi.enter(0x08073E6C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -454,35 +454,35 @@ pub fn func_08073E6C() callconv(.c) void {
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x080742DC)) != -1`, else `0` (`0x080742C0`).
-pub fn func_080742C0() callconv(.c) void {
+pub fn uiDlgCheckProcActive5Abi() callconv(.c) void {
     if (!abi.enter(0x080742C0)) return;
     shared.checkUIProc13B70Active(0x080742DC, 0x080742C9);
 }
 
 
 /// Call `0x080114B0(-1)` and set `u16(r0+0x44) = 0x80` (`0x08074C34`).
-pub fn func_08074C34() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep57Abi() callconv(.c) void {
     if (!abi.enter(0x08074C34)) return;
     shared.setUIWait114B0(1, 0x80, 0x08074C41);
 }
 
 
 /// Dispatch `0x08075190` via `0x0806CB50` (`0x08075184`).
-pub fn func_08075184() callconv(.c) void {
+pub fn uiDlgDispatchStep9Abi() callconv(.c) void {
     if (!abi.enter(0x08075184)) return;
     shared.callUI6CB50(0x08075190, 0x0807518D);
 }
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x080754F0)) != -1`, else `0` (`0x080754D4`).
-pub fn func_080754D4() callconv(.c) void {
+pub fn uiDlgCheckProcActive6Abi() callconv(.c) void {
     if (!abi.enter(0x080754D4)) return;
     shared.checkUIProc13B70Active(0x080754F0, 0x080754DD);
 }
 
 
 /// Fade screen via `0x080113E8([0x08075570], 9, 1, 1)` and zero `r0+0x1C/+0x44` (`0x08075550`).
-pub fn func_08075550() callconv(.c) void {
+pub fn uiDlgFadeStep4Abi() callconv(.c) void {
     if (!abi.enter(0x08075550)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -508,14 +508,14 @@ pub fn func_08075550() callconv(.c) void {
 
 
 /// Call `0x080114B0(-1)` and set `u16(r0+0x44) = 0x20` (`0x08075914`).
-pub fn func_08075914() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep75Abi() callconv(.c) void {
     if (!abi.enter(0x08075914)) return;
     shared.setUIWait114B0(1, 0x20, 0x08075921);
 }
 
 
 /// Clear `u16([0x08075AA4]) = 0` and spawn `0x08075AA8` UI proc (`0x08075A90`).
-pub fn func_08075A90() callconv(.c) void {
+pub fn uiDlgProcSpawn22Abi() callconv(.c) void {
     if (!abi.enter(0x08075A90)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -529,56 +529,56 @@ pub fn func_08075A90() callconv(.c) void {
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x08075AC8)) != -1`, else `0` (`0x08075AAC`).
-pub fn func_08075AAC() callconv(.c) void {
+pub fn uiDlgCheckProcActive7Abi() callconv(.c) void {
     if (!abi.enter(0x08075AAC)) return;
     shared.checkUIProc13B70Active(0x08075AC8, 0x08075AB5);
 }
 
 
 /// Spawn `0x08076930` UI proc with signed offsets `(0x1E, -1, 0xE)` (`0x08076914`).
-pub fn func_08076914() callconv(.c) void {
+pub fn uiDlgProcSpawn23Abi() callconv(.c) void {
     if (!abi.enter(0x08076914)) return;
     shared.spawnProcOffsetSet1E(0x08076930, 0x0807691F);
 }
 
 
 /// Dispatch `0x08076940` via `0x0806CB50` (`0x08076934`).
-pub fn func_08076934() callconv(.c) void {
+pub fn uiDlgDispatchStep10Abi() callconv(.c) void {
     if (!abi.enter(0x08076934)) return;
     shared.callUI6CB50(0x08076940, 0x0807693D);
 }
 
 
 /// Forward UI close via `0x0806A8E4` (`0x0807753C`).
-pub fn func_0807753C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep107Abi() callconv(.c) void {
     if (!abi.enter(0x0807753C)) return;
     shared.callVoidForward(facade.screens.uiEndProc6A8F0Abi, 0x08077543);
 }
 
 
 /// Clear `[0x0807755C] = 0` and spawn `0x08077560` UI proc (`0x08077548`).
-pub fn func_08077548() callconv(.c) void {
+pub fn uiDlgProcSpawn24Abi() callconv(.c) void {
     if (!abi.enter(0x08077548)) return;
     shared.setByteFlagSpawnUI320C(0x0807755C, 0, 0x08077560, 0x08077559);
 }
 
 
 /// Set `[0x08077578] = 1` and spawn `0x0807757C` UI proc (`0x08077564`).
-pub fn func_08077564() callconv(.c) void {
+pub fn uiDlgProcSpawn25Abi() callconv(.c) void {
     if (!abi.enter(0x08077564)) return;
     shared.setByteFlagSpawnUI320C(0x08077578, 1, 0x0807757C, 0x08077575);
 }
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x0807759C)) != -1`, else `0` (`0x08077580`).
-pub fn func_08077580() callconv(.c) void {
+pub fn uiDlgCheckProcActive8Abi() callconv(.c) void {
     if (!abi.enter(0x08077580)) return;
     shared.checkUIProc13B70Active(0x0807759C, 0x08077589);
 }
 
 
 /// Clear 4 UI dialogue tilemap entries (`0x174`) and cursor tiles, then finish via `0x0807B44C` (`0x0801862C`).
-pub fn func_0801862C() callconv(.c) void {
+pub fn uiDlgCursorUpdate1Abi() callconv(.c) void {
     if (!abi.enter(0x0801862C)) return;
     abi.fetches(32);
     abi.pushLr();
@@ -608,8 +608,8 @@ pub fn func_0801862C() callconv(.c) void {
 }
 
 
-/// Upload dialogue portrait tiles `0x08012A68` and redraw window via `func_0801862C` (`0x08018678`).
-pub fn func_08018678() callconv(.c) void {
+/// Upload dialogue portrait tiles `0x08012A68` and redraw window via `uiDlgCursorUpdate1Abi` (`0x08018678`).
+pub fn uiDlgCoPortraitSetup1Abi() callconv(.c) void {
     if (!abi.enter(0x08018678)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -629,7 +629,7 @@ pub fn func_08018678() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = obj;
-    if (!abi.call(func_0801862C, 0x0801869D)) return;
+    if (!abi.call(uiDlgCursorUpdate1Abi, 0x0801869D)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -640,7 +640,7 @@ pub fn func_08018678() callconv(.c) void {
 
 
 /// Set cursor state `[0x08018C38] + 1..2 = (r1, r2)`, play transition `0x08035220`, bind `r0` after `0x08018400` (`0x08018C1C`).
-pub fn func_08018C1C() callconv(.c) void {
+pub fn uiDlgCursorUpdate2Abi() callconv(.c) void {
     if (!abi.enter(0x08018C1C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -666,7 +666,7 @@ pub fn func_08018C1C() callconv(.c) void {
 
 
 /// Store callback/state `r0` at `[0x08018CB0]` (`0x08018CA8`).
-pub fn func_08018CA8() callconv(.c) void {
+pub fn uiDlgOverlayStep1Abi() callconv(.c) void {
     if (!abi.enter(0x08018CA8)) return;
     abi.fetches(5);
     const dst = abi.read32(0x08018CB0);
@@ -677,7 +677,7 @@ pub fn func_08018CA8() callconv(.c) void {
 
 
 /// Initialize overlay via `0x08019168`, clear tilebox `0x08010C70`, and bind layer `2` (`0x08019194`).
-pub fn func_08019194() callconv(.c) void {
+pub fn uiDlgBgTileSetup1Abi() callconv(.c) void {
     if (!abi.enter(0x08019194)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -703,8 +703,8 @@ pub fn func_08019194() callconv(.c) void {
 }
 
 
-/// Interpolate dialogue cursor field `+0x1E` and reposition via `func_08020CDC` (`0x08019208`).
-pub fn func_08019208() callconv(.c) void {
+/// Interpolate dialogue cursor field `+0x1E` and reposition via `uiDlgBgTileSetup4Abi` (`0x08019208`).
+pub fn uiDlgCursorUpdate3Abi() callconv(.c) void {
     if (!abi.enter(0x08019208)) return;
     abi.fetches(31);
     abi.pushLr();
@@ -726,7 +726,7 @@ pub fn func_08019208() callconv(.c) void {
     abi.setRegNz(&rt.r[2], 3);
     rt.r[3] = delta << 4;
     rt.r[4] = 0x22;
-    if (!abi.call(func_08020CDC, 0x08019243)) return;
+    if (!abi.call(uiDlgBgTileSetup4Abi, 0x08019243)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -735,21 +735,21 @@ pub fn func_08019208() callconv(.c) void {
 }
 
 
-/// Reset HUD sprites `0x08018E38` and configure BG priority order via `func_080220F8` (`0x080198FC`).
-pub fn func_080198FC() callconv(.c) void {
+/// Reset HUD sprites `0x08018E38` and configure BG priority order via `uiDlgBgTileSetup6Abi` (`0x080198FC`).
+pub fn uiDlgBgTileSetup2Abi() callconv(.c) void {
     if (!abi.enter(0x080198FC)) return;
     abi.fetches(5);
     abi.pushLr();
     if (!abi.call(state_mod.init.stateWinOverlayFlagSetEAbi, 0x08019903)) return;
     abi.fetches(4);
-    if (!abi.call(func_080220F8, 0x08019907)) return;
+    if (!abi.call(uiDlgBgTileSetup6Abi, 0x08019907)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Scroll BG window `0x0802C11C` vertically and horizontally from pair `[0x0801F054]` (`0x0801F034`).
-pub fn func_0801F034() callconv(.c) void {
+pub fn uiDlgBgTileSetup3Abi() callconv(.c) void {
     if (!abi.enter(0x0801F034)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -776,7 +776,7 @@ pub fn func_0801F034() callconv(.c) void {
 
 
 /// DMA UI palette `0x0800FFA8([0x08020374], [0x08020378], 0x20)` and refresh tile state `0x0801990C` (`0x0802035C`).
-pub fn func_0802035C() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload1Abi() callconv(.c) void {
     if (!abi.enter(0x0802035C)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -793,7 +793,7 @@ pub fn func_0802035C() callconv(.c) void {
 
 
 /// Project world/tile coords `(r0, r1, r2)` via `0x08020B7C` and apply via `0x08020B48` (`0x08020CDC`).
-pub fn func_08020CDC() callconv(.c) void {
+pub fn uiDlgBgTileSetup4Abi() callconv(.c) void {
     if (!abi.enter(0x08020CDC)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -832,28 +832,28 @@ pub fn func_08020CDC() callconv(.c) void {
 
 
 /// Set BG priorities `(0, 1, 2, 3)` and commit DISPCNT/WIN via `0x080104B0`/`0x080104D4` (`0x08021F78`).
-pub fn func_08021F78() callconv(.c) void {
+pub fn uiDlgBgTileSetup5Abi() callconv(.c) void {
     if (!abi.enter(0x08021F78)) return;
     shared.setBgPrioritiesAndSync(0x08021FB8, 0x08021FBC, 0x08021FC0, 0x08021FC4, 1, 2, 0x08021FB1, 0x08021FB5);
 }
 
 
 /// Set BG priorities `(0, 2, 1, 3)` and commit DISPCNT/WIN via `0x080104B0`/`0x080104D4` (`0x080220F8`).
-pub fn func_080220F8() callconv(.c) void {
+pub fn uiDlgBgTileSetup6Abi() callconv(.c) void {
     if (!abi.enter(0x080220F8)) return;
     shared.setBgPrioritiesAndSync(0x08022138, 0x0802213C, 0x08022140, 0x08022144, 2, 1, 0x08022131, 0x08022135);
 }
 
 
 /// Set BG priorities `(0, 2, 1, 3)` (variant B) and commit DISPCNT/WIN via `0x080104B0`/`0x080104D4` (`0x080221D0`).
-pub fn func_080221D0() callconv(.c) void {
+pub fn uiDlgBgTileSetup7Abi() callconv(.c) void {
     if (!abi.enter(0x080221D0)) return;
     shared.setBgPrioritiesAndSync(0x08022210, 0x08022214, 0x08022218, 0x0802221C, 2, 1, 0x08022209, 0x0802220D);
 }
 
 
 /// Clear/reset UI panel pair `[0x080238C8]` and `[0x080238CC]` via `0x080238B0` (`0x080238B4`).
-pub fn func_080238B4() callconv(.c) void {
+pub fn uiDlgOverlayStep2Abi() callconv(.c) void {
     if (!abi.enter(0x080238B4)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -868,7 +868,7 @@ pub fn func_080238B4() callconv(.c) void {
 
 
 /// Sync cursor `(x, y)` from `[0x0802613C]` into `*[0x08026138]` and refresh `0x08023EDC` (`0x08026118`).
-pub fn func_08026118() callconv(.c) void {
+pub fn uiDlgCursorUpdate4Abi() callconv(.c) void {
     if (!abi.enter(0x08026118)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -885,21 +885,21 @@ pub fn func_08026118() callconv(.c) void {
 
 
 /// Snap cursor and notify `0x0802CF04(u8(r0), 1)` (`0x08026140`).
-pub fn func_08026140() callconv(.c) void {
+pub fn uiDlgCursorUpdate5Abi() callconv(.c) void {
     if (!abi.enter(0x08026140)) return;
     shared.setActiveCursorModeAndNotify(1, 0x0802614D, 0x08026155);
 }
 
 
 /// Snap cursor and notify `0x0802CF04(u8(r0), 0)` (`0x0802615C`).
-pub fn func_0802615C() callconv(.c) void {
+pub fn uiDlgCursorUpdate6Abi() callconv(.c) void {
     if (!abi.enter(0x0802615C)) return;
     shared.setActiveCursorModeAndNotify(0, 0x08026169, 0x08026171);
 }
 
 
 /// Play confirm cue `0x6D`, update flag `0x080136A4(i8(*(*[0x08027618])+0xA), 1)`, attach handler `[0x0802761C]` (`0x080275EC`).
-pub fn func_080275EC() callconv(.c) void {
+pub fn uiDlgOverlayStep3Abi() callconv(.c) void {
     if (!abi.enter(0x080275EC)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -930,7 +930,7 @@ pub fn func_080275EC() callconv(.c) void {
 
 
 /// Tear down BG layers (`0x08011910`, `0x08011804`) and restore `(0, 2, 1, 3)` priority (`0x08027F30`).
-pub fn func_08027F30() callconv(.c) void {
+pub fn uiDlgProcTeardown1Abi() callconv(.c) void {
     if (!abi.enter(0x08027F30)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -938,28 +938,28 @@ pub fn func_08027F30() callconv(.c) void {
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x08027F3B)) return;
     abi.fetches(4);
-    if (!abi.call(func_080220F8, 0x08027F3F)) return;
+    if (!abi.call(uiDlgBgTileSetup6Abi, 0x08027F3F)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Sum `0x08029C1C(r0, 0) + 0x08029CEC(r0, 0)` (`0x0802A064`).
-pub fn func_0802A064() callconv(.c) void {
+pub fn uiDlgOverlayStep4Abi() callconv(.c) void {
     if (!abi.enter(0x0802A064)) return;
     shared.sumDualMapChecks(0x0802A06F, 0x0802A079);
 }
 
 
 /// Sum `0x08029C1C(r0, 0) + 0x08029CEC(r0, 0)` (duplicate callsite `0x0802A784`).
-pub fn func_0802A784() callconv(.c) void {
+pub fn uiDlgOverlayStep5Abi() callconv(.c) void {
     if (!abi.enter(0x0802A784)) return;
     shared.sumDualMapChecks(0x0802A78F, 0x0802A799);
 }
 
 
 /// Render tile block via `0x0801B888` and upload `0x80`-byte palette via `0x0800FFA8` (`0x0802BCA8`).
-pub fn func_0802BCA8() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload2Abi() callconv(.c) void {
     if (!abi.enter(0x0802BCA8)) return;
     abi.fetches(24);
     abi.pushLr();
@@ -996,21 +996,21 @@ pub fn func_0802BCA8() callconv(.c) void {
 
 
 /// Sync cursor `0x08025C70` and spawn UI proc `[0x0802C8AC]` (`0x0802C898`).
-pub fn func_0802C898() callconv(.c) void {
+pub fn uiDlgProcSpawn1Abi() callconv(.c) void {
     if (!abi.enter(0x0802C898)) return;
     shared.syncUi25C70AndSpawn(0x0802C8AC, 0x0802C89F, 0x0802C8A7);
 }
 
 
 /// Sync cursor `0x08025C70` and spawn UI proc `[0x0802C8C4]` (`0x0802C8B0`).
-pub fn func_0802C8B0() callconv(.c) void {
+pub fn uiDlgProcSpawn2Abi() callconv(.c) void {
     if (!abi.enter(0x0802C8B0)) return;
     shared.syncUi25C70AndSpawn(0x0802C8C4, 0x0802C8B7, 0x0802C8BF);
 }
 
 
 /// Refresh tactical overlay `0x08020D6C` and clear UI state `0x080381C4` (`0x0802C8C8`).
-pub fn func_0802C8C8() callconv(.c) void {
+pub fn uiDlgOverlayStep6Abi() callconv(.c) void {
     if (!abi.enter(0x0802C8C8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1023,7 +1023,7 @@ pub fn func_0802C8C8() callconv(.c) void {
 
 
 /// Finalize range display (`0x080237C0`, `0x08023EDC`), set flag `[0x0802C8F0] = 1`, sync via `0x08035230` (`0x0802C8D8`).
-pub fn func_0802C8D8() callconv(.c) void {
+pub fn uiDlgOverlayStep7Abi() callconv(.c) void {
     if (!abi.enter(0x0802C8D8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1042,21 +1042,21 @@ pub fn func_0802C8D8() callconv(.c) void {
 
 
 /// Clear War Room window region `(1, 11, 28, 8)` to `0x174` and commit `0x08041328` + `0x08011804` (`0x080416B8`).
-pub fn func_080416B8() callconv(.c) void {
+pub fn uiDlgBgTileSetup11Abi() callconv(.c) void {
     if (!abi.enter(0x080416B8)) return;
     shared.fillBoxWith174ThenSync(screens.uiShopWriteTilemapAndAnimAAbi, 0x080416E0, 8, 1, 0xB, 0x1C, true, 0x080416D3, 0x080416D7, 0x080416DB);
 }
 
 
 /// Clear briefing window region `(1, 5, 15, 10)` to `0x174` after `0x080124D4` and commit `0x08011804` (`0x080420D0`).
-pub fn func_080420D0() callconv(.c) void {
+pub fn uiDlgBgTileSetup12Abi() callconv(.c) void {
     if (!abi.enter(0x080420D0)) return;
     shared.fillBoxWith174ThenSync(sprite_anim.winOverlayProcsKillAllAbi, 0x080420F8, 0xA, 1, 5, 0xF, false, 0x080420D9, 0x080420EF, 0x080420F3);
 }
 
 
 /// Render War Room CO emblem slot `i8([*p+0x22] + [0x08042144])` via `0x080122D8` (`0x080420FC`).
-pub fn func_080420FC() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup2Abi() callconv(.c) void {
     if (!abi.enter(0x080420FC)) return;
     abi.fetches(29);
     abi.pushLr();
@@ -1091,7 +1091,7 @@ pub fn func_080420FC() callconv(.c) void {
 
 
 /// Draw CO badge `0x080402D4` and upload CO unit palette `0x0801BEE4` to slot `r2 + 0x10` (`0x080422EC`).
-pub fn func_080422EC() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload7Abi() callconv(.c) void {
     if (!abi.enter(0x080422EC)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -1106,7 +1106,7 @@ pub fn func_080422EC() callconv(.c) void {
     rt.r[5] = (raw_co << 16) >> 16;
     rt.r[0] = @bitCast(abi.signExtend16(@truncate(raw_co)));
     rt.r[1] = @bitCast(abi.signExtend16(@truncate(rt.r[1])));
-    if (!abi.call(func_080402D4, 0x08042303)) return;
+    if (!abi.call(uiDlgBgTileSetup9Abi, 0x08042303)) return;
 
     abi.fetches(5);
     rt.r[0] = (raw_co << 16) >> 16;
@@ -1129,7 +1129,7 @@ pub fn func_080422EC() callconv(.c) void {
 
 
 /// Look up CO info `0x08040310` for selection `[0x080427C4]` and render via `0x0801B888` (`0x0804278C`).
-pub fn func_0804278C() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup3Abi() callconv(.c) void {
     if (!abi.enter(0x0804278C)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -1157,14 +1157,14 @@ pub fn func_0804278C() callconv(.c) void {
 
 
 /// DMA dual `0x100`-byte UI tilemaps and clear overlay `[0x08042E20]` (`0x08042DE8`).
-pub fn func_08042DE8() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload8Abi() callconv(.c) void {
     if (!abi.enter(0x08042DE8)) return;
     shared.dmaPaletteAndResetPanel(0x08042E10, 0x08042E14, 0x08042E18, 0x08042E1C, 0x08042E20, 0x08042DF9, 0x08042E03, 0x08042E09);
 }
 
 
 /// Clear War Room BG layers (`0x0801193C`, `0x08011814`) around `0x0803942C` (`0x08043890`).
-pub fn func_08043890() callconv(.c) void {
+pub fn uiDlgBgTileSetup14Abi() callconv(.c) void {
     if (!abi.enter(0x08043890)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1181,20 +1181,20 @@ pub fn func_08043890() callconv(.c) void {
 
 
 /// Upload cursor palette slice `[0x08043A70]` and draw `(x, y)` panel via `0x0801B888` (`0x08043A3C`).
-pub fn func_08043A3C() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload9Abi() callconv(.c) void {
     if (!abi.enter(0x08043A3C)) return;
     shared.clearPalAndDraw1B888(0x08043A70, 0x08043A74, 0x08043A78, 0x08043A57, 0x08043A6B);
 }
 
 
 /// Clear status panel `0x08043C64(8, 0)` and flush `0x08011834` (`0x08043EF0`).
-pub fn func_08043EF0() callconv(.c) void {
+pub fn uiDlgOverlayStep10Abi() callconv(.c) void {
     if (!abi.enter(0x08043EF0)) return;
     abi.fetches(7);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 8);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(func_08043C64, 0x08043EFB)) return;
+    if (!abi.call(uiDlgDmaPaletteUpload10Abi, 0x08043EFB)) return;
     abi.fetches(4);
     if (!abi.call(proc.bg3OffsetShadowSetAbi, 0x08043EFF)) return;
     abi.fetches(4);
@@ -1203,14 +1203,14 @@ pub fn func_08043EF0() callconv(.c) void {
 
 
 /// Focus and spawn submenu proc `[0x08044350]` (`0x08044338`).
-pub fn func_08044338() callconv(.c) void {
+pub fn uiDlgProcSpawn7Abi() callconv(.c) void {
     if (!abi.enter(0x08044338)) return;
     shared.spawnUiProcAndZeroArg(0x08044350, 0x08044343, 0x0804434B);
 }
 
 
 /// Sync display regs `0x080104B0`, configure window blend masks, and tag byte in `0x08044398..0x080443A8` (`0x08044354`).
-pub fn func_08044354() callconv(.c) void {
+pub fn uiDlgBlendConfig1Abi() callconv(.c) void {
     if (!abi.enter(0x08044354)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1232,7 +1232,7 @@ pub fn func_08044354() callconv(.c) void {
 
 
 /// Tear down result overlay (`0x08021DF8`, `0x08011910`, `0x08011804`) (`0x08046D98`).
-pub fn func_08046D98() callconv(.c) void {
+pub fn uiDlgProcTeardown5Abi() callconv(.c) void {
     if (!abi.enter(0x08046D98)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1247,21 +1247,21 @@ pub fn func_08046D98() callconv(.c) void {
 
 
 /// DMA `0x100`-byte result palette `[0x08046E18] -> [0x08046E1C]` and reset `[0x08046E20]` (`0x08046E00`).
-pub fn func_08046E00() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload11Abi() callconv(.c) void {
     if (!abi.enter(0x08046E00)) return;
     shared.dmaPaletteAndResetPanel(0x08046E18, 0x08046E1C, null, null, 0x08046E20, 0x08046E0F, 0x08046E15, 0);
 }
 
 
 /// Upload UI palette slice `[0x08046FF0]` and draw `(x, y)` panel via `0x0801B888` (`0x08046FBC`).
-pub fn func_08046FBC() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload13Abi() callconv(.c) void {
     if (!abi.enter(0x08046FBC)) return;
     shared.clearPalAndDraw1B888(0x08046FF0, 0x08046FF4, 0x08046FF8, 0x08046FD7, 0x08046FEB);
 }
 
 
 /// Spawn campaign dialogue proc `[0x080471EC]` and play script indexed by `read16(*[0x080471F4] + 0x2A)` (`0x080471C8`).
-pub fn func_080471C8() callconv(.c) void {
+pub fn uiDlgProcSpawn8Abi() callconv(.c) void {
     if (!abi.enter(0x080471C8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1279,7 +1279,7 @@ pub fn func_080471C8() callconv(.c) void {
 
 
 /// Spawn dialogue proc `[0x08047234]` and play script `u16(r0)` from `[0x08047238]` (`0x08047210`).
-pub fn func_08047210() callconv(.c) void {
+pub fn uiDlgProcSpawn9Abi() callconv(.c) void {
     if (!abi.enter(0x08047210)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1303,7 +1303,7 @@ pub fn func_08047210() callconv(.c) void {
 
 
 /// Wrap scroll coords via `0x08013578`/`0x08013550` and save `x` into animator `+0x24` (`0x08047944`).
-pub fn func_08047944() callconv(.c) void {
+pub fn uiDlgScrollAffineStep1Abi() callconv(.c) void {
     if (!abi.enter(0x08047944)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -1352,21 +1352,21 @@ pub fn func_08047944() callconv(.c) void {
 
 
 /// Spawn UI manager `[0x08048AE0]` with mode `0` (`0x08048AA4`).
-pub fn func_08048AA4() callconv(.c) void {
+pub fn uiDlgResultMenuStep11Abi() callconv(.c) void {
     if (!abi.enter(0x08048AA4)) return;
     shared.spawn48WindowWithMode(0, 0x08048AE0, 0x08048AE4, 0x08048AB5);
 }
 
 
 /// Spawn UI manager `[0x08048B24]` with mode `1` (`0x08048AE8`).
-pub fn func_08048AE8() callconv(.c) void {
+pub fn uiDlgResultMenuStep12Abi() callconv(.c) void {
     if (!abi.enter(0x08048AE8)) return;
     shared.spawn48WindowWithMode(1, 0x08048B24, 0x08048B28, 0x08048AF9);
 }
 
 
 /// Draw submenu cursor label relative to `*[0x080491FC]` via `0x0801B888` (`0x080491C0`).
-pub fn func_080491C0() callconv(.c) void {
+pub fn uiDlgCursorUpdate7Abi() callconv(.c) void {
     if (!abi.enter(0x080491C0)) return;
     abi.fetches(28);
     abi.pushLr();
@@ -1399,7 +1399,7 @@ pub fn func_080491C0() callconv(.c) void {
 
 
 /// Initialize result camera animator fields `[0x0804930C]` from `0x08013578` (`0x080492AC`).
-pub fn func_080492AC() callconv(.c) void {
+pub fn uiDlgResultMenuStep26Abi() callconv(.c) void {
     if (!abi.enter(0x080492AC)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -1453,7 +1453,7 @@ pub fn func_080492AC() callconv(.c) void {
 
 
 /// Allocate `0x28`-byte buffer `[0x080498AC]` via `0x08012D8C` and open menu `[0x0804B460]`/`[0x080497B8]` (`0x08049870`).
-pub fn func_08049870() callconv(.c) void {
+pub fn uiDlgBufferAlloc1Abi() callconv(.c) void {
     if (!abi.enter(0x08049870)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -1471,7 +1471,7 @@ pub fn func_08049870() callconv(.c) void {
     rt.r[5] = a1;
     rt.r[0] = a2;
     rt.updateNz(a2);
-    if (!abi.call(func_0804B460, 0x08049889)) return;
+    if (!abi.call(uiDlgResultMenuStep55Abi, 0x08049889)) return;
 
     abi.fetches(8);
     abi.write8(abi.read32(0x080498A8), @truncate(rt.r[0]));
@@ -1484,7 +1484,7 @@ pub fn func_08049870() callconv(.c) void {
     rt.r[0] = a0;
     rt.r[1] = a1;
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(func_080497B8, 0x080498A1)) return;
+    if (!abi.call(uiDlgResultMenuStep31Abi, 0x080498A1)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1498,7 +1498,7 @@ pub fn func_08049870() callconv(.c) void {
 
 
 /// Enable portrait index `[0x08049CD8]` (`0x080136A4`) and upload tile graphic via `0x0800FE18` (`0x08049C9C`).
-pub fn func_08049C9C() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup4Abi() callconv(.c) void {
     if (!abi.enter(0x08049C9C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1527,7 +1527,7 @@ pub fn func_08049C9C() callconv(.c) void {
 
 
 /// Hide portrait index `[0x08049D98]` (`0x080136A4`) and upload backdrop tiles via `0x0800FE18` (`0x08049D68`).
-pub fn func_08049D68() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup5Abi() callconv(.c) void {
     if (!abi.enter(0x08049D68)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1550,7 +1550,7 @@ pub fn func_08049D68() callconv(.c) void {
 
 
 /// Set VRAM palette bank (`[0x08049DF4]`), upload `0x20`-byte palette (`0x08011330`), and finalize `0x08049C8C` (`0x08049DAC`).
-pub fn func_08049DAC() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload18Abi() callconv(.c) void {
     if (!abi.enter(0x08049DAC)) return;
     abi.fetches(33);
     abi.pushLr();
@@ -1566,7 +1566,7 @@ pub fn func_08049DAC() callconv(.c) void {
     if (!dma.copyPaletteCall(0x08049DEB)) return;
 
     abi.fetches(4);
-    if (!abi.call(func_08049C8C, 0x08049DEF)) return;
+    if (!abi.call(uiDlgResultMenuStep39Abi, 0x08049DEF)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1574,7 +1574,7 @@ pub fn func_08049DAC() callconv(.c) void {
 
 
 /// Query animator pos `0x08013578` for `[0x08049EFC]` and store Q8 coords `(x<<8, y<<8)` at `+0x28/+0x2C` (`0x08049EC0`).
-pub fn func_08049EC0() callconv(.c) void {
+pub fn uiDlgResultMenuStep42Abi() callconv(.c) void {
     if (!abi.enter(0x08049EC0)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -1612,21 +1612,21 @@ pub fn func_08049EC0() callconv(.c) void {
 
 
 /// Clear box `(4, 2, 14, 16)` to `0x174` after `0x080124D4` and commit `0x08011804` (`0x0804A17C`).
-pub fn func_0804A17C() callconv(.c) void {
+pub fn uiDlgBgTileSetup15Abi() callconv(.c) void {
     if (!abi.enter(0x0804A17C)) return;
     shared.fillBoxWith174ThenSync(sprite_anim.winOverlayProcsKillAllAbi, 0x0804A1A4, 4, 2, 0xE, 0x10, false, 0x0804A185, 0x0804A19B, 0x0804A19F);
 }
 
 
 /// Focus and spawn submenu proc `[0x0804A208]` (`0x0804A1F0`).
-pub fn func_0804A1F0() callconv(.c) void {
+pub fn uiDlgProcSpawn10Abi() callconv(.c) void {
     if (!abi.enter(0x0804A1F0)) return;
     shared.spawnUiProcAndZeroArg(0x0804A208, 0x0804A1FB, 0x0804A203);
 }
 
 
 /// Sync field scroll counters `[0x0804B538..0x0804B548]`, mask BG via `0x08010AF8`, and spawn `[0x0804B550]` (`0x0804B50C`).
-pub fn func_0804B50C() callconv(.c) void {
+pub fn uiDlgBgTileSetup16Abi() callconv(.c) void {
     if (!abi.enter(0x0804B50C)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -1647,7 +1647,7 @@ pub fn func_0804B50C() callconv(.c) void {
 
 
 /// Focus procs `[0x0804C5C4]` and `[0x0804C5C8]` via `0x0801329C` (`0x0804C5B0`).
-pub fn func_0804C5B0() callconv(.c) void {
+pub fn uiDlgResultMenuStep72Abi() callconv(.c) void {
     if (!abi.enter(0x0804C5B0)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1662,7 +1662,7 @@ pub fn func_0804C5B0() callconv(.c) void {
 
 
 /// Unpack UI graphic `[0x0804C708]` (`0x0800FE18`) and clear palette `[0x0804C710]` (`0x08011374`) (`0x0804C6EC`).
-pub fn func_0804C6EC() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload21Abi() callconv(.c) void {
     if (!abi.enter(0x0804C6EC)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1682,28 +1682,28 @@ pub fn func_0804C6EC() callconv(.c) void {
 
 
 /// Upload palette `[0x0804D198]`, open tilemap row (`stack=4`) via `0x0804C7C0`, and flush BG `0x08011804` (`0x0804D158`).
-pub fn func_0804D158() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload22Abi() callconv(.c) void {
     if (!abi.enter(0x0804D158)) return;
     shared.openOverlayTilemap4C7C0(true, 0x0804D198, 0x0804D19C, 0x0804D1A0, 0x0804D1A4, 4, 0x0804D167, 0x0804D18D, 0x0804D191);
 }
 
 
 /// Activate proc `[0x0804D230]`, open tilemap row (`stack=3`) via `0x0804C7C0`, and flush BG `0x08011804` (`0x0804D1F4`).
-pub fn func_0804D1F4() callconv(.c) void {
+pub fn uiDlgBgTileSetup17Abi() callconv(.c) void {
     if (!abi.enter(0x0804D1F4)) return;
     shared.openOverlayTilemap4C7C0(false, 0x0804D230, 0x0804D234, 0x0804D238, 0x0804D23C, 3, 0x0804D1FF, 0x0804D225, 0x0804D229);
 }
 
 
 /// DMA `0x100`-byte UI tileset `[0x0804DA00] -> [0x0804DA04]` and reset `[0x0804DA08]` (`0x0804D9E8`).
-pub fn func_0804D9E8() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload23Abi() callconv(.c) void {
     if (!abi.enter(0x0804D9E8)) return;
     shared.dmaPaletteAndResetPanel(0x0804DA00, 0x0804DA04, null, null, 0x0804DA08, 0x0804D9F7, 0x0804D9FD, 0);
 }
 
 
 /// Update dialogue CO index `+0x28 = +0x1E` and select portrait via `0x08018400` (`0x0804DBB8`).
-pub fn func_0804DBB8() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup6Abi() callconv(.c) void {
     if (!abi.enter(0x0804DBB8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1727,7 +1727,7 @@ pub fn func_0804DBB8() callconv(.c) void {
 
 
 /// Focus dialogue proc `[0x0804DC54]`, set portrait `0x080183C0`, and clear panel `0x08016F30` (`0x0804DC0C`).
-pub fn func_0804DC0C() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup7Abi() callconv(.c) void {
     if (!abi.enter(0x0804DC0C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1754,7 +1754,7 @@ pub fn func_0804DC0C() callconv(.c) void {
 
 
 /// Initialize dialogue portrait window offsets from ROM table `[0x0804F070]` and run `0x0804EDE4` (`0x0804F018`).
-pub fn func_0804F018() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup8Abi() callconv(.c) void {
     if (!abi.enter(0x0804F018)) return;
     abi.fetches(42);
     abi.pushLr();
@@ -1768,7 +1768,7 @@ pub fn func_0804F018() callconv(.c) void {
     abi.write16(s +% 0x40, abi.read16(abi.read32(0x0804F074)));
     abi.write16(s +% 0x42, abi.read16(abi.read32(0x0804F078)));
     abi.write8(s +% 0x33, 0);
-    if (!abi.call(func_0804EDE4, 0x0804F069)) return;
+    if (!abi.call(uiDlgResultMenuStep112Abi, 0x0804F069)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1776,7 +1776,7 @@ pub fn func_0804F018() callconv(.c) void {
 
 
 /// Allocate `0x7C`-byte dialogue buffer into `[0x0804F81C]` and spawn proc `[0x0804F820]` (`0x0804F800`).
-pub fn func_0804F800() callconv(.c) void {
+pub fn uiDlgProcSpawn11Abi() callconv(.c) void {
     if (!abi.enter(0x0804F800)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1801,7 +1801,7 @@ pub fn func_0804F800() callconv(.c) void {
 
 
 /// Query Q0 coords via `0x08013578`, write Q8 position to slot `[0x0804FA58][i16([0x0804FA54])]`, and increment counter `[0x0804FA5C]` (`0x0804FA10`).
-pub fn func_0804FA10() callconv(.c) void {
+pub fn uiDlgResultMenuStep134Abi() callconv(.c) void {
     if (!abi.enter(0x0804FA10)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -1837,7 +1837,7 @@ pub fn func_0804FA10() callconv(.c) void {
 
 
 /// Focus proc `[0x080502DC]` twice via `0x0801329C` (`0x080502C4`).
-pub fn func_080502C4() callconv(.c) void {
+pub fn uiDlgDesignCardStep14Abi() callconv(.c) void {
     if (!abi.enter(0x080502C4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1860,7 +1860,7 @@ pub fn func_080502C4() callconv(.c) void {
 
 
 /// Close overlay `0x08016F30` and restore portrait `[0x08050354]` via `0x08018400` (`0x08050344`).
-pub fn func_08050344() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup9Abi() callconv(.c) void {
     if (!abi.enter(0x08050344)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1876,7 +1876,7 @@ pub fn func_08050344() callconv(.c) void {
 
 
 /// Draw dialogue frame `[0x0805044C]` (`0xD`, `0`), clear `[0x08050450]`, and render `[0x08050454]` (`0x38`) via `0x080495C0` (`0x0805041C`).
-pub fn func_0805041C() callconv(.c) void {
+pub fn uiDlgTextPanelDraw3Abi() callconv(.c) void {
     if (!abi.enter(0x0805041C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1889,7 +1889,7 @@ pub fn func_0805041C() callconv(.c) void {
     abi.copyRegFlags(&rt.r[0], frame_ptr);
     abi.setRegNz(&rt.r[1], 0xD);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(func_08049870, 0x0805042D)) return;
+    if (!abi.call(uiDlgBufferAlloc1Abi, 0x0805042D)) return;
 
     abi.fetches(13);
     abi.write8(abi.read32(0x08050450), 0);
@@ -1898,7 +1898,7 @@ pub fn func_0805041C() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 0x38);
     abi.copyRegFlags(&rt.r[2], frame_ptr);
     abi.setRegNz(&rt.r[3], 0xD);
-    if (!abi.call(func_080495C0, 0x08050443)) return;
+    if (!abi.call(uiDlgResultMenuStep30Abi, 0x08050443)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 4;
@@ -1909,7 +1909,7 @@ pub fn func_0805041C() callconv(.c) void {
 
 
 /// DMA `0x180` UI tiles `[0x080508B4] -> [0x080508B8]` and upload `0x20`-byte palette `[0x080508BC]` at `0x3A0` (`0x08050894`).
-pub fn func_08050894() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload26Abi() callconv(.c) void {
     if (!abi.enter(0x08050894)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1930,7 +1930,7 @@ pub fn func_08050894() callconv(.c) void {
 
 
 /// Upload `0x20`-byte palette `[0x08050A6C]` at `0x220` and setup `[0x08050A70]` via `0x0806CC78` (`0x08050A54`).
-pub fn func_08050A54() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload27Abi() callconv(.c) void {
     if (!abi.enter(0x08050A54)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1949,7 +1949,7 @@ pub fn func_08050A54() callconv(.c) void {
 
 
 /// Sync window `0x080104D4`, reset palette `0x0801B8D4(0)`, update map focus `0x080199A0`, and clear scene flags (`0x08050DE4`).
-pub fn func_08050DE4() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload28Abi() callconv(.c) void {
     if (!abi.enter(0x08050DE4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1979,7 +1979,7 @@ pub fn func_08050DE4() callconv(.c) void {
 
 
 /// Clear `[0x08051B20]`, upload `0x20`-byte palette `[0x08051B24]` at `0x260`, and decompress `[0x08051B28] -> [0x08051B2C]` (`0x08051B00`).
-pub fn func_08051B00() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload29Abi() callconv(.c) void {
     if (!abi.enter(0x08051B00)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -2000,14 +2000,14 @@ pub fn func_08051B00() callconv(.c) void {
 
 
 /// Run `0x0805266C` for indices `0` and `1` (`0x08052658`).
-pub fn func_08052658() callconv(.c) void {
+pub fn uiDlgDesignCardStep61Abi() callconv(.c) void {
     if (!abi.enter(0x08052658)) return;
     shared.callFn0And1(battle.scene.sceneGetSideFlagPtrAbi, 0x08052661, 0x08052667);
 }
 
 
 /// Copy `0x10` words via `0x080796C0` from table `[0x08052CCC][r0][r1]` to `r2` and call `0x08052CD0(*entry, r3)` (`0x08052C98`).
-pub fn func_08052C98() callconv(.c) void {
+pub fn uiDlgDesignCardStep62Abi() callconv(.c) void {
     if (!abi.enter(0x08052C98)) return;
     abi.fetches(20);
     abi.pushLr();
@@ -2042,14 +2042,14 @@ pub fn func_08052C98() callconv(.c) void {
 
 
 /// Run `0x08056ED8` for indices `0` and `1` (`0x08053054`).
-pub fn func_08053054() callconv(.c) void {
+pub fn uiDlgDesignCardStep63Abi() callconv(.c) void {
     if (!abi.enter(0x08053054)) return;
     shared.callFn0And1(battle.scene.sceneSpawnTerrainFxAndFastSetAbi, 0x0805305D, 0x08053063);
 }
 
 
 /// DMA `0x400`-byte tile slice from `*(0x08054678 + 0x18 + u16(r0)*32) + ((r2<<26)>>16)` to VRAM (`0x08054644`).
-pub fn func_08054644() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload30Abi() callconv(.c) void {
     if (!abi.enter(0x08054644)) return;
     abi.fetches(25);
     abi.pushLr();
@@ -2074,7 +2074,7 @@ pub fn func_08054644() callconv(.c) void {
 
 
 /// Forward entry coords from `[0x08054BF0][r0][r1]` relative to `*[0x08054BEC][r0]` into `0x08013550` (`0x08054BA8`).
-pub fn func_08054BA8() callconv(.c) void {
+pub fn uiDlgDesignCardStep64Abi() callconv(.c) void {
     if (!abi.enter(0x08054BA8)) return;
     abi.fetches(32);
     abi.pushLr();
@@ -2105,7 +2105,7 @@ pub fn func_08054BA8() callconv(.c) void {
 
 
 /// Forward `(u16(r0), u16(r1), u16(r2))` to `0x080559B8` then `0x08055A50` (`0x08055988`).
-pub fn func_08055988() callconv(.c) void {
+pub fn uiDlgDesignCardStep65Abi() callconv(.c) void {
     if (!abi.enter(0x08055988)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -2146,7 +2146,7 @@ pub fn func_08055988() callconv(.c) void {
 
 
 /// Compute delta `(x, y)` for slot `i16([0x080570B0])` in `[0x080570AC]` and forward to `0x08013550` (`0x08057060`).
-pub fn func_08057060() callconv(.c) void {
+pub fn uiDlgDesignCardStep66Abi() callconv(.c) void {
     if (!abi.enter(0x08057060)) return;
     abi.fetches(37);
     abi.pushLr();
@@ -2180,7 +2180,7 @@ pub fn func_08057060() callconv(.c) void {
 
 
 /// Update overlay step `0x0805C284` then `0x0805BAC0` (`0x0805A008`).
-pub fn func_0805A008() callconv(.c) void {
+pub fn uiDlgDesignCardStep67Abi() callconv(.c) void {
     if (!abi.enter(0x0805A008)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -2193,11 +2193,11 @@ pub fn func_0805A008() callconv(.c) void {
 
 
 /// Run overlay trio `0x0805DD64`, `0x0805E414`, `0x0805E808` (`0x0805DD50`).
-pub fn func_0805DD50() callconv(.c) void {
+pub fn uiDlgDesignCardStep68Abi() callconv(.c) void {
     if (!abi.enter(0x0805DD50)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0805DD64, 0x0805DD57)) return;
+    if (!abi.call(uiDlgDmaPaletteUpload31Abi, 0x0805DD57)) return;
     abi.fetches(4);
     if (!abi.call(battle.scene.sceneLz77UploadUnitCardGfxAbi, 0x0805DD5B)) return;
     abi.fetches(4);
@@ -2208,14 +2208,14 @@ pub fn func_0805DD50() callconv(.c) void {
 
 
 /// Run `0x0805E7B4` for indices `0` and `1` (`0x0805E7A0`).
-pub fn func_0805E7A0() callconv(.c) void {
+pub fn uiDlgDesignCardStep70Abi() callconv(.c) void {
     if (!abi.enter(0x0805E7A0)) return;
     shared.callFn0And1(battle.scene.sceneDrawUnitInfoBadgeAbi, 0x0805E7A9, 0x0805E7AF);
 }
 
 
 /// Run summary screen trio `0x080651AC`, `0x08065300`, `0x08066040` (`0x080648EC`).
-pub fn func_080648EC() callconv(.c) void {
+pub fn uiDlgSummaryCreditsStep1Abi() callconv(.c) void {
     if (!abi.enter(0x080648EC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -2230,7 +2230,7 @@ pub fn func_080648EC() callconv(.c) void {
 
 
 /// Spawn cursor proc `[0x0806C354]`, configure fields/flags, and DMA `[0x0806C360] -> [0x0806C364]` (`0x0806C328`).
-pub fn func_0806C328() callconv(.c) void {
+pub fn uiDlgProcSpawn12Abi() callconv(.c) void {
     if (!abi.enter(0x0806C328)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -2255,7 +2255,7 @@ pub fn func_0806C328() callconv(.c) void {
 
 
 /// Reset BG2/BG3 affine transforms `[0x0806CE7C]` and `[0x0806CE80]` to identity centered at `(120, 80)` (`0x0806CE3C`).
-pub fn func_0806CE3C() callconv(.c) void {
+pub fn uiDlgBgTileSetup20Abi() callconv(.c) void {
     if (!abi.enter(0x0806CE3C)) return;
     abi.fetches(26);
     abi.pushLr();
@@ -2285,7 +2285,7 @@ pub fn func_0806CE3C() callconv(.c) void {
 
 
 /// LZ77-decompress pair of ROM tile assets `[0x0806CEF0][r0]` and `[0x0806CEF4][r0]` to OBJ VRAM tiles `r1` and `r1 + 8` (`0x0806CEBC`).
-pub fn func_0806CEBC() callconv(.c) void {
+pub fn uiDlgLz77Decompress2Abi() callconv(.c) void {
     if (!abi.enter(0x0806CEBC)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -2326,21 +2326,21 @@ pub fn func_0806CEBC() callconv(.c) void {
 
 
 /// Copy `[0x0806DA44]` tile IDs to stack and draw text at `(x, y+12)` via `0x0801B888` (`0x0806DA04`).
-pub fn func_0806DA04() callconv(.c) void {
+pub fn uiDlgTextPanelDraw4Abi() callconv(.c) void {
     if (!abi.enter(0x0806DA04)) return;
     shared.drawPanelCopy1B888(0x0806DA44, 0x0806DA48, 0x0806DA15, 0x0806DA3B);
 }
 
 
 /// Copy `[0x0806DCB4]` tile IDs to stack and draw text at `(x, y+12)` via `0x0801B888` (`0x0806DC74`).
-pub fn func_0806DC74() callconv(.c) void {
+pub fn uiDlgTextPanelDraw5Abi() callconv(.c) void {
     if (!abi.enter(0x0806DC74)) return;
     shared.drawPanelCopy1B888(0x0806DCB4, 0x0806DCB8, 0x0806DC85, 0x0806DCAB);
 }
 
 
 /// Compute tilemap char/OAM coords from `[0x0806DE90]` and render via `0x0801B888` (`0x0806DE4C`).
-pub fn func_0806DE4C() callconv(.c) void {
+pub fn uiDlgBgTileSetup21Abi() callconv(.c) void {
     if (!abi.enter(0x0806DE4C)) return;
     abi.fetches(32);
     abi.pushLr();
@@ -2368,7 +2368,7 @@ pub fn func_0806DE4C() callconv(.c) void {
 
 
 /// Decompress endings banner `[0x08073820]` to WRAM, populate pointers `[0x08073824]`, upload palette & DMA tiles (`0x080737D8`).
-pub fn func_080737D8() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload34Abi() callconv(.c) void {
     if (!abi.enter(0x080737D8)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -2415,7 +2415,7 @@ pub fn func_080737D8() callconv(.c) void {
 
 
 /// Update affine scale matrix `[0x08073888]` from proc `+0x24/+0x28/+0x44` via `0x080796BC` and advance `+0x44 += 2` (`0x0807383C`).
-pub fn func_0807383C() callconv(.c) void {
+pub fn uiDlgScrollAffineStep3Abi() callconv(.c) void {
     if (!abi.enter(0x0807383C)) return;
     abi.fetches(33);
     abi.pushLr();
@@ -2459,7 +2459,7 @@ pub fn func_0807383C() callconv(.c) void {
 
 
 /// Focus procs `[0x08074274]` and `[0x08074278]` via `0x0801329C` (`0x08074260`).
-pub fn func_08074260() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep45Abi() callconv(.c) void {
     if (!abi.enter(0x08074260)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -2474,7 +2474,7 @@ pub fn func_08074260() callconv(.c) void {
 
 
 /// Play SFX `0xC5`, spawn cursor proc `[0x080742B8]`, and scroll to `(r0, r1)` via `0x08073F04` (`0x0807427C`).
-pub fn func_0807427C() callconv(.c) void {
+pub fn uiDlgProcSpawn21Abi() callconv(.c) void {
     if (!abi.enter(0x0807427C)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -2504,7 +2504,7 @@ pub fn func_0807427C() callconv(.c) void {
     rt.r[5] = dy;
     rt.r[1] = dx;
     rt.r[2] = dy;
-    if (!abi.call(func_08073F04, 0x080742B1)) return;
+    if (!abi.call(uiDlgCreditsGalleryStep42Abi, 0x080742B1)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2516,7 +2516,7 @@ pub fn func_0807427C() callconv(.c) void {
 
 
 /// Query unlocked count `0x0803A128`, pass `5 - val` to `0x080501DC(0xF0, ...)`, and store `[0x08075300]+4 = r4` (`0x080752E0`).
-pub fn func_080752E0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep67Abi() callconv(.c) void {
     if (!abi.enter(0x080752E0)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -2530,7 +2530,7 @@ pub fn func_080752E0() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 0xF0);
     rt.r[1] = (5 -% cnt) & 0xFFFF;
     rt.updateNz(rt.r[1]);
-    if (!abi.call(func_080501DC, 0x080752F7)) return;
+    if (!abi.call(uiDlgDesignCardStep8Abi, 0x080752F7)) return;
 
     abi.fetches(7);
     abi.write8(abi.read32(0x08075300) +% 4, @truncate(cnt));
@@ -2541,7 +2541,7 @@ pub fn func_080752E0() callconv(.c) void {
 
 
 /// Fade out BGM `0x080787CC(0xB00)`, zero UI bytes `[0x080754C4..0x080754CC]`, play `0xDF`, and spawn `[0x080754D0]` (`0x08075490`).
-pub fn func_08075490() callconv(.c) void {
+pub fn uiDlgFadeStep3Abi() callconv(.c) void {
     if (!abi.enter(0x08075490)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -2571,7 +2571,7 @@ pub fn func_08075490() callconv(.c) void {
 
 
 /// Measure/decompress asset `[0x08075B58]` to WRAM (`0x02000000`) and DMA `[0x08075B5C]` bytes (`0x08075B2C`).
-pub fn func_08075B2C() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload36Abi() callconv(.c) void {
     if (!abi.enter(0x08075B2C)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -2617,7 +2617,7 @@ pub fn func_08075B2C() callconv(.c) void {
 
 
 /// Upload dual `0x180`-byte HUD blocks via `0x0802C5E0` and sync BG layers `0` & `2` via `0x080117EC` (`0x0802C604`).
-pub fn func_0802C604() callconv(.c) void {
+pub fn uiDlgBgTileSetup8Abi() callconv(.c) void {
     if (!abi.enter(0x0802C604)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -2651,7 +2651,7 @@ pub fn func_0802C604() callconv(.c) void {
 
 
 /// Tear down tactical HUD (`0x08021DF8`, `0x08011910`, `0x08011804`, `0x0803906C`) and set `r0+0x1E = 6` (`0x0802C808`).
-pub fn func_0802C808() callconv(.c) void {
+pub fn uiDlgProcTeardown2Abi() callconv(.c) void {
     if (!abi.enter(0x0802C808)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -2676,7 +2676,7 @@ pub fn func_0802C808() callconv(.c) void {
 
 
 /// Write shop item index `r0` to `[[0x0804076C]]+0x62`, clear dual menu boxes, and spawn proc `[0x08040774]` (`0x0804071C`).
-pub fn func_0804071C() callconv(.c) void {
+pub fn uiDlgProcSpawn3Abi() callconv(.c) void {
     if (!abi.enter(0x0804071C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -2706,8 +2706,8 @@ pub fn func_0804071C() callconv(.c) void {
 }
 
 
-/// Open CO/shop detail header via `0x080402D4`, `0x0801BEE4`, palette `0x3E0`, clear top box, and run `func_0804071C` (`0x08040778`).
-pub fn func_08040778() callconv(.c) void {
+/// Open CO/shop detail header via `0x080402D4`, `0x0801BEE4`, palette `0x3E0`, clear top box, and run `uiDlgProcSpawn3Abi` (`0x08040778`).
+pub fn uiDlgDmaPaletteUpload3Abi() callconv(.c) void {
     if (!abi.enter(0x08040778)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -2718,7 +2718,7 @@ pub fn func_08040778() callconv(.c) void {
     const item_u16 = rt.r[0] & 0xFFFF;
     rt.r[0] = @bitCast(abi.signExtend16(@truncate(item_u16)));
     abi.setRegNz(&rt.r[1], 0x19C);
-    if (!abi.call(func_080402D4, 0x0804078B)) return;
+    if (!abi.call(uiDlgBgTileSetup9Abi, 0x0804078B)) return;
 
     abi.fetches(5);
     rt.r[0] = item_u16;
@@ -2740,7 +2740,7 @@ pub fn func_08040778() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = item_u16;
-    if (!abi.call(func_0804071C, 0x080407B7)) return;
+    if (!abi.call(uiDlgProcSpawn3Abi, 0x080407B7)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -2751,7 +2751,7 @@ pub fn func_08040778() callconv(.c) void {
 
 
 /// Clear shop/map overlay dual BG boxes via `0x080124D4` + `0x08010C70` and call `0x0801990C([0x08040AE8])` (`0x08040A9C`).
-pub fn func_08040A9C() callconv(.c) void {
+pub fn uiDlgBgTileSetup10Abi() callconv(.c) void {
     if (!abi.enter(0x08040A9C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -2780,7 +2780,7 @@ pub fn func_08040A9C() callconv(.c) void {
 
 
 /// Draw shop/War Room option strip rows (`0x08020414` + `0x0801B888`) indexed by `[[0x08041EEC]+0x57]` (`0x08041E94`).
-pub fn func_08041E94() callconv(.c) void {
+pub fn uiDlgOverlayStep9Abi() callconv(.c) void {
     if (!abi.enter(0x08041E94)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -2819,21 +2819,21 @@ pub fn func_08041E94() callconv(.c) void {
 
 
 /// Draw indexed menu cursor icon (`0x0801B888`) and DMA blink palette `0x08011374` (`0x08041F90`).
-pub fn func_08041F90() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload5Abi() callconv(.c) void {
     if (!abi.enter(0x08041F90)) return;
     shared.drawAnimatedMenuIconPalette(true, 0x08041FE4, 0x08041FE8, 0x08041FEC, 0x08041FBB, 0x08041FC7, 0x08041FDF);
 }
 
 
 /// Draw fixed menu cursor icon (`0x0801B888`) and DMA blink palette `0x08011374` (`0x08041FF0`).
-pub fn func_08041FF0() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload6Abi() callconv(.c) void {
     if (!abi.enter(0x08041FF0)) return;
     shared.drawAnimatedMenuIconPalette(false, 0x0804203C, 0x08042040, 0x08042044, 0x08042011, 0x0804201D, 0x08042035);
 }
 
 
 /// Reposition menu cursor via `0x08013578`/`0x08013550`, spawn proc `[0x080420CC]`, and play cue `0x72` (`0x08042084`).
-pub fn func_08042084() callconv(.c) void {
+pub fn uiDlgProcSpawn4Abi() callconv(.c) void {
     if (!abi.enter(0x08042084)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -2875,7 +2875,7 @@ pub fn func_08042084() callconv(.c) void {
 
 
 /// Tear down `[0x08042DB8..0x08042DC0]` procs after `0x080124D4` (`0x08042D9C`).
-pub fn func_08042D9C() callconv(.c) void {
+pub fn uiDlgProcTeardown3Abi() callconv(.c) void {
     if (!abi.enter(0x08042D9C)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -2891,7 +2891,7 @@ pub fn func_08042D9C() callconv(.c) void {
 
 
 /// Clear `8x2` UI box and strip-draw `[0x08043000][[0x08043004]]` via `0x08012A68` (`0x08042FA8`).
-pub fn func_08042FA8() callconv(.c) void {
+pub fn uiDlgBgTileSetup13Abi() callconv(.c) void {
     if (!abi.enter(0x08042FA8)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -2938,7 +2938,7 @@ pub fn func_08042FA8() callconv(.c) void {
 
 
 /// Load sub-panel tiles `0x0800FE18`, palette `0x1C0`, and fill BG frame `0x08010C18` (`0x08043C64`).
-pub fn func_08043C64() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload10Abi() callconv(.c) void {
     if (!abi.enter(0x08043C64)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -2979,7 +2979,7 @@ pub fn func_08043C64() callconv(.c) void {
 
 
 /// Tear down UI procs `[0x08044ED8..0x08044EE4]` via `0x0801329C` (`0x08044EB8`).
-pub fn func_08044EB8() callconv(.c) void {
+pub fn uiDlgProcTeardown4Abi() callconv(.c) void {
     if (!abi.enter(0x08044EB8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -2996,7 +2996,7 @@ pub fn func_08044EB8() callconv(.c) void {
 
 
 /// Draw UI detail dialog for slot `r0` via `0x08045AC8`, clear BG regions, draw strip `0x08012B04`, and refresh (`0x08046564`).
-pub fn func_08046564() callconv(.c) void {
+pub fn uiDlgTextPanelDraw1Abi() callconv(.c) void {
     if (!abi.enter(0x08046564)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -3060,7 +3060,7 @@ pub fn func_08046564() callconv(.c) void {
 
 
 /// Upload UI panel chars (`0x0800FE18`), map (`0x08010C18`), and palette (`0x08011310`) (`0x08046E24`).
-pub fn func_08046E24() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload12Abi() callconv(.c) void {
     if (!abi.enter(0x08046E24)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -3106,7 +3106,7 @@ pub fn func_08046E24() callconv(.c) void {
 
 
 /// Reset summary cursor globals `[0x08048A78..0x08048A7C]` and tear down procs `[0x08048A80..0x08048A88]` (`0x08048A44`).
-pub fn func_08048A44() callconv(.c) void {
+pub fn uiDlgProcTeardown6Abi() callconv(.c) void {
     if (!abi.enter(0x08048A44)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -3138,7 +3138,7 @@ pub fn func_08048A44() callconv(.c) void {
 
 
 /// Position and draw battle results panel via `0x08013578`, `0x08048F5C`, palettes `0x380`/`0x360`, and spawn `[0x0804929C]` (`0x08049220`).
-pub fn func_08049220() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload14Abi() callconv(.c) void {
     if (!abi.enter(0x08049220)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -3164,7 +3164,7 @@ pub fn func_08049220() callconv(.c) void {
     rt.r[1] = (py +% 7) & 0xFFFF;
     rt.r[2] = (prev_st +% 0xC0) & 0xFFFF;
     rt.r[3] = panel;
-    if (!abi.call(func_08048F5C, 0x08049263)) return;
+    if (!abi.call(uiDlgResultMenuStep21Abi, 0x08049263)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x08049294);
@@ -3192,7 +3192,7 @@ pub fn func_08049220() callconv(.c) void {
 
 
 /// DMA two-digit countdown glyphs (`0x61 - r1`) into BG VRAM row `r0` (`0x08049674`).
-pub fn func_08049674() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload15Abi() callconv(.c) void {
     if (!abi.enter(0x08049674)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -3240,7 +3240,7 @@ pub fn func_08049674() callconv(.c) void {
 
 
 /// DMA two halves (`q*0x100` & `rem*0x100+0x600`) of numeric/letter strip for `(r0 - 1) /% 6` (`0x080496E4`).
-pub fn func_080496E4() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload16Abi() callconv(.c) void {
     if (!abi.enter(0x080496E4)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -3293,7 +3293,7 @@ pub fn func_080496E4() callconv(.c) void {
 
 
 /// Decompress `(r0 - 1) /% 6` rank/header graphics via `0x0800FE24` into `base_tile + 0xDC/0xE4` (`0x08049758`).
-pub fn func_08049758() callconv(.c) void {
+pub fn uiDlgLz77Decompress1Abi() callconv(.c) void {
     if (!abi.enter(0x08049758)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -3338,7 +3338,7 @@ pub fn func_08049758() callconv(.c) void {
 
 
 /// Tear down result overlay procs `[0x0804985C..0x0804986C]` and flush `0x080498B0` (`0x08049834`).
-pub fn func_08049834() callconv(.c) void {
+pub fn uiDlgProcTeardown7Abi() callconv(.c) void {
     if (!abi.enter(0x08049834)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -3360,7 +3360,7 @@ pub fn func_08049834() callconv(.c) void {
 
 
 /// Load active page background (`0x0800FE18`), palette `0x380`, and run `0x08049C8C` after `0x080136A4` (`0x08049CF0`).
-pub fn func_08049CF0() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload17Abi() callconv(.c) void {
     if (!abi.enter(0x08049CF0)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -3395,7 +3395,7 @@ pub fn func_08049CF0() callconv(.c) void {
     if (!dma.copyPaletteCall(0x08049D43)) return;
 
     abi.fetches(4);
-    if (!abi.call(func_08049C8C, 0x08049D47)) return;
+    if (!abi.call(uiDlgResultMenuStep39Abi, 0x08049D47)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -3409,7 +3409,7 @@ pub fn func_08049CF0() callconv(.c) void {
 
 
 /// Bind War Room / CO slot `u8(r0)` to entry `u8(r1)` via `0x0800FE18` and palette `0x08011330` (`0x0804A20C`).
-pub fn func_0804A20C() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload19Abi() callconv(.c) void {
     if (!abi.enter(0x0804A20C)) return;
     abi.fetches(34);
     abi.pushLr();
@@ -3450,7 +3450,7 @@ pub fn func_0804A20C() callconv(.c) void {
 
 
 /// Measure stacked text lines (`0x0802FC70` ids `0x6D`, `0x6E`) and upload rank icon palette (`0x08011330`) (`0x0804B72C`).
-pub fn func_0804B72C() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload20Abi() callconv(.c) void {
     if (!abi.enter(0x0804B72C)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -3488,7 +3488,7 @@ pub fn func_0804B72C() callconv(.c) void {
 
 
 /// Clear `17x4` panel box on `[0x0804C6DC]`, tear down proc `[0x0804C6E0]`, and run callback `0x080183C0` (`0x0804C69C`).
-pub fn func_0804C69C() callconv(.c) void {
+pub fn uiDlgProcTeardown8Abi() callconv(.c) void {
     if (!abi.enter(0x0804C69C)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -3524,7 +3524,7 @@ pub fn func_0804C69C() callconv(.c) void {
 
 
 /// Enable UI overlay window + alpha blend registers (`[0x0804CC70..0x0804CC94]`) around `0x080104B0` (`0x0804CBE0`).
-pub fn func_0804CBE0() callconv(.c) void {
+pub fn uiDlgBlendConfig2Abi() callconv(.c) void {
     if (!abi.enter(0x0804CBE0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -3578,7 +3578,7 @@ pub fn func_0804CBE0() callconv(.c) void {
 
 
 /// DMA four 0x100-byte portrait/UI strips (`[0x0804DAC0..0x0804DADC]`) via `0x0800FDA4` (`0x0804DA8C`).
-pub fn func_0804DA8C() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload24Abi() callconv(.c) void {
     if (!abi.enter(0x0804DA8C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -3613,7 +3613,7 @@ pub fn func_0804DA8C() callconv(.c) void {
 
 
 /// Upload dual `0x100`-byte font/border strips (`[0x0804F890..0x0804F898]`), configure alpha blend, and call `0x0800FC74` (`0x0804F838`).
-pub fn func_0804F838() callconv(.c) void {
+pub fn uiDlgBlendConfig3Abi() callconv(.c) void {
     if (!abi.enter(0x0804F838)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -3647,15 +3647,15 @@ pub fn func_0804F838() callconv(.c) void {
 }
 
 
-/// Clear dialog overlay (`func_08046E24(0,0,0)`), hide BG3 (`0x08011834`), VBlank wait, and fade in (`0x0804F944`).
-pub fn func_0804F944() callconv(.c) void {
+/// Clear dialog overlay (`uiDlgDmaPaletteUpload12Abi(0,0,0)`), hide BG3 (`0x08011834`), VBlank wait, and fade in (`0x0804F944`).
+pub fn uiDlgFadeStep1Abi() callconv(.c) void {
     if (!abi.enter(0x0804F944)) return;
     abi.fetches(8);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0);
     abi.setRegNz(&rt.r[1], 0);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(func_08046E24, 0x0804F951)) return;
+    if (!abi.call(uiDlgDmaPaletteUpload12Abi, 0x0804F951)) return;
     abi.fetches(4);
     if (!abi.call(proc.bg3OffsetShadowSetAbi, 0x0804F955)) return;
     abi.fetches(4);
@@ -3670,7 +3670,7 @@ pub fn func_0804F944() callconv(.c) void {
 
 
 /// Render battle preview header lines (`0x080501DC`, `0x0802FC70` ids `0x54..0x56`), palette `0x260`, and chars `0x0800FE18` (`0x08050568`).
-pub fn func_08050568() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload25Abi() callconv(.c) void {
     if (!abi.enter(0x08050568)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -3683,7 +3683,7 @@ pub fn func_08050568() callconv(.c) void {
     const row_addr = abi.read32(abi.read32(0x080505D8)) +% (@as(u32, idx_byte) *% 0x68) +% 0x2E;
     rt.r[0] = abi.read32(0x080505D0);
     abi.setRegNz(&rt.r[1], (@as(u32, 5) -% abi.read8(row_addr)) & 0xFFFF);
-    if (!abi.call(func_080501DC, 0x0805058F)) return;
+    if (!abi.call(uiDlgDesignCardStep8Abi, 0x0805058F)) return;
 
     abi.fetches(7);
     var y_cur = abi.read32(0x080505DC);
@@ -3724,7 +3724,7 @@ pub fn func_08050568() callconv(.c) void {
 
 
 /// Reset BG scroll/window registers `[0x08050E98]=0`, `[0x08050E9C]=3` and disable BG1/2 layers (`0x08050E74`).
-pub fn func_08050E74() callconv(.c) void {
+pub fn uiDlgBgTileSetup18Abi() callconv(.c) void {
     if (!abi.enter(0x08050E74)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -3743,7 +3743,7 @@ pub fn func_08050E74() callconv(.c) void {
 
 
 /// Tear down primary `[0x08051CD0]` and four shared `[0x08051CD4]` overlay procs (`0x08051CA8`).
-pub fn func_08051CA8() callconv(.c) void {
+pub fn uiDlgProcTeardown10Abi() callconv(.c) void {
     if (!abi.enter(0x08051CA8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -3769,7 +3769,7 @@ pub fn func_08051CA8() callconv(.c) void {
 
 
 /// Setup tactical unit/CO action panel slot `u16(r0)` (`0x08053368`, `0x0800FE24`, `0x08013330`) (`0x0805390C`).
-pub fn func_0805390C() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup10Abi() callconv(.c) void {
     if (!abi.enter(0x0805390C)) return;
     abi.fetches(22);
     abi.pushLr();
@@ -3829,7 +3829,7 @@ pub fn func_0805390C() callconv(.c) void {
 
 
 /// Render animated battle-unit cursor bracket sprites for slot `r0` (`0x0806E0E4`).
-pub fn func_0806E0E4() callconv(.c) void {
+pub fn uiDlgCursorUpdate8Abi() callconv(.c) void {
     if (!abi.enter(0x0806E0E4)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -3885,7 +3885,7 @@ pub fn func_0806E0E4() callconv(.c) void {
 
 
 /// Queue active tactical dialog cursor indicator and arrow widgets (`0x0806F298`).
-pub fn func_0806F298() callconv(.c) void {
+pub fn uiDlgCursorUpdate9Abi() callconv(.c) void {
     if (!abi.enter(0x0806F298)) return;
     abi.fetches(26);
     abi.pushLr();
@@ -3905,7 +3905,7 @@ pub fn func_0806F298() callconv(.c) void {
     rt.r[1] = base_y +% rt.r[5];
     rt.r[2] = 0x11;
     rt.r[3] = 0x10;
-    if (!abi.call(func_0806D714, 0x0806F2C9)) return;
+    if (!abi.call(uiDlgWorldMapStep2Abi, 0x0806F2C9)) return;
 
     abi.fetches(11);
     rt.r[0] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x28)))) +% 9;
@@ -3927,7 +3927,7 @@ pub fn func_0806F298() callconv(.c) void {
 
 
 /// Configure dialog/results BG layers, scroll state, and effect timers on proc `r0` (`0x08071F68`).
-pub fn func_08071F68() callconv(.c) void {
+pub fn uiDlgTextPanelDraw6Abi() callconv(.c) void {
     if (!abi.enter(0x08071F68)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -3963,7 +3963,7 @@ pub fn func_08071F68() callconv(.c) void {
 
 
 /// Launch campaign victory/match-result summary dialogue sequence for proc `r0` (`0x08072DB0`).
-pub fn func_08072DB0() callconv(.c) void {
+pub fn uiDlgTextPanelDraw8Abi() callconv(.c) void {
     if (!abi.enter(0x08072DB0)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -4017,7 +4017,7 @@ pub fn func_08072DB0() callconv(.c) void {
 
 
 /// Enable blend/window BG layers and clear transition countdown on proc `r0` (`0x080747F8`).
-pub fn func_080747F8() callconv(.c) void {
+pub fn uiDlgBlendConfig4Abi() callconv(.c) void {
     if (!abi.enter(0x080747F8)) return;
     abi.fetches(81);
     abi.pushLr();
@@ -4071,7 +4071,7 @@ pub fn func_080747F8() callconv(.c) void {
 
 
 /// Tear down campaign intro/title overlay screen and reset active proc (`0x08074C84`).
-pub fn func_08074C84() callconv(.c) void {
+pub fn uiDlgProcTeardown12Abi() callconv(.c) void {
     if (!abi.enter(0x08074C84)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -4090,7 +4090,7 @@ pub fn func_08074C84() callconv(.c) void {
 
 
 /// Clear and initialize dual 32x32 BG screens for summary/credits view (`0x080754F4`).
-pub fn func_080754F4() callconv(.c) void {
+pub fn uiDlgBgTileSetup22Abi() callconv(.c) void {
     if (!abi.enter(0x080754F4)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -4138,7 +4138,7 @@ pub fn func_080754F4() callconv(.c) void {
 
 
 /// Draw campaign ending rank badge `(5 - r0)` and paired UI labels (`0x08075808`).
-pub fn func_08075808() callconv(.c) void {
+pub fn uiDlgTextPanelDraw9Abi() callconv(.c) void {
     if (!abi.enter(0x08075808)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -4155,7 +4155,7 @@ pub fn func_08075808() callconv(.c) void {
     rt.r[4] = abi.read32(0x08075874);
     rt.r[0] = rt.r[4];
     rt.r[1] = (5 -% rank_val) & 0xFFFF;
-    if (!abi.call(func_080501DC, 0x0807582F)) return;
+    if (!abi.call(uiDlgDesignCardStep8Abi, 0x0807582F)) return;
 
     abi.fetches(15);
     const pal_idx: u32 = abi.read8(abi.read32(0x08075878) +% (0x9F << 2));
@@ -4170,7 +4170,7 @@ pub fn func_08075808() callconv(.c) void {
     rt.r[1] = 0x82;
     rt.r[2] = rt.r[4];
     rt.r[3] = 2;
-    if (!abi.call(func_0804FF1C, 0x08075859)) return;
+    if (!abi.call(uiDlgAnimSlotSpawn9Abi, 0x08075859)) return;
 
     abi.fetches(10);
     abi.write32(rt.r[13] +% 0, abi.read32(0x08075888));
@@ -4178,7 +4178,7 @@ pub fn func_08075808() callconv(.c) void {
     rt.r[1] = 0x8A;
     rt.r[2] = abi.read32(0x08075884);
     rt.r[3] = 2;
-    if (!abi.call(func_0804FF1C, 0x08075869)) return;
+    if (!abi.call(uiDlgAnimSlotSpawn9Abi, 0x08075869)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 4;
@@ -4189,7 +4189,7 @@ pub fn func_08075808() callconv(.c) void {
 
 
 /// Set summary timer `(0xAD, 0x20)`, fade-in BGM track `0x79`, and reset OAM (`0x08075EB8`).
-pub fn func_08075EB8() callconv(.c) void {
+pub fn uiDlgFadeStep5Abi() callconv(.c) void {
     if (!abi.enter(0x08075EB8)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -4217,7 +4217,7 @@ pub fn func_08075EB8() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2 + 0x160, a3)` with `slot+0x1C = a2 >> 2` (`0x08040218`).
-pub fn func_08040218() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn1Abi() callconv(.c) void {
     if (!abi.enter(0x08040218)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .add160_a3_arr_shr2,
@@ -4240,7 +4240,7 @@ pub fn func_08040218() callconv(.c) void {
 
 
 /// Initialize CO/battle info screen layout, palettes, portraits & labels (`0x08041A80`).
-pub fn func_08041A80() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload4Abi() callconv(.c) void {
     if (!abi.enter(0x08041A80)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -4366,7 +4366,7 @@ pub fn func_08041A80() callconv(.c) void {
 
 
 /// Clear menu/UI overlay state fields in `[0x08041C30]` and reload screen resources (`0x08041BB0`).
-pub fn func_08041BB0() callconv(.c) void {
+pub fn uiDlgOverlayStep8Abi() callconv(.c) void {
     if (!abi.enter(0x08041BB0)) return;
     abi.fetches(27);
     abi.pushLr();
@@ -4422,7 +4422,7 @@ pub fn func_08041BB0() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2 + 0xD4, state[0x2F] + 2)` (`0x080421EC`).
-pub fn func_080421EC() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn2Abi() callconv(.c) void {
     if (!abi.enter(0x080421EC)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .addd4_rom2f_add2,
@@ -4445,7 +4445,7 @@ pub fn func_080421EC() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2, a3)` with `u8(stack_arg)` in `slot+0x1C` (`0x08047AB0`).
-pub fn func_08047AB0() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn3Abi() callconv(.c) void {
     if (!abi.enter(0x08047AB0)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .direct_a4_u8,
@@ -4468,7 +4468,7 @@ pub fn func_08047AB0() callconv(.c) void {
 
 
 /// Draw two-digit UI indicator via `0x0807B488` / `0x0807B564` and `0x0801B888` (`0x0804901C`).
-pub fn func_0804901C() callconv(.c) void {
+pub fn uiDlgResultMenuStep22Abi() callconv(.c) void {
     if (!abi.enter(0x0804901C)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -4552,7 +4552,7 @@ pub fn func_0804901C() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, 0x2F8, a2)` without priority bit (`0x0804A06C`).
-pub fn func_0804A06C() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn4Abi() callconv(.c) void {
     if (!abi.enter(0x0804A06C)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .fixed2f8_a2,
@@ -4574,7 +4574,7 @@ pub fn func_0804A06C() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, 0x2F8, a2)` and set priority flag `(slot, 1)` (`0x0804A0F0`).
-pub fn func_0804A0F0() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn5Abi() callconv(.c) void {
     if (!abi.enter(0x0804A0F0)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .fixed2f8_a2_prio1,
@@ -4597,7 +4597,7 @@ pub fn func_0804A0F0() callconv(.c) void {
 
 
 /// Render labeled stat triple `(header, body, label)` via `0x08012A68` / `0x08012B04` (`0x0804C7C0`).
-pub fn func_0804C7C0() callconv(.c) void {
+pub fn uiDlgTextPanelDraw2Abi() callconv(.c) void {
     if (!abi.enter(0x0804C7C0)) return;
     abi.fetches(37);
     const entry_sp = rt.r[13];
@@ -4678,7 +4678,7 @@ pub fn func_0804C7C0() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2 + [0x0804FCE8], 3)` with scale `0x200` (primary, `0x0804FC40`).
-pub fn func_0804FC40() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn6Abi() callconv(.c) void {
     if (!abi.enter(0x0804FC40)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .add_pool_3_shr4,
@@ -4702,7 +4702,7 @@ pub fn func_0804FC40() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2 + [0x0804FDC4], 3)` with scale `0x200` (secondary, `0x0804FD1C`).
-pub fn func_0804FD1C() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn7Abi() callconv(.c) void {
     if (!abi.enter(0x0804FD1C)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .add_pool_3_shr4,
@@ -4726,7 +4726,7 @@ pub fn func_0804FD1C() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2, a3, stack_arg)` with `slot+0x1C = a2 >> 4` (primary, `0x0804FF1C`).
-pub fn func_0804FF1C() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn9Abi() callconv(.c) void {
     if (!abi.enter(0x0804FF1C)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .stack_a2_a3_shr4,
@@ -4748,7 +4748,7 @@ pub fn func_0804FF1C() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, a2, a3, stack_arg)` with `slot+0x1C = a2 >> 4` (secondary, `0x08050134`).
-pub fn func_08050134() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn10Abi() callconv(.c) void {
     if (!abi.enter(0x08050134)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .stack_a2_a3_shr4,
@@ -4770,7 +4770,7 @@ pub fn func_08050134() callconv(.c) void {
 
 
 /// Load tilesets `0x62..0x65` and `0x00..0x04` sequentially via `0x0802FC70`, then finish via `0x0800FE18` (`0x08050EB4`).
-pub fn func_08050EB4() callconv(.c) void {
+pub fn uiDlgBgTileSetup19Abi() callconv(.c) void {
     if (!abi.enter(0x08050EB4)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -4836,14 +4836,14 @@ pub fn func_08050EB4() callconv(.c) void {
 
 
 /// Tear down battle results / map procs via `0x08049834` and 20 `0x0801329C` calls (`0x080518B4`).
-pub fn func_080518B4() callconv(.c) void {
+pub fn uiDlgProcTeardown9Abi() callconv(.c) void {
     if (!abi.enter(0x080518B4)) return;
     abi.fetches(5);
     abi.pushLr();
     rt.r[13] -%= 4;
     abi.write32(rt.r[13], rt.r[4]);
 
-    if (!abi.call(func_08049834, 0x080518BB)) return;
+    if (!abi.call(uiDlgProcTeardown7Abi, 0x080518BB)) return;
 
     const kill_list = [_]struct { pool: u32, reload: bool, ret: u32 }{
         .{ .pool = 0x0805193C, .reload = true, .ret = 0x080518C1 },
@@ -4884,7 +4884,7 @@ pub fn func_080518B4() callconv(.c) void {
 
 
 /// Spawn UI animator slot `(a0, a1, 0, 6)` with `0x0801490C` (`0x08051DE8`).
-pub fn func_08051DE8() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn11Abi() callconv(.c) void {
     if (!abi.enter(0x08051DE8)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .fixed_0_6,
@@ -4906,7 +4906,7 @@ pub fn func_08051DE8() callconv(.c) void {
 
 
 /// Upload combat summary panel graphics, palettes, unit detail rows & gauges (`0x0805DD64`).
-pub fn func_0805DD64() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload31Abi() callconv(.c) void {
     if (!abi.enter(0x0805DD64)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -4955,12 +4955,12 @@ pub fn func_0805DD64() callconv(.c) void {
     const gauge_ptr = abi.read32(0x0805DE60);
     abi.setRegNz(&rt.r[0], 0);
     rt.r[1] = abi.read16(gauge_ptr);
-    if (!abi.call(func_0805E2DC, 0x0805DDC1)) return;
+    if (!abi.call(uiDlgDesignCardStep69Abi, 0x0805DDC1)) return;
 
     abi.fetches(6);
     abi.setRegNz(&rt.r[0], 1);
     rt.r[1] = abi.read16(gauge_ptr +% 2);
-    if (!abi.call(func_0805E2DC, 0x0805DDC9)) return;
+    if (!abi.call(uiDlgDesignCardStep69Abi, 0x0805DDC9)) return;
 
     abi.fetches(7);
     const stats_ptr = abi.read32(0x0805DE64);
@@ -5016,7 +5016,7 @@ pub fn func_0805DD64() callconv(.c) void {
 
 
 /// Apply compressed UI tile strip for entry `(index_u8, offset_s16)` using LUT `[0x08040308]` (`0x080402D4`).
-pub fn func_080402D4() callconv(.c) void {
+pub fn uiDlgBgTileSetup9Abi() callconv(.c) void {
     if (!abi.enter(0x080402D4)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -5048,7 +5048,7 @@ pub fn func_080402D4() callconv(.c) void {
 
 
 /// Spawn UI animator slot with stack arg `[sp]` and `slot+0x1C = a2 >> 4` (`0x0804FE74`).
-pub fn func_0804FE74() callconv(.c) void {
+pub fn uiDlgAnimSlotSpawn8Abi() callconv(.c) void {
     if (!abi.enter(0x0804FE74)) return;
     shared.spawnUiAnimatorSlot(.{
         .mode = .stack_a2_a3_shr4,
@@ -5070,7 +5070,7 @@ pub fn func_0804FE74() callconv(.c) void {
 
 
 /// Query two UI metric slots via `0x0802FC70` and chain total with slot `0x57` (`0x080501DC`).
-pub fn func_080501DC() callconv(.c) void {
+pub fn uiDlgDesignCardStep8Abi() callconv(.c) void {
     if (!abi.enter(0x080501DC)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -5098,7 +5098,7 @@ pub fn func_080501DC() callconv(.c) void {
 
 
 /// Draw unit/CO statistics summary two-column grid (`0x0805EC80`).
-pub fn func_0805EC80() callconv(.c) void {
+pub fn uiDlgCoPortraitSetup11Abi() callconv(.c) void {
     if (!abi.enter(0x0805EC80)) return;
     abi.fetches(22);
     abi.pushLr();
@@ -5201,7 +5201,7 @@ pub fn func_0805EC80() callconv(.c) void {
 
 
 /// Emit two status glyphs/cards via `0x0805E5F0` and flag `[0x0805E3A4] = 1` (`0x0805E2DC`).
-pub fn func_0805E2DC() callconv(.c) void {
+pub fn uiDlgDesignCardStep69Abi() callconv(.c) void {
     if (!abi.enter(0x0805E2DC)) return;
     abi.fetches(54);
     abi.pushLr();
@@ -5261,7 +5261,7 @@ pub fn func_0805E2DC() callconv(.c) void {
 
 
 /// Initialize ending/map gallery menu state, palette fades, and 5 option buttons (`0x0806A484`).
-pub fn func_0806A484() callconv(.c) void {
+pub fn uiDlgFadeStep2Abi() callconv(.c) void {
     if (!abi.enter(0x0806A484)) return;
     abi.fetches(44);
     abi.pushLr();
@@ -5369,7 +5369,7 @@ pub fn func_0806A484() callconv(.c) void {
 
 
 /// Build rotated 3D projection matrix from `[0x0806AB14]` angle counter into `[0x0806AB18]` (`0x0806AAA0`).
-pub fn func_0806AAA0() callconv(.c) void {
+pub fn uiDlgScrollAffineStep2Abi() callconv(.c) void {
     if (!abi.enter(0x0806AAA0)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -5439,7 +5439,7 @@ pub fn func_0806AAA0() callconv(.c) void {
 
 
 /// Reset BG layers, load dual palette banks, and allocate 5 gallery buttons (`0x0806BF30`).
-pub fn func_0806BF30() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload32Abi() callconv(.c) void {
     if (!abi.enter(0x0806BF30)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -5504,7 +5504,7 @@ pub fn func_0806BF30() callconv(.c) void {
 
 
 /// Draw wrapped 4-corner OAM border sprites `(x, y, w, h)` using `[0x0806D79C..A8]` (`0x0806D714`).
-pub fn func_0806D714() callconv(.c) void {
+pub fn uiDlgWorldMapStep2Abi() callconv(.c) void {
     if (!abi.enter(0x0806D714)) return;
     abi.fetches(33);
     abi.pushLr();
@@ -5556,7 +5556,7 @@ pub fn func_0806D714() callconv(.c) void {
 
 
 /// Copy 8-word HUD layout table onto stack and update dual status indicators (`0x0806F10C`).
-pub fn func_0806F10C() callconv(.c) void {
+pub fn uiDlgWorldMapStep3Abi() callconv(.c) void {
     if (!abi.enter(0x0806F10C)) return;
     abi.fetches(30);
     abi.pushLr();
@@ -5600,7 +5600,7 @@ pub fn func_0806F10C() callconv(.c) void {
 
 
 /// Initialize 11-entry UI icon/sprite overlay bar via `0x08071350` (`0x0807138C`).
-pub fn func_0807138C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep2Abi() callconv(.c) void {
     if (!abi.enter(0x0807138C)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -5627,7 +5627,7 @@ pub fn func_0807138C() callconv(.c) void {
         rt.r[2] = if (it.pool == 0) base_r5 else abi.read32(it.pool);
         rt.r[3] = @bitCast(it.flag);
         rt.updateNz(rt.r[1]);
-        if (!abi.call(func_08071350, it.ret)) return;
+        if (!abi.call(uiDlgProcSpawn20Abi, it.ret)) return;
     }
     abi.fetches(5);
     rt.r[4] = abi.popReg();
@@ -5637,7 +5637,7 @@ pub fn func_0807138C() callconv(.c) void {
 
 
 /// Initialize world-map/credits banner mode with two DMA/RL decompression buffers (`0x080715F4`).
-pub fn func_080715F4() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload33Abi() callconv(.c) void {
     if (!abi.enter(0x080715F4)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -5663,7 +5663,7 @@ pub fn func_080715F4() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(hw.clearWindowShadows, 0x08071623)) return;
     abi.fetches(4);
-    if (!abi.call(func_0806CE3C, 0x08071627)) return;
+    if (!abi.call(uiDlgBgTileSetup20Abi, 0x08071627)) return;
 
     abi.fetches(33);
     const disp_ptr = abi.read32(0x08071708);
@@ -5742,7 +5742,7 @@ pub fn func_080715F4() callconv(.c) void {
 
 
 /// Initialize credits dialogue panel and spawn UI text controller via `0x08038A70` (`0x08072CE8`).
-pub fn func_08072CE8() callconv(.c) void {
+pub fn uiDlgTextPanelDraw7Abi() callconv(.c) void {
     if (!abi.enter(0x08072CE8)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -5821,7 +5821,7 @@ pub fn func_08072CE8() callconv(.c) void {
 
 
 /// Set up dual-layer scroll & DMA gradient showcase (`0x080738CC`).
-pub fn func_080738CC() callconv(.c) void {
+pub fn uiDlgDmaPaletteUpload35Abi() callconv(.c) void {
     if (!abi.enter(0x080738CC)) return;
     abi.fetches(17);
     abi.pushLr();
@@ -5849,7 +5849,7 @@ pub fn func_080738CC() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(hw.clearWindowShadows, 0x08073911)) return;
     abi.fetches(4);
-    if (!abi.call(func_0806CE3C, 0x08073915)) return;
+    if (!abi.call(uiDlgBgTileSetup20Abi, 0x08073915)) return;
 
     const l0 = abi.read32(0x08073A14);
     const l1 = abi.read32(0x08073A18);
@@ -5934,7 +5934,7 @@ pub fn func_080738CC() callconv(.c) void {
 
 
 /// Initialize alternate credits/ending sequence state (`0x08075968`).
-pub fn func_08075968() callconv(.c) void {
+pub fn uiDlgSummaryCreditsStep2Abi() callconv(.c) void {
     if (!abi.enter(0x08075968)) return;
     abi.fetches(30);
     abi.pushLr();
@@ -5950,7 +5950,7 @@ pub fn func_08075968() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(hw.clearWindowShadows, 0x080759A5)) return;
     abi.fetches(4);
-    if (!abi.call(func_0806CE3C, 0x080759A9)) return;
+    if (!abi.call(uiDlgBgTileSetup20Abi, 0x080759A9)) return;
 
     abi.fetches(9);
     rt.r[0] = abi.read32(0x08075A1C);
@@ -5995,7 +5995,7 @@ pub fn func_08075968() callconv(.c) void {
     abi.write32(dma_blk +% 0, work_buf);
     abi.write32(dma_blk +% 4, abi.read32(0x08075A34));
     abi.write32(dma_blk +% 8, dma_cnt);
-    if (!abi.call(func_08075B2C, 0x08075A05)) return;
+    if (!abi.call(uiDlgDmaPaletteUpload36Abi, 0x08075A05)) return;
 
     abi.fetches(4);
     if (!abi.call(sound.startWarRoomMusicProcAbi, 0x08075A09)) return;
@@ -6013,7 +6013,7 @@ pub fn func_08075968() callconv(.c) void {
 
 
 /// Draw 4 wrapped parallax OAM overlay sprites using camera phase table (`0x08076074`).
-pub fn func_08076074() callconv(.c) void {
+pub fn uiDlgScrollAffineStep4Abi() callconv(.c) void {
     if (!abi.enter(0x08076074)) return;
     abi.fetches(46);
     abi.pushLr();
@@ -6069,7 +6069,7 @@ pub fn func_08076074() callconv(.c) void {
 
 
 /// Render status banner card labels and 3 OAM indicator sprites, bumping `card+0x49` (`0x080764E8`).
-pub fn func_080764E8() callconv(.c) void {
+pub fn uiDlgTextPanelDraw10Abi() callconv(.c) void {
     if (!abi.enter(0x080764E8)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -6142,32 +6142,32 @@ pub fn func_080764E8() callconv(.c) void {
 
 
 
-pub fn func_0804FEF2() callconv(.c) void {
+pub fn uiDlgResultMenuStep141Abi() callconv(.c) void {
     if (!abi.enter(0x0804FEF2)) return;
-    run0804FE74(6);
+    runDlgAnimatorStackSlotBody(6);
 }
 
-pub fn func_0804FEF6() callconv(.c) void {
+pub fn uiDlgResultMenuStep142Abi() callconv(.c) void {
     if (!abi.enter(0x0804FEF6)) return;
-    run0804FE74(7);
+    runDlgAnimatorStackSlotBody(7);
 }
 
-pub fn func_0804FF04() callconv(.c) void {
+pub fn uiDlgResultMenuStep143Abi() callconv(.c) void {
     if (!abi.enter(0x0804FF04)) return;
-    run0804FE74(10);
+    runDlgAnimatorStackSlotBody(10);
 }
 
-pub fn func_0804FF0A() callconv(.c) void {
+pub fn uiDlgResultMenuStep144Abi() callconv(.c) void {
     if (!abi.enter(0x0804FF0A)) return;
-    run0804FE74(11);
+    runDlgAnimatorStackSlotBody(11);
 }
 
-pub fn func_08048000() callconv(.c) void {
+pub fn uiDlgResultMenuStep1Abi() callconv(.c) void {
     if (!abi.enter(0x08048000)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[4], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = abi.read32(0x08048060);
@@ -6268,8 +6268,8 @@ pub fn func_08048000() callconv(.c) void {
         },
         11 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         12 => {
@@ -6283,12 +6283,12 @@ pub fn func_08048000() callconv(.c) void {
     }
 }
 
-pub fn func_080484A0() callconv(.c) void {
+pub fn uiDlgResultMenuStep4Abi() callconv(.c) void {
     if (!abi.enter(0x080484A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x8;
             rt.r[0] = abi.read32(0x080484CC);
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
@@ -6346,14 +6346,14 @@ pub fn func_080484A0() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_0804810C, 0x0804857F)) return;
+            if (!abi.call(uiDlgResultMenuStep3Abi, 0x0804857F)) return;
             continue :blk 7;
         },
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -6469,12 +6469,12 @@ pub fn func_080484A0() callconv(.c) void {
     }
 }
 
-pub fn func_0804883C() callconv(.c) void {
+pub fn uiDlgResultMenuStep8Abi() callconv(.c) void {
     if (!abi.enter(0x0804883C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[3] = abi.read32(0x080488BC);
             rt.r[0] = abi.read16(rt.r[3] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x6, true);
@@ -6614,8 +6614,8 @@ pub fn func_0804883C() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -6629,16 +6629,16 @@ pub fn func_0804883C() callconv(.c) void {
     }
 }
 
-pub fn func_08048D14() callconv(.c) void {
+pub fn uiDlgResultMenuStep15Abi() callconv(.c) void {
     if (!abi.enter(0x08048D14)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x4;
             rt.r[4] = abi.read32(0x08048D48);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0804B460, 0x08048D21)) return;
+            if (!abi.call(uiDlgResultMenuStep55Abi, 0x08048D21)) return;
             continue :blk 1;
         },
         1 => {
@@ -6755,7 +6755,7 @@ pub fn func_08048D14() callconv(.c) void {
         14 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0804B460, 0x08048E03)) return;
+            if (!abi.call(uiDlgResultMenuStep55Abi, 0x08048E03)) return;
             continue :blk 18;
         },
         15 => {
@@ -6783,8 +6783,8 @@ pub fn func_08048D14() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         17 => {
@@ -6804,7 +6804,7 @@ pub fn func_08048D14() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x4);
             abi.setRegNz(&rt.r[4], rt.r[4] >> 24);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08049674, 0x08048E13)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload15Abi, 0x08048E13)) return;
             continue :blk 21;
         },
         19 => {
@@ -6827,7 +6827,7 @@ pub fn func_08048D14() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.r[1] = abi.read16(rt.r[0] +% 0x4);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08049758, 0x08048E1D)) return;
+            if (!abi.call(uiDlgLz77Decompress1Abi, 0x08048E1D)) return;
             continue :blk 23;
         },
         22 => {
@@ -6875,14 +6875,14 @@ pub fn func_08048D14() callconv(.c) void {
     }
 }
 
-pub fn func_08048F5C() callconv(.c) void {
+pub fn uiDlgResultMenuStep21Abi() callconv(.c) void {
     if (!abi.enter(0x08048F5C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
@@ -6988,25 +6988,25 @@ pub fn func_08048F5C() callconv(.c) void {
         11 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080495C0() callconv(.c) void {
+pub fn uiDlgResultMenuStep30Abi() callconv(.c) void {
     if (!abi.enter(0x080495C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(24);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[4] = abi.read32(rt.r[13] +% 0x20);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
@@ -7116,25 +7116,25 @@ pub fn func_080495C0() callconv(.c) void {
         10 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080498C4() callconv(.c) void {
+pub fn uiDlgResultMenuStep32Abi() callconv(.c) void {
     if (!abi.enter(0x080498C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(22);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -7246,10 +7246,10 @@ pub fn func_080498C4() callconv(.c) void {
         },
         10 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -7305,12 +7305,12 @@ pub fn func_080498C4() callconv(.c) void {
     }
 }
 
-pub fn func_08049998() callconv(.c) void {
+pub fn uiDlgResultMenuStep33Abi() callconv(.c) void {
     if (!abi.enter(0x08049998)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -7462,23 +7462,23 @@ pub fn func_08049998() callconv(.c) void {
         },
         19 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08049A94() callconv(.c) void {
+pub fn uiDlgResultMenuStep35Abi() callconv(.c) void {
     if (!abi.enter(0x08049A94)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             abi.setRegNz(&rt.r[5], 0x1);
             abi.setRegNz(&rt.r[0], 0x2);
             if (!abi.call(map.overlay.mapLookupIndexAndPopulateMapsAbi, 0x08049AA5)) return;
@@ -7509,11 +7509,11 @@ pub fn func_08049A94() callconv(.c) void {
             rt.r[1] = rt.r[9];
             abi.write8(rt.r[0] +% 0x1, @truncate(rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         3 => {
@@ -7581,12 +7581,12 @@ pub fn func_08049A94() callconv(.c) void {
     }
 }
 
-pub fn func_08049B9C() callconv(.c) void {
+pub fn uiDlgResultMenuStep38Abi() callconv(.c) void {
     if (!abi.enter(0x08049B9C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(4);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[6], 0x0);
             continue :blk 1;
         },
@@ -7641,27 +7641,27 @@ pub fn func_08049B9C() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_08049B28, 0x08049C25)) return;
+            if (!abi.call(uiDlgResultMenuStep36Abi, 0x08049C25)) return;
             continue :blk 13;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_08049A94, 0x08049C31)) return;
+            if (!abi.call(uiDlgResultMenuStep35Abi, 0x08049C31)) return;
             continue :blk 14;
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(func_08049A50, 0x08049C37)) return;
+            if (!abi.call(uiDlgResultMenuStep34Abi, 0x08049C37)) return;
             continue :blk 15;
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(func_08049B3C, 0x08049C3D)) return;
+            if (!abi.call(uiDlgResultMenuStep37Abi, 0x08049C3D)) return;
             continue :blk 16;
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(func_08049B3C, 0x08049C49)) return;
+            if (!abi.call(uiDlgResultMenuStep37Abi, 0x08049C49)) return;
             continue :blk 17;
         },
         10 => {
@@ -7674,8 +7674,8 @@ pub fn func_08049B9C() callconv(.c) void {
         },
         11 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -7762,12 +7762,12 @@ pub fn func_08049B9C() callconv(.c) void {
     }
 }
 
-pub fn func_08049F04() callconv(.c) void {
+pub fn uiDlgResultMenuStep43Abi() callconv(.c) void {
     if (!abi.enter(0x08049F04)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = abi.read32(0x08049FB4);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[7] +% rt.r[1]));
@@ -7903,8 +7903,8 @@ pub fn func_08049F04() callconv(.c) void {
         },
         15 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         16 => {
@@ -7928,7 +7928,7 @@ pub fn func_08049F04() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[3] << 1);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(func_080498C4, 0x08049FA9)) return;
+            if (!abi.call(uiDlgResultMenuStep32Abi, 0x08049FA9)) return;
             continue :blk 17;
         },
         17 => {
@@ -7941,14 +7941,14 @@ pub fn func_08049F04() callconv(.c) void {
     }
 }
 
-pub fn func_08049FD8() callconv(.c) void {
+pub fn uiDlgResultMenuStep44Abi() callconv(.c) void {
     if (!abi.enter(0x08049FD8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[0] = abi.read32(0x0804A064);
             rt.r[8] = rt.r[0];
             abi.setRegNz(&rt.r[1], 0x0);
@@ -8082,10 +8082,10 @@ pub fn func_08049FD8() callconv(.c) void {
         },
         15 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         16 => {
@@ -8099,16 +8099,16 @@ pub fn func_08049FD8() callconv(.c) void {
     }
 }
 
-pub fn func_0804A27C() callconv(.c) void {
+pub fn uiDlgResultMenuStep45Abi() callconv(.c) void {
     if (!abi.enter(0x0804A27C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(43);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[0] = abi.read32(0x0804A3A0);
             rt.r[9] = rt.r[0];
             rt.r[3] = abi.read32(rt.r[0] +% 0x0);
@@ -8274,26 +8274,26 @@ pub fn func_0804A27C() callconv(.c) void {
         },
         8 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804B26C() callconv(.c) void {
+pub fn uiDlgResultMenuStep53Abi() callconv(.c) void {
     if (!abi.enter(0x0804B26C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[2] = abi.read32(0x0804B31C);
             rt.r[3] = abi.read32(0x0804B320);
             abi.setRegNz(&rt.r[0], 0x98);
@@ -8305,7 +8305,7 @@ pub fn func_0804B26C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x4);
-            if (!abi.call(func_08049998, 0x0804B287)) return;
+            if (!abi.call(uiDlgResultMenuStep33Abi, 0x0804B287)) return;
             continue :blk 2;
         },
         2 => {
@@ -8414,10 +8414,10 @@ pub fn func_0804B26C() callconv(.c) void {
         },
         10 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -8516,12 +8516,12 @@ pub fn func_0804B26C() callconv(.c) void {
     }
 }
 
-pub fn func_0804C0F8() callconv(.c) void {
+pub fn uiDlgResultMenuStep65Abi() callconv(.c) void {
     if (!abi.enter(0x0804C0F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0xC;
             abi.setRegNz(&rt.r[6], 0xA);
             rt.r[0] = abi.read32(0x0804C18C);
@@ -8569,7 +8569,7 @@ pub fn func_0804C0F8() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x8, rt.r[4]);
             abi.setRegNz(&rt.r[0], 0xDC);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(func_0804B77C, 0x0804C12B)) return;
+            if (!abi.call(uiDlgResultMenuStep58Abi, 0x0804C12B)) return;
             continue :blk 4;
         },
         3 => {
@@ -8601,7 +8601,7 @@ pub fn func_0804C0F8() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x8, rt.r[4]);
             abi.setRegNz(&rt.r[0], 0xDC);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(func_0804B77C, 0x0804C14D)) return;
+            if (!abi.call(uiDlgResultMenuStep58Abi, 0x0804C14D)) return;
             continue :blk 7;
         },
         5 => {
@@ -8614,8 +8614,8 @@ pub fn func_0804C0F8() callconv(.c) void {
         6 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -8627,12 +8627,12 @@ pub fn func_0804C0F8() callconv(.c) void {
     }
 }
 
-pub fn func_0804C240() callconv(.c) void {
+pub fn uiDlgResultMenuStep69Abi() callconv(.c) void {
     if (!abi.enter(0x0804C240)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x0804C2D8);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
@@ -8871,20 +8871,20 @@ pub fn func_0804C240() callconv(.c) void {
         24 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804C714() callconv(.c) void {
+pub fn uiDlgResultMenuStep76Abi() callconv(.c) void {
     if (!abi.enter(0x0804C714)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 16);
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
@@ -8969,8 +8969,8 @@ pub fn func_0804C714() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -9007,12 +9007,12 @@ pub fn func_0804C714() callconv(.c) void {
     }
 }
 
-pub fn func_0804C84C() callconv(.c) void {
+pub fn uiDlgResultMenuStep77Abi() callconv(.c) void {
     if (!abi.enter(0x0804C84C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x8;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[7], rt.r[0] >> 16);
@@ -9051,8 +9051,8 @@ pub fn func_0804C84C() callconv(.c) void {
         3 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -9084,7 +9084,7 @@ pub fn func_0804C84C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x3);
             abi.write32(rt.r[13] +% 0x0, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0804C7C0, 0x0804C8A7)) return;
+            if (!abi.call(uiDlgTextPanelDraw2Abi, 0x0804C8A7)) return;
             continue :blk 7;
         },
         7 => {
@@ -9114,15 +9114,15 @@ pub fn func_0804C84C() callconv(.c) void {
     }
 }
 
-pub fn func_0804C8CC() callconv(.c) void {
+pub fn uiDlgResultMenuStep78Abi() callconv(.c) void {
     if (!abi.enter(0x0804C8CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[0] = abi.read32(0x0804C8F8);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[2] = abi.read16(rt.r[0] +% 0x20);
@@ -9137,11 +9137,11 @@ pub fn func_0804C8CC() callconv(.c) void {
         },
         1 => {
             abi.fetches(8);
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -9197,7 +9197,7 @@ pub fn func_0804C8CC() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = rt.r[9];
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
-            if (!abi.call(func_0804C84C, 0x0804C92B)) return;
+            if (!abi.call(uiDlgResultMenuStep77Abi, 0x0804C92B)) return;
             continue :blk 12;
         },
         8 => {
@@ -9282,12 +9282,12 @@ pub fn func_0804C8CC() callconv(.c) void {
     }
 }
 
-pub fn func_0804CD1C() callconv(.c) void {
+pub fn uiDlgResultMenuStep82Abi() callconv(.c) void {
     if (!abi.enter(0x0804CD1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[0] = abi.read32(0x0804CD64);
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[4], rt.r[2], 0x0, true);
@@ -9301,7 +9301,7 @@ pub fn func_0804CD1C() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0804C8CC, 0x0804CDA1)) return;
+            if (!abi.call(uiDlgResultMenuStep78Abi, 0x0804CDA1)) return;
             continue :blk 3;
         },
         2 => {
@@ -9319,8 +9319,8 @@ pub fn func_0804CD1C() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -9422,14 +9422,14 @@ pub fn func_0804CD1C() callconv(.c) void {
     }
 }
 
-pub fn func_0804CDAC() callconv(.c) void {
+pub fn uiDlgResultMenuStep83Abi() callconv(.c) void {
     if (!abi.enter(0x0804CDAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[6], 0x1);
-            if (!abi.call(func_0804CCE0, 0x0804CDB5)) return;
+            if (!abi.call(uiDlgResultMenuStep81Abi, 0x0804CDB5)) return;
             continue :blk 1;
         },
         1 => {
@@ -9443,8 +9443,8 @@ pub fn func_0804CDAC() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -9587,12 +9587,12 @@ pub fn func_0804CDAC() callconv(.c) void {
     }
 }
 
-pub fn func_0804CE88() callconv(.c) void {
+pub fn uiDlgResultMenuStep84Abi() callconv(.c) void {
     if (!abi.enter(0x0804CE88)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x8;
             rt.r[0] = abi.read32(0x0804CED0);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
@@ -9620,7 +9620,7 @@ pub fn func_0804CE88() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_0804C69C, 0x0804CE9F)) return;
+            if (!abi.call(uiDlgProcTeardown8Abi, 0x0804CE9F)) return;
             continue :blk 5;
         },
         3 => {
@@ -9673,13 +9673,13 @@ pub fn func_0804CE88() callconv(.c) void {
         9 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CC98, 0x0804CEF3)) return;
+            if (!abi.call(uiDlgResultMenuStep80Abi, 0x0804CEF3)) return;
             continue :blk 11;
         },
         11 => {
@@ -9738,15 +9738,15 @@ pub fn func_0804CE88() callconv(.c) void {
     }
 }
 
-pub fn func_0804CF50() callconv(.c) void {
+pub fn uiDlgResultMenuStep85Abi() callconv(.c) void {
     if (!abi.enter(0x0804CF50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[9] = rt.r[0];
             rt.r[2] = abi.read32(0x0804CF80);
@@ -9796,11 +9796,11 @@ pub fn func_0804CF50() callconv(.c) void {
         5 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -9812,7 +9812,7 @@ pub fn func_0804CF50() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0804C84C, 0x0804CFAD)) return;
+            if (!abi.call(uiDlgResultMenuStep77Abi, 0x0804CFAD)) return;
             continue :blk 8;
         },
         7 => {
@@ -9960,12 +9960,12 @@ pub fn func_0804CF50() callconv(.c) void {
     }
 }
 
-pub fn func_0804D06C() callconv(.c) void {
+pub fn uiDlgResultMenuStep86Abi() callconv(.c) void {
     if (!abi.enter(0x0804D06C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[2] = abi.read16(rt.r[5] +% 0x1E);
@@ -10101,8 +10101,8 @@ pub fn func_0804D06C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[5] +% 0x1E, @truncate(rt.r[0]));
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -10127,12 +10127,12 @@ pub fn func_0804D06C() callconv(.c) void {
     }
 }
 
-pub fn func_0804D8C4() callconv(.c) void {
+pub fn uiDlgResultMenuStep92Abi() callconv(.c) void {
     if (!abi.enter(0x0804D8C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0xC;
             rt.r[2] = abi.read32(0x0804D95C);
             rt.r[3] = abi.read32(0x0804D960);
@@ -10145,7 +10145,7 @@ pub fn func_0804D8C4() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x5);
-            if (!abi.call(func_08049998, 0x0804D8DD)) return;
+            if (!abi.call(uiDlgResultMenuStep33Abi, 0x0804D8DD)) return;
             continue :blk 2;
         },
         2 => {
@@ -10205,7 +10205,7 @@ pub fn func_0804D8C4() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x28);
             abi.setRegNz(&rt.r[1], 0x3);
             abi.setRegNz(&rt.r[3], 0x10);
-            if (!abi.call(func_0804B77C, 0x0804D93D)) return;
+            if (!abi.call(uiDlgResultMenuStep58Abi, 0x0804D93D)) return;
             continue :blk 6;
         },
         6 => {
@@ -10234,20 +10234,20 @@ pub fn func_0804D8C4() callconv(.c) void {
         9 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804E374() callconv(.c) void {
+pub fn uiDlgResultMenuStep104Abi() callconv(.c) void {
     if (!abi.enter(0x0804E374)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[4] = abi.read32(0x0804E41C);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x2A);
@@ -10372,7 +10372,7 @@ pub fn func_0804E374() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x4B, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_0804DA48, 0x0804E453)) return;
+            if (!abi.call(uiDlgResultMenuStep94Abi, 0x0804E453)) return;
             continue :blk 12;
         },
         10 => {
@@ -10392,8 +10392,8 @@ pub fn func_0804E374() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -10454,12 +10454,12 @@ pub fn func_0804E374() callconv(.c) void {
     }
 }
 
-pub fn func_0804E57C() callconv(.c) void {
+pub fn uiDlgResultMenuStep106Abi() callconv(.c) void {
     if (!abi.enter(0x0804E57C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[0] = abi.read32(0x0804E5AC);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
@@ -10534,8 +10534,8 @@ pub fn func_0804E57C() callconv(.c) void {
         8 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         9 => {
@@ -10637,12 +10637,12 @@ pub fn func_0804E57C() callconv(.c) void {
     }
 }
 
-pub fn func_0804EE80() callconv(.c) void {
+pub fn uiDlgResultMenuStep113Abi() callconv(.c) void {
     if (!abi.enter(0x0804EE80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[1] = abi.read32(0x0804EEA8);
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
@@ -10815,24 +10815,24 @@ pub fn func_0804EE80() callconv(.c) void {
         },
         16 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804F0BC() callconv(.c) void {
+pub fn uiDlgResultMenuStep117Abi() callconv(.c) void {
     if (!abi.enter(0x0804F0BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[0] = abi.read32(0x0804F108);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
@@ -10909,12 +10909,12 @@ pub fn func_0804F0BC() callconv(.c) void {
         6 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -11012,7 +11012,7 @@ pub fn func_0804F0BC() callconv(.c) void {
     }
 }
 
-pub fn func_0804F0D0() callconv(.c) void {
+pub fn uiDlgResultMenuStep118Abi() callconv(.c) void {
     if (!abi.enter(0x0804F0D0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11084,12 +11084,12 @@ pub fn func_0804F0D0() callconv(.c) void {
         5 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -11187,12 +11187,12 @@ pub fn func_0804F0D0() callconv(.c) void {
     }
 }
 
-pub fn func_0804F22C() callconv(.c) void {
+pub fn uiDlgResultMenuStep120Abi() callconv(.c) void {
     if (!abi.enter(0x0804F22C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[0] = abi.read32(0x0804F260);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4A, true);
@@ -11259,8 +11259,8 @@ pub fn func_0804F22C() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -11352,12 +11352,12 @@ pub fn func_0804F22C() callconv(.c) void {
     }
 }
 
-pub fn func_0804F968() callconv(.c) void {
+pub fn uiDlgResultMenuStep131Abi() callconv(.c) void {
     if (!abi.enter(0x0804F968)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[5] = abi.read32(0x0804FA08);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
@@ -11466,7 +11466,7 @@ pub fn func_0804F968() callconv(.c) void {
         },
         10 => {
             abi.fetches(3);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
             continue :blk 12;
         },
         11 => {
@@ -11479,7 +11479,7 @@ pub fn func_0804F968() callconv(.c) void {
         },
         12 => {
             abi.fetches(3);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             continue :blk 14;
         },
         13 => {
@@ -11496,12 +11496,12 @@ pub fn func_0804F968() callconv(.c) void {
     }
 }
 
-pub fn func_0804FA60() callconv(.c) void {
+pub fn uiDlgResultMenuStep135Abi() callconv(.c) void {
     if (!abi.enter(0x0804FA60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = abi.read32(0x0804FAF0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[6] +% rt.r[0]));
@@ -11520,8 +11520,8 @@ pub fn func_0804FA60() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -11728,12 +11728,12 @@ pub fn func_0804FA60() callconv(.c) void {
     }
 }
 
-pub fn func_0804FB88() callconv(.c) void {
+pub fn uiDlgResultMenuStep137Abi() callconv(.c) void {
     if (!abi.enter(0x0804FB88)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[3] = abi.read32(0x0804FC2C);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[1]));
@@ -11815,8 +11815,8 @@ pub fn func_0804FB88() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -11900,12 +11900,12 @@ pub fn func_0804FB88() callconv(.c) void {
     }
 }
 
-pub fn func_08048588() callconv(.c) void {
+pub fn uiDlgResultMenuStep5Abi() callconv(.c) void {
     if (!abi.enter(0x08048588)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[4] = abi.read32(0x08048628);
             rt.r[2] = abi.read32(rt.r[4] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
@@ -12009,8 +12009,8 @@ pub fn func_08048588() callconv(.c) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -12326,15 +12326,15 @@ pub fn func_08048588() callconv(.c) void {
     }
 }
 
-pub fn func_08049310() callconv(.c) void {
+pub fn uiDlgResultMenuStep27Abi() callconv(.c) void {
     if (!abi.enter(0x08049310)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[0] = abi.read32(0x08049344);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
@@ -12592,7 +12592,7 @@ pub fn func_08049310() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[3] +% 0x4);
             rt.r[1] = abi.read16(rt.r[3] +% 0x6);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(func_080497B8, 0x080493FF)) return;
+            if (!abi.call(uiDlgResultMenuStep31Abi, 0x080493FF)) return;
             continue :blk 30;
         },
         25 => {
@@ -12622,7 +12622,7 @@ pub fn func_08049310() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[3] +% 0x4);
             rt.r[1] = abi.read16(rt.r[3] +% 0x6);
             abi.setRegNz(&rt.r[2], 0x2);
-            if (!abi.call(func_080497B8, 0x0804943B)) return;
+            if (!abi.call(uiDlgResultMenuStep31Abi, 0x0804943B)) return;
             continue :blk 32;
         },
         28 => {
@@ -12682,23 +12682,23 @@ pub fn func_08049310() callconv(.c) void {
         },
         36 => {
             abi.fetches(8);
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804A778() callconv(.c) void {
+pub fn uiDlgResultMenuStep49Abi() callconv(.c) void {
     if (!abi.enter(0x0804A778)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x4;
             rt.r[0] = abi.read32(0x0804A7F4);
             if (!abi.call(state_mod.init.stateSetActiveSceneCallbackAbi, 0x0804A783)) return;
@@ -12755,18 +12755,18 @@ pub fn func_0804A778() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(func_08046E24, 0x0804A7BF)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload12Abi, 0x0804A7BF)) return;
             continue :blk 9;
         },
         9 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0804A4A0, 0x0804A7C5)) return;
+            if (!abi.call(uiDlgResultMenuStep48Abi, 0x0804A7C5)) return;
             continue :blk 10;
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_08049B9C, 0x0804A7C9)) return;
+            if (!abi.call(uiDlgResultMenuStep38Abi, 0x0804A7C9)) return;
             continue :blk 11;
         },
         11 => {
@@ -12785,7 +12785,7 @@ pub fn func_0804A778() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x4);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(func_080498C4, 0x0804A81D)) return;
+            if (!abi.call(uiDlgResultMenuStep32Abi, 0x0804A81D)) return;
             continue :blk 14;
         },
         13 => {
@@ -12804,14 +12804,14 @@ pub fn func_0804A778() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x4);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(func_080498C4, 0x0804A7F1)) return;
+            if (!abi.call(uiDlgResultMenuStep32Abi, 0x0804A7F1)) return;
             continue :blk 15;
         },
         14 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x28);
-            if (!abi.call(func_080402D4, 0x0804A825)) return;
+            if (!abi.call(uiDlgBgTileSetup9Abi, 0x0804A825)) return;
             continue :blk 16;
         },
         15 => {
@@ -12992,20 +12992,20 @@ pub fn func_0804A778() callconv(.c) void {
         37 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804B554() callconv(.c) void {
+pub fn uiDlgResultMenuStep57Abi() callconv(.c) void {
     if (!abi.enter(0x0804B554)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[0] = abi.read32(0x0804B578);
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
@@ -13297,8 +13297,8 @@ pub fn func_0804B554() callconv(.c) void {
         },
         27 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         28 => {
@@ -13385,16 +13385,16 @@ pub fn func_0804B554() callconv(.c) void {
     }
 }
 
-pub fn func_0804B77C() callconv(.c) void {
+pub fn uiDlgResultMenuStep58Abi() callconv(.c) void {
     if (!abi.enter(0x0804B77C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(33);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x1C;
             rt.r[4] = abi.read32(rt.r[13] +% 0x3C);
             rt.r[5] = abi.read32(rt.r[13] +% 0x40);
@@ -13520,12 +13520,12 @@ pub fn func_0804B77C() callconv(.c) void {
         9 => {
             abi.fetches(10);
             rt.r[13] +%= 0x1C;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         10 => {
@@ -13684,14 +13684,14 @@ pub fn func_0804B77C() callconv(.c) void {
     }
 }
 
-pub fn func_0804C3CC() callconv(.c) void {
+pub fn uiDlgResultMenuStep71Abi() callconv(.c) void {
     if (!abi.enter(0x0804C3CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[8] = rt.r[0];
@@ -13858,10 +13858,10 @@ pub fn func_0804C3CC() callconv(.c) void {
         11 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -13933,7 +13933,7 @@ pub fn func_0804C3CC() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0xD0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(func_08041F90, 0x0804C473)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload5Abi, 0x0804C473)) return;
             continue :blk 13;
         },
         17 => {
@@ -13997,7 +13997,7 @@ pub fn func_0804C3CC() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x0, rt.r[2]);
             abi.setRegNz(&rt.r[2], 0xD0);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(func_08041FF0, 0x0804C53B)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload6Abi, 0x0804C53B)) return;
             continue :blk 19;
         },
         21 => {
@@ -14015,14 +14015,14 @@ pub fn func_0804C3CC() callconv(.c) void {
     }
 }
 
-pub fn func_0804C984() callconv(.c) void {
+pub fn uiDlgResultMenuStep79Abi() callconv(.c) void {
     if (!abi.enter(0x0804C984)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             rt.r[7] = abi.read32(0x0804CB58);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
@@ -14172,7 +14172,7 @@ pub fn func_0804C984() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(func_0804C6EC, 0x0804CA5D)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload21Abi, 0x0804CA5D)) return;
             continue :blk 14;
         },
         14 => {
@@ -14203,7 +14203,7 @@ pub fn func_0804C984() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(func_08046E24, 0x0804CA89)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload12Abi, 0x0804CA89)) return;
             continue :blk 17;
         },
         17 => {
@@ -14283,7 +14283,7 @@ pub fn func_0804C984() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x5);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(func_080498C4, 0x0804CAF9)) return;
+            if (!abi.call(uiDlgResultMenuStep32Abi, 0x0804CAF9)) return;
             continue :blk 25;
         },
         25 => {
@@ -14335,7 +14335,7 @@ pub fn func_0804C984() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], 0x28);
             abi.setRegNz(&rt.r[1], 0x3);
-            if (!abi.call(func_0804B72C, 0x0804CB3D)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload20Abi, 0x0804CB3D)) return;
             continue :blk 31;
         },
         31 => {
@@ -14361,22 +14361,22 @@ pub fn func_0804C984() callconv(.c) void {
         35 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804E0A8() callconv(.c) void {
+pub fn uiDlgResultMenuStep100Abi() callconv(.c) void {
     if (!abi.enter(0x0804E0A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[5], 0x0);
             rt.r[4] = abi.read32(0x0804E0DC);
             rt.r[2] = abi.read32(rt.r[4] +% 0x0);
@@ -14455,8 +14455,8 @@ pub fn func_0804E0A8() callconv(.c) void {
         },
         9 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         10 => {
@@ -14515,7 +14515,7 @@ pub fn func_0804E0A8() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DBB8, 0x0804E10D)) return;
+            if (!abi.call(uiDlgCoPortraitSetup6Abi, 0x0804E10D)) return;
             continue :blk 23;
         },
         20 => {
@@ -14672,12 +14672,12 @@ pub fn func_0804E0A8() callconv(.c) void {
         },
         35 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DC0C, 0x0804E1CF)) return;
+            if (!abi.call(uiDlgCoPortraitSetup7Abi, 0x0804E1CF)) return;
             continue :blk 39;
         },
         36 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DC0C, 0x0804E1F1)) return;
+            if (!abi.call(uiDlgCoPortraitSetup7Abi, 0x0804E1F1)) return;
             continue :blk 40;
         },
         37 => {
@@ -14694,12 +14694,12 @@ pub fn func_0804E0A8() callconv(.c) void {
         },
         39 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DBB8, 0x0804E1D3)) return;
+            if (!abi.call(uiDlgCoPortraitSetup6Abi, 0x0804E1D3)) return;
             continue :blk 18;
         },
         40 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DBB8, 0x0804E1F5)) return;
+            if (!abi.call(uiDlgCoPortraitSetup6Abi, 0x0804E1F5)) return;
             continue :blk 42;
         },
         41 => {
@@ -14730,12 +14730,12 @@ pub fn func_0804E0A8() callconv(.c) void {
     }
 }
 
-pub fn func_0804E67C() callconv(.c) void {
+pub fn uiDlgResultMenuStep107Abi() callconv(.c) void {
     if (!abi.enter(0x0804E67C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x0804E6A0);
             rt.r[2] = abi.read32(rt.r[1] +% 0x0);
@@ -14799,8 +14799,8 @@ pub fn func_0804E67C() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -14909,7 +14909,7 @@ pub fn func_0804E67C() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(func_0804E57C, 0x0804E70F)) return;
+            if (!abi.call(uiDlgResultMenuStep106Abi, 0x0804E70F)) return;
             continue :blk 24;
         },
         20 => {
@@ -14928,7 +14928,7 @@ pub fn func_0804E67C() callconv(.c) void {
         },
         22 => {
             abi.fetches(4);
-            if (!abi.call(func_0804E57C, 0x0804E7E9)) return;
+            if (!abi.call(uiDlgResultMenuStep106Abi, 0x0804E7E9)) return;
             continue :blk 27;
         },
         23 => {
@@ -15051,15 +15051,15 @@ pub fn func_0804E67C() callconv(.c) void {
     }
 }
 
-pub fn func_0804F468() callconv(.c) void {
+pub fn uiDlgResultMenuStep123Abi() callconv(.c) void {
     if (!abi.enter(0x0804F468)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x8;
             rt.r[0] = abi.read32(0x0804F4A4);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
@@ -15207,11 +15207,11 @@ pub fn func_0804F468() callconv(.c) void {
         13 => {
             abi.fetches(9);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -15387,16 +15387,16 @@ pub fn func_0804F468() callconv(.c) void {
     }
 }
 
-pub fn func_0804FFC4() callconv(.c) void {
+pub fn uiDlgResultMenuStep145Abi() callconv(.c) void {
     if (!abi.enter(0x0804FFC4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x0805011C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -15669,19 +15669,19 @@ pub fn func_0804FFC4() callconv(.c) void {
         },
         28 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804FFEE() callconv(.c) void {
+pub fn uiDlgResultMenuStep146Abi() callconv(.c) void {
     if (!abi.enter(0x0804FFEE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -15938,19 +15938,19 @@ pub fn func_0804FFEE() callconv(.c) void {
         },
         27 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804FFF8() callconv(.c) void {
+pub fn uiDlgResultMenuStep147Abi() callconv(.c) void {
     if (!abi.enter(0x0804FFF8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -16199,25 +16199,25 @@ pub fn func_0804FFF8() callconv(.c) void {
         },
         26 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804810C() callconv(.c) void {
+pub fn uiDlgResultMenuStep3Abi() callconv(.c) void {
     if (!abi.enter(0x0804810C)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[6], 0x0);
             rt.r[4] = abi.read32(0x08048144);
             rt.r[2] = abi.read32(rt.r[4] +% 0x0);
@@ -16448,14 +16448,14 @@ pub fn func_0804810C() callconv(.c) void {
         },
         29 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         30 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_08048084, 0x080482C7)) return;
+            if (!abi.call(uiDlgResultMenuStep2Abi, 0x080482C7)) return;
             continue :blk 35;
         },
         31 => {
@@ -16485,7 +16485,7 @@ pub fn func_0804810C() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(func_08048000, 0x080481D7)) return;
+            if (!abi.call(uiDlgResultMenuStep1Abi, 0x080481D7)) return;
             continue :blk 41;
         },
         35 => {
@@ -16929,7 +16929,7 @@ pub fn func_0804810C() callconv(.c) void {
         86 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_08048084, 0x08048233)) return;
+            if (!abi.call(uiDlgResultMenuStep2Abi, 0x08048233)) return;
             continue :blk 91;
         },
         87 => {
@@ -17099,16 +17099,16 @@ pub fn func_0804810C() callconv(.c) void {
     }
 }
 
-pub fn func_0804A4A0() callconv(.c) void {
+pub fn uiDlgResultMenuStep48Abi() callconv(.c) void {
     if (!abi.enter(0x0804A4A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(21);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x8;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
@@ -17476,12 +17476,12 @@ pub fn func_0804A4A0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         28 => {
@@ -17628,7 +17628,7 @@ pub fn func_0804A4A0() callconv(.c) void {
         39 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[7] >> 16);
-            if (!abi.call(func_0804A400, 0x0804A72F)) return;
+            if (!abi.call(uiDlgResultMenuStep46Abi, 0x0804A72F)) return;
             continue :blk 42;
         },
         40 => {
@@ -17649,17 +17649,17 @@ pub fn func_0804A4A0() callconv(.c) void {
     }
 }
 
-pub fn func_0804A94C() callconv(.c) void {
+pub fn uiDlgResultMenuStep50Abi() callconv(.c) void {
     if (!abi.enter(0x0804A94C)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[1] = abi.read32(0x0804A974);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x2C, true);
@@ -17736,7 +17736,7 @@ pub fn func_0804A94C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(func_0804A06C, 0x0804AB5D)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn4Abi, 0x0804AB5D)) return;
             continue :blk 15;
         },
         5 => {
@@ -17792,7 +17792,7 @@ pub fn func_0804A94C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x20);
             abi.setRegNz(&rt.r[1], 0xC);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(func_0804A0F0, 0x0804AD6D)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn5Abi, 0x0804AD6D)) return;
             continue :blk 21;
         },
         9 => {
@@ -17837,12 +17837,12 @@ pub fn func_0804A94C() callconv(.c) void {
         },
         12 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         13 => {
@@ -17907,7 +17907,7 @@ pub fn func_0804A94C() callconv(.c) void {
         18 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0804A4A0, 0x0804AC8F)) return;
+            if (!abi.call(uiDlgResultMenuStep48Abi, 0x0804AC8F)) return;
             continue :blk 33;
         },
         19 => {
@@ -17956,7 +17956,7 @@ pub fn func_0804A94C() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[3] << 1);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x4);
-            if (!abi.call(func_080498C4, 0x0804ADB3)) return;
+            if (!abi.call(uiDlgResultMenuStep32Abi, 0x0804ADB3)) return;
             continue :blk 37;
         },
         24 => {
@@ -18099,7 +18099,7 @@ pub fn func_0804A94C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[4], rt.r[2] << 16);
             abi.setRegNz(&rt.r[0], rt.r[4] >> 16);
-            if (!abi.call(func_0804A44C, 0x0804ACB9)) return;
+            if (!abi.call(uiDlgResultMenuStep47Abi, 0x0804ACB9)) return;
             continue :blk 49;
         },
         35 => {
@@ -18310,7 +18310,7 @@ pub fn func_0804A94C() callconv(.c) void {
         53 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(func_0804A4A0, 0x0804AE5B)) return;
+            if (!abi.call(uiDlgResultMenuStep48Abi, 0x0804AE5B)) return;
             continue :blk 69;
         },
         54 => {
@@ -18376,7 +18376,7 @@ pub fn func_0804A94C() callconv(.c) void {
         59 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[6] >> 16);
-            if (!abi.call(func_0804A400, 0x0804AA33)) return;
+            if (!abi.call(uiDlgResultMenuStep46Abi, 0x0804AA33)) return;
             continue :blk 73;
         },
         60 => {
@@ -18453,7 +18453,7 @@ pub fn func_0804A94C() callconv(.c) void {
         },
         66 => {
             abi.fetches(4);
-            if (!abi.call(func_0804A1F0, 0x0804AF81)) return;
+            if (!abi.call(uiDlgProcSpawn10Abi, 0x0804AF81)) return;
             continue :blk 80;
         },
         67 => {
@@ -18509,7 +18509,7 @@ pub fn func_0804A94C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
             abi.setRegNz(&rt.r[0], rt.r[6] >> 16);
-            if (!abi.call(func_0804A400, 0x0804AF5B)) return;
+            if (!abi.call(uiDlgResultMenuStep46Abi, 0x0804AF5B)) return;
             continue :blk 83;
         },
         72 => {
@@ -18553,7 +18553,7 @@ pub fn func_0804A94C() callconv(.c) void {
         76 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[6] >> 16);
-            if (!abi.call(func_0804A400, 0x0804AC49)) return;
+            if (!abi.call(uiDlgResultMenuStep46Abi, 0x0804AC49)) return;
             continue :blk 86;
         },
         77 => {
@@ -18793,7 +18793,7 @@ pub fn func_0804A94C() callconv(.c) void {
         },
         100 => {
             abi.fetches(4);
-            if (!abi.call(func_0804A1F0, 0x0804AB05)) return;
+            if (!abi.call(uiDlgProcSpawn10Abi, 0x0804AB05)) return;
             continue :blk 105;
         },
         101 => {
@@ -18816,7 +18816,7 @@ pub fn func_0804A94C() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
             abi.write32(rt.r[2] +% 0x0, rt.r[0]);
             abi.setRegNz(&rt.r[0], rt.r[6] >> 16);
-            if (!abi.call(func_0804A400, 0x0804AAB5)) return;
+            if (!abi.call(uiDlgResultMenuStep46Abi, 0x0804AAB5)) return;
             continue :blk 106;
         },
         103 => {
@@ -18884,16 +18884,16 @@ pub fn func_0804A94C() callconv(.c) void {
     }
 }
 
-pub fn func_0804AFA0() callconv(.c) void {
+pub fn uiDlgResultMenuStep51Abi() callconv(.c) void {
     if (!abi.enter(0x0804AFA0)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[1] = abi.read32(0x0804B040);
             rt.r[3] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[4], rt.r[3], 0x0, true);
@@ -19000,16 +19000,16 @@ pub fn func_0804AFA0() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_0804A94C, 0x0804B241)) return;
+            if (!abi.call(uiDlgResultMenuStep50Abi, 0x0804B241)) return;
             continue :blk 11;
         },
         11 => {
             abi.fetches(8);
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -19040,7 +19040,7 @@ pub fn func_0804AFA0() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(func_0804A27C, 0x0804B231)) return;
+            if (!abi.call(uiDlgResultMenuStep45Abi, 0x0804B231)) return;
             continue :blk 5;
         },
         15 => {
@@ -19361,7 +19361,7 @@ pub fn func_0804AFA0() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[1] >> 24);
             abi.setRegNz(&rt.r[1], rt.r[5] << 24);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 24);
-            if (!abi.call(func_0804A20C, 0x0804B221)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload19Abi, 0x0804B221)) return;
             continue :blk 49;
         },
         45 => {
@@ -19425,17 +19425,17 @@ pub fn func_0804AFA0() callconv(.c) void {
     }
 }
 
-pub fn func_0804B924() callconv(.c) void {
+pub fn uiDlgResultMenuStep59Abi() callconv(.c) void {
     if (!abi.enter(0x0804B924)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[10] = rt.r[0];
@@ -19479,13 +19479,13 @@ pub fn func_0804B924() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xE1);
             abi.setRegNz(&rt.r[1], 0xD);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(func_08049870, 0x0804B971)) return;
+            if (!abi.call(uiDlgBufferAlloc1Abi, 0x0804B971)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xE1);
-            if (!abi.call(func_0804912C, 0x0804B977)) return;
+            if (!abi.call(uiDlgResultMenuStep24Abi, 0x0804B977)) return;
             continue :blk 6;
         },
         6 => {
@@ -19540,7 +19540,7 @@ pub fn func_0804B924() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xDC);
             abi.setRegNz(&rt.r[1], 0xA);
-            if (!abi.call(func_0804B72C, 0x0804B9C1)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload20Abi, 0x0804B9C1)) return;
             continue :blk 12;
         },
         12 => {
@@ -19883,7 +19883,7 @@ pub fn func_0804B924() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_08043C64, 0x0804BC15)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload10Abi, 0x0804BC15)) return;
             continue :blk 47;
         },
         45 => {
@@ -20000,28 +20000,28 @@ pub fn func_0804B924() callconv(.c) void {
         57 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804BD94() callconv(.c) void {
+pub fn uiDlgResultMenuStep64Abi() callconv(.c) void {
     if (!abi.enter(0x0804BD94)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x0804BDB8);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
@@ -20108,18 +20108,18 @@ pub fn func_0804BD94() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(func_0804BCAC, 0x0804C089)) return;
+            if (!abi.call(uiDlgResultMenuStep62Abi, 0x0804C089)) return;
             continue :blk 20;
         },
         8 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x3C);
-            if (!abi.call(func_0804BC8C, 0x0804C097)) return;
+            if (!abi.call(uiDlgResultMenuStep61Abi, 0x0804C097)) return;
             continue :blk 21;
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(func_0804BD24, 0x0804C0A3)) return;
+            if (!abi.call(uiDlgResultMenuStep63Abi, 0x0804C0A3)) return;
             continue :blk 22;
         },
         10 => {
@@ -20131,11 +20131,11 @@ pub fn func_0804BD94() callconv(.c) void {
         11 => {
             abi.fetches(9);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -20187,7 +20187,7 @@ pub fn func_0804BD94() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(func_0804BC74, 0x0804C085)) return;
+            if (!abi.call(uiDlgResultMenuStep60Abi, 0x0804C085)) return;
             continue :blk 7;
         },
         20 => {
@@ -20337,7 +20337,7 @@ pub fn func_0804BD94() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(func_0804BC74, 0x0804BEE7)) return;
+            if (!abi.call(uiDlgResultMenuStep60Abi, 0x0804BEE7)) return;
             continue :blk 39;
         },
         35 => {
@@ -20631,13 +20631,13 @@ pub fn func_0804BD94() callconv(.c) void {
     }
 }
 
-pub fn func_0804D240() callconv(.c) void {
+pub fn uiDlgResultMenuStep88Abi() callconv(.c) void {
     if (!abi.enter(0x0804D240)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0xC;
             abi.setRegNz(&rt.r[5], 0x0);
             rt.r[1] = abi.read32(0x0804D294);
@@ -20673,7 +20673,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CCE0, 0x0804D263)) return;
+            if (!abi.call(uiDlgResultMenuStep81Abi, 0x0804D263)) return;
             continue :blk 6;
         },
         4 => {
@@ -20741,7 +20741,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CCE0, 0x0804D39D)) return;
+            if (!abi.call(uiDlgResultMenuStep81Abi, 0x0804D39D)) return;
             continue :blk 26;
         },
         10 => {
@@ -20781,7 +20781,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CC98, 0x0804D605)) return;
+            if (!abi.call(uiDlgResultMenuStep80Abi, 0x0804D605)) return;
             continue :blk 33;
         },
         15 => {
@@ -20799,12 +20799,12 @@ pub fn func_0804D240() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CC98, 0x0804D72D)) return;
+            if (!abi.call(uiDlgResultMenuStep80Abi, 0x0804D72D)) return;
             continue :blk 36;
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CCE0, 0x0804D751)) return;
+            if (!abi.call(uiDlgResultMenuStep81Abi, 0x0804D751)) return;
             continue :blk 37;
         },
         18 => {
@@ -20859,19 +20859,19 @@ pub fn func_0804D240() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[5], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(func_0804C714, 0x0804D839)) return;
+            if (!abi.call(uiDlgResultMenuStep76Abi, 0x0804D839)) return;
             continue :blk 23;
         },
         23 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         24 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CD1C, 0x0804D2EF)) return;
+            if (!abi.call(uiDlgResultMenuStep82Abi, 0x0804D2EF)) return;
             continue :blk 43;
         },
         25 => {
@@ -20898,7 +20898,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         27 => {
             abi.fetches(4);
-            if (!abi.call(func_0804C69C, 0x0804D3FB)) return;
+            if (!abi.call(uiDlgProcTeardown8Abi, 0x0804D3FB)) return;
             continue :blk 48;
         },
         28 => {
@@ -20964,7 +20964,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(func_0804C69C, 0x0804D703)) return;
+            if (!abi.call(uiDlgProcTeardown8Abi, 0x0804D703)) return;
             continue :blk 35;
         },
         35 => {
@@ -20994,7 +20994,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         38 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CCE0, 0x0804D791)) return;
+            if (!abi.call(uiDlgResultMenuStep81Abi, 0x0804D791)) return;
             continue :blk 59;
         },
         39 => {
@@ -21044,7 +21044,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         44 => {
             abi.fetches(4);
-            if (!abi.call(func_0804C69C, 0x0804D31F)) return;
+            if (!abi.call(uiDlgProcTeardown8Abi, 0x0804D31F)) return;
             continue :blk 45;
         },
         45 => {
@@ -21175,7 +21175,7 @@ pub fn func_0804D240() callconv(.c) void {
         },
         57 => {
             abi.fetches(4);
-            if (!abi.call(func_0804D1F4, 0x0804D739)) return;
+            if (!abi.call(uiDlgBgTileSetup17Abi, 0x0804D739)) return;
             continue :blk 75;
         },
         58 => {
@@ -21267,7 +21267,7 @@ pub fn func_0804D240() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x4);
             abi.write32(rt.r[13] +% 0x0, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_0804C7C0, 0x0804D50F)) return;
+            if (!abi.call(uiDlgTextPanelDraw2Abi, 0x0804D50F)) return;
             continue :blk 85;
         },
         69 => {
@@ -21680,7 +21680,7 @@ pub fn func_0804D240() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x30, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_0804C8CC, 0x0804D69D)) return;
+            if (!abi.call(uiDlgResultMenuStep78Abi, 0x0804D69D)) return;
             continue :blk 115;
         },
         114 => {
@@ -21703,13 +21703,13 @@ pub fn func_0804D240() callconv(.c) void {
     }
 }
 
-pub fn func_0804DCA8() callconv(.c) void {
+pub fn uiDlgResultMenuStep98Abi() callconv(.c) void {
     if (!abi.enter(0x0804DCA8)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], 0x44);
             if (!abi.call(sprite_anim.spriteDescLoadSlotBAbi, 0x0804DCB3)) return;
@@ -21801,12 +21801,12 @@ pub fn func_0804DCA8() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_0804F1F8, 0x0804DD31)) return;
+            if (!abi.call(uiDlgResultMenuStep119Abi, 0x0804DD31)) return;
             continue :blk 11;
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DB60, 0x0804DD35)) return;
+            if (!abi.call(uiDlgResultMenuStep97Abi, 0x0804DD35)) return;
             continue :blk 12;
         },
         12 => {
@@ -21877,12 +21877,12 @@ pub fn func_0804DCA8() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x4F, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[3]));
-            if (!abi.call(func_0804DAE0, 0x0804DD95)) return;
+            if (!abi.call(uiDlgResultMenuStep96Abi, 0x0804DD95)) return;
             continue :blk 17;
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DA58, 0x0804DD99)) return;
+            if (!abi.call(uiDlgResultMenuStep95Abi, 0x0804DD99)) return;
             continue :blk 18;
         },
         18 => {
@@ -21893,7 +21893,7 @@ pub fn func_0804DCA8() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x4D, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_0804DA48, 0x0804DDA9)) return;
+            if (!abi.call(uiDlgResultMenuStep94Abi, 0x0804DDA9)) return;
             continue :blk 19;
         },
         19 => {
@@ -21908,7 +21908,7 @@ pub fn func_0804DCA8() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x4E, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_0804DA48, 0x0804DDBB)) return;
+            if (!abi.call(uiDlgResultMenuStep94Abi, 0x0804DDBB)) return;
             continue :blk 21;
         },
         21 => {
@@ -21923,7 +21923,7 @@ pub fn func_0804DCA8() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x4F, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_0804DA48, 0x0804DDCD)) return;
+            if (!abi.call(uiDlgResultMenuStep94Abi, 0x0804DDCD)) return;
             continue :blk 23;
         },
         23 => {
@@ -21961,7 +21961,7 @@ pub fn func_0804DCA8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x28);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(func_080498C4, 0x0804DE03)) return;
+            if (!abi.call(uiDlgResultMenuStep32Abi, 0x0804DE03)) return;
             continue :blk 28;
         },
         28 => {
@@ -22110,7 +22110,7 @@ pub fn func_0804DCA8() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x4B, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_0804DA48, 0x0804DECB)) return;
+            if (!abi.call(uiDlgResultMenuStep94Abi, 0x0804DECB)) return;
             continue :blk 42;
         },
         41 => {
@@ -22335,29 +22335,29 @@ pub fn func_0804DCA8() callconv(.c) void {
         68 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804E8E4() callconv(.c) void {
+pub fn uiDlgResultMenuStep110Abi() callconv(.c) void {
     if (!abi.enter(0x0804E8E4)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0xC;
             abi.setRegNz(&rt.r[0], 0x28);
             abi.setRegNz(&rt.r[1], 0xC);
-            if (!abi.call(func_08049998, 0x0804E8F9)) return;
+            if (!abi.call(uiDlgResultMenuStep33Abi, 0x0804E8F9)) return;
             continue :blk 1;
         },
         1 => {
@@ -23147,19 +23147,19 @@ pub fn func_0804E8E4() callconv(.c) void {
         64 => {
             abi.fetches(10);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08049B28() callconv(.c) void {
+pub fn uiDlgResultMenuStep36Abi() callconv(.c) void {
     if (!abi.enter(0x08049B28)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23187,7 +23187,7 @@ pub fn func_08049B28() callconv(.c) void {
     }
 }
 
-pub fn func_08049C8C() callconv(.c) void {
+pub fn uiDlgResultMenuStep39Abi() callconv(.c) void {
     if (!abi.enter(0x08049C8C)) return;
     abi.fetches(8);
     rt.r[0] = abi.read32(0x08049C98);
@@ -23198,7 +23198,7 @@ pub fn func_08049C8C() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0804B250() callconv(.c) void {
+pub fn uiDlgResultMenuStep52Abi() callconv(.c) void {
     if (!abi.enter(0x0804B250)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23228,7 +23228,7 @@ pub fn func_0804B250() callconv(.c) void {
     }
 }
 
-pub fn func_0804BC74() callconv(.c) void {
+pub fn uiDlgResultMenuStep60Abi() callconv(.c) void {
     if (!abi.enter(0x0804BC74)) return;
     abi.fetches(11);
     rt.r[0] = abi.read32(0x0804BC88);
@@ -23242,7 +23242,7 @@ pub fn func_0804BC74() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0804BC8C() callconv(.c) void {
+pub fn uiDlgResultMenuStep61Abi() callconv(.c) void {
     if (!abi.enter(0x0804BC8C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23275,7 +23275,7 @@ pub fn func_0804BC8C() callconv(.c) void {
     }
 }
 
-pub fn func_0804C61C() callconv(.c) void {
+pub fn uiDlgResultMenuStep74Abi() callconv(.c) void {
     if (!abi.enter(0x0804C61C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23306,7 +23306,7 @@ pub fn func_0804C61C() callconv(.c) void {
     }
 }
 
-pub fn func_0804DA48() callconv(.c) void {
+pub fn uiDlgResultMenuStep94Abi() callconv(.c) void {
     if (!abi.enter(0x0804DA48)) return;
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], rt.r[0] << 24);
@@ -23316,7 +23316,7 @@ pub fn func_0804DA48() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0804DA58() callconv(.c) void {
+pub fn uiDlgResultMenuStep95Abi() callconv(.c) void {
     if (!abi.enter(0x0804DA58)) return;
     abi.fetches(22);
     rt.r[3] = abi.read32(0x0804DA80);
@@ -23341,12 +23341,12 @@ pub fn func_0804DA58() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0804FA02() callconv(.c) void {
+pub fn uiDlgResultMenuStep132Abi() callconv(.c) void {
     if (!abi.enter(0x0804FA02)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(3);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             continue :blk 1;
         },
         1 => {
@@ -23357,7 +23357,7 @@ pub fn func_0804FA02() callconv(.c) void {
     }
 }
 
-pub fn func_080487D8() callconv(.c) void {
+pub fn uiDlgResultMenuStep6Abi() callconv(.c) void {
     if (!abi.enter(0x080487D8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23377,7 +23377,7 @@ pub fn func_080487D8() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -23397,7 +23397,7 @@ pub fn func_080487D8() callconv(.c) void {
     }
 }
 
-pub fn func_08048814() callconv(.c) void {
+pub fn uiDlgResultMenuStep7Abi() callconv(.c) void {
     if (!abi.enter(0x08048814)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23417,7 +23417,7 @@ pub fn func_08048814() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -23438,7 +23438,7 @@ pub fn func_08048814() callconv(.c) void {
     }
 }
 
-pub fn func_08048A28() callconv(.c) void {
+pub fn uiDlgResultMenuStep10Abi() callconv(.c) void {
     if (!abi.enter(0x08048A28)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23458,7 +23458,7 @@ pub fn func_08048A28() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -23472,7 +23472,7 @@ pub fn func_08048A28() callconv(.c) void {
     }
 }
 
-pub fn func_08048DCC() callconv(.c) void {
+pub fn uiDlgResultMenuStep16Abi() callconv(.c) void {
     if (!abi.enter(0x08048DCC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23510,15 +23510,15 @@ pub fn func_08048DCC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08048E4C() callconv(.c) void {
+pub fn uiDlgResultMenuStep17Abi() callconv(.c) void {
     if (!abi.enter(0x08048E4C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23535,7 +23535,7 @@ pub fn func_08048E4C() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -23547,7 +23547,7 @@ pub fn func_08048E4C() callconv(.c) void {
     }
 }
 
-pub fn func_08048E68() callconv(.c) void {
+pub fn uiDlgResultMenuStep18Abi() callconv(.c) void {
     if (!abi.enter(0x08048E68)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23579,7 +23579,7 @@ pub fn func_08048E68() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -23590,7 +23590,7 @@ pub fn func_08048E68() callconv(.c) void {
     }
 }
 
-pub fn func_0804910C() callconv(.c) void {
+pub fn uiDlgResultMenuStep23Abi() callconv(.c) void {
     if (!abi.enter(0x0804910C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23610,19 +23610,19 @@ pub fn func_0804910C() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_0804901C, 0x08049123)) return;
+            if (!abi.call(uiDlgResultMenuStep22Abi, 0x08049123)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080491A4() callconv(.c) void {
+pub fn uiDlgResultMenuStep25Abi() callconv(.c) void {
     if (!abi.enter(0x080491A4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23639,20 +23639,20 @@ pub fn func_080491A4() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[0] +% 0x4);
-            if (!abi.call(func_0804912C, 0x080491B7)) return;
+            if (!abi.call(uiDlgResultMenuStep24Abi, 0x080491B7)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080494C4() callconv(.c) void {
+pub fn uiDlgResultMenuStep28Abi() callconv(.c) void {
     if (!abi.enter(0x080494C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23675,7 +23675,7 @@ pub fn func_080494C4() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -23692,7 +23692,7 @@ pub fn func_080494C4() callconv(.c) void {
     }
 }
 
-pub fn func_0804B4B0() callconv(.c) void {
+pub fn uiDlgResultMenuStep56Abi() callconv(.c) void {
     if (!abi.enter(0x0804B4B0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23741,7 +23741,7 @@ pub fn func_0804B4B0() callconv(.c) void {
     }
 }
 
-pub fn func_0804C1B8() callconv(.c) void {
+pub fn uiDlgResultMenuStep66Abi() callconv(.c) void {
     if (!abi.enter(0x0804C1B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23761,7 +23761,7 @@ pub fn func_0804C1B8() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -23775,13 +23775,13 @@ pub fn func_0804C1B8() callconv(.c) void {
     }
 }
 
-pub fn func_0804C1D4() callconv(.c) void {
+pub fn uiDlgResultMenuStep67Abi() callconv(.c) void {
     if (!abi.enter(0x0804C1D4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_08048D14, 0x0804C1DB)) return;
+            if (!abi.call(uiDlgResultMenuStep15Abi, 0x0804C1DB)) return;
             continue :blk 1;
         },
         1 => {
@@ -23795,7 +23795,7 @@ pub fn func_0804C1D4() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -23809,7 +23809,7 @@ pub fn func_0804C1D4() callconv(.c) void {
     }
 }
 
-pub fn func_0804C1F0() callconv(.c) void {
+pub fn uiDlgResultMenuStep68Abi() callconv(.c) void {
     if (!abi.enter(0x0804C1F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23825,7 +23825,7 @@ pub fn func_0804C1F0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -23852,13 +23852,13 @@ pub fn func_0804C1F0() callconv(.c) void {
     }
 }
 
-pub fn func_0804C39C() callconv(.c) void {
+pub fn uiDlgResultMenuStep70Abi() callconv(.c) void {
     if (!abi.enter(0x0804C39C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0806C25C, 0x0804C3A3)) return;
+            if (!abi.call(uiDlgCheckProcActive1Abi, 0x0804C3A3)) return;
             continue :blk 1;
         },
         1 => {
@@ -23872,7 +23872,7 @@ pub fn func_0804C39C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -23886,7 +23886,7 @@ pub fn func_0804C39C() callconv(.c) void {
     }
 }
 
-pub fn func_0804C5CC() callconv(.c) void {
+pub fn uiDlgResultMenuStep73Abi() callconv(.c) void {
     if (!abi.enter(0x0804C5CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23913,7 +23913,7 @@ pub fn func_0804C5CC() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x58);
             abi.setRegNz(&rt.r[2], 0xE1);
             abi.setRegNz(&rt.r[3], 0xD);
-            if (!abi.call(func_080495C0, 0x0804C5FF)) return;
+            if (!abi.call(uiDlgResultMenuStep30Abi, 0x0804C5FF)) return;
             continue :blk 3;
         },
         2 => {
@@ -23925,14 +23925,14 @@ pub fn func_0804C5CC() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804C668() callconv(.c) void {
+pub fn uiDlgResultMenuStep75Abi() callconv(.c) void {
     if (!abi.enter(0x0804C668)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23963,19 +23963,19 @@ pub fn func_0804C668() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804CC98() callconv(.c) void {
+pub fn uiDlgResultMenuStep80Abi() callconv(.c) void {
     if (!abi.enter(0x0804CC98)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0804CCB8);
             rt.r[0] = abi.read32(rt.r[2] +% 0x0);
             rt.r[1] = abi.read32(0x0804CCBC);
@@ -24012,20 +24012,20 @@ pub fn func_0804CC98() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x38, true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804CCE0() callconv(.c) void {
+pub fn uiDlgResultMenuStep81Abi() callconv(.c) void {
     if (!abi.enter(0x0804CCE0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[0] = abi.read32(0x0804CCFC);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.r[3] = abi.read32(0x0804CD00);
@@ -24058,15 +24058,15 @@ pub fn func_0804CCE0() callconv(.c) void {
             rt.r[1] = abi.read32(0x0804CD18);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804D848() callconv(.c) void {
+pub fn uiDlgResultMenuStep89Abi() callconv(.c) void {
     if (!abi.enter(0x0804D848)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24086,7 +24086,7 @@ pub fn func_0804D848() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -24100,7 +24100,7 @@ pub fn func_0804D848() callconv(.c) void {
     }
 }
 
-pub fn func_0804D864() callconv(.c) void {
+pub fn uiDlgResultMenuStep90Abi() callconv(.c) void {
     if (!abi.enter(0x0804D864)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24120,12 +24120,12 @@ pub fn func_0804D864() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_0804CCE0, 0x0804D875)) return;
+            if (!abi.call(uiDlgResultMenuStep81Abi, 0x0804D875)) return;
             continue :blk 4;
         },
         4 => {
@@ -24154,7 +24154,7 @@ pub fn func_0804D864() callconv(.c) void {
     }
 }
 
-pub fn func_0804D894() callconv(.c) void {
+pub fn uiDlgResultMenuStep91Abi() callconv(.c) void {
     if (!abi.enter(0x0804D894)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24174,7 +24174,7 @@ pub fn func_0804D894() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -24204,7 +24204,7 @@ pub fn func_0804D894() callconv(.c) void {
     }
 }
 
-pub fn func_0804E068() callconv(.c) void {
+pub fn uiDlgResultMenuStep99Abi() callconv(.c) void {
     if (!abi.enter(0x0804E068)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24227,7 +24227,7 @@ pub fn func_0804E068() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -24251,7 +24251,7 @@ pub fn func_0804E068() callconv(.c) void {
     }
 }
 
-pub fn func_0804ED98() callconv(.c) void {
+pub fn uiDlgResultMenuStep111Abi() callconv(.c) void {
     if (!abi.enter(0x0804ED98)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24309,14 +24309,14 @@ pub fn func_0804ED98() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804EFD8() callconv(.c) void {
+pub fn uiDlgResultMenuStep115Abi() callconv(.c) void {
     if (!abi.enter(0x0804EFD8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24332,7 +24332,7 @@ pub fn func_0804EFD8() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0804EE80, 0x0804EFF9)) return;
+            if (!abi.call(uiDlgResultMenuStep113Abi, 0x0804EFF9)) return;
             continue :blk 3;
         },
         2 => {
@@ -24367,14 +24367,14 @@ pub fn func_0804EFD8() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804F1F8() callconv(.c) void {
+pub fn uiDlgResultMenuStep119Abi() callconv(.c) void {
     if (!abi.enter(0x0804F1F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24418,7 +24418,7 @@ pub fn func_0804F1F8() callconv(.c) void {
     }
 }
 
-pub fn func_0804F6E8() callconv(.c) void {
+pub fn uiDlgResultMenuStep124Abi() callconv(.c) void {
     if (!abi.enter(0x0804F6E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24452,7 +24452,7 @@ pub fn func_0804F6E8() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -24477,7 +24477,7 @@ pub fn func_0804F6E8() callconv(.c) void {
     }
 }
 
-pub fn func_0804F734() callconv(.c) void {
+pub fn uiDlgResultMenuStep125Abi() callconv(.c) void {
     if (!abi.enter(0x0804F734)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24494,7 +24494,7 @@ pub fn func_0804F734() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -24508,12 +24508,12 @@ pub fn func_0804F734() callconv(.c) void {
     }
 }
 
-pub fn func_0804F8F4() callconv(.c) void {
+pub fn uiDlgResultMenuStep129Abi() callconv(.c) void {
     if (!abi.enter(0x0804F8F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             continue :blk 1;
@@ -24550,15 +24550,15 @@ pub fn func_0804F8F4() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804F8FA() callconv(.c) void {
+pub fn uiDlgResultMenuStep130Abi() callconv(.c) void {
     if (!abi.enter(0x0804F8FA)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24593,15 +24593,15 @@ pub fn func_0804F8FA() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804FCF0() callconv(.c) void {
+pub fn uiDlgResultMenuStep139Abi() callconv(.c) void {
     if (!abi.enter(0x0804FCF0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24624,7 +24624,7 @@ pub fn func_0804FCF0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -24636,12 +24636,12 @@ pub fn func_0804FCF0() callconv(.c) void {
     }
 }
 
-pub fn func_08048084() callconv(.c) void {
+pub fn uiDlgResultMenuStep2Abi() callconv(.c) void {
     if (!abi.enter(0x08048084)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x8;
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[6], rt.r[0] >> 24);
@@ -24727,20 +24727,20 @@ pub fn func_08048084() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08048980() callconv(.c) void {
+pub fn uiDlgResultMenuStep9Abi() callconv(.c) void {
     if (!abi.enter(0x08048980)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x080489A8);
             rt.r[0] = abi.read16(rt.r[1] +% 0x0);
@@ -24832,8 +24832,8 @@ pub fn func_08048980() callconv(.c) void {
         9 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         10 => {
@@ -24847,12 +24847,12 @@ pub fn func_08048980() callconv(.c) void {
     }
 }
 
-pub fn func_08048B7C() callconv(.c) void {
+pub fn uiDlgResultMenuStep13Abi() callconv(.c) void {
     if (!abi.enter(0x08048B7C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = abi.read32(0x08048BCC);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[6] +% rt.r[1]));
@@ -24910,8 +24910,8 @@ pub fn func_08048B7C() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -24924,12 +24924,12 @@ pub fn func_08048B7C() callconv(.c) void {
     }
 }
 
-pub fn func_08048BE0() callconv(.c) void {
+pub fn uiDlgResultMenuStep14Abi() callconv(.c) void {
     if (!abi.enter(0x08048BE0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
@@ -24962,8 +24962,8 @@ pub fn func_08048BE0() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -24994,7 +24994,7 @@ pub fn func_08048BE0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0804B460, 0x08048CE5)) return;
+            if (!abi.call(uiDlgResultMenuStep55Abi, 0x08048CE5)) return;
             continue :blk 7;
         },
         6 => {
@@ -25023,12 +25023,12 @@ pub fn func_08048BE0() callconv(.c) void {
     }
 }
 
-pub fn func_08048E94() callconv(.c) void {
+pub fn uiDlgResultMenuStep19Abi() callconv(.c) void {
     if (!abi.enter(0x08048E94)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[5] = abi.read32(0x08048EF4);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
@@ -25082,13 +25082,13 @@ pub fn func_08048E94() callconv(.c) void {
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0804B460, 0x08048ED9)) return;
+            if (!abi.call(uiDlgResultMenuStep55Abi, 0x08048ED9)) return;
             continue :blk 7;
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -25098,7 +25098,7 @@ pub fn func_08048E94() callconv(.c) void {
             rt.r[1] = abi.read32(0x08048EF8);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
             rt.r[1] = abi.read16(rt.r[1] +% 0x4);
-            if (!abi.call(func_080496E4, 0x08048EE7)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload16Abi, 0x08048EE7)) return;
             continue :blk 8;
         },
         8 => {
@@ -25111,12 +25111,12 @@ pub fn func_08048E94() callconv(.c) void {
     }
 }
 
-pub fn func_08048EFC() callconv(.c) void {
+pub fn uiDlgResultMenuStep20Abi() callconv(.c) void {
     if (!abi.enter(0x08048EFC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = abi.read32(0x08048F48);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[6] +% rt.r[1]));
@@ -25175,20 +25175,20 @@ pub fn func_08048EFC() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804912C() callconv(.c) void {
+pub fn uiDlgResultMenuStep24Abi() callconv(.c) void {
     if (!abi.enter(0x0804912C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[7], rt.r[0] >> 16);
@@ -25216,8 +25216,8 @@ pub fn func_0804912C() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -25261,12 +25261,12 @@ pub fn func_0804912C() callconv(.c) void {
     }
 }
 
-pub fn func_08049500() callconv(.c) void {
+pub fn uiDlgResultMenuStep29Abi() callconv(.c) void {
     if (!abi.enter(0x08049500)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x4;
             rt.r[0] = abi.read32(0x08049544);
             abi.setRegNz(&rt.r[1], 0x0);
@@ -25302,8 +25302,8 @@ pub fn func_08049500() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -25317,14 +25317,14 @@ pub fn func_08049500() callconv(.c) void {
     }
 }
 
-pub fn func_080497B8() callconv(.c) void {
+pub fn uiDlgResultMenuStep31Abi() callconv(.c) void {
     if (!abi.enter(0x080497B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(25);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 16);
             rt.cpuAdd(&rt.r[7], rt.r[5], 0x0, true);
@@ -25367,7 +25367,7 @@ pub fn func_080497B8() callconv(.c) void {
             rt.r[0] = abi.read32(0x0804982C);
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_08049674, 0x080497F5)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload15Abi, 0x080497F5)) return;
             continue :blk 2;
         },
         4 => {
@@ -25375,7 +25375,7 @@ pub fn func_080497B8() callconv(.c) void {
             rt.r[4] = abi.read32(0x0804982C);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_080496E4, 0x08049803)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload16Abi, 0x08049803)) return;
             continue :blk 6;
         },
         5 => {
@@ -25393,27 +25393,27 @@ pub fn func_080497B8() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(func_08049758, 0x0804980B)) return;
+            if (!abi.call(uiDlgLz77Decompress1Abi, 0x0804980B)) return;
             continue :blk 5;
         },
         7 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08049A50() callconv(.c) void {
+pub fn uiDlgResultMenuStep34Abi() callconv(.c) void {
     if (!abi.enter(0x08049A50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[4], 0x1);
             abi.setRegNz(&rt.r[0], 0x0);
             if (!abi.call(map.overlay.mapLookupIndexAndPopulateMapsAbi, 0x08049A5B)) return;
@@ -25435,8 +25435,8 @@ pub fn func_08049A50() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         3 => {
@@ -25483,12 +25483,12 @@ pub fn func_08049A50() callconv(.c) void {
     }
 }
 
-pub fn func_08049B3C() callconv(.c) void {
+pub fn uiDlgResultMenuStep37Abi() callconv(.c) void {
     if (!abi.enter(0x08049B3C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[4], 0x1);
             abi.setRegNz(&rt.r[0], 0x2);
             if (!abi.call(map.overlay.mapLookupIndexAndPopulateMapsAbi, 0x08049B47)) return;
@@ -25511,8 +25511,8 @@ pub fn func_08049B3C() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         3 => {
@@ -25567,12 +25567,12 @@ pub fn func_08049B3C() callconv(.c) void {
     }
 }
 
-pub fn func_08049E20() callconv(.c) void {
+pub fn uiDlgResultMenuStep40Abi() callconv(.c) void {
     if (!abi.enter(0x08049E20)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[5] = abi.read32(0x08049E6C);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
@@ -25631,20 +25631,20 @@ pub fn func_08049E20() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08049E70() callconv(.c) void {
+pub fn uiDlgResultMenuStep41Abi() callconv(.c) void {
     if (!abi.enter(0x08049E70)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = abi.read32(0x08049EBC);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[6] +% rt.r[1]));
@@ -25703,20 +25703,20 @@ pub fn func_08049E70() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804A400() callconv(.c) void {
+pub fn uiDlgResultMenuStep46Abi() callconv(.c) void {
     if (!abi.enter(0x0804A400)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             rt.r[1] = abi.read32(0x0804A440);
             rt.r[4] = abi.read32(rt.r[1] +% 0x0);
@@ -25750,8 +25750,8 @@ pub fn func_0804A400() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -25765,12 +25765,12 @@ pub fn func_0804A400() callconv(.c) void {
     }
 }
 
-pub fn func_0804A44C() callconv(.c) void {
+pub fn uiDlgResultMenuStep47Abi() callconv(.c) void {
     if (!abi.enter(0x0804A44C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             rt.r[1] = abi.read32(0x0804A488);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
@@ -25802,8 +25802,8 @@ pub fn func_0804A44C() callconv(.c) void {
             abi.fetches(7);
             abi.setRegNz(&rt.r[0], rt.r[1] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         3 => {
@@ -25818,12 +25818,12 @@ pub fn func_0804A44C() callconv(.c) void {
     }
 }
 
-pub fn func_0804B3C0() callconv(.c) void {
+pub fn uiDlgResultMenuStep54Abi() callconv(.c) void {
     if (!abi.enter(0x0804B3C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(4);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[4], 0x0);
             continue :blk 1;
         },
@@ -25871,20 +25871,20 @@ pub fn func_0804B3C0() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804B460() callconv(.c) void {
+pub fn uiDlgResultMenuStep55Abi() callconv(.c) void {
     if (!abi.enter(0x0804B460)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             rt.r[6] = abi.read32(0x0804B484);
@@ -25944,8 +25944,8 @@ pub fn func_0804B460() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         8 => {
@@ -25957,12 +25957,12 @@ pub fn func_0804B460() callconv(.c) void {
     }
 }
 
-pub fn func_0804BCAC() callconv(.c) void {
+pub fn uiDlgResultMenuStep62Abi() callconv(.c) void {
     if (!abi.enter(0x0804BCAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[4] = abi.read32(0x0804BCD0);
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
             rt.r[2] = abi.read16(rt.r[1] +% 0x20);
@@ -26055,20 +26055,20 @@ pub fn func_0804BCAC() callconv(.c) void {
         10 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804BD24() callconv(.c) void {
+pub fn uiDlgResultMenuStep63Abi() callconv(.c) void {
     if (!abi.enter(0x0804BD24)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[3] = abi.read32(0x0804BD48);
             rt.r[1] = abi.read32(rt.r[3] +% 0x0);
             rt.r[2] = abi.read16(rt.r[1] +% 0x20);
@@ -26138,8 +26138,8 @@ pub fn func_0804BD24() callconv(.c) void {
             rt.r[0] = abi.read32(0x0804BD90);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x26);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 1 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 1 });
             rt.r[15] = rt.r[1]; rt.recompReturn(rt.r[1]); return;
         },
         7 => {
@@ -26155,12 +26155,12 @@ pub fn func_0804BD24() callconv(.c) void {
     }
 }
 
-pub fn func_0804D1A8() callconv(.c) void {
+pub fn uiDlgResultMenuStep87Abi() callconv(.c) void {
     if (!abi.enter(0x0804D1A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[0] = abi.read32(0x0804D1EC);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x78);
@@ -26209,15 +26209,15 @@ pub fn func_0804D1A8() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804D998() callconv(.c) void {
+pub fn uiDlgResultMenuStep93Abi() callconv(.c) void {
     if (!abi.enter(0x0804D998)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26260,7 +26260,7 @@ pub fn func_0804D998() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -26273,14 +26273,14 @@ pub fn func_0804D998() callconv(.c) void {
     }
 }
 
-pub fn func_0804DAE0() callconv(.c) void {
+pub fn uiDlgResultMenuStep96Abi() callconv(.c) void {
     if (!abi.enter(0x0804DAE0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[1] = abi.read32(0x0804DB54);
             rt.r[7] = abi.read8(rt.r[1] +% 0x2);
             abi.setRegNz(&rt.r[4], 0x0);
@@ -26296,10 +26296,10 @@ pub fn func_0804DAE0() callconv(.c) void {
         },
         1 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -26370,12 +26370,12 @@ pub fn func_0804DAE0() callconv(.c) void {
     }
 }
 
-pub fn func_0804DB60() callconv(.c) void {
+pub fn uiDlgResultMenuStep97Abi() callconv(.c) void {
     if (!abi.enter(0x0804DB60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[0] = abi.read32(0x0804DBA4);
             rt.r[4] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[4], 0x0, true);
@@ -26407,7 +26407,7 @@ pub fn func_0804DB60() callconv(.c) void {
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x10);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_08043C64, 0x0804DB9F)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload10Abi, 0x0804DB9F)) return;
             continue :blk 3;
         },
         2 => {
@@ -26419,20 +26419,20 @@ pub fn func_0804DB60() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804E23C() callconv(.c) void {
+pub fn uiDlgResultMenuStep101Abi() callconv(.c) void {
     if (!abi.enter(0x0804E23C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[5] = abi.read32(0x0804E25C);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x31, true);
@@ -26482,8 +26482,8 @@ pub fn func_0804E23C() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -26497,7 +26497,7 @@ pub fn func_0804E23C() callconv(.c) void {
     }
 }
 
-pub fn func_0804E288() callconv(.c) void {
+pub fn uiDlgResultMenuStep102Abi() callconv(.c) void {
     if (!abi.enter(0x0804E288)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26583,19 +26583,19 @@ pub fn func_0804E288() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804E310() callconv(.c) void {
+pub fn uiDlgResultMenuStep103Abi() callconv(.c) void {
     if (!abi.enter(0x0804E310)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[0] = abi.read32(0x0804E358);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x78);
@@ -26650,22 +26650,22 @@ pub fn func_0804E310() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804E520() callconv(.c) void {
+pub fn uiDlgResultMenuStep105Abi() callconv(.c) void {
     if (!abi.enter(0x0804E520)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6 });
+            abi.pushRegs(&.{ 6 });
             rt.r[8] = rt.r[0];
             rt.r[0] = abi.read32(0x0804E574);
             rt.r[6] = abi.read32(rt.r[0] +% 0x0);
@@ -26707,10 +26707,10 @@ pub fn func_0804E520() callconv(.c) void {
         },
         3 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -26725,12 +26725,12 @@ pub fn func_0804E520() callconv(.c) void {
     }
 }
 
-pub fn func_0804E820() callconv(.c) void {
+pub fn uiDlgResultMenuStep108Abi() callconv(.c) void {
     if (!abi.enter(0x0804E820)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[2] = abi.read32(0x0804E88C);
             rt.r[3] = abi.read32(0x0804E890);
             rt.r[0] = abi.read32(rt.r[3] +% 0x0);
@@ -26749,8 +26749,8 @@ pub fn func_0804E820() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -26807,12 +26807,12 @@ pub fn func_0804E820() callconv(.c) void {
     }
 }
 
-pub fn func_0804E8A0() callconv(.c) void {
+pub fn uiDlgResultMenuStep109Abi() callconv(.c) void {
     if (!abi.enter(0x0804E8A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[1] = abi.read32(0x0804E8E0);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
@@ -26826,8 +26826,8 @@ pub fn func_0804E8A0() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -26864,12 +26864,12 @@ pub fn func_0804E8A0() callconv(.c) void {
     }
 }
 
-pub fn func_0804EDE4() callconv(.c) void {
+pub fn uiDlgResultMenuStep112Abi() callconv(.c) void {
     if (!abi.enter(0x0804EDE4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[2] = abi.read32(0x0804EE18);
             rt.r[0] = abi.read32(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x32, true);
@@ -26963,20 +26963,20 @@ pub fn func_0804EDE4() callconv(.c) void {
         6 => {
             abi.fetches(6);
             abi.write16(rt.r[0] +% 0x36, @truncate(rt.r[1]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804EF58() callconv(.c) void {
+pub fn uiDlgResultMenuStep114Abi() callconv(.c) void {
     if (!abi.enter(0x0804EF58)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[4] = abi.read32(0x0804EFC0);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x0, true);
@@ -26987,8 +26987,8 @@ pub fn func_0804EF58() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -27030,7 +27030,7 @@ pub fn func_0804EF58() callconv(.c) void {
             rt.r[0] = rt.r[12];
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x33, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[3]));
-            if (!abi.call(func_0804EDE4, 0x0804EFB1)) return;
+            if (!abi.call(uiDlgResultMenuStep112Abi, 0x0804EFB1)) return;
             continue :blk 3;
         },
         3 => {
@@ -27044,12 +27044,12 @@ pub fn func_0804EF58() callconv(.c) void {
     }
 }
 
-pub fn func_0804F07C() callconv(.c) void {
+pub fn uiDlgResultMenuStep116Abi() callconv(.c) void {
     if (!abi.enter(0x0804F07C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[4] = abi.read32(0x0804F0B8);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[1] = abi.read16(rt.r[0] +% 0x26);
@@ -27073,18 +27073,18 @@ pub fn func_0804F07C() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_0804F018, 0x0804F08F)) return;
+            if (!abi.call(uiDlgCoPortraitSetup8Abi, 0x0804F08F)) return;
             continue :blk 1;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_0804EE80, 0x0804F09D)) return;
+            if (!abi.call(uiDlgResultMenuStep113Abi, 0x0804F09D)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -27111,12 +27111,12 @@ pub fn func_0804F07C() callconv(.c) void {
     }
 }
 
-pub fn func_0804F2C4() callconv(.c) void {
+pub fn uiDlgResultMenuStep121Abi() callconv(.c) void {
     if (!abi.enter(0x0804F2C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x4;
             rt.r[0] = abi.read32(0x0804F2F8);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
@@ -27183,8 +27183,8 @@ pub fn func_0804F2C4() callconv(.c) void {
         8 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -27225,7 +27225,7 @@ pub fn func_0804F2C4() callconv(.c) void {
     }
 }
 
-pub fn func_0804F2E4() callconv(.c) void {
+pub fn uiDlgResultMenuStep122Abi() callconv(.c) void {
     if (!abi.enter(0x0804F2E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27292,8 +27292,8 @@ pub fn func_0804F2E4() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -27306,12 +27306,12 @@ pub fn func_0804F2E4() callconv(.c) void {
     }
 }
 
-pub fn func_0804F754() callconv(.c) void {
+pub fn uiDlgResultMenuStep126Abi() callconv(.c) void {
     if (!abi.enter(0x0804F754)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[0] = abi.read32(0x0804F7A4);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x78);
@@ -27376,20 +27376,20 @@ pub fn func_0804F754() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804F8AC() callconv(.c) void {
+pub fn uiDlgResultMenuStep128Abi() callconv(.c) void {
     if (!abi.enter(0x0804F8AC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x18;
             rt.r[1] = abi.read32(0x0804F8C4);
             rt.r[0] = rt.r[13];
@@ -27431,8 +27431,8 @@ pub fn func_0804F8AC() callconv(.c) void {
         5 => {
             abi.fetches(6);
             rt.r[13] +%= 0x18;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -27449,12 +27449,12 @@ pub fn func_0804F8AC() callconv(.c) void {
     }
 }
 
-pub fn func_0804FB38() callconv(.c) void {
+pub fn uiDlgResultMenuStep136Abi() callconv(.c) void {
     if (!abi.enter(0x0804FB38)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[0] = abi.read32(0x0804FB78);
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[3] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
@@ -27506,15 +27506,15 @@ pub fn func_0804FB38() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0804FBE4() callconv(.c) void {
+pub fn uiDlgResultMenuStep138Abi() callconv(.c) void {
     if (!abi.enter(0x0804FBE4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27577,8 +27577,8 @@ pub fn func_0804FBE4() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -27591,12 +27591,12 @@ pub fn func_0804FBE4() callconv(.c) void {
     }
 }
 
-pub fn func_0804FDCC() callconv(.c) void {
+pub fn uiDlgResultMenuStep140Abi() callconv(.c) void {
     if (!abi.enter(0x0804FDCC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1E);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
@@ -27611,8 +27611,8 @@ pub fn func_0804FDCC() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -27660,7 +27660,7 @@ pub fn func_0804FDCC() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 20);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
             abi.setRegNz(&rt.r[1], 0x48);
-            if (!abi.call(func_0804FC40, 0x0804FE57)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn6Abi, 0x0804FE57)) return;
             continue :blk 6;
         },
         6 => {
@@ -27671,34 +27671,34 @@ pub fn func_0804FDCC() callconv(.c) void {
     }
 }
 
-pub fn func_0804FA04() callconv(.c) void { legacy_clusters.bxRegLegacy(0x0804FA04, 0); }
+pub fn uiDlgResultMenuStep133Abi() callconv(.c) void { abi.bxRegLegacy(0x0804FA04, 0); }
 
-pub fn func_0804F7FE() callconv(.c) void {
+pub fn uiDlgResultMenuStep127Abi() callconv(.c) void {
     if (!abi.enter(0x0804F7FE)) return;
     abi.fetches(3);
     abi.setRegNz(&rt.r[0], 0);
-    func_0804F800();
+    uiDlgProcSpawn11Abi();
 }
 
 
-pub fn func_08050204() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x08050204); }
+pub fn uiDlgDesignCardStep12Abi() callconv(.c) void { abi.popReturnFetches4Legacy(0x08050204); }
 
-pub fn func_080501F6() callconv(.c) void {
+pub fn uiDlgDesignCardStep9Abi() callconv(.c) void {
     if (!abi.enter(0x080501F6)) return;
-    run080501DC(2);
+    runDlgMetricSlotsQueryBody(2);
 }
 
-pub fn func_080501FE() callconv(.c) void {
+pub fn uiDlgDesignCardStep10Abi() callconv(.c) void {
     if (!abi.enter(0x080501FE)) return;
-    run080501DC(3);
+    runDlgMetricSlotsQueryBody(3);
 }
 
-pub fn func_08050200() callconv(.c) void {
+pub fn uiDlgDesignCardStep11Abi() callconv(.c) void {
     if (!abi.enter(0x08050200)) return;
-    run080501DC(4);
+    runDlgMetricSlotsQueryBody(4);
 }
 
-pub fn func_08050004() callconv(.c) void {
+pub fn uiDlgDesignCardStep2Abi() callconv(.c) void {
     if (!abi.enter(0x08050004)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27927,24 +27927,24 @@ pub fn func_08050004() callconv(.c) void {
         },
         23 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050208() callconv(.c) void {
+pub fn uiDlgDesignCardStep13Abi() callconv(.c) void {
     if (!abi.enter(0x08050208)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08050228);
@@ -27992,7 +27992,7 @@ pub fn func_08050208() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x70);
             abi.setRegNz(&rt.r[1], 0x48);
             abi.setRegNz(&rt.r[3], 0xE);
-            if (!abi.call(func_0804FE74, 0x0805027D)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn8Abi, 0x0805027D)) return;
             continue :blk 8;
         },
         5 => {
@@ -28024,8 +28024,8 @@ pub fn func_08050208() callconv(.c) void {
         9 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         10 => {
@@ -28084,7 +28084,7 @@ pub fn func_08050208() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x70);
             abi.setRegNz(&rt.r[1], 0x50);
             abi.setRegNz(&rt.r[3], 0xE);
-            if (!abi.call(func_0804FE74, 0x080502A1)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn8Abi, 0x080502A1)) return;
             continue :blk 19;
         },
         18 => {
@@ -28102,12 +28102,12 @@ pub fn func_08050208() callconv(.c) void {
     }
 }
 
-pub fn func_08050458() callconv(.c) void {
+pub fn uiDlgDesignCardStep28Abi() callconv(.c) void {
     if (!abi.enter(0x08050458)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[2] = abi.read32(0x0805047C);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[1] = rt.sext16(abi.read16(rt.r[2] +% rt.r[0]));
@@ -28129,8 +28129,8 @@ pub fn func_08050458() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -28213,7 +28213,7 @@ pub fn func_08050458() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn7Abi, 0x08050529)) return;
             continue :blk 12;
         },
         11 => {
@@ -28228,7 +28228,7 @@ pub fn func_08050458() callconv(.c) void {
     }
 }
 
-pub fn func_0805070A() callconv(.c) void {
+pub fn uiDlgDesignCardStep40Abi() callconv(.c) void {
     if (!abi.enter(0x0805070A)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -28396,25 +28396,25 @@ pub fn func_0805070A() callconv(.c) void {
         7 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050A74() callconv(.c) void {
+pub fn uiDlgDesignCardStep46Abi() callconv(.c) void {
     if (!abi.enter(0x08050A74)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[5], 0xC4);
@@ -28480,10 +28480,10 @@ pub fn func_08050A74() callconv(.c) void {
         7 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -28588,7 +28588,7 @@ pub fn func_08050A74() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x73);
             abi.setRegNz(&rt.r[1], 0x61);
             abi.setRegNz(&rt.r[3], 0xF);
-            if (!abi.call(func_08050134, 0x08050BF7)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn10Abi, 0x08050BF7)) return;
             continue :blk 18;
         },
         15 => {
@@ -28639,12 +28639,12 @@ pub fn func_08050A74() callconv(.c) void {
     }
 }
 
-pub fn func_08050C84() callconv(.c) void {
+pub fn uiDlgDesignCardStep48Abi() callconv(.c) void {
     if (!abi.enter(0x08050C84)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[5] = abi.read32(0x08050D00);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
@@ -28657,7 +28657,7 @@ pub fn func_08050C84() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
             rt.r[1] = abi.read32(0x08050D08);
-            if (!abi.call(func_080402D4, 0x08050CA3)) return;
+            if (!abi.call(uiDlgBgTileSetup9Abi, 0x08050CA3)) return;
             continue :blk 1;
         },
         1 => {
@@ -28775,8 +28775,8 @@ pub fn func_08050C84() callconv(.c) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -28787,12 +28787,12 @@ pub fn func_08050C84() callconv(.c) void {
     }
 }
 
-pub fn func_080519B8() callconv(.c) void {
+pub fn uiDlgDesignCardStep55Abi() callconv(.c) void {
     if (!abi.enter(0x080519B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x24);
             rt.r[0] = rt.sext16(abi.read16(rt.r[4] +% rt.r[1]));
@@ -28927,8 +28927,8 @@ pub fn func_080519B8() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         14 => {
@@ -29056,12 +29056,12 @@ pub fn func_080519B8() callconv(.c) void {
     }
 }
 
-pub fn func_08051D2C() callconv(.c) void {
+pub fn uiDlgDesignCardStep58Abi() callconv(.c) void {
     if (!abi.enter(0x08051D2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = abi.read32(0x08051D88);
             rt.r[4] = abi.read32(rt.r[6] +% 0x0);
             rt.r[0] = abi.read16(rt.r[4] +% 0x24);
@@ -29203,15 +29203,15 @@ pub fn func_08051D2C() callconv(.c) void {
         },
         14 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050000() callconv(.c) void {
+pub fn uiDlgDesignCardStep1Abi() callconv(.c) void {
     if (!abi.enter(0x08050000)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -29450,27 +29450,27 @@ pub fn func_08050000() callconv(.c) void {
         },
         25 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050670() callconv(.c) void {
+pub fn uiDlgDesignCardStep39Abi() callconv(.c) void {
     if (!abi.enter(0x08050670)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[6], 0xE8);
@@ -29667,7 +29667,7 @@ pub fn func_08050670() callconv(.c) void {
         19 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[3], 0x8);
-            if (!abi.call(func_0804FE74, 0x08050861)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn8Abi, 0x08050861)) return;
             continue :blk 28;
         },
         20 => {
@@ -29699,11 +29699,11 @@ pub fn func_08050670() callconv(.c) void {
         25 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         26 => {
@@ -29859,12 +29859,12 @@ pub fn func_08050670() callconv(.c) void {
     }
 }
 
-pub fn func_080508B4() callconv(.c) void {
+pub fn uiDlgDesignCardStep42Abi() callconv(.c) void {
     if (!abi.enter(0x080508B4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             abi.setRegNz(&rt.r[6], 0);
             rt.r[0] = abi.read8(rt.r[4] +% rt.r[6]);
             abi.setRegNz(&rt.r[1], rt.r[0] << 24);
@@ -29874,11 +29874,11 @@ pub fn func_080508B4() callconv(.c) void {
         },
         1 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x14;
             rt.r[9] = rt.r[0];
             abi.setRegNz(&rt.r[0], 0x3E);
@@ -30100,12 +30100,12 @@ pub fn func_080508B4() callconv(.c) void {
         21 => {
             abi.fetches(10);
             rt.r[13] +%= 0x14;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         22 => {
@@ -30176,16 +30176,16 @@ pub fn func_080508B4() callconv(.c) void {
     }
 }
 
-pub fn func_080508C0() callconv(.c) void {
+pub fn uiDlgDesignCardStep43Abi() callconv(.c) void {
     if (!abi.enter(0x080508C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x14;
             rt.r[9] = rt.r[0];
             abi.setRegNz(&rt.r[0], 0x3E);
@@ -30407,12 +30407,12 @@ pub fn func_080508C0() callconv(.c) void {
         20 => {
             abi.fetches(10);
             rt.r[13] +%= 0x14;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         21 => {
@@ -30483,7 +30483,7 @@ pub fn func_080508C0() callconv(.c) void {
     }
 }
 
-pub fn func_080508EA() callconv(.c) void {
+pub fn uiDlgDesignCardStep44Abi() callconv(.c) void {
     if (!abi.enter(0x080508EA)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30689,12 +30689,12 @@ pub fn func_080508EA() callconv(.c) void {
         19 => {
             abi.fetches(10);
             rt.r[13] +%= 0x14;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         20 => {
@@ -30765,7 +30765,7 @@ pub fn func_080508EA() callconv(.c) void {
     }
 }
 
-pub fn func_080508FA() callconv(.c) void {
+pub fn uiDlgDesignCardStep45Abi() callconv(.c) void {
     if (!abi.enter(0x080508FA)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -30959,12 +30959,12 @@ pub fn func_080508FA() callconv(.c) void {
         18 => {
             abi.fetches(10);
             rt.r[13] +%= 0x14;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         19 => {
@@ -31035,16 +31035,16 @@ pub fn func_080508FA() callconv(.c) void {
     }
 }
 
-pub fn func_08050F4C() callconv(.c) void {
+pub fn uiDlgDesignCardStep52Abi() callconv(.c) void {
     if (!abi.enter(0x08050F4C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[5] = abi.read32(0x080510E4);
@@ -31126,12 +31126,12 @@ pub fn func_08050F4C() callconv(.c) void {
         5 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -31336,16 +31336,16 @@ pub fn func_08050F4C() callconv(.c) void {
     }
 }
 
-pub fn func_08051E68() callconv(.c) void {
+pub fn uiDlgDesignCardStep60Abi() callconv(.c) void {
     if (!abi.enter(0x08051E68)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.r[4] = abi.read32(0x08051EB0);
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
@@ -31473,7 +31473,7 @@ pub fn func_08051E68() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(func_08043C64, 0x08051F35)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload10Abi, 0x08051F35)) return;
             continue :blk 14;
         },
         14 => {
@@ -31566,7 +31566,7 @@ pub fn func_08051E68() callconv(.c) void {
             rt.r[0] = abi.read32(0x08052064);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x20, true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_08051E58, 0x0805203B)) return;
+            if (!abi.call(uiDlgDesignCardStep59Abi, 0x0805203B)) return;
             continue :blk 25;
         },
         23 => {
@@ -31660,14 +31660,14 @@ pub fn func_08051E68() callconv(.c) void {
         },
         33 => {
             abi.fetches(4);
-            if (!abi.call(func_0804DA58, 0x08052081)) return;
+            if (!abi.call(uiDlgResultMenuStep95Abi, 0x08052081)) return;
             continue :blk 35;
         },
         34 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x60);
-            if (!abi.call(func_080402D4, 0x0805208D)) return;
+            if (!abi.call(uiDlgBgTileSetup9Abi, 0x0805208D)) return;
             continue :blk 36;
         },
         35 => {
@@ -31713,28 +31713,28 @@ pub fn func_08051E68() callconv(.c) void {
         42 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08051104() callconv(.c) void {
+pub fn uiDlgDesignCardStep53Abi() callconv(.c) void {
     if (!abi.enter(0x08051104)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1E);
@@ -32534,11 +32534,11 @@ pub fn func_08051104() callconv(.c) void {
         75 => {
             abi.fetches(9);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         76 => {
@@ -32724,7 +32724,7 @@ pub fn func_08051104() callconv(.c) void {
         },
         95 => {
             abi.fetches(4);
-            if (!abi.call(func_08050F4C, 0x08051821)) return;
+            if (!abi.call(uiDlgDesignCardStep52Abi, 0x08051821)) return;
             continue :blk 75;
         },
         96 => {
@@ -32892,7 +32892,7 @@ pub fn func_08051104() callconv(.c) void {
         },
         111 => {
             abi.fetches(4);
-            if (!abi.call(func_08050A54, 0x08051223)) return;
+            if (!abi.call(uiDlgDmaPaletteUpload27Abi, 0x08051223)) return;
             continue :blk 120;
         },
         112 => {
@@ -33119,7 +33119,7 @@ pub fn func_08051104() callconv(.c) void {
     }
 }
 
-pub fn func_080502E0() callconv(.c) void {
+pub fn uiDlgDesignCardStep15Abi() callconv(.c) void {
     if (!abi.enter(0x080502E0)) return;
     abi.fetches(6);
     rt.r[1] = abi.read32(0x080502E8);
@@ -33128,7 +33128,7 @@ pub fn func_080502E0() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08050312() callconv(.c) void {
+pub fn uiDlgDesignCardStep23Abi() callconv(.c) void {
     if (!abi.enter(0x08050312)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33143,14 +33143,14 @@ pub fn func_08050312() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050402() callconv(.c) void {
+pub fn uiDlgDesignCardStep27Abi() callconv(.c) void {
     if (!abi.enter(0x08050402)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33160,15 +33160,15 @@ pub fn func_08050402() callconv(.c) void {
         1 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0805053E() callconv(.c) void {
+pub fn uiDlgDesignCardStep32Abi() callconv(.c) void {
     if (!abi.enter(0x0805053E)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33187,15 +33187,15 @@ pub fn func_0805053E() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050600() callconv(.c) void {
+pub fn uiDlgDesignCardStep34Abi() callconv(.c) void {
     if (!abi.enter(0x08050600)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33221,14 +33221,14 @@ pub fn func_08050600() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050602() callconv(.c) void {
+pub fn uiDlgDesignCardStep35Abi() callconv(.c) void {
     if (!abi.enter(0x08050602)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33249,14 +33249,14 @@ pub fn func_08050602() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050604() callconv(.c) void {
+pub fn uiDlgDesignCardStep36Abi() callconv(.c) void {
     if (!abi.enter(0x08050604)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33272,14 +33272,14 @@ pub fn func_08050604() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050608() callconv(.c) void {
+pub fn uiDlgDesignCardStep37Abi() callconv(.c) void {
     if (!abi.enter(0x08050608)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33289,14 +33289,14 @@ pub fn func_08050608() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08051E58() callconv(.c) void {
+pub fn uiDlgDesignCardStep59Abi() callconv(.c) void {
     if (!abi.enter(0x08051E58)) return;
     abi.fetches(8);
     abi.setRegNz(&rt.r[0], rt.r[0] << 16);
@@ -33307,7 +33307,7 @@ pub fn func_08051E58() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_080500F2() callconv(.c) void {
+pub fn uiDlgDesignCardStep3Abi() callconv(.c) void {
     if (!abi.enter(0x080500F2)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33344,19 +33344,19 @@ pub fn func_080500F2() callconv(.c) void {
         },
         5 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080500F4() callconv(.c) void {
+pub fn uiDlgDesignCardStep4Abi() callconv(.c) void {
     if (!abi.enter(0x080500F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33388,19 +33388,19 @@ pub fn func_080500F4() callconv(.c) void {
         },
         4 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080500F8() callconv(.c) void {
+pub fn uiDlgDesignCardStep5Abi() callconv(.c) void {
     if (!abi.enter(0x080500F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33426,19 +33426,19 @@ pub fn func_080500F8() callconv(.c) void {
         },
         3 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080500FA() callconv(.c) void {
+pub fn uiDlgDesignCardStep6Abi() callconv(.c) void {
     if (!abi.enter(0x080500FA)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33459,19 +33459,19 @@ pub fn func_080500FA() callconv(.c) void {
         },
         2 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050102() callconv(.c) void {
+pub fn uiDlgDesignCardStep7Abi() callconv(.c) void {
     if (!abi.enter(0x08050102)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33484,19 +33484,19 @@ pub fn func_08050102() callconv(.c) void {
         },
         1 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080502FE() callconv(.c) void {
+pub fn uiDlgDesignCardStep18Abi() callconv(.c) void {
     if (!abi.enter(0x080502FE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33528,7 +33528,7 @@ pub fn func_080502FE() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 6;
         },
         5 => {
@@ -33538,7 +33538,7 @@ pub fn func_080502FE() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -33573,7 +33573,7 @@ pub fn func_080502FE() callconv(.c) void {
     }
 }
 
-pub fn func_08050300() callconv(.c) void {
+pub fn uiDlgDesignCardStep19Abi() callconv(.c) void {
     if (!abi.enter(0x08050300)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33600,7 +33600,7 @@ pub fn func_08050300() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 5;
         },
         4 => {
@@ -33610,7 +33610,7 @@ pub fn func_08050300() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -33645,7 +33645,7 @@ pub fn func_08050300() callconv(.c) void {
     }
 }
 
-pub fn func_08050302() callconv(.c) void {
+pub fn uiDlgDesignCardStep20Abi() callconv(.c) void {
     if (!abi.enter(0x08050302)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33667,7 +33667,7 @@ pub fn func_08050302() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 4;
         },
         3 => {
@@ -33677,7 +33677,7 @@ pub fn func_08050302() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -33712,7 +33712,7 @@ pub fn func_08050302() callconv(.c) void {
     }
 }
 
-pub fn func_08050304() callconv(.c) void {
+pub fn uiDlgDesignCardStep21Abi() callconv(.c) void {
     if (!abi.enter(0x08050304)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33729,7 +33729,7 @@ pub fn func_08050304() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 3;
         },
         2 => {
@@ -33739,7 +33739,7 @@ pub fn func_08050304() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -33774,7 +33774,7 @@ pub fn func_08050304() callconv(.c) void {
     }
 }
 
-pub fn func_0805030C() callconv(.c) void {
+pub fn uiDlgDesignCardStep22Abi() callconv(.c) void {
     if (!abi.enter(0x0805030C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33792,7 +33792,7 @@ pub fn func_0805030C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 3;
         },
         2 => {
@@ -33802,7 +33802,7 @@ pub fn func_0805030C() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -33819,7 +33819,7 @@ pub fn func_0805030C() callconv(.c) void {
     }
 }
 
-pub fn func_08050358() callconv(.c) void {
+pub fn uiDlgDesignCardStep24Abi() callconv(.c) void {
     if (!abi.enter(0x08050358)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33839,7 +33839,7 @@ pub fn func_08050358() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -33853,7 +33853,7 @@ pub fn func_08050358() callconv(.c) void {
     }
 }
 
-pub fn func_08050374() callconv(.c) void {
+pub fn uiDlgDesignCardStep25Abi() callconv(.c) void {
     if (!abi.enter(0x08050374)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33873,7 +33873,7 @@ pub fn func_08050374() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -33903,7 +33903,7 @@ pub fn func_08050374() callconv(.c) void {
     }
 }
 
-pub fn func_08050502() callconv(.c) void {
+pub fn uiDlgDesignCardStep29Abi() callconv(.c) void {
     if (!abi.enter(0x08050502)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33942,7 +33942,7 @@ pub fn func_08050502() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn7Abi, 0x08050529)) return;
             continue :blk 5;
         },
         5 => {
@@ -33954,15 +33954,15 @@ pub fn func_08050502() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050504() callconv(.c) void {
+pub fn uiDlgDesignCardStep30Abi() callconv(.c) void {
     if (!abi.enter(0x08050504)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -33997,7 +33997,7 @@ pub fn func_08050504() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn7Abi, 0x08050529)) return;
             continue :blk 4;
         },
         4 => {
@@ -34009,15 +34009,15 @@ pub fn func_08050504() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050508() callconv(.c) void {
+pub fn uiDlgDesignCardStep31Abi() callconv(.c) void {
     if (!abi.enter(0x08050508)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34046,7 +34046,7 @@ pub fn func_08050508() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[2] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x4C);
-            if (!abi.call(func_0804FD1C, 0x08050529)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn7Abi, 0x08050529)) return;
             continue :blk 3;
         },
         3 => {
@@ -34058,15 +34058,15 @@ pub fn func_08050508() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080505EC() callconv(.c) void {
+pub fn uiDlgDesignCardStep33Abi() callconv(.c) void {
     if (!abi.enter(0x080505EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34116,14 +34116,14 @@ pub fn func_080505EC() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050634() callconv(.c) void {
+pub fn uiDlgDesignCardStep38Abi() callconv(.c) void {
     if (!abi.enter(0x08050634)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34156,7 +34156,7 @@ pub fn func_08050634() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -34170,7 +34170,7 @@ pub fn func_08050634() callconv(.c) void {
     }
 }
 
-pub fn func_08050C34() callconv(.c) void {
+pub fn uiDlgDesignCardStep47Abi() callconv(.c) void {
     if (!abi.enter(0x08050C34)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34189,12 +34189,12 @@ pub fn func_08050C34() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_080502E0, 0x08050C49)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x08050C49)) return;
             continue :blk 3;
         },
         3 => {
@@ -34208,7 +34208,7 @@ pub fn func_08050C34() callconv(.c) void {
     }
 }
 
-pub fn func_08050CFE() callconv(.c) void {
+pub fn uiDlgDesignCardStep49Abi() callconv(.c) void {
     if (!abi.enter(0x08050CFE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34245,15 +34245,15 @@ pub fn func_08050CFE() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08051888() callconv(.c) void {
+pub fn uiDlgDesignCardStep54Abi() callconv(.c) void {
     if (!abi.enter(0x08051888)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34288,7 +34288,7 @@ pub fn func_08051888() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -34299,7 +34299,7 @@ pub fn func_08051888() callconv(.c) void {
     }
 }
 
-pub fn func_080502EC() callconv(.c) void {
+pub fn uiDlgDesignCardStep16Abi() callconv(.c) void {
     if (!abi.enter(0x080502EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34333,7 +34333,7 @@ pub fn func_080502EC() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 5;
         },
         4 => {
@@ -34343,7 +34343,7 @@ pub fn func_080502EC() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -34395,7 +34395,7 @@ pub fn func_080502EC() callconv(.c) void {
     }
 }
 
-pub fn func_080502F8() callconv(.c) void {
+pub fn uiDlgDesignCardStep17Abi() callconv(.c) void {
     if (!abi.enter(0x080502F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34419,7 +34419,7 @@ pub fn func_080502F8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(func_080502E0, 0x0805033B)) return;
+            if (!abi.call(uiDlgDesignCardStep15Abi, 0x0805033B)) return;
             continue :blk 4;
         },
         3 => {
@@ -34429,7 +34429,7 @@ pub fn func_080502F8() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -34481,12 +34481,12 @@ pub fn func_080502F8() callconv(.c) void {
     }
 }
 
-pub fn func_080503A8() callconv(.c) void {
+pub fn uiDlgDesignCardStep26Abi() callconv(.c) void {
     if (!abi.enter(0x080503A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[13] -%= 0x8;
             rt.r[1] = abi.read32(0x080503BC);
             rt.r[0] = abi.read16(rt.r[1] +% 0x0);
@@ -34553,15 +34553,15 @@ pub fn func_080503A8() callconv(.c) void {
         6 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050804() callconv(.c) void {
+pub fn uiDlgDesignCardStep41Abi() callconv(.c) void {
     if (!abi.enter(0x08050804)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34611,23 +34611,23 @@ pub fn func_08050804() callconv(.c) void {
         5 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050D78() callconv(.c) void {
+pub fn uiDlgDesignCardStep50Abi() callconv(.c) void {
     if (!abi.enter(0x08050D78)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x1E);
             abi.setRegNz(&rt.r[2], 0x1E);
@@ -34688,15 +34688,15 @@ pub fn func_08050D78() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08050E20() callconv(.c) void {
+pub fn uiDlgDesignCardStep51Abi() callconv(.c) void {
     if (!abi.enter(0x08050E20)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34712,7 +34712,7 @@ pub fn func_08050E20() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -34771,12 +34771,12 @@ pub fn func_08050E20() callconv(.c) void {
     }
 }
 
-pub fn func_08051B30() callconv(.c) void {
+pub fn uiDlgDesignCardStep56Abi() callconv(.c) void {
     if (!abi.enter(0x08051B30)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuSub(&rt.r[0], rt.r[0], 0xA, true);
@@ -34793,8 +34793,8 @@ pub fn func_08051B30() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[4] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -34833,7 +34833,7 @@ pub fn func_08051B30() callconv(.c) void {
     }
 }
 
-pub fn func_08051C40() callconv(.c) void {
+pub fn uiDlgDesignCardStep57Abi() callconv(.c) void {
     if (!abi.enter(0x08051C40)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -34850,7 +34850,7 @@ pub fn func_08051C40() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -34912,7 +34912,7 @@ pub fn func_08051C40() callconv(.c) void {
 
 
 
-pub fn func_08074442() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep48Abi() callconv(.c) void {
     if (!abi.enter(0x08074442)) return;
     abi.fetches(11);
     rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[3], true);
@@ -34931,19 +34931,19 @@ pub fn func_08074442() callconv(.c) void {
     abi.setRegNz(&rt.r[2], rt.r[1] << 5);
     rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
     rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
-    legacy_clusters.zeroExt16(1);
+    abi.zeroExt16(1);
     abi.copyRegFlags(&rt.r[0], rt.r[1]);
-    legacy_clusters.popReturnTo(1);
+    abi.popReturnTo(1);
 }
 
-pub fn func_080725CC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep8Abi() callconv(.c) void {
     if (!abi.enter(0x080725CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(rt.r[5] +% 0x24);
@@ -35074,22 +35074,22 @@ pub fn func_080725CC() callconv(.c) void {
         12 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0807268C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep9Abi() callconv(.c) void {
     if (!abi.enter(0x0807268C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[6], 0x0);
@@ -35250,20 +35250,20 @@ pub fn func_0807268C() callconv(.c) void {
         12 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08072E8C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep18Abi() callconv(.c) void {
     if (!abi.enter(0x08072E8C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             if (!abi.call(proc.fadeChannelInitAbi, 0x08072E97)) return;
@@ -35391,20 +35391,20 @@ pub fn func_08072E8C() callconv(.c) void {
         11 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08073544() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep26Abi() callconv(.c) void {
     if (!abi.enter(0x08073544)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x44, true);
@@ -35540,13 +35540,13 @@ pub fn func_08073544() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(func_08073C88, 0x08073609)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep36Abi, 0x08073609)) return;
             continue :blk 17;
         },
         14 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         15 => {
@@ -35601,15 +35601,15 @@ pub fn func_08073544() callconv(.c) void {
     }
 }
 
-pub fn func_080736DC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep28Abi() callconv(.c) void {
     if (!abi.enter(0x080736DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(39);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x20;
             rt.r[8] = rt.r[0];
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
@@ -35617,16 +35617,16 @@ pub fn func_080736DC() callconv(.c) void {
             abi.setRegNz(&rt.r[7], rt.r[7] << 18);
             rt.r[1] = rt.r[13];
             rt.r[0] = abi.read32(0x080737BC);
-            legacy_clusters.ldmRegs(0, &.{ 2, 3, 4 });
-            legacy_clusters.stmRegs(1, &.{ 2, 3, 4 });
+            abi.ldmRegs(0, &.{ 2, 3, 4 });
+            abi.stmRegs(1, &.{ 2, 3, 4 });
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
             rt.r[0] = rt.r[13] +% 0x10;
             rt.r[9] = rt.r[0];
             rt.r[1] = rt.r[9];
             rt.r[0] = abi.read32(0x080737C0);
-            legacy_clusters.ldmRegs(0, &.{ 2, 3, 4 });
-            legacy_clusters.stmRegs(1, &.{ 2, 3, 4 });
+            abi.ldmRegs(0, &.{ 2, 3, 4 });
+            abi.stmRegs(1, &.{ 2, 3, 4 });
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x88);
@@ -35746,7 +35746,7 @@ pub fn func_080736DC() callconv(.c) void {
         11 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(func_0807363C, 0x0807379F)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep27Abi, 0x0807379F)) return;
             continue :blk 12;
         },
         12 => {
@@ -35759,23 +35759,23 @@ pub fn func_080736DC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
             abi.write8(rt.r[2] +% 0x1, @truncate(rt.r[0]));
             rt.r[13] +%= 0x20;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08073A50() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep31Abi() callconv(.c) void {
     if (!abi.enter(0x08073A50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x44, true);
             abi.setRegNz(&rt.r[1], 0x0);
@@ -35804,7 +35804,7 @@ pub fn func_08073A50() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(func_080736DC, 0x08073A97)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep28Abi, 0x08073A97)) return;
             continue :blk 6;
         },
         4 => {
@@ -35874,7 +35874,7 @@ pub fn func_08073A50() callconv(.c) void {
         12 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_080736DC, 0x08073A81)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep28Abi, 0x08073A81)) return;
             continue :blk 18;
         },
         13 => {
@@ -35891,7 +35891,7 @@ pub fn func_08073A50() callconv(.c) void {
         15 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[1], 0x2);
-            if (!abi.call(func_080736DC, 0x08073AAB)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep28Abi, 0x08073AAB)) return;
             continue :blk 20;
         },
         16 => {
@@ -35903,8 +35903,8 @@ pub fn func_08073A50() callconv(.c) void {
         },
         17 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         18 => {
@@ -35914,7 +35914,7 @@ pub fn func_08073A50() callconv(.c) void {
         19 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[1], 0x3);
-            if (!abi.call(func_080736DC, 0x08073ABF)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep28Abi, 0x08073ABF)) return;
             continue :blk 21;
         },
         20 => {
@@ -35932,12 +35932,12 @@ pub fn func_08073A50() callconv(.c) void {
     }
 }
 
-pub fn func_08073B38() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep33Abi() callconv(.c) void {
     if (!abi.enter(0x08073B38)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0xC;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(0x08073C18);
@@ -36110,24 +36110,24 @@ pub fn func_08073B38() callconv(.c) void {
         18 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08073DC0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep38Abi() callconv(.c) void {
     if (!abi.enter(0x08073DC0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[1], 0x1F);
             continue :blk 1;
         },
@@ -36211,12 +36211,12 @@ pub fn func_08073DC0() callconv(.c) void {
         },
         8 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -36257,12 +36257,12 @@ pub fn func_08073DC0() callconv(.c) void {
     }
 }
 
-pub fn func_08073F04() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep42Abi() callconv(.c) void {
     if (!abi.enter(0x08073F04)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[2], 0x0, true);
@@ -36367,22 +36367,22 @@ pub fn func_08073F04() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x54, true);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08073FC8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep43Abi() callconv(.c) void {
     if (!abi.enter(0x08073FC8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(rt.r[7] +% 0x34);
@@ -36548,22 +36548,22 @@ pub fn func_08073FC8() callconv(.c) void {
         13 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080740D8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep44Abi() callconv(.c) void {
     if (!abi.enter(0x080740D8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x50, true);
@@ -36665,8 +36665,8 @@ pub fn func_080740D8() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -36816,12 +36816,12 @@ pub fn func_080740D8() callconv(.c) void {
     }
 }
 
-pub fn func_080742E0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep46Abi() callconv(.c) void {
     if (!abi.enter(0x080742E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[2] = abi.read32(0x080743DC);
             rt.r[3] = abi.read32(0x080743E0);
             rt.r[1] = abi.read16(rt.r[3] +% 0x0);
@@ -36872,7 +36872,7 @@ pub fn func_080742E0() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[1] << 2);
             rt.r[1] = abi.read32(0x080743F0);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
-            if (!abi.call(func_0807465C, 0x0807432D)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep53Abi, 0x0807432D)) return;
             continue :blk 4;
         },
         4 => {
@@ -37011,8 +37011,8 @@ pub fn func_080742E0() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[7] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[7] +% 0x0, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         18 => {
@@ -37032,12 +37032,12 @@ pub fn func_080742E0() callconv(.c) void {
     }
 }
 
-pub fn func_0807446C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep49Abi() callconv(.c) void {
     if (!abi.enter(0x0807446C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[0] = abi.read32(0x08074510);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.setRegNz(&rt.r[2], 0x6);
@@ -37147,20 +37147,20 @@ pub fn func_0807446C() callconv(.c) void {
             rt.r[0] = abi.read32(0x08074528);
             abi.write32(rt.r[1] +% 0x8, rt.r[0]);
             rt.r[0] = abi.read32(rt.r[1] +% 0x8);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0807452C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep50Abi() callconv(.c) void {
     if (!abi.enter(0x0807452C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[6], rt.r[1], 0x0, true);
@@ -37243,8 +37243,8 @@ pub fn func_0807452C() callconv(.c) void {
         8 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -37280,12 +37280,12 @@ pub fn func_0807452C() callconv(.c) void {
     }
 }
 
-pub fn func_080748B4() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep54Abi() callconv(.c) void {
     if (!abi.enter(0x080748B4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08074960);
             abi.setRegNz(&rt.r[1], 0x0);
@@ -37410,8 +37410,8 @@ pub fn func_080748B4() callconv(.c) void {
             rt.r[1] = abi.read32(0x0807497C);
             abi.setRegNz(&rt.r[0], 0xA0);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -37427,15 +37427,15 @@ pub fn func_080748B4() callconv(.c) void {
     }
 }
 
-pub fn func_08074F90() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep62Abi() callconv(.c) void {
     if (!abi.enter(0x08074F90)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
@@ -37480,11 +37480,11 @@ pub fn func_08074F90() callconv(.c) void {
         4 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -37617,12 +37617,12 @@ pub fn func_08074F90() callconv(.c) void {
     }
 }
 
-pub fn func_080750E4() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep64Abi() callconv(.c) void {
     if (!abi.enter(0x080750E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x100;
             rt.r[1] = abi.read32(0x08075170);
             rt.r[0] = rt.r[13];
@@ -37675,8 +37675,8 @@ pub fn func_080750E4() callconv(.c) void {
         6 => {
             abi.fetches(6);
             rt.r[13] +%= 0x100;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -37735,12 +37735,12 @@ pub fn func_080750E4() callconv(.c) void {
     }
 }
 
-pub fn func_08075210() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep66Abi() callconv(.c) void {
     if (!abi.enter(0x08075210)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(27);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[4] = abi.read32(0x080752B8);
             rt.cpuAdd(&rt.r[6], rt.r[5], 0x0, true);
@@ -37833,8 +37833,8 @@ pub fn func_08075210() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -37847,7 +37847,7 @@ pub fn func_08075210() callconv(.c) void {
     }
 }
 
-pub fn func_080753CC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep70Abi() callconv(.c) void {
     if (!abi.enter(0x080753CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -37980,19 +37980,19 @@ pub fn func_080753CC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x1E);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080756BC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep72Abi() callconv(.c) void {
     if (!abi.enter(0x080756BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x34;
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.r[2] << 3);
@@ -38113,20 +38113,20 @@ pub fn func_080756BC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[13] +%= 0x34;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0807574C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep73Abi() callconv(.c) void {
     if (!abi.enter(0x0807574C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08075770);
@@ -38177,7 +38177,7 @@ pub fn func_0807574C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x82);
             abi.setRegNz(&rt.r[2], 0xF0);
             abi.setRegNz(&rt.r[3], 0xE);
-            if (!abi.call(func_0804FE74, 0x080757C9)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn8Abi, 0x080757C9)) return;
             continue :blk 8;
         },
         5 => {
@@ -38209,8 +38209,8 @@ pub fn func_0807574C() callconv(.c) void {
         9 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         10 => {
@@ -38270,7 +38270,7 @@ pub fn func_0807574C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xB0);
             abi.setRegNz(&rt.r[1], 0x8A);
             abi.setRegNz(&rt.r[3], 0xE);
-            if (!abi.call(func_0804FE74, 0x080757EB)) return;
+            if (!abi.call(uiDlgAnimSlotSpawn8Abi, 0x080757EB)) return;
             continue :blk 19;
         },
         18 => {
@@ -38288,12 +38288,12 @@ pub fn func_0807574C() callconv(.c) void {
     }
 }
 
-pub fn func_08075BCC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep79Abi() callconv(.c) void {
     if (!abi.enter(0x08075BCC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x42, true);
@@ -38400,22 +38400,22 @@ pub fn func_08075BCC() callconv(.c) void {
         },
         9 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075D88() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep82Abi() callconv(.c) void {
     if (!abi.enter(0x08075D88)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(rt.r[7] +% 0x34);
             rt.r[0] = abi.read32(rt.r[7] +% 0x38);
@@ -38516,10 +38516,10 @@ pub fn func_08075D88() callconv(.c) void {
         },
         8 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -38532,12 +38532,12 @@ pub fn func_08075D88() callconv(.c) void {
     }
 }
 
-pub fn func_08075EE8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep84Abi() callconv(.c) void {
     if (!abi.enter(0x08075EE8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08075F70);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -38631,8 +38631,8 @@ pub fn func_08075EE8() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -38646,16 +38646,16 @@ pub fn func_08075EE8() callconv(.c) void {
     }
 }
 
-pub fn func_080762A0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep90Abi() callconv(.c) void {
     if (!abi.enter(0x080762A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(20);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[6], 0x7);
             abi.setRegNz(&rt.r[5], 0x54);
             abi.setRegNz(&rt.r[0], 0x20);
@@ -38756,28 +38756,28 @@ pub fn func_080762A0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x2, true);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4B, true);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080763E0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep92Abi() callconv(.c) void {
     if (!abi.enter(0x080763E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.r[4] = abi.read32(rt.r[7] +% 0x20);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
@@ -38930,28 +38930,28 @@ pub fn func_080763E0() callconv(.c) void {
         },
         11 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076688() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep95Abi() callconv(.c) void {
     if (!abi.enter(0x08076688)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             abi.setRegNz(&rt.r[7], 0x0);
             rt.r[1] = abi.read32(0x0807673C);
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
@@ -38964,12 +38964,12 @@ pub fn func_08076688() callconv(.c) void {
         },
         1 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -39103,12 +39103,12 @@ pub fn func_08076688() callconv(.c) void {
     }
 }
 
-pub fn func_080767E0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep97Abi() callconv(.c) void {
     if (!abi.enter(0x080767E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x080767FC);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
@@ -39244,20 +39244,20 @@ pub fn func_080767E0() callconv(.c) void {
         },
         13 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080769AC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep101Abi() callconv(.c) void {
     if (!abi.enter(0x080769AC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[0] = abi.read32(0x080769BC);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
@@ -39460,29 +39460,29 @@ pub fn func_080769AC() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[0] +% 0x2);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x8E, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076D94() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep104Abi() callconv(.c) void {
     if (!abi.enter(0x08076D94)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(29);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x20;
             rt.r[1] = rt.r[13];
             rt.r[0] = abi.read32(0x08076E50);
-            legacy_clusters.ldmRegs(0, &.{ 2, 3, 4 });
-            legacy_clusters.stmRegs(1, &.{ 2, 3, 4 });
-            legacy_clusters.ldmRegs(0, &.{ 2, 3, 5 });
-            legacy_clusters.stmRegs(1, &.{ 2, 3, 5 });
-            legacy_clusters.ldmRegs(0, &.{ 4, 5 });
-            legacy_clusters.stmRegs(1, &.{ 4, 5 });
+            abi.ldmRegs(0, &.{ 2, 3, 4 });
+            abi.stmRegs(1, &.{ 2, 3, 4 });
+            abi.ldmRegs(0, &.{ 2, 3, 5 });
+            abi.stmRegs(1, &.{ 2, 3, 5 });
+            abi.ldmRegs(0, &.{ 4, 5 });
+            abi.stmRegs(1, &.{ 4, 5 });
             rt.r[0] = abi.read32(0x08076E54);
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[2], rt.r[1], 0x0, true);
@@ -39548,7 +39548,7 @@ pub fn func_08076D94() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[6], true);
-            if (!abi.call(func_08075F84, 0x08076E07)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep85Abi, 0x08076E07)) return;
             continue :blk 5;
         },
         5 => {
@@ -39567,7 +39567,7 @@ pub fn func_08076D94() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[6], true);
-            if (!abi.call(func_08075FFC, 0x08076E27)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep86Abi, 0x08076E27)) return;
             continue :blk 6;
         },
         6 => {
@@ -39587,28 +39587,28 @@ pub fn func_08076D94() callconv(.c) void {
             rt.r[2] = rt.sext16(abi.read16(rt.r[4] +% rt.r[3]));
             abi.setRegNz(&rt.r[5], 0xC);
             rt.r[3] = rt.sext16(abi.read16(rt.r[4] +% rt.r[5]));
-            if (!abi.call(func_08076074, 0x08076E49)) return;
+            if (!abi.call(uiDlgScrollAffineStep4Abi, 0x08076E49)) return;
             continue :blk 7;
         },
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x20;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076E58() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep105Abi() callconv(.c) void {
     if (!abi.enter(0x08076E58)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(22);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[0] = abi.read32(0x08076F14);
             rt.r[8] = rt.r[0];
             rt.r[4] = abi.read32(rt.r[0] +% 0x0);
@@ -39682,10 +39682,10 @@ pub fn func_08076E58() callconv(.c) void {
         },
         8 => {
             abi.fetches(7);
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -39751,16 +39751,16 @@ pub fn func_08076E58() callconv(.c) void {
     }
 }
 
-pub fn func_08076F1C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep106Abi() callconv(.c) void {
     if (!abi.enter(0x08076F1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(30);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[2] = abi.read32(0x0807702C);
             rt.r[3] = abi.read32(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
@@ -39827,12 +39827,12 @@ pub fn func_08076F1C() callconv(.c) void {
         },
         4 => {
             abi.fetches(9);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -39996,15 +39996,15 @@ pub fn func_08076F1C() callconv(.c) void {
     }
 }
 
-pub fn func_08072454() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep7Abi() callconv(.c) void {
     if (!abi.enter(0x08072454)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08072544);
@@ -40305,27 +40305,27 @@ pub fn func_08072454() callconv(.c) void {
         33 => {
             abi.fetches(9);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080728F4() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep13Abi() callconv(.c) void {
     if (!abi.enter(0x080728F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x0);
@@ -40660,28 +40660,28 @@ pub fn func_080728F4() callconv(.c) void {
         38 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08072ACC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep15Abi() callconv(.c) void {
     if (!abi.enter(0x08072ACC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0xF0);
@@ -41048,27 +41048,27 @@ pub fn func_08072ACC() callconv(.c) void {
         41 => {
             abi.fetches(10);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08073004() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep21Abi() callconv(.c) void {
     if (!abi.enter(0x08073004)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             rt.r[13] -%= 0x8;
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(rt.r[7] +% 0x30);
@@ -41314,27 +41314,27 @@ pub fn func_08073004() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0807465C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep53Abi() callconv(.c) void {
     if (!abi.enter(0x0807465C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[10];
             rt.r[6] = rt.r[9];
             rt.r[5] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 5, 6, 7 });
+            abi.pushRegs(&.{ 5, 6, 7 });
             rt.r[13] -%= 0x1C;
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(0x080746AC);
@@ -41461,12 +41461,12 @@ pub fn func_0807465C() callconv(.c) void {
         11 => {
             abi.fetches(10);
             rt.r[13] +%= 0x1C;
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         12 => {
@@ -41490,7 +41490,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[4] +% 0x1);
             abi.setRegNz(&rt.r[0], 0xB);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_080745F4, 0x08074751)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep52Abi, 0x08074751)) return;
             continue :blk 14;
         },
         14 => {
@@ -41498,7 +41498,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0xC);
             rt.r[1] = rt.r[10];
-            if (!abi.call(func_080745F4, 0x0807475B)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep52Abi, 0x0807475B)) return;
             continue :blk 15;
         },
         15 => {
@@ -41519,7 +41519,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[4] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x2);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_080745C0, 0x08074779)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep51Abi, 0x08074779)) return;
             continue :blk 17;
         },
         17 => {
@@ -41527,7 +41527,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[4] +% 0x1);
             abi.setRegNz(&rt.r[0], 0x3);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_080745C0, 0x08074783)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep51Abi, 0x08074783)) return;
             continue :blk 18;
         },
         18 => {
@@ -41535,7 +41535,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[4] +% 0x2);
             abi.setRegNz(&rt.r[0], 0x4);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_080745C0, 0x0807478D)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep51Abi, 0x0807478D)) return;
             continue :blk 19;
         },
         19 => {
@@ -41552,7 +41552,7 @@ pub fn func_0807465C() callconv(.c) void {
             rt.cpuAdd(&rt.r[6], rt.r[6], 0xC, true);
             rt.r[1] = abi.read16(rt.r[6] +% 0x0);
             rt.r[0] = rt.r[9];
-            if (!abi.call(func_0806CEBC, 0x080747A3)) return;
+            if (!abi.call(uiDlgLz77Decompress2Abi, 0x080747A3)) return;
             continue :blk 21;
         },
         21 => {
@@ -41606,12 +41606,12 @@ pub fn func_0807465C() callconv(.c) void {
     }
 }
 
-pub fn func_08074D78() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep60Abi() callconv(.c) void {
     if (!abi.enter(0x08074D78)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08074DF8);
             if (!abi.call(proc.fadeBgResetAndStartAbi, 0x08074D83)) return;
@@ -41904,22 +41904,22 @@ pub fn func_08074D78() callconv(.c) void {
         },
         30 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075574() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep71Abi() callconv(.c) void {
     if (!abi.enter(0x08075574)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 7 });
+            abi.pushRegs(&.{ 7 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x080755BC);
@@ -42026,10 +42026,10 @@ pub fn func_08075574() callconv(.c) void {
         10 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -42181,7 +42181,7 @@ pub fn func_08075574() callconv(.c) void {
     }
 }
 
-pub fn func_08076A78() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep102Abi() callconv(.c) void {
     if (!abi.enter(0x08076A78)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42216,12 +42216,12 @@ pub fn func_08076A78() callconv(.c) void {
     }
 }
 
-pub fn func_08072144() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep5Abi() callconv(.c) void {
     if (!abi.enter(0x08072144)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0x34);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[0]));
@@ -42247,8 +42247,8 @@ pub fn func_08072144() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -42262,7 +42262,7 @@ pub fn func_08072144() callconv(.c) void {
     }
 }
 
-pub fn func_08072CC0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep16Abi() callconv(.c) void {
     if (!abi.enter(0x08072CC0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42283,7 +42283,7 @@ pub fn func_08072CC0() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42297,7 +42297,7 @@ pub fn func_08072CC0() callconv(.c) void {
     }
 }
 
-pub fn func_080732BC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep23Abi() callconv(.c) void {
     if (!abi.enter(0x080732BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42318,7 +42318,7 @@ pub fn func_080732BC() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42345,7 +42345,7 @@ pub fn func_080732BC() callconv(.c) void {
     }
 }
 
-pub fn func_08073304() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep24Abi() callconv(.c) void {
     if (!abi.enter(0x08073304)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42368,7 +42368,7 @@ pub fn func_08073304() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42382,7 +42382,7 @@ pub fn func_08073304() callconv(.c) void {
     }
 }
 
-pub fn func_08073330() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep25Abi() callconv(.c) void {
     if (!abi.enter(0x08073330)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42401,7 +42401,7 @@ pub fn func_08073330() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42421,12 +42421,12 @@ pub fn func_08073330() callconv(.c) void {
     }
 }
 
-pub fn func_080738A0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep30Abi() callconv(.c) void {
     if (!abi.enter(0x080738A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             if (!abi.call(hw.fadePaletteChannels, 0x080738A9)) return;
             continue :blk 1;
@@ -42451,8 +42451,8 @@ pub fn func_080738A0() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -42466,7 +42466,7 @@ pub fn func_080738A0() callconv(.c) void {
     }
 }
 
-pub fn func_08073B14() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep32Abi() callconv(.c) void {
     if (!abi.enter(0x08073B14)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42485,7 +42485,7 @@ pub fn func_08073B14() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42499,7 +42499,7 @@ pub fn func_08073B14() callconv(.c) void {
     }
 }
 
-pub fn func_08073C68() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep35Abi() callconv(.c) void {
     if (!abi.enter(0x08073C68)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42519,7 +42519,7 @@ pub fn func_08073C68() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -42535,7 +42535,7 @@ pub fn func_08073C68() callconv(.c) void {
     }
 }
 
-pub fn func_08073C88() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep36Abi() callconv(.c) void {
     if (!abi.enter(0x08073C88)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42555,7 +42555,7 @@ pub fn func_08073C88() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -42571,7 +42571,7 @@ pub fn func_08073C88() callconv(.c) void {
     }
 }
 
-pub fn func_08073D80() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep37Abi() callconv(.c) void {
     if (!abi.enter(0x08073D80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42618,19 +42618,19 @@ pub fn func_08073D80() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08073E84() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep40Abi() callconv(.c) void {
     if (!abi.enter(0x08073E84)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08073EBC);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -42644,13 +42644,13 @@ pub fn func_08073E84() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_08073DC0, 0x08073E99)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep38Abi, 0x08073E99)) return;
             continue :blk 3;
         },
         3 => {
@@ -42680,12 +42680,12 @@ pub fn func_08073E84() callconv(.c) void {
     }
 }
 
-pub fn func_080745C0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep51Abi() callconv(.c) void {
     if (!abi.enter(0x080745C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[2], rt.r[2] << 24);
@@ -42698,8 +42698,8 @@ pub fn func_080745C0() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42724,7 +42724,7 @@ pub fn func_080745C0() callconv(.c) void {
     }
 }
 
-pub fn func_08074980() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep55Abi() callconv(.c) void {
     if (!abi.enter(0x08074980)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42743,7 +42743,7 @@ pub fn func_08074980() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -42757,12 +42757,12 @@ pub fn func_08074980() callconv(.c) void {
     }
 }
 
-pub fn func_08074C4C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep58Abi() callconv(.c) void {
     if (!abi.enter(0x08074C4C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x44, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
@@ -42800,8 +42800,8 @@ pub fn func_08074C4C() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -42813,12 +42813,12 @@ pub fn func_08074C4C() callconv(.c) void {
     }
 }
 
-pub fn func_08074D40() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep59Abi() callconv(.c) void {
     if (!abi.enter(0x08074D40)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x44, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
@@ -42856,8 +42856,8 @@ pub fn func_08074D40() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -42869,7 +42869,7 @@ pub fn func_08074D40() callconv(.c) void {
     }
 }
 
-pub fn func_08076898() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep98Abi() callconv(.c) void {
     if (!abi.enter(0x08076898)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -42908,12 +42908,12 @@ pub fn func_08076898() callconv(.c) void {
     }
 }
 
-pub fn func_080720A8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep3Abi() callconv(.c) void {
     if (!abi.enter(0x080720A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08072124);
             rt.cpuAdd(&rt.r[6], rt.r[5], 0x0, true);
@@ -42997,8 +42997,8 @@ pub fn func_080720A8() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -43011,12 +43011,12 @@ pub fn func_080720A8() callconv(.c) void {
     }
 }
 
-pub fn func_080723E8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep6Abi() callconv(.c) void {
     if (!abi.enter(0x080723E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08072408);
             rt.r[1] = abi.read16(rt.r[0] +% 0x0);
@@ -43089,20 +43089,20 @@ pub fn func_080723E8() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080727A0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep10Abi() callconv(.c) void {
     if (!abi.enter(0x080727A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[3] = abi.read32(0x08072800);
             rt.r[1] = abi.read32(rt.r[3] +% 0x0);
@@ -43166,8 +43166,8 @@ pub fn func_080727A0() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
@@ -43196,12 +43196,12 @@ pub fn func_080727A0() callconv(.c) void {
     }
 }
 
-pub fn func_08072810() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep11Abi() callconv(.c) void {
     if (!abi.enter(0x08072810)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(rt.r[3] +% 0x38);
             rt.cpuSub(null, rt.r[0], 0x0, true);
@@ -43212,8 +43212,8 @@ pub fn func_08072810() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -43318,12 +43318,12 @@ pub fn func_08072810() callconv(.c) void {
     }
 }
 
-pub fn func_0807289C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep12Abi() callconv(.c) void {
     if (!abi.enter(0x0807289C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[4], 0xE);
             abi.setRegNz(&rt.r[6], 0x8C);
@@ -43373,20 +43373,20 @@ pub fn func_0807289C() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08072A74() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep14Abi() callconv(.c) void {
     if (!abi.enter(0x08072A74)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[4], 0x0);
             abi.setRegNz(&rt.r[6], 0x0);
@@ -43435,20 +43435,20 @@ pub fn func_08072A74() callconv(.c) void {
         },
         3 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08072E3C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep17Abi() callconv(.c) void {
     if (!abi.enter(0x08072E3C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x42, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
@@ -43511,20 +43511,20 @@ pub fn func_08072E3C() callconv(.c) void {
         },
         7 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08072F6C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep19Abi() callconv(.c) void {
     if (!abi.enter(0x08072F6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x42, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
@@ -43561,8 +43561,8 @@ pub fn func_08072F6C() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -43635,12 +43635,12 @@ pub fn func_08072F6C() callconv(.c) void {
     }
 }
 
-pub fn func_08073250() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep22Abi() callconv(.c) void {
     if (!abi.enter(0x08073250)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(32);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x44, true);
             rt.r[3] = abi.read16(rt.r[0] +% 0x0);
@@ -43676,8 +43676,8 @@ pub fn func_08073250() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -43695,12 +43695,12 @@ pub fn func_08073250() callconv(.c) void {
     }
 }
 
-pub fn func_0807363C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep27Abi() callconv(.c) void {
     if (!abi.enter(0x0807363C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(40);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x18;
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[0], 0xF0);
@@ -43758,8 +43758,8 @@ pub fn func_0807363C() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.r[13] +%= 0x18;
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -43784,12 +43784,12 @@ pub fn func_0807363C() callconv(.c) void {
     }
 }
 
-pub fn func_08073EC4() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep41Abi() callconv(.c) void {
     if (!abi.enter(0x08073EC4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08073EFC);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -43803,8 +43803,8 @@ pub fn func_08073EC4() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -43842,7 +43842,7 @@ pub fn func_08073EC4() callconv(.c) void {
     }
 }
 
-pub fn func_08074362() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep47Abi() callconv(.c) void {
     if (!abi.enter(0x08074362)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -43924,8 +43924,8 @@ pub fn func_08074362() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[7] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write16(rt.r[7] +% 0x0, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -43945,12 +43945,12 @@ pub fn func_08074362() callconv(.c) void {
     }
 }
 
-pub fn func_080745F4() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep52Abi() callconv(.c) void {
     if (!abi.enter(0x080745F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x14;
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
@@ -43973,8 +43973,8 @@ pub fn func_080745F4() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.r[13] +%= 0x14;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -43994,12 +43994,12 @@ pub fn func_080745F4() callconv(.c) void {
     }
 }
 
-pub fn func_08074BC0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep56Abi() callconv(.c) void {
     if (!abi.enter(0x08074BC0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[5] = abi.read32(0x08074C28);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
@@ -44036,7 +44036,7 @@ pub fn func_08074BC0() callconv(.c) void {
             abi.write8(rt.r[2] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0807452C, 0x08074C13)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep50Abi, 0x08074C13)) return;
             continue :blk 4;
         },
         3 => {
@@ -44046,14 +44046,14 @@ pub fn func_08074BC0() callconv(.c) void {
             abi.write16(rt.r[4] +% 0x1C, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(func_080756BC, 0x08074BE7)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep72Abi, 0x08074BE7)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x1);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0807452C, 0x08074C1B)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep50Abi, 0x08074C1B)) return;
             continue :blk 6;
         },
         5 => {
@@ -44068,20 +44068,20 @@ pub fn func_08074BC0() callconv(.c) void {
             rt.r[1] = abi.read32(0x08074C30);
             abi.setRegNz(&rt.r[0], 0x88);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08074F44() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep61Abi() callconv(.c) void {
     if (!abi.enter(0x08074F44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(18);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[2], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x42, true);
             rt.r[1] = abi.read16(rt.r[2] +% 0x0);
@@ -44130,20 +44130,20 @@ pub fn func_08074F44() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075098() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep63Abi() callconv(.c) void {
     if (!abi.enter(0x08075098)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(25);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[2] = abi.read32(0x080750DC);
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[5], 0x44, true);
@@ -44180,8 +44180,8 @@ pub fn func_08075098() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -44194,12 +44194,12 @@ pub fn func_08075098() callconv(.c) void {
     }
 }
 
-pub fn func_08075194() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep65Abi() callconv(.c) void {
     if (!abi.enter(0x08075194)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             if (!abi.call(state_mod.init.stateCalcCampaignRankScoreAbi, 0x0807519D)) return;
             continue :blk 1;
@@ -44237,7 +44237,7 @@ pub fn func_08075194() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x8E);
             abi.setRegNz(&rt.r[1], rt.r[1] << 4);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0806CEBC, 0x080751D9)) return;
+            if (!abi.call(uiDlgLz77Decompress2Abi, 0x080751D9)) return;
             continue :blk 4;
         },
         3 => {
@@ -44279,15 +44279,15 @@ pub fn func_08075194() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075304() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep68Abi() callconv(.c) void {
     if (!abi.enter(0x08075304)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -44314,7 +44314,7 @@ pub fn func_08075304() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x80);
             abi.setRegNz(&rt.r[1], rt.r[1] << 9);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0807452C, 0x0807534B)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep50Abi, 0x0807534B)) return;
             continue :blk 3;
         },
         2 => {
@@ -44331,7 +44331,7 @@ pub fn func_08075304() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -44352,12 +44352,12 @@ pub fn func_08075304() callconv(.c) void {
     }
 }
 
-pub fn func_08075360() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep69Abi() callconv(.c) void {
     if (!abi.enter(0x08075360)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x44, true);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
@@ -44393,8 +44393,8 @@ pub fn func_08075360() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -44452,12 +44452,12 @@ pub fn func_08075360() callconv(.c) void {
     }
 }
 
-pub fn func_08075898() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep74Abi() callconv(.c) void {
     if (!abi.enter(0x08075898)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             if (!abi.call(math.advanceRngOrZeroAbi, 0x080758A1)) return;
             continue :blk 1;
@@ -44474,8 +44474,8 @@ pub fn func_08075898() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -44563,12 +44563,12 @@ pub fn func_08075898() callconv(.c) void {
     }
 }
 
-pub fn func_0807592C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep76Abi() callconv(.c) void {
     if (!abi.enter(0x0807592C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08075964);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -44582,8 +44582,8 @@ pub fn func_0807592C() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -44617,19 +44617,19 @@ pub fn func_0807592C() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_08073CA8, 0x0807595D)) return;
+            if (!abi.call(uiDlgAudioCueStep1Abi, 0x0807595D)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075A3C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep77Abi() callconv(.c) void {
     if (!abi.enter(0x08075A3C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x44, true);
@@ -44696,8 +44696,8 @@ pub fn func_08075A3C() callconv(.c) void {
         },
         8 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         9 => {
@@ -44709,7 +44709,7 @@ pub fn func_08075A3C() callconv(.c) void {
     }
 }
 
-pub fn func_08075ACC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep78Abi() callconv(.c) void {
     if (!abi.enter(0x08075ACC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -44729,7 +44729,7 @@ pub fn func_08075ACC() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -44766,12 +44766,12 @@ pub fn func_08075ACC() callconv(.c) void {
     }
 }
 
-pub fn func_08075C8C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep80Abi() callconv(.c) void {
     if (!abi.enter(0x08075C8C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(rt.r[4] +% 0x34);
             rt.r[0] = abi.read32(rt.r[4] +% 0x38);
@@ -44847,15 +44847,15 @@ pub fn func_08075C8C() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075D08() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep81Abi() callconv(.c) void {
     if (!abi.enter(0x08075D08)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -44918,19 +44918,19 @@ pub fn func_08075D08() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075E34() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep83Abi() callconv(.c) void {
     if (!abi.enter(0x08075E34)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[0] = abi.read32(0x08075EA0);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -45006,20 +45006,20 @@ pub fn func_08075E34() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075F84() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep85Abi() callconv(.c) void {
     if (!abi.enter(0x08075F84)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.r[7] = abi.read32(0x08075FE4);
@@ -45077,20 +45077,20 @@ pub fn func_08075F84() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[4]));
             rt.r[0] = abi.read32(0x08075FF0);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[5]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08075FFC() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep86Abi() callconv(.c) void {
     if (!abi.enter(0x08075FFC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.r[7] = abi.read32(0x0807605C);
@@ -45148,20 +45148,20 @@ pub fn func_08075FFC() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[4]));
             rt.r[0] = abi.read32(0x08076068);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[5]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076138() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep87Abi() callconv(.c) void {
     if (!abi.enter(0x08076138)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(rt.r[4] +% 0x4C);
             if (!abi.call(math.callViaR1, 0x08076143)) return;
@@ -45235,8 +45235,8 @@ pub fn func_08076138() callconv(.c) void {
         },
         5 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         6 => {
@@ -45247,12 +45247,12 @@ pub fn func_08076138() callconv(.c) void {
     }
 }
 
-pub fn func_080761D4() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep88Abi() callconv(.c) void {
     if (!abi.enter(0x080761D4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x24);
             abi.setRegNz(&rt.r[2], 0x24);
@@ -45283,7 +45283,7 @@ pub fn func_080761D4() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08076138, 0x080761FD)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep87Abi, 0x080761FD)) return;
             continue :blk 4;
         },
         4 => {
@@ -45311,20 +45311,20 @@ pub fn func_080761D4() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076240() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep89Abi() callconv(.c) void {
     if (!abi.enter(0x08076240)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x24);
             abi.setRegNz(&rt.r[2], 0x24);
@@ -45347,7 +45347,7 @@ pub fn func_08076240() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
             abi.write16(rt.r[4] +% 0x28, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08076138, 0x0807626D)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep87Abi, 0x0807626D)) return;
             continue :blk 3;
         },
         2 => {
@@ -45370,8 +45370,8 @@ pub fn func_08076240() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -45391,12 +45391,12 @@ pub fn func_08076240() callconv(.c) void {
     }
 }
 
-pub fn func_08076384() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep91Abi() callconv(.c) void {
     if (!abi.enter(0x08076384)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[4] = abi.read32(0x080763D8);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             if (!proc.allocProcSlotCall(0x0807638F)) return;
@@ -45417,8 +45417,8 @@ pub fn func_08076384() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -45465,12 +45465,12 @@ pub fn func_08076384() callconv(.c) void {
     }
 }
 
-pub fn func_080765B8() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep93Abi() callconv(.c) void {
     if (!abi.enter(0x080765B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x24);
             abi.setRegNz(&rt.r[2], 0x24);
@@ -45501,7 +45501,7 @@ pub fn func_080765B8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080764E8, 0x080765E1)) return;
+            if (!abi.call(uiDlgTextPanelDraw10Abi, 0x080765E1)) return;
             continue :blk 4;
         },
         4 => {
@@ -45529,20 +45529,20 @@ pub fn func_080765B8() callconv(.c) void {
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076628() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep94Abi() callconv(.c) void {
     if (!abi.enter(0x08076628)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read16(rt.r[4] +% 0x24);
             abi.setRegNz(&rt.r[2], 0x24);
@@ -45565,7 +45565,7 @@ pub fn func_08076628() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[1], rt.r[0], true);
             abi.write16(rt.r[4] +% 0x28, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080764E8, 0x08076655)) return;
+            if (!abi.call(uiDlgTextPanelDraw10Abi, 0x08076655)) return;
             continue :blk 3;
         },
         2 => {
@@ -45588,8 +45588,8 @@ pub fn func_08076628() callconv(.c) void {
         },
         4 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -45609,12 +45609,12 @@ pub fn func_08076628() callconv(.c) void {
     }
 }
 
-pub fn func_08076778() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep96Abi() callconv(.c) void {
     if (!abi.enter(0x08076778)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[4] = abi.read32(0x080767D8);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             if (!proc.allocProcSlotCall(0x08076783)) return;
@@ -45635,8 +45635,8 @@ pub fn func_08076778() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -45705,12 +45705,12 @@ pub fn func_08076778() callconv(.c) void {
     }
 }
 
-pub fn func_080768C0() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep99Abi() callconv(.c) void {
     if (!abi.enter(0x080768C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(26);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(rt.r[4] +% 0x34);
             rt.r[0] = abi.read32(rt.r[4] +% 0x38);
@@ -45749,8 +45749,8 @@ pub fn func_080768C0() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -45764,12 +45764,12 @@ pub fn func_080768C0() callconv(.c) void {
     }
 }
 
-pub fn func_08076944() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep100Abi() callconv(.c) void {
     if (!abi.enter(0x08076944)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[4] = abi.read32(0x080769A4);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[1] = abi.read32(0x080769A8);
@@ -45782,7 +45782,7 @@ pub fn func_08076944() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_080769AC, 0x0807695D)) return;
+            if (!abi.call(uiDlgCreditsGalleryStep101Abi, 0x0807695D)) return;
             continue :blk 2;
         },
         2 => {
@@ -45845,20 +45845,20 @@ pub fn func_08076944() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x2D, true);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08076D2C() callconv(.c) void {
+pub fn uiDlgCreditsGalleryStep103Abi() callconv(.c) void {
     if (!abi.enter(0x08076D2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(17);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[0] = abi.read32(0x08076D8C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x36, true);
@@ -45905,8 +45905,8 @@ pub fn func_08076D2C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x36, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[4]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         5 => {
@@ -45949,11 +45949,11 @@ pub fn func_08076D2C() callconv(.c) void {
 
 
 
-fn run080501DC(start_block: u32) void {
+fn runDlgMetricSlotsQueryBody(start_block: u32) void {
     blk: switch (start_block) {
         2 => {
             abi.fetches(6);
-            legacy_clusters.zeroExt16(4);
+            abi.zeroExt16(4);
             abi.copyRegFlags(&rt.r[0], rt.r[4]);
             abi.setRegNz(&rt.r[1], 0x57);
             continue :blk 3;
@@ -45968,14 +45968,14 @@ fn run080501DC(start_block: u32) void {
             abi.fetches(3);
             rt.r[4] = abi.popReg();
             abi.fetches(4);
-            legacy_clusters.popReturnTo(0);
+            abi.popReturnTo(0);
         },
         else => unreachable,
     }
 }
 
 
-fn run0804FE74(start_block: u32) void {
+fn runDlgAnimatorStackSlotBody(start_block: u32) void {
     blk: switch (start_block) {
         6 => {
             abi.fetches(4);
@@ -45996,7 +45996,7 @@ fn run0804FE74(start_block: u32) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 3, 4, 5 });
+            abi.popRegsSeq(&.{ 3, 4, 5 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
             continue :blk 11;
@@ -46004,8 +46004,8 @@ fn run0804FE74(start_block: u32) void {
         11 => {
             abi.fetches(6);
             rt.r[10] = rt.r[5];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popReturnTo(0);
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popReturnTo(0);
         },
         else => unreachable,
     }

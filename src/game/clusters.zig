@@ -1,4 +1,4 @@
-//! Shared low-ROM cluster helpers migrated out of legacy/.
+//! Shared low-ROM cluster helpers.
 
 const std = @import("std");
 const rt = @import("runtime");
@@ -30,59 +30,6 @@ const types = @import("types.zig");
 const ui = @import("ui.zig");
 const unit = @import("unit.zig");
 
-pub fn pushRegs(comptime regs: []const u5) void {
-    inline for (0..regs.len) |i| {
-        const idx = regs[regs.len - 1 - i];
-        rt.r[13] -%= 4;
-        abi.write32(rt.r[13], rt.r[idx]);
-    }
-}
-
-pub fn popRegsSeq(comptime regs: []const u5) void {
-    inline for (regs, 0..) |r, idx| {
-        rt.r[r] = if (idx == 0) rt.bus_read32(rt.r[13]) else rt.bus_read32s(rt.r[13]);
-        rt.r[13] +%= 4;
-    }
-}
-
-pub fn popReturnTo(comptime reg: u5) void {
-    rt.r[reg] = abi.popReg();
-    rt.r[15] = rt.r[reg];
-    rt.recompReturn(rt.r[reg]);
-}
-
-pub fn stmRegs(comptime base: u5, comptime regs: []const u5) void {
-    var addr: u32 = rt.r[base];
-    inline for (regs) |r| {
-        abi.write32(addr, rt.r[r]);
-        addr +%= 4;
-    }
-    rt.r[base] = addr;
-}
-
-pub fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {
-    var addr: u32 = rt.r[base];
-    inline for (regs, 0..) |r, idx| {
-        rt.r[r] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);
-        addr +%= 4;
-    }
-    rt.r[base] = addr;
-}
-
-pub fn zeroExt16(comptime reg: u5) void {
-    abi.setRegNz(&rt.r[reg], rt.r[reg] << 16);
-    abi.setRegNz(&rt.r[reg], rt.r[reg] >> 16);
-}
-
-pub fn signExt16(comptime reg: u5) void {
-    abi.setRegNz(&rt.r[reg], rt.r[reg] << 16);
-    abi.setRegNz(&rt.r[reg], rt.asrConst(rt.r[reg], 16));
-}
-
-pub fn negNzcv(comptime reg: u5, val: u32) void {
-    rt.cpuSub(&rt.r[reg], 0, val, true);
-}
-
 pub fn clusterBattleSceneAudioStep(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(8);
@@ -90,9 +37,9 @@ pub fn clusterBattleSceneAudioStep(start_block: u32) void {
         rt.r[1] = abi.read32(0x08052378);
         abi.setRegNz(&rt.r[0], 0x0);
         abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-        if (!abi.call(ui.legacy_wrap_2.func_08073CA8, 0x08052375)) return;
+        if (!abi.call(ui.dialogs.uiDlgAudioCueStep1Abi, 0x08052375)) return;
         abi.fetches(4);
-        popReturnTo(0);
+        abi.popReturnTo(0);
         return;
     }
     if (start_block == 2) {
@@ -136,17 +83,18 @@ pub fn clusterBattleSceneAudioStep(start_block: u32) void {
     abi.copyRegFlags(&rt.r[0], rt.r[4]);
     if (!abi.call(lz77.clearUnpackBufferAbi, 0x0807820B)) return;
     abi.fetches(5);
-    popRegsSeq(&.{ 4, 5, 6, 7 });
-    popReturnTo(1);
+    abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+    abi.popReturnTo(1);
 }
+
 
 pub fn clusterProcTreeStep(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(14);
-        pushRegs(&.{ 4, 5, 6, 14 });
+        abi.pushRegs(&.{ 4, 5, 6, 14 });
         abi.copyRegFlags(&rt.r[4], rt.r[1]);
-        zeroExt8(4);
-        zeroExt8(2);
+        abi.zeroExt8(4);
+        abi.zeroExt8(2);
         rt.r[5] = abi.read32(0x080131D8);
         rt.r[6] = abi.read16(rt.r[5] +% 0x0);
         abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[4]));
@@ -164,10 +112,10 @@ pub fn clusterProcTreeStep(start_block: u32) void {
         if (!abi.call(proc.procOverlayStepClusterAbi, 0x080131C9)) return;
         abi.fetches(9);
         abi.write16(rt.r[5] +% 0x0, @truncate(rt.r[6]));
-        signExt8(4);
+        abi.signExt8(4);
         abi.copyRegFlags(&rt.r[0], rt.r[4]);
-        popRegsSeq(&.{ 4, 5, 6 });
-        popReturnTo(1);
+        abi.popRegsSeq(&.{ 4, 5, 6 });
+        abi.popReturnTo(1);
         return;
     }
     if (start_block == 3) {
@@ -183,8 +131,9 @@ pub fn clusterProcTreeStep(start_block: u32) void {
     abi.copyRegFlags(&rt.r[0], rt.r[3]);
     if (!abi.call(bios.cpuSetAbi, 0x0801B841)) return;
     abi.fetches(4);
-    popReturnTo(0);
+    abi.popReturnTo(0);
 }
+
 
 pub fn clusterHwBgSync(start_block: u32) void {
     blk: switch (start_block) {
@@ -286,8 +235,8 @@ pub fn clusterHwBgSync(start_block: u32) void {
         },
         11 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -295,6 +244,7 @@ pub fn clusterHwBgSync(start_block: u32) void {
         else => unreachable,
     }
 }
+
 
 pub fn clusterProcFadeStep(start_block: u32) void {
     blk: switch (start_block) {
@@ -306,7 +256,7 @@ pub fn clusterProcFadeStep(start_block: u32) void {
         },
         1 => {
             abi.fetches(4);
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -343,8 +293,8 @@ pub fn clusterProcFadeStep(start_block: u32) void {
             abi.write32(rt.r[4] +% 0x4, rt.r[0]);
             abi.write16(rt.r[4] +% 0x0, @truncate(rt.r[0]));
             abi.write32(rt.r[5] +% 0x4, rt.r[0]);
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -367,8 +317,8 @@ pub fn clusterProcFadeStep(start_block: u32) void {
         },
         7 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -394,8 +344,8 @@ pub fn clusterProcFadeStep(start_block: u32) void {
         },
         9 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -404,11 +354,12 @@ pub fn clusterProcFadeStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterProcOverlayStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(13);
-            pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             rt.r[3] = abi.read32(0x08013A38);
@@ -436,8 +387,8 @@ pub fn clusterProcOverlayStep(start_block: u32) void {
         },
         2 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -466,8 +417,8 @@ pub fn clusterProcOverlayStep(start_block: u32) void {
         },
         6 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -476,14 +427,11 @@ pub fn clusterProcOverlayStep(start_block: u32) void {
     }
 }
 
+
 pub fn callViaR4Call(comptime ret_addr: u32) bool {
     return abi.call(math.callViaR4, ret_addr);
 }
 
-pub fn zeroExt8(comptime reg: u5) void {
-    abi.setRegNz(&rt.r[reg], rt.r[reg] << 24);
-    abi.setRegNz(&rt.r[reg], rt.r[reg] >> 24);
-}
 
 pub fn clusterHwDisplaySetup(start_block: u32) void {
     blk: switch (start_block) {
@@ -538,8 +486,8 @@ pub fn clusterHwDisplaySetup(start_block: u32) void {
         },
         6 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -605,6 +553,7 @@ pub fn clusterHwDisplaySetup(start_block: u32) void {
         else => unreachable,
     }
 }
+
 
 pub fn clusterHwPaletteFlush(start_block: u32) void {
     blk: switch (start_block) {
@@ -677,11 +626,12 @@ pub fn clusterHwPaletteFlush(start_block: u32) void {
     }
 }
 
+
 pub fn clusterHwOamDmaFlush(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(10);
-            pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[1] = abi.read32(0x0800FD8C);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
@@ -715,8 +665,8 @@ pub fn clusterHwOamDmaFlush(start_block: u32) void {
         },
         2 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -744,8 +694,8 @@ pub fn clusterHwOamDmaFlush(start_block: u32) void {
         },
         6 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -778,11 +728,12 @@ pub fn clusterHwOamDmaFlush(start_block: u32) void {
     }
 }
 
+
 pub fn clusterProcSlotAlloc(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(15);
-            pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[1] = abi.read32(0x08011198);
             abi.setRegNz(&rt.r[0], 0xA);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
@@ -827,8 +778,8 @@ pub fn clusterProcSlotAlloc(start_block: u32) void {
         2 => {
             abi.fetches(6);
             abi.write32(rt.r[5] +% 0x0, rt.r[4]);
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -869,7 +820,7 @@ pub fn clusterProcSlotAlloc(start_block: u32) void {
         },
         8 => {
             abi.fetches(4);
-            popRegsSeq(&.{4});
+            abi.popRegsSeq(&.{4});
             rt.recompReturn(rt.r[14]);
             return;
         },
@@ -877,11 +828,12 @@ pub fn clusterProcSlotAlloc(start_block: u32) void {
     }
 }
 
+
 pub fn clusterStateMainInit(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(6);
-            pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             abi.setRegNz(&rt.r[0], 0x0);
             if (!abi.call(state.init.stateSetScriptModeAndMaskAbi, 0x08018299)) return;
             continue :blk 1;
@@ -920,8 +872,8 @@ pub fn clusterStateMainInit(start_block: u32) void {
         },
         4 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -966,7 +918,7 @@ pub fn clusterStateMainInit(start_block: u32) void {
         },
         10 => {
             abi.fetches(10);
-            pushRegs(&.{4});
+            abi.pushRegs(&.{4});
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[4], rt.r[4] ^ rt.r[1]);
             rt.r[12] = rt.r[4];
@@ -989,7 +941,7 @@ pub fn clusterStateMainInit(start_block: u32) void {
         12 => {
             abi.fetches(4);
             abi.setRegNz(&rt.r[0], 0x0);
-            popRegsSeq(&.{15});
+            abi.popRegsSeq(&.{15});
             rt.recompReturn(rt.r[15]);
             return;
         },
@@ -997,14 +949,15 @@ pub fn clusterStateMainInit(start_block: u32) void {
     }
 }
 
+
 pub fn clusterTurnPhaseStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(9);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[9];
             rt.r[6] = rt.r[8];
-            pushRegs(&.{ 6, 7 });
+            abi.pushRegs(&.{ 6, 7 });
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[4] = abi.read32(0x080306F8);
             abi.setRegNz(&rt.r[3], 0x0);
@@ -1172,11 +1125,11 @@ pub fn clusterTurnPhaseStep(start_block: u32) void {
         },
         16 => {
             abi.fetches(8);
-            popRegsSeq(&.{ 3, 4 });
+            abi.popRegsSeq(&.{ 3, 4 });
             rt.r[8] = rt.r[3];
             rt.r[9] = rt.r[4];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1217,10 +1170,10 @@ pub fn clusterTurnPhaseStep(start_block: u32) void {
         },
         20 => {
             abi.fetches(7);
-            popRegsSeq(&.{3});
+            abi.popRegsSeq(&.{3});
             rt.r[8] = rt.r[3];
-            popRegsSeq(&.{ 4, 5, 6, 7 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1248,11 +1201,12 @@ pub fn clusterTurnPhaseStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterM4aTempoStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(14);
-            pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
@@ -1308,10 +1262,6 @@ pub fn clusterM4aTempoStep(start_block: u32) void {
     }
 }
 
-pub fn signExt8(comptime reg: u5) void {
-    abi.setRegNz(&rt.r[reg], rt.r[reg] << 24);
-    abi.setRegNz(&rt.r[reg], rt.asrConst(rt.r[reg], 24));
-}
 
 pub fn clusterProcVramSync(start_block: u32) void {
     blk: switch (start_block) {
@@ -1436,11 +1386,12 @@ pub fn clusterProcVramSync(start_block: u32) void {
     }
 }
 
+
 pub fn clusterProcCallbackStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(7);
-            pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[4] = abi.read32(0x080130C8);
             rt.r[3] = abi.read32(0x080130CC);
@@ -1467,8 +1418,8 @@ pub fn clusterProcCallbackStep(start_block: u32) void {
             abi.fetches(7);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write16(rt.r[4] +% 0x0, @truncate(rt.r[0]));
-            popRegsSeq(&.{4});
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{4});
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1587,11 +1538,12 @@ pub fn clusterProcCallbackStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterCoPortraitStep(start_block: u32) void {
     switch (start_block) {
         0 => {
             abi.fetches(11);
-            pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[1], rt.r[0] >> 16);
@@ -1616,11 +1568,12 @@ pub fn clusterCoPortraitStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterM4aPitchStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(37);
-            pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.r[1] = abi.read32(0x080785AC);
@@ -1732,8 +1685,8 @@ pub fn clusterM4aPitchStep(start_block: u32) void {
         3 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4;
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1823,8 +1776,8 @@ pub fn clusterM4aPitchStep(start_block: u32) void {
             rt.r[0] = abi.read32(0x08078724);
             abi.write32(rt.r[5] +% 0x0, rt.r[0]);
             rt.r[13] +%= 0x4;
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -1893,11 +1846,12 @@ pub fn clusterM4aPitchStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterCampaignSetupStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(7);
-            pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[4] = abi.read32(0x08036490);
             rt.r[3] = abi.read32(0x08036494);
@@ -1953,11 +1907,12 @@ pub fn clusterCampaignSetupStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterUiMenuStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(12);
-            pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[1] = abi.read32(0x08042E58);
             abi.setRegNz(&rt.r[0], 0x2);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
@@ -1986,8 +1941,8 @@ pub fn clusterUiMenuStep(start_block: u32) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write8(rt.r[5] +% 0x0, @truncate(rt.r[0]));
             abi.write8(rt.r[6] +% 0x0, @truncate(rt.r[0]));
-            popRegsSeq(&.{ 4, 5, 6 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2016,13 +1971,14 @@ pub fn clusterUiMenuStep(start_block: u32) void {
     }
 }
 
+
 pub fn clusterM4aMPlayStartStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(13);
-            pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[7] = rt.r[8];
-            pushRegs(&.{7});
+            abi.pushRegs(&.{7});
             rt.r[0] = abi.read32(0x080782C0);
             abi.setRegNz(&rt.r[1], 0x2);
             rt.cpuSub(&rt.r[1], 0, rt.r[1], true);
@@ -2079,8 +2035,8 @@ pub fn clusterM4aMPlayStartStep(start_block: u32) void {
         },
         6 => {
             abi.fetches(5);
-            popRegsSeq(&.{ 4, 5 });
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2088,6 +2044,7 @@ pub fn clusterM4aMPlayStartStep(start_block: u32) void {
         else => unreachable,
     }
 }
+
 
 pub fn clusterStateBattleStep(start_block: u32) void {
     blk: switch (start_block) {
@@ -2102,8 +2059,8 @@ pub fn clusterStateBattleStep(start_block: u32) void {
         },
         2 => {
             abi.fetches(5);
-            popRegsSeq(&.{4});
-            popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{4});
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2112,24 +2069,3 @@ pub fn clusterStateBattleStep(start_block: u32) void {
     }
 }
 
-pub fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
-    if (!abi.enter(addr)) return;
-    abi.fetches(3);
-    dispatch.awre_cpu_bx(rt.r[reg]);
-}
-
-pub fn asrConst(v: u32, comptime shift: u5) u32 {
-    return @bitCast(@as(i32, @bitCast(v)) >> shift);
-}
-
-pub fn tailCall0(comptime addr: u32, comptime target: fn () callconv(.c) void) void {
-    if (!abi.enter(addr)) return;
-    abi.fetches(3);
-    target();
-}
-
-pub fn popReturnFetches4Legacy(comptime addr: u32) void {
-    if (!abi.enter(addr)) return;
-    abi.fetches(4);
-    abi.popReturn();
-}

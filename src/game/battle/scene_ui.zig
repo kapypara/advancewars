@@ -36,7 +36,7 @@ pub fn battleUiOverlayForwardAbi() callconv(.c) void {
     if (!abi.enter(0x08022220)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(ui.legacy_wrap_2.func_080220F8, 0x08022227)) return;
+    if (!abi.call(ui.dialogs.uiDlgBgTileSetup6Abi, 0x08022227)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -422,7 +422,7 @@ pub fn battleEnqueueMessageScriptAbi() callconv(.c) void {
     rt.r[0] = abi.read32(0x0802EF28);
     abi.setRegNz(&rt.r[1], 0);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(ui.legacy_wrap_2.func_08018C1C, 0x0802EF25)) return;
+    if (!abi.call(ui.dialogs.uiDlgCursorUpdate2Abi, 0x0802EF25)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -477,7 +477,7 @@ pub fn battleAiClearUnitSelectionAbi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x08066CA4) +% 6);
-    if (!abi.call(ui.legacy_wrap_2.func_0802615C, 0x08066C93)) return;
+    if (!abi.call(ui.dialogs.uiDlgCursorUpdate6Abi, 0x08066C93)) return;
 
     abi.fetches(10);
     abi.write16(abi.read32(0x08066CA8), 2);
@@ -904,7 +904,7 @@ pub fn battleAiUpdateUnitStatusClearFlagAbi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x08066CC8) +% 6);
-    if (!abi.call(ui.legacy_wrap_2.func_0802615C, 0x08066CBB)) return;
+    if (!abi.call(ui.dialogs.uiDlgCursorUpdate6Abi, 0x08066CBB)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x08066CCC));
@@ -1009,7 +1009,7 @@ pub fn battleAnimDrawCursorBoxAndClearAbi() callconv(.c) void {
     rt.r[2] = abi.read16(rt.r[0] +% 0x28);
     abi.setRegNz(&rt.r[3], @as(u32, 0x80) << 2);
     abi.copyRegFlags(&rt.r[0], base_tile);
-    if (!abi.call(ui.legacy_wrap_2.func_080498C4, 0x0806A8A3)) return;
+    if (!abi.call(ui.dialogs.uiDlgResultMenuStep32Abi, 0x0806A8A3)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0806A8B0));
@@ -1473,7 +1473,7 @@ pub fn battleSceneDispatchForecastCardsAbi() callconv(.c) void {
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(rt.r[6])));
-    if (!abi.call(ui.legacy_wrap_2.func_08054BA8, 0x080539F3)) return;
+    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, 0x080539F3)) return;
 
     abi.fetches(6);
     rt.r[0] = rt.r[5];
@@ -1923,10 +1923,10 @@ pub fn battleAnimTeardownSecondaryScreenAbi() callconv(.c) void {
     rt.r[0] = abi.read32(0x0806C928);
     if (!abi.call(link.linkFxPanelClearSlotAbi, 0x0806C915)) return;
     const steps = .{
-        .{ ui.legacy_wrap_2.func_08049834, @as(u32, 0x0806C919) },
+        .{ ui.dialogs.uiDlgProcTeardown7Abi, @as(u32, 0x0806C919) },
         .{ link.linkFxKillSecondaryProcAbi, @as(u32, 0x0806C91D) },
         .{ ui.screens.uiEndProc6A8F0Abi, @as(u32, 0x0806C921) },
-        .{ ui.legacy_wrap_2.func_0806C368, @as(u32, 0x0806C925) },
+        .{ ui.dialogs.uiDlgProcTeardown11Abi, @as(u32, 0x0806C925) },
     };
     inline for (steps) |s| {
         abi.fetches(4);

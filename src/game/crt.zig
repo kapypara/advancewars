@@ -1,7 +1,7 @@
 //! Lifted GBA CRT / IRQ entrypoints (`0x080000C0..0x080001FF`).
 
 const rt = @import("runtime");
-const legacy_clusters = @import("legacy_clusters.zig");
+const clusters = @import("clusters.zig");
 const abi = @import("abi.zig");
 const mem = @import("mem.zig");
 const dispatch = @import("dispatch.zig");
@@ -101,9 +101,9 @@ pub fn longjmpBodyAbi() callconv(.c) void {
     abi.retLr();
 }
 
-pub fn setjmpAbi() callconv(.c) void { legacy_clusters.tailCall0(0x080796AC, setjmpBodyAbi); }
+pub fn setjmpAbi() callconv(.c) void { abi.tailCall0(0x080796AC, setjmpBodyAbi); }
 
-pub fn longjmpAbi() callconv(.c) void { legacy_clusters.tailCall0(0x080796B4, longjmpBodyAbi); }
+pub fn longjmpAbi() callconv(.c) void { abi.tailCall0(0x080796B4, longjmpBodyAbi); }
 
 
 /// Native `strcpy` (`0x0807A830`).

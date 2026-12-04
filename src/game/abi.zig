@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const dispatch = @import("dispatch.zig");
 
 /// Check entry tracing gate matching generated shards before executing a lifted function.
 pub inline fn enter(addr: u32) bool {
@@ -139,4 +140,104 @@ test "abi pure sign extension helpers preserve two's complement values" {
     try std.testing.expectEqual(@as(i32, 127), signExtend8(0x7F));
     try std.testing.expectEqual(@as(i32, -32768), signExtend16(0x8000));
     try std.testing.expectEqual(@as(i32, 32767), signExtend16(0x7FFF));
+}
+
+// --- Moved from clusters.zig ---
+
+pub fn pushRegs(comptime regs: []const u5) void {
+    inline for (0..regs.len) |i| {
+        const idx = regs[regs.len - 1 - i];
+        rt.r[13] -%= 4;
+        write32(rt.r[13], rt.r[idx]);
+    }
+}
+
+
+pub fn popRegsSeq(comptime regs: []const u5) void {
+    inline for (regs, 0..) |r, idx| {
+        rt.r[r] = if (idx == 0) rt.bus_read32(rt.r[13]) else rt.bus_read32s(rt.r[13]);
+        rt.r[13] +%= 4;
+    }
+}
+
+
+pub fn popReturnTo(comptime reg: u5) void {
+    rt.r[reg] = popReg();
+    rt.r[15] = rt.r[reg];
+    rt.recompReturn(rt.r[reg]);
+}
+
+
+pub fn stmRegs(comptime base: u5, comptime regs: []const u5) void {
+    var addr: u32 = rt.r[base];
+    inline for (regs) |r| {
+        write32(addr, rt.r[r]);
+        addr +%= 4;
+    }
+    rt.r[base] = addr;
+}
+
+
+pub fn ldmRegs(comptime base: u5, comptime regs: []const u5) void {
+    var addr: u32 = rt.r[base];
+    inline for (regs, 0..) |r, idx| {
+        rt.r[r] = if (idx == 0) rt.bus_read32(addr) else rt.bus_read32s(addr);
+        addr +%= 4;
+    }
+    rt.r[base] = addr;
+}
+
+
+pub fn zeroExt16(comptime reg: u5) void {
+    setRegNz(&rt.r[reg], rt.r[reg] << 16);
+    setRegNz(&rt.r[reg], rt.r[reg] >> 16);
+}
+
+
+pub fn signExt16(comptime reg: u5) void {
+    setRegNz(&rt.r[reg], rt.r[reg] << 16);
+    setRegNz(&rt.r[reg], rt.asrConst(rt.r[reg], 16));
+}
+
+
+pub fn negNzcv(comptime reg: u5, val: u32) void {
+    rt.cpuSub(&rt.r[reg], 0, val, true);
+}
+
+
+pub fn zeroExt8(comptime reg: u5) void {
+    setRegNz(&rt.r[reg], rt.r[reg] << 24);
+    setRegNz(&rt.r[reg], rt.r[reg] >> 24);
+}
+
+
+pub fn signExt8(comptime reg: u5) void {
+    setRegNz(&rt.r[reg], rt.r[reg] << 24);
+    setRegNz(&rt.r[reg], rt.asrConst(rt.r[reg], 24));
+}
+
+
+pub fn bxRegLegacy(comptime addr: u32, comptime reg: u5) void {
+    if (!enter(addr)) return;
+    fetches(3);
+    dispatch.awre_cpu_bx(rt.r[reg]);
+}
+
+
+pub fn asrConst(v: u32, comptime shift: u5) u32 {
+    return @bitCast(@as(i32, @bitCast(v)) >> shift);
+}
+
+
+pub fn tailCall0(comptime addr: u32, comptime target: fn () callconv(.c) void) void {
+    if (!enter(addr)) return;
+    fetches(3);
+    target();
+}
+
+
+pub fn popReturnFetches4Legacy(comptime addr: u32) void {
+    if (!enter(addr)) return;
+    fetches(4);
+    popReturn();
 }

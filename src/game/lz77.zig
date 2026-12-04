@@ -9,7 +9,7 @@ const sprite_anim = @import("sprite_anim.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const hw = @import("hw.zig");
-const legacy_clusters = @import("legacy_clusters.zig");
+const clusters = @import("clusters.zig");
 const mem = @import("mem.zig");
 const types = @import("types.zig");
 const ui = @import("ui.zig");
@@ -19,7 +19,7 @@ pub fn unpackTileStreamAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(15);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[4], rt.r[4], 0x48, true);
@@ -182,8 +182,8 @@ pub fn unpackTileStreamAbi() callconv(.c) void {
         },
         16 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         17 => {
@@ -204,9 +204,9 @@ pub fn unpackBgTilemapAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(13);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[6] = rt.r[8];
-            legacy_clusters.pushRegs(&.{ 6 });
+            abi.pushRegs(&.{ 6 });
             rt.r[13] -%= 0x4;
             rt.r[4] = abi.read32(0x0807733C);
             rt.r[1] = abi.read32(rt.r[4] +% 0x0);
@@ -361,10 +361,10 @@ pub fn unpackBgTilemapAbi() callconv(.c) void {
         16 => {
             abi.fetches(8);
             rt.r[13] +%= 0x4;
-            legacy_clusters.popRegsSeq(&.{ 3 });
+            abi.popRegsSeq(&.{ 3 });
             rt.r[8] = rt.r[3];
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -376,7 +376,7 @@ pub fn unpackVramSectionAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[0] = abi.read32(0x080773A8);
             rt.r[2] = abi.read32(rt.r[0] +% 0x0);
@@ -440,8 +440,8 @@ pub fn unpackVramSectionAbi() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6, 7 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6, 7 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         8 => {
@@ -497,7 +497,7 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             if (!abi.call(flushUnpackedPaletteAbi, 0x0807741F)) return;
             continue :blk 1;
         },
@@ -515,8 +515,8 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         3 => {
@@ -673,7 +673,7 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076384, 0x080774A1)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep91Abi, 0x080774A1)) return;
             continue :blk 23;
         },
         22 => {
@@ -687,12 +687,12 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
         },
         23 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076688, 0x080774A5)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep95Abi, 0x080774A5)) return;
             continue :blk 25;
         },
         24 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076778, 0x080774E7)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep96Abi, 0x080774E7)) return;
             continue :blk 26;
         },
         25 => {
@@ -705,7 +705,7 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
         },
         26 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_080762A0, 0x080774EB)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep90Abi, 0x080774EB)) return;
             continue :blk 27;
         },
         27 => {
@@ -819,8 +819,8 @@ pub fn unpackVramStepAbi() callconv(.c) void {
         },
         10 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -859,7 +859,7 @@ pub fn unpackVramStepAbi() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076384, 0x080774A1)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep91Abi, 0x080774A1)) return;
             continue :blk 19;
         },
         18 => {
@@ -873,12 +873,12 @@ pub fn unpackVramStepAbi() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076688, 0x080774A5)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep95Abi, 0x080774A5)) return;
             continue :blk 21;
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076778, 0x080774E7)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep96Abi, 0x080774E7)) return;
             continue :blk 22;
         },
         21 => {
@@ -891,7 +891,7 @@ pub fn unpackVramStepAbi() callconv(.c) void {
         },
         22 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_080762A0, 0x080774EB)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep90Abi, 0x080774EB)) return;
             continue :blk 23;
         },
         23 => {
@@ -1052,17 +1052,17 @@ pub fn unpackBgPaletteRowAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076F1C, 0x08077055)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep106Abi, 0x08077055)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076E58, 0x0807704B)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep105Abi, 0x0807704B)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         4 => {
@@ -1093,12 +1093,12 @@ pub fn unpackObjPaletteRowAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076D2C, 0x0807706F)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep103Abi, 0x0807706F)) return;
             continue :blk 3;
         },
         3 => {
@@ -1108,7 +1108,7 @@ pub fn unpackObjPaletteRowAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076D94, 0x08077077)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep104Abi, 0x08077077)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -1155,7 +1155,7 @@ pub fn flushUnpackedPaletteAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -1188,7 +1188,7 @@ pub fn unpackSpriteTilesAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076384, 0x0807752F)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep91Abi, 0x0807752F)) return;
             continue :blk 5;
         },
         4 => {
@@ -1197,17 +1197,17 @@ pub fn unpackSpriteTilesAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076778, 0x08077533)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep96Abi, 0x08077533)) return;
             continue :blk 6;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_2.func_08076934, 0x08077537)) return;
+            if (!abi.call(ui.dialogs.uiDlgDispatchStep10Abi, 0x08077537)) return;
             continue :blk 7;
         },
         7 => {
             abi.fetches(4);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -1278,7 +1278,7 @@ pub fn unpackChannelSliceAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[1], 0x0, true);
             rt.r[4] = abi.read32(rt.r[5] +% 0x20);
             rt.cpuSub(null, rt.r[4], 0x0, true);
@@ -1291,8 +1291,8 @@ pub fn unpackChannelSliceAbi() callconv(.c) void {
             abi.fetches(7);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write8(rt.r[5] +% 0x0, @truncate(rt.r[0]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         2 => {
@@ -1371,7 +1371,7 @@ pub fn unpackTileSliceAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(14);
-            legacy_clusters.pushRegs(&.{ 4, 14 });
+            abi.pushRegs(&.{ 4, 14 });
             rt.r[1] = abi.read32(0x080770E4);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
@@ -1395,7 +1395,7 @@ pub fn unpackTileSliceAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2A);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
             rt.cpuSub(&rt.r[1], rt.r[1], 0x10, true);
-            if (!abi.call(ui.legacy_wrap_2.func_08075F84, 0x080770B3)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep85Abi, 0x080770B3)) return;
             continue :blk 3;
         },
         2 => {
@@ -1443,13 +1443,13 @@ pub fn unpackTileSliceAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x2A);
             rt.r[1] = rt.sext16(abi.read16(rt.r[4] +% rt.r[2]));
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x1F, true);
-            if (!abi.call(ui.legacy_wrap_2.func_08075FFC, 0x080770DF)) return;
+            if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep86Abi, 0x080770DF)) return;
             continue :blk 6;
         },
         6 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{ 4 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -1461,7 +1461,7 @@ pub fn unpackTileBlockAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(16);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[2] = abi.read32(0x08077114);
             rt.r[0] = abi.read32(rt.r[2] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x37, true);
@@ -1561,8 +1561,8 @@ pub fn unpackTileBlockAbi() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[6] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x37, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[4]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5, 6 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5, 6 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         11 => {
@@ -1584,7 +1584,7 @@ pub fn unpackTileHeaderAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(7);
-            legacy_clusters.pushRegs(&.{ 4, 5, 14 });
+            abi.pushRegs(&.{ 4, 5, 14 });
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[5] = abi.read32(0x08077258);
             rt.cpuAdd(&rt.r[4], rt.r[5], 0x0, true);
@@ -1622,8 +1622,8 @@ pub fn unpackTileHeaderAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x46, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            legacy_clusters.popRegsSeq(&.{ 4, 5 });
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 4, 5 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
@@ -1635,12 +1635,12 @@ pub fn unpackCompressedChunkAbi() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
+            abi.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[1] = rt.r[8];
             rt.r[2] = rt.r[9];
             rt.r[3] = rt.r[10];
             rt.r[4] = rt.r[11];
-            legacy_clusters.pushRegs(&.{ 0, 1, 2, 3, 4 });
+            abi.pushRegs(&.{ 0, 1, 2, 3, 4 });
             rt.r[13] -%= 0x18;
             rt.r[1] = abi.read8(rt.r[0] +% 0xC);
             rt.cpuSub(null, rt.r[1], 0x0, true);
@@ -1791,21 +1791,21 @@ pub fn unpackChannelFinishAbi() callconv(.c) void {
             abi.write8(rt.r[1] +% 0x3, @truncate(rt.r[3]));
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x5, true);
             abi.write32(rt.r[1] +% 0x40, rt.r[2]);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         7 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[3]);
             abi.write32(rt.r[1] +% 0x40, rt.r[0]);
-            legacy_clusters.popRegsSeq(&.{ 0 });
+            abi.popRegsSeq(&.{ 0 });
             rt.r[15] = rt.r[0]; rt.recompReturn(rt.r[0]); return;
         },
         else => unreachable,
     }
 }
 
-pub fn zeroUnpackCursorAbi() callconv(.c) void { legacy_clusters.bxRegLegacy(0x080779D2, 3); }
+pub fn zeroUnpackCursorAbi() callconv(.c) void { abi.bxRegLegacy(0x080779D2, 3); }
 
 pub fn clearUnpackBufferAbi() callconv(.c) void {
     if (!abi.enter(0x080775A0)) return;
@@ -1871,7 +1871,7 @@ pub fn readUnpackChannelByteAbi() callconv(.c) void {
 pub fn decodeChannelOffsetBodyAbi() callconv(.c) void {
     if (!abi.enter(0x08077A5A)) return;
     abi.fetches(5);
-    legacy_clusters.pushRegs(&.{0});
+    abi.pushRegs(&.{0});
     abi.setRegNz(&rt.r[0], rt.r[2] >> 25);
     if (rt.CPU_Z) {
         abi.fetches(5);

@@ -3,7 +3,7 @@
 const rt = @import("runtime");
 const math = @import("math.zig");
 const dispatch = @import("dispatch.zig");
-const legacy_clusters = @import("legacy_clusters.zig");
+const clusters = @import("clusters.zig");
 const abi = @import("abi.zig");
 const bios = @import("bios.zig");
 const hal = @import("hal.zig");
@@ -17,7 +17,7 @@ pub fn readFlashChipId() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(9);
-            legacy_clusters.pushRegs(&.{ 4, 7, 14 });
+            abi.pushRegs(&.{ 4, 7, 14 });
             rt.r[13] -%= 0x4C;
             rt.r[7] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x4, true);
@@ -164,8 +164,8 @@ pub fn readFlashChipId() callconv(.c) void {
         12 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4C;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -316,8 +316,8 @@ pub fn readFlashChipIdInner() callconv(.c) void {
         11 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4C;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -331,7 +331,7 @@ pub fn identifyFlashChip() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(19);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[7] = rt.r[13];
             rt.r[0] = abi.read32(0x0807983C);
@@ -447,8 +447,8 @@ pub fn identifyFlashChip() callconv(.c) void {
         8 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -462,7 +462,7 @@ pub fn waitForFlashReady() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0xC;
             rt.r[7] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[0], 0x0, true);
@@ -568,8 +568,8 @@ pub fn waitForFlashReady() callconv(.c) void {
         11 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -622,7 +622,7 @@ pub fn selectFlashBank() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(51);
-            legacy_clusters.pushRegs(&.{ 4, 7, 14 });
+            abi.pushRegs(&.{ 4, 7, 14 });
             rt.r[13] -%= 0xA4;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -746,14 +746,14 @@ pub fn selectFlashBank() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
-            if (!legacy_clusters.callViaR4Call(0x08079CD7)) return;
+            if (!clusters.callViaR4Call(0x08079CD7)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(6);
             rt.r[13] +%= 0xA4;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -767,7 +767,7 @@ pub fn eraseFlashSector() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(53);
-            legacy_clusters.pushRegs(&.{ 4, 7, 14 });
+            abi.pushRegs(&.{ 4, 7, 14 });
             rt.r[13] -%= 0x124;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -905,7 +905,7 @@ pub fn eraseFlashSector() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
-            if (!legacy_clusters.callViaR4Call(0x08079E53)) return;
+            if (!clusters.callViaR4Call(0x08079E53)) return;
             continue :blk 5;
         },
         5 => {
@@ -926,8 +926,8 @@ pub fn eraseFlashSector() callconv(.c) void {
         6 => {
             abi.fetches(6);
             rt.r[13] +%= 0x124;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1017,8 +1017,8 @@ pub fn programFlashSectorBody() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x80;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1221,7 +1221,7 @@ pub fn programAndVerifyFlashSector() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x50;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -1263,8 +1263,8 @@ pub fn programAndVerifyFlashSector() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0x50;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1402,7 +1402,7 @@ pub fn verifyFlashBytes() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(36);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x10;
             rt.r[7] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
@@ -1527,8 +1527,8 @@ pub fn verifyFlashBytes() callconv(.c) void {
         8 => {
             abi.fetches(6);
             rt.r[13] +%= 0x10;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1542,7 +1542,7 @@ pub fn verifyFlashSector() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x4C;
             rt.r[7] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
@@ -1595,8 +1595,8 @@ pub fn verifyFlashSector() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0x4C;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1736,7 +1736,7 @@ pub fn verifyFlashChip() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x50;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -1793,8 +1793,8 @@ pub fn verifyFlashChip() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0x50;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -1951,7 +1951,7 @@ pub fn programFlashSector() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 4, 7, 14 });
+            abi.pushRegs(&.{ 4, 7, 14 });
             rt.r[13] -%= 0x80;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -2014,8 +2014,8 @@ pub fn programFlashSector() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0x80;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2329,7 +2329,7 @@ pub fn setFlashTimerIntr() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[7] = rt.r[13];
             rt.r[0] = abi.read32(0x08079900);
             rt.r[1] = abi.read16(rt.r[0] +% 0x0);
@@ -2341,8 +2341,8 @@ pub fn setFlashTimerIntr() callconv(.c) void {
         },
         1 => {
             abi.fetches(5);
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2380,7 +2380,7 @@ pub fn initFlashTimer() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(12);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -2421,8 +2421,8 @@ pub fn initFlashTimer() callconv(.c) void {
         3 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2436,7 +2436,7 @@ pub fn flashTimerIsr() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(8);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0xC;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x0, rt.r[0]);
@@ -2477,8 +2477,8 @@ pub fn flashTimerIsr() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2526,8 +2526,8 @@ pub fn programFlashByteInner() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.r[13] +%= 0x50;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2541,7 +2541,7 @@ pub fn pollFlashWriteStatus() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(28);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x0, rt.r[0]);
@@ -2578,8 +2578,8 @@ pub fn pollFlashWriteStatus() callconv(.c) void {
         2 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2593,7 +2593,7 @@ pub fn readFlashByte() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(10);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x0, rt.r[0]);
@@ -2648,8 +2648,8 @@ pub fn readFlashByte() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2663,7 +2663,7 @@ pub fn readFlashBlockViaRam() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x8;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x0, rt.r[0]);
@@ -2694,8 +2694,8 @@ pub fn readFlashBlockViaRam() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2805,8 +2805,8 @@ pub fn identifyFlashChipFallback() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0x8;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2820,7 +2820,7 @@ pub fn copyFlashFnToRam() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(23);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0xC;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x0, rt.r[0]);
@@ -2881,8 +2881,8 @@ pub fn copyFlashFnToRam() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{0});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{0});
             rt.r[15] = rt.r[0];
             rt.recompReturn(rt.r[0]);
             return;
@@ -2896,7 +2896,7 @@ pub fn eraseFlashChip() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 4, 7, 14 });
+            abi.pushRegs(&.{ 4, 7, 14 });
             rt.r[13] -%= 0xC;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x0, rt.r[0]);
@@ -2968,8 +2968,8 @@ pub fn eraseFlashChip() callconv(.c) void {
         7 => {
             abi.fetches(6);
             rt.r[13] +%= 0xC;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -2983,7 +2983,7 @@ pub fn programFlashByte() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(11);
-            legacy_clusters.pushRegs(&.{ 7, 14 });
+            abi.pushRegs(&.{ 7, 14 });
             rt.r[13] -%= 0x50;
             rt.r[7] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
@@ -3062,8 +3062,8 @@ pub fn programFlashByte() callconv(.c) void {
         4 => {
             abi.fetches(6);
             rt.r[13] +%= 0x50;
-            legacy_clusters.popRegsSeq(&.{7});
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{7});
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;
@@ -3100,7 +3100,7 @@ pub fn readFlashBytes() callconv(.c) void {
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(37);
-            legacy_clusters.pushRegs(&.{ 4, 7, 14 });
+            abi.pushRegs(&.{ 4, 7, 14 });
             rt.r[13] -%= 0x14;
             rt.r[7] = rt.r[13];
             abi.write32(rt.r[7] +% 0x4, rt.r[1]);
@@ -3200,8 +3200,8 @@ pub fn readFlashBytes() callconv(.c) void {
         6 => {
             abi.fetches(6);
             rt.r[13] +%= 0x14;
-            legacy_clusters.popRegsSeq(&.{ 4, 7 });
-            legacy_clusters.popRegsSeq(&.{1});
+            abi.popRegsSeq(&.{ 4, 7 });
+            abi.popRegsSeq(&.{1});
             rt.r[15] = rt.r[1];
             rt.recompReturn(rt.r[1]);
             return;

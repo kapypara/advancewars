@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
-const legacy_clusters = @import("../legacy_clusters.zig");
+const clusters = @import("../clusters.zig");
 const abi = @import("../abi.zig");
 const campaign = @import("../campaign.zig");
 const battle = @import("../battle.zig");
@@ -591,7 +591,7 @@ pub fn unitCallbackWithSavedSlotAbi() callconv(.c) void {
     rt.r[1] = rt.r[2];
     rt.r[2] = a2;
     rt.r[3] = a3;
-    if (!legacy_clusters.callViaR4Call(0x0801D94F)) return;
+    if (!clusters.callViaR4Call(0x0801D94F)) return;
 
     abi.fetches(9);
     abi.write16(rt.r[5], abi.read16(abi.read32(0x0801D964)));
@@ -716,7 +716,7 @@ pub fn unitShowFactionDialogScriptAbi() callconv(.c) void {
     const entities = abi.read32(abi.read32(0x0803BB2C));
     rt.r[1] = abi.read8(entities +% (@as(u32, idx) *% facade.records.entity_stride) +% 0x1D);
     abi.setRegNz(&rt.r[2], 0);
-    if (!abi.call(ui.legacy_wrap_2.func_08018C1C, 0x0803BB25)) return;
+    if (!abi.call(ui.dialogs.uiDlgCursorUpdate2Abi, 0x0803BB25)) return;
     abi.fetches(4);
     abi.popReturn();
 }

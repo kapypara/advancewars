@@ -315,7 +315,7 @@ fn querySaveFlagBit(comptime flag_id: u32, comptime returns_val: bool, comptime 
 /// Dispatch campaign banner/dialog lookup `0x080378D4` via `0x08018CA8` (`0x080378C8`).
 pub fn campaignBannerDialogLookupAbi() callconv(.c) void {
     if (!abi.enter(0x080378C8)) return;
-    callPool1ArgReturnVal(ui.legacy_wrap_2.func_08018CA8, 0x080378D4, 0x080378D1);
+    callPool1ArgReturnVal(ui.dialogs.uiDlgOverlayStep1Abi, 0x080378D4, 0x080378D1);
 }
 
 /// Look up campaign text resource `0x08037914` via `0x08018400` (`0x08037908`).
