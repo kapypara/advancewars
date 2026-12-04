@@ -493,10 +493,10 @@ pub fn func_0801CA18() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0801CA2C);
-    if (!abi.call(hw.func_0800FC9C, 0x0801CA21)) return;
+    if (!abi.call(hw.setHBlankHookAbi, 0x0801CA21)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0801CA30);
-    if (!abi.call(hw.func_0800FC9C, 0x0801CA27)) return;
+    if (!abi.call(hw.setHBlankHookAbi, 0x0801CA27)) return;
     abi.fetches(4);
     abi.popReturn();
 }

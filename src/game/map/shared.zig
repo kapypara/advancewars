@@ -46,7 +46,7 @@ pub fn clearMapRegion0FBEC(comptime pool_ref: u32, comptime ret_addr: u32) void 
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(pool_ref);
-    if (!abi.call(hw.func_0800FBEC, ret_addr)) return;
+    if (!abi.call(hw.resetWindowAndBlendShadowAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -68,7 +68,7 @@ pub fn uploadBgCharSlotFromDispcnt(comptime src_ref: u32, comptime ctrl_ref: u32
     rt.r[0] = abi.read32(src_ref);
     rt.r[1] = dst;
     rt.r[2] = abi.read32(base_ref);
-    return abi.call(hw.func_0800FE24, ret_addr);
+    return abi.call(hw.dispatchDmaCallbackAbi, ret_addr);
 }
 
 
@@ -170,10 +170,10 @@ pub fn drawMapLayerEntry(
     if (ret2_b) |r2b| {
         abi.fetches(5);
         rt.r[0] = p0;
-        if (!abi.call(hw.func_0801B850, ret2)) return;
+        if (!abi.call(hw.callIwramHandler6A0DAbi, ret2)) return;
         abi.fetches(5);
         rt.r[0] = p0;
-        if (!abi.call(hw.func_0801B860, r2b)) return;
+        if (!abi.call(hw.callIwramHandler6CCDAbi, r2b)) return;
     } else {
         abi.fetches(5);
         rt.r[0] = p0;

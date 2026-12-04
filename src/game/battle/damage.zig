@@ -4667,13 +4667,13 @@ pub fn drawActiveCoStatusPortraitNative() void {
         rt.r[1] = @bitCast(@as(i32, mem.readI16(types.addr.co_status_bar_oam_coords +% 6)));
         rt.r[2] = types.addr.co_status_portrait_oam_right;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08026AB3);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08026AB3);
     } else {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(types.addr.co_status_bar_oam_coords +% 0)));
         rt.r[1] = @bitCast(@as(i32, mem.readI16(types.addr.co_status_bar_oam_coords +% 2)));
         rt.r[2] = types.addr.co_status_portrait_oam_left;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08026A81);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08026A81);
     }
 
     const row_rets = [_]u32{ 0x08026AC5, 0x08026ADB, 0x08026AF3, 0x08026B0B, 0x08026B25 };
@@ -5200,7 +5200,7 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
         rt.r[0] = @as(u32, @bitCast(x_i32 + 9)) & 0x1FF;
         rt.r[1] = y9;
         rt.r[2] = 0x0808_16FC;
-        _ = shared.callAbiPreservingLr(hw.func_0800FADC, 0x08026D47);
+        _ = shared.callAbiPreservingLr(hw.applyPaletteBrightnessAbi, 0x08026D47);
 
         var show_gold = mem.readU8(ui_base +% types.BattleUiState.fog_enabled_off) == 0;
         if (!show_gold) {
@@ -5220,13 +5220,13 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
             rt.r[0] = @as(u32, @bitCast(x_i32 + 0x39)) & 0x1FF;
             rt.r[1] = y9;
             rt.r[2] = 0x0808_1858;
-            _ = shared.callAbiPreservingLr(hw.func_0800FADC, 0x08026D75);
+            _ = shared.callAbiPreservingLr(hw.applyPaletteBrightnessAbi, 0x08026D75);
         }
     } else {
         rt.r[0] = @as(u32, @bitCast(x_i32 + 9)) & 0x1FF;
         rt.r[1] = (@as(u32, y_px) +% 9) & 0xFFFF;
         rt.r[2] = 0x0808_1854;
-        _ = shared.callAbiPreservingLr(hw.func_0800FADC, 0x08026CF1);
+        _ = shared.callAbiPreservingLr(hw.applyPaletteBrightnessAbi, 0x08026CF1);
 
         facade.combat_flow.drawHudDecimalDigitsNative(
             @truncate(@as(u32, @bitCast(x_i32 + 0x39)) & 0x1FF),
@@ -5239,7 +5239,7 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
     rt.r[1] = @bitCast(y_i32);
     rt.r[2] = types.addr.army_hud_card_oam_table;
     rt.r[3] = 0;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08026DBD);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08026DBD);
 
     const ent_base = mem.entityTableBase();
     const ea = mem.entitySlotAddr(ent_base, army_slot);
@@ -6147,7 +6147,7 @@ pub fn initPropertyCaptureAnimNative() void {
     const vram_idx: u32 = @as(u8, @truncate(rt.r[0]));
     rt.r[0] = mem.readU32(types.addr.capture_anim_table_a73c +% 4 +% (vram_idx << 2));
     rt.r[1] = 0x0601_3420;
-    _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x080272B1);
+    _ = shared.callAbiPreservingLr(hw.dispatchDmaCallbackAbi, 0x080272B1);
 
     const pal_base: u32 = 0x080C_35A8;
     rt.r[0] = pal_base;

@@ -567,7 +567,7 @@ pub fn func_0803411C() callconv(.c) void {
     abi.write32(work +% 0x28, init_val);
     abi.write8(work +% 0x4B, 0);
     rt.r[5] = 0;
-    if (!abi.call(hw.func_08069B1C, 0x0803413F)) return;
+    if (!abi.call(hw.resetSioRegistersAbi, 0x0803413F)) return;
 
     abi.fetches(17);
     const s2 = abi.read32(abi.read32(0x0803417C));
@@ -1253,7 +1253,7 @@ pub fn func_080340F8() callconv(.c) void {
     const steps = .{
         .{ ui.legacy_wrap_1.func_0803293C, @as(u32, 0x080340FF) },
         .{ ui.legacy_wrap_1.func_080328B8, @as(u32, 0x08034103) },
-        .{ hw.func_0800FC58, @as(u32, 0x08034107) },
+        .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x08034107) },
         .{ ui.legacy_wrap_1.func_0803322C, @as(u32, 0x0803410B) },
         .{ ui.legacy_wrap_1.func_080333A0, @as(u32, 0x0803410F) },
         .{ ui.legacy_wrap_1.func_0803401C, @as(u32, 0x08034113) },
@@ -1278,14 +1278,14 @@ pub fn func_0802FCBC() callconv(.c) void {
         .{ func_08034C74, @as(u32, 0x0802FCCB) },
         .{ sprite_anim.func_080149E0, @as(u32, 0x0802FCCF) },
         .{ proc.func_080134D4, @as(u32, 0x0802FCD3) },
-        .{ hw.func_0800FC58, @as(u32, 0x0802FCD7) },
-        .{ hw.func_0800FBC4, @as(u32, 0x0802FCDB) },
+        .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x0802FCD7) },
+        .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FCDB) },
         .{ state.legacy_wrap.func_08018290, @as(u32, 0x0802FCDF) },
         .{ turn.missions.resetMapAnimSlotsAndTiles, @as(u32, 0x0802FCE3) },
-        .{ hw.func_0800F164, @as(u32, 0x0802FCE7) },
+        .{ hw.fadeDisplayFromBlackAbi, @as(u32, 0x0802FCE7) },
         .{ state.legacy_wrap.func_0801CCF0, @as(u32, 0x0802FCEB) },
         .{ proc.func_08010A00, @as(u32, 0x0802FCEF) },
-        .{ hw.func_08010AD8, @as(u32, 0x0802FCF3) },
+        .{ hw.disableDisplayVBlankIrqAbi, @as(u32, 0x0802FCF3) },
     };
     inline for (pre_calls) |c| {
         if (!abi.call(c[0], c[1])) return;
@@ -1306,8 +1306,8 @@ pub fn func_0802FCBC() callconv(.c) void {
     rt.r[0] = abi.read32(0x0802FD28);
     if (!abi.call(link.func_0806CBE8, 0x0802FD0F)) return;
     const post_calls = .{
-        .{ hw.func_0800FD54, @as(u32, 0x0802FD13) },
-        .{ hw.func_0800FBC4, @as(u32, 0x0802FD17) },
+        .{ hw.dmaTransferWithConfigAbi, @as(u32, 0x0802FD13) },
+        .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FD17) },
         .{ proc.func_080117E0, @as(u32, 0x0802FD1B) },
     };
     inline for (post_calls) |c| {

@@ -83,12 +83,12 @@ pub inline fn enqueueOrCopyAbiCall(comptime ret_addr: u32) bool {
 
 /// Typed cross-module bridge copying checked VRAM/palette data (`func_0800FE24`).
 pub inline fn copyVramCheckedCall(comptime ret_addr: u32) bool {
-    return abi.call(hw.func_0800FE24, ret_addr);
+    return abi.call(hw.dispatchDmaCallbackAbi, ret_addr);
 }
 
 /// Typed cross-module bridge copying OAM or tile data (`func_0800FADC`).
 pub inline fn copyOamOrTilesCall(comptime ret_addr: u32) bool {
-    return abi.call(hw.func_0800FADC, ret_addr);
+    return abi.call(hw.applyPaletteBrightnessAbi, ret_addr);
 }
 
 /// Copy `u16(r2)` bytes from `r0` to `r1` using `CpuFastSet` if 32-byte aligned, else `CpuSet` (`0x0800FDA4`).

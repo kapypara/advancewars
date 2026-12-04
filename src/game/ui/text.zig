@@ -13715,7 +13715,7 @@ pub fn func_080702FA() callconv(.c) void {
     if (!abi.enter(0x080702FA)) return;
     abi.fetches(3);
     abi.setRegNz(&rt.r[3], 0);
-    hw.func_080702FC();
+    hw.enableDisplayModePhase42Abi();
 }
 
 pub fn func_0806F2F4() callconv(.c) void {

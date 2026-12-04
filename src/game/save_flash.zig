@@ -481,7 +481,7 @@ pub fn waitForFlashReady() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
             rt.r[1] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(hw.func_08079958, 0x08079B0B)) return;
+            if (!abi.call(hw.armHwTimerIrqAbi, 0x08079B0B)) return;
             continue :blk 1;
         },
         1 => {
@@ -527,7 +527,7 @@ pub fn waitForFlashReady() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_08079A00, 0x08079B9F)) return;
+            if (!abi.call(hw.disarmHwTimerIrqAbi, 0x08079B9F)) return;
             continue :blk 9;
         },
         7 => {

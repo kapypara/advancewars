@@ -6472,7 +6472,7 @@ pub fn drawHudTwoDigitNumberNative(x: u16, y: u16, val: i16) void {
     rt.r[1] = oam_y;
     rt.r[2] = types.addr.hud_digit_oam_table;
     rt.r[3] = tile_ones;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802BF11);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802BF11);
 
     const tens: i16 = @truncate(math.divSigned32(@as(i32, val), 10));
     if (tens != 0) {
@@ -6482,7 +6482,7 @@ pub fn drawHudTwoDigitNumberNative(x: u16, y: u16, val: i16) void {
         rt.r[1] = oam_y;
         rt.r[2] = types.addr.hud_digit_oam_table;
         rt.r[3] = tile_tens;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802BF35);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802BF35);
     }
 }
 
@@ -6662,7 +6662,7 @@ pub fn drawHudUnitMiniCardNative(
     rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast(y))) | 0x400);
     rt.r[2] = oam_ptr;
     rt.r[3] = attr_tile;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802BEB1);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802BEB1);
 }
 
 
@@ -7236,7 +7236,7 @@ pub fn drawHudArmySummaryNative(x: i16, y: i16, side: i16) void {
         rt.r[1] = icon_y;
         rt.r[2] = types.addr.hud_summary_icon_oam;
         rt.r[3] = tile;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, if (remaining_cap != 0) @as(u32, 0x0802B93F) else @as(u32, 0x0802BA47));
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, if (remaining_cap != 0) @as(u32, 0x0802B93F) else @as(u32, 0x0802BA47));
 
         const num_x: u16 = @truncate(@as(u32, @bitCast(@as(i32, side_x_off) +% x_i32 +% 0x15)));
         const entity_rec = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, @intCast(army_i)) *% 0x68);
@@ -7258,7 +7258,7 @@ pub fn drawHudArmySummaryNative(x: i16, y: i16, side: i16) void {
         rt.r[1] = hdr_y;
         rt.r[2] = types.addr.hud_summary_header_oam;
         rt.r[3] = 0x1304;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802B9B3);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802B9B3);
     }
 }
 

@@ -1633,7 +1633,7 @@ pub fn func_0804B50C() callconv(.c) void {
     abi.write16(abi.read32(0x0804B53C), abi.read16(abi.read32(0x0804B540)));
     abi.write16(abi.read32(0x0804B544), abi.read16(abi.read32(0x0804B548)));
     rt.r[0] = abi.read32(0x0804B54C);
-    if (!abi.call(hw.func_08010AF8, 0x0804B52B)) return;
+    if (!abi.call(hw.registerIrqHandlers12Abi, 0x0804B52B)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0804B550);
@@ -1940,7 +1940,7 @@ pub fn func_08050A54() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08050A70);
-    if (!abi.call(hw.func_0806CC78, 0x08050A69)) return;
+    if (!abi.call(hw.uploadObjTiles580Abi, 0x08050A69)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -3637,7 +3637,7 @@ pub fn func_0804F838() callconv(.c) void {
     abi.write16(abi.read32(0x0804F8A0), 0xF);
     abi.write16(abi.read32(0x0804F8A4), 6);
     rt.r[0] = abi.read32(0x0804F8A8);
-    if (!abi.call(hw.func_0800FC74, 0x0804F889)) return;
+    if (!abi.call(hw.setVBlankHookAbi, 0x0804F889)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -3851,7 +3851,7 @@ pub fn func_0806E0E4() callconv(.c) void {
     rt.r[0] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[7] +% 0x28)))) +% 0x20;
     rt.r[1] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[7] +% 0x2A)))) +% 0x10;
     rt.r[2] = abi.read16(rt.r[7] +% 0x1C);
-    if (!abi.call(hw.func_0806E098, 0x0806E10B)) return;
+    if (!abi.call(hw.drawMaskedObjOffsetAbi, 0x0806E10B)) return;
 
     abi.fetches(19);
     const mask_x = abi.read32(0x0806E15C);
@@ -4076,7 +4076,7 @@ pub fn func_08074C84() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(campaign.legacy_wrap.func_08038C44, 0x08074C8B)) return;
     abi.fetches(4);
-    if (!abi.call(hw.func_0800FC58, 0x08074C8F)) return;
+    if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x08074C8F)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08074CA0);
     if (!proc_mod.killProcByCallbackCall(0x08074C95)) return;
@@ -4120,7 +4120,7 @@ pub fn func_080754F4() callconv(.c) void {
         rt.r[1] = 0;
         rt.r[2] = 0;
         rt.r[3] = 0x20;
-        if (!abi.call(hw.func_08010C70, f[1])) return;
+        if (!abi.call(hw.fillBgTilemapRectAbi, f[1])) return;
     }
 
     abi.fetches(4);
@@ -4292,7 +4292,7 @@ pub fn func_08041A80() callconv(.c) void {
         abi.fetches(6);
         rt.r[0] = abi.read32(p.src);
         rt.r[1] = abi.read32(p.dst);
-        if (!abi.call(hw.func_0800FE24, p.ret)) return;
+        if (!abi.call(hw.dispatchDmaCallbackAbi, p.ret)) return;
     }
 
     abi.fetches(12);
@@ -5538,7 +5538,7 @@ pub fn func_0806D714() callconv(.c) void {
         rt.r[1] = c.cy;
         rt.r[2] = abi.read32(c.pool);
         abi.setRegNz(&rt.r[3], 0);
-        if (!abi.call(hw.func_0801B888, c.ret)) return;
+        if (!abi.call(hw.callIwramHandler6725Abi, c.ret)) return;
     }
 
     abi.fetches(10);
@@ -5769,7 +5769,7 @@ pub fn func_08072CE8() callconv(.c) void {
         abi.setRegNz(&rt.r[1], 0);
         abi.setRegNz(&rt.r[2], 0);
         abi.setRegNz(&rt.r[3], 0x20);
-        if (!abi.call(hw.func_08010C70, m.r)) return;
+        if (!abi.call(hw.fillBgTilemapRectAbi, m.r)) return;
     }
 
     abi.fetches(5);
@@ -6051,7 +6051,7 @@ pub fn func_08076074() callconv(.c) void {
         rt.r[1] = c.cy;
         rt.r[2] = abi.read32(c.pool);
         abi.setRegNz(&rt.r[3], 0);
-        if (!abi.call(hw.func_0801B888, c.ret)) return;
+        if (!abi.call(hw.callIwramHandler6725Abi, c.ret)) return;
     }
 
     abi.fetches(10);
@@ -6087,7 +6087,7 @@ pub fn func_080764E8() callconv(.c) void {
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(card +% 0x28)) +% 0x20);
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(card +% 0x2A)) +% 0x10);
     rt.r[2] = abi.read16(card +% 0x1C);
-    if (!abi.call(hw.func_0806E098, 0x0807650F)) return;
+    if (!abi.call(hw.drawMaskedObjOffsetAbi, 0x0807650F)) return;
 
     abi.fetches(18);
     const x_mask = abi.read32(0x08076590);
@@ -10155,7 +10155,7 @@ pub fn func_0804D8C4() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x60);
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x53);
-            if (!abi.call(hw.func_080422C4, 0x0804D8ED)) return;
+            if (!abi.call(hw.drawPackedObj5ArgAbi, 0x0804D8ED)) return;
             continue :blk 3;
         },
         3 => {
@@ -13242,7 +13242,7 @@ pub fn func_0804B554() callconv(.c) void {
         22 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804B708);
-            if (!abi.call(hw.func_0800FBEC, 0x0804B6FF)) return;
+            if (!abi.call(hw.resetWindowAndBlendShadowAbi, 0x0804B6FF)) return;
             continue :blk 31;
         },
         23 => {
@@ -13303,7 +13303,7 @@ pub fn func_0804B554() callconv(.c) void {
         28 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804B728);
-            if (!abi.call(hw.func_0800FBEC, 0x0804B723)) return;
+            if (!abi.call(hw.resetWindowAndBlendShadowAbi, 0x0804B723)) return;
             continue :blk 27;
         },
         29 => {
@@ -37076,7 +37076,7 @@ pub fn func_0807446C() callconv(.c) void {
             rt.r[2] = rt.sext8(abi.read8(rt.r[5] +% rt.r[2]));
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
-            if (!abi.call(hw.func_08074430, 0x080744AD)) return;
+            if (!abi.call(hw.rgb555ToGreyscaleAbi, 0x080744AD)) return;
             continue :blk 4;
         },
         4 => {
@@ -37117,7 +37117,7 @@ pub fn func_0807446C() callconv(.c) void {
             rt.r[2] = rt.sext8(abi.read8(rt.r[5] +% rt.r[2]));
             abi.setRegNz(&rt.r[2], rt.r[2] << 16);
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
-            if (!abi.call(hw.func_08074430, 0x080744E5)) return;
+            if (!abi.call(hw.rgb555ToGreyscaleAbi, 0x080744E5)) return;
             continue :blk 7;
         },
         7 => {
@@ -41736,7 +41736,7 @@ pub fn func_08074D78() callconv(.c) void {
         15 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08074F1C);
-            if (!abi.call(hw.func_0806CC78, 0x08074E3F)) return;
+            if (!abi.call(hw.uploadObjTiles580Abi, 0x08074E3F)) return;
             continue :blk 16;
         },
         16 => {
@@ -44671,7 +44671,7 @@ pub fn func_08075A3C() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_08075B14, 0x08075A83)) return;
+            if (!abi.call(hw.drawFixedPosObj388CAbi, 0x08075A83)) return;
             continue :blk 8;
         },
         5 => {

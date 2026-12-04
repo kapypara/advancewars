@@ -7,6 +7,7 @@ pub const crt = @import("crt.zig");
 pub const dma = @import("dma.zig");
 pub const legacy_clusters = @import("legacy_clusters.zig");
 pub const hw = @import("hw.zig");
+pub const lz77 = @import("lz77.zig");
 pub const link = @import("link.zig");
 pub const main_loop = @import("main_loop.zig");
 pub const sound = @import("sound.zig");

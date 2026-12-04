@@ -3686,7 +3686,7 @@ pub fn func_08042C58() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xAC);
             abi.setRegNz(&rt.r[1], 0x70);
             abi.setRegNz(&rt.r[3], 0x38);
-            if (!abi.call(hw.func_080422C4, 0x08042D51)) return;
+            if (!abi.call(hw.drawPackedObj5ArgAbi, 0x08042D51)) return;
             continue :blk 20;
         },
         19 => {
@@ -10953,7 +10953,7 @@ pub fn func_08042B7C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xAC);
             abi.setRegNz(&rt.r[1], 0x70);
             abi.setRegNz(&rt.r[3], 0x38);
-            if (!abi.call(hw.func_080422C4, 0x08042D51)) return;
+            if (!abi.call(hw.drawPackedObj5ArgAbi, 0x08042D51)) return;
             continue :blk 41;
         },
         40 => {
@@ -27456,7 +27456,7 @@ pub fn func_08047838() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xAC);
             abi.setRegNz(&rt.r[1], 0x60);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(hw.func_080422C4, 0x0804784D)) return;
+            if (!abi.call(hw.drawPackedObj5ArgAbi, 0x0804784D)) return;
             continue :blk 1;
         },
         1 => {

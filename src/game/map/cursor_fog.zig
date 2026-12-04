@@ -1767,7 +1767,7 @@ pub fn showReachabilityOverlay() callconv(.c) void {
 }
 
 
-/// Draw the 4 animated corner brackets around rectangle `(x, y, w, h)` using `hw.func_0801B888` (`0x08020584`).
+/// Draw the 4 animated corner brackets around rectangle `(x, y, w, h)` using `hw.callIwramHandler6725Abi` (`0x08020584`).
 pub fn drawCursorCornerBracketsNative(x: u8, y: u8, w: u8, h: u8) void {
     const t = mem.readU32(types.addr.frame_gate_mask) % 0x21;
     const off: u32 = if (t <= 4) 2 else if (t <= 8) 1 else if (t <= 0x1C) 0 else 1;
@@ -1780,25 +1780,25 @@ pub fn drawCursorCornerBracketsNative(x: u8, y: u8, w: u8, h: u8) void {
     rt.r[1] = y1;
     rt.r[2] = types.addr.cursor_corner_oam_tl;
     rt.r[3] = 0x1368;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080205EF);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080205EF);
 
     rt.r[0] = x2;
     rt.r[1] = y1;
     rt.r[2] = types.addr.cursor_corner_oam_tr;
     rt.r[3] = 0x1368;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08020601);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08020601);
 
     rt.r[0] = x1;
     rt.r[1] = y2;
     rt.r[2] = types.addr.cursor_corner_oam_bl;
     rt.r[3] = 0x1368;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08020617);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08020617);
 
     rt.r[0] = x2;
     rt.r[1] = y2;
     rt.r[2] = types.addr.cursor_corner_oam_br;
     rt.r[3] = 0x1368;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08020623);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08020623);
 }
 
 
@@ -2493,7 +2493,7 @@ pub fn drawContextMapCursorNative(x: i16, y: i16, cursor_kind: i16) void {
         rt.r[1] = @bitCast(@as(i32, @as(i16, @truncate(@as(i32, y) | 0x400))));
         rt.r[2] = mem.readU32(types.addr.cursor_action_icon_oam_a +% (@as(u32, @bitCast(@as(i32, mem.readI16(preview +% 4)))) << 2));
         rt.r[3] = 0x308;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08020ACF);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08020ACF);
     } else {
         rt.r[13] -%= 8;
         mem.writeU32(rt.r[13] +% 0, 0x0000_1368);

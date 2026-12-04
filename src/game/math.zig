@@ -199,7 +199,7 @@ pub fn divsi3Abi() callconv(.c) void {
     if (rt.r[1] == 0) {
         abi.fetches(9);
         abi.pushLr();
-        if (!abi.call(hw.func_0807B51C, 0x0807B517)) return;
+        if (!abi.call(hw.runtimeLibNoopAbi, 0x0807B517)) return;
         abi.fetches(4);
         abi.setRegNz(&rt.r[0], 0);
         rt.r[15] = abi.popReg();
@@ -379,7 +379,7 @@ pub fn umodsi3Abi() callconv(.c) void {
     if (!abi.enter(0x0807B6AC)) return;
     abi.fetches(4);
     if (rt.r[1] == 0) {
-        hw.func_0807B762();
+        hw.clearFlashCmdStateA2Abi();
         return;
     }
     abi.fetches(5);
@@ -408,7 +408,7 @@ pub fn modsi3Abi() callconv(.c) void {
     abi.fetches(5);
     abi.setRegNz(&rt.r[3], 1);
     if (rt.r[1] == 0) {
-        hw.func_0807B628();
+        hw.clearFlashCmdStateA0Abi();
         return;
     }
     abi.fetches(3);
@@ -1405,7 +1405,7 @@ pub fn udivsi3Abi() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[1], 0x0, true);
             if (rt.CPU_Z) {
-                hw.func_0807B6A2();
+                hw.clearFlashCmdStateA1Abi();
                 return;
             }
             continue :blk 1;
@@ -10610,7 +10610,7 @@ pub fn cmpdf2PartsAbi() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[13] +% 0x4);
             rt.r[2] = abi.read32(rt.r[13] +% 0x8);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0807CE10, 0x0807C501)) return;
+            if (!abi.call(hw.spillRegsAndCmpDoubleAbi, 0x0807C501)) return;
             continue :blk 4;
         },
         3 => {

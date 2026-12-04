@@ -284,7 +284,7 @@ pub fn func_0802A9A8() callconv(.c) void {
 }
 
 
-/// Draw battle overlay `0x0828_AE34` via `hw.func_0801B888` (`0x0802BF48`).
+/// Draw battle overlay `0x0828_AE34` via `hw.callIwramHandler6725Abi` (`0x0802BF48`).
 pub fn func_0802BF48() callconv(.c) void {
     if (!abi.enter(0x0802BF48)) return;
     abi.fetches(17);
@@ -950,7 +950,7 @@ pub fn func_0806A2D0() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0xA);
-    if (!abi.call(hw.func_0806CB34, 0x0806A2F1)) return;
+    if (!abi.call(hw.uploadObjPaletteBankAbi, 0x0806A2F1)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1892,13 +1892,13 @@ pub fn func_0806C3D4() callconv(.c) void {
     abi.write8(rt.r[0] +% 0x48, @truncate(cnt0));
     rt.r[0] = rt.r[5];
     rt.r[1] = @as(u32, cnt0) << 4;
-    if (!abi.call(hw.func_0806CC18, 0x0806C40B)) return;
+    if (!abi.call(hw.uploadObjTiles100Abi, 0x0806C40B)) return;
 
     abi.fetches(8);
     const cnt1: u32 = abi.read16(rt.r[4]);
     rt.r[0] = rt.r[5];
     rt.r[1] = (cnt1 << 4) +% 8;
-    if (!abi.call(hw.func_0806CC4C, 0x0806C417)) return;
+    if (!abi.call(hw.selectAndUploadTileDescAbi, 0x0806C417)) return;
 
     abi.fetches(10);
     abi.write16(rt.r[4], abi.read16(rt.r[4]) +% 1);

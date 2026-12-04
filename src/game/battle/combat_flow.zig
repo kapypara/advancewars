@@ -2975,7 +2975,7 @@ pub fn drawHudDecimalDigitsNative(x: u16, y: u8, value: u32) void {
         rt.r[1] = y;
         rt.r[2] = types.addr.hud_digit_oam_table;
         rt.r[3] = digit;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802C0F5);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802C0F5);
         val /= 10;
         if (val == 0) break;
         cur_x -%= 7;
@@ -3072,7 +3072,7 @@ pub fn drawHudAltDecimalDigitsNative(x: u16, y: u8, value: u32) void {
         rt.r[1] = y;
         rt.r[2] = types.addr.hud_digit_oam_table;
         rt.r[3] = digit +% 0x10;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802C14F);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802C14F);
         val /= 10;
         if (val == 0) break;
         cur_x -%= 7;
@@ -3753,7 +3753,7 @@ pub fn spawnMapBattleOutcomeSpriteNative(effect_id: u8) void {
 
     rt.r[0] = mem.readU32(types.addr.map_battle_outcome_tiles_ptrs +% (@as(u32, effect_id) << 2));
     rt.r[1] = types.addr.vram_hud_terrain_dst;
-    _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x0802C44B);
+    _ = shared.callAbiPreservingLr(hw.dispatchDmaCallbackAbi, 0x0802C44B);
 
     rt.r[0] = types.addr.map_battle_outcome_pal_rom;
     rt.r[1] = 0x98 << 2;

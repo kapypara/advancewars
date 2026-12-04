@@ -58,7 +58,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
   - [x] **9J.1d — Shared Cluster Helpers (`20` entries in `legacy_clusters.zig`):** Inline/convert `18` `enter_*` + `2` `run*` in `src/game/legacy_clusters.zig` as their callers are lifted; track remaining multi-caller helpers until `9J.5c` deletes the file.
 
 - **Group 2 — Engine Core: Display, Proc, Cutscenes & SpriteAnim (`575` entries):**
-  - [ ] **9J.2a — Display, DMA, BG/OAM & LZ77/VRAM (`208` entries):** Convert `src/game/hw.zig` (`206` `func_08*` + `2` `run*`); split LZ77/VRAM decompression into `src/game/lz77.zig` if cleaner and relocate any UI helpers.
+  - [x] **9J.2a — Display, DMA, BG/OAM & LZ77/VRAM (`208` entries):** Convert `src/game/hw.zig` (`206` `func_08*` + `2` `run*`); split LZ77/VRAM decompression into `src/game/lz77.zig` if cleaner and relocate any UI helpers.
   - [ ] **9J.2b — Proc Scheduler & Cutscene Engine (`248` entries):** Convert `src/game/proc.zig` (`248`) and split the cutscene script engine (`0x08016000..0x08017FFF`) into `src/game/cutscene.zig` (or `src/game/proc/`).
   - [ ] **9J.2c — SpriteAnim Pool & OAM Queue (`119` entries):** Convert `src/game/sprite_anim.zig` (`118` `func_08*` + `1` `enter_*`) into named `*Native` helpers.
 

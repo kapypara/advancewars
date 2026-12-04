@@ -3573,7 +3573,7 @@ pub fn func_0800BBFC() callconv(.c) void {
             abi.write16(rt.r[3] +% 0x20, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x0800BC57)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x0800BC57)) return;
             continue :blk 16;
         },
         15 => {
@@ -3960,7 +3960,7 @@ pub fn func_0800BF62() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x0800C02D)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x0800C02D)) return;
             continue :blk 10;
         },
         else => unreachable,
@@ -5615,7 +5615,7 @@ pub fn func_080082C8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800F00C, 0x08008407)) return;
+            if (!abi.call(hw.syncMapCameraScrollAbi, 0x08008407)) return;
             continue :blk 47;
         },
         32 => {
@@ -5828,7 +5828,7 @@ pub fn func_080082C8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x08008547)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08008547)) return;
             continue :blk 64;
         },
         62 => {
@@ -8376,7 +8376,7 @@ pub fn func_08009AA0() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x08009C0D)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08009C0D)) return;
             continue :blk 43;
         },
         41 => {
@@ -12247,7 +12247,7 @@ pub fn func_0800BA6C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x0800BAD1)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x0800BAD1)) return;
             continue :blk 10;
         },
         10 => {
@@ -12784,7 +12784,7 @@ pub fn func_0800BDA4() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800EF54, 0x0800BECD)) return;
+            if (!abi.call(hw.drawBgTileWindowAbi, 0x0800BECD)) return;
             continue :blk 25;
         },
         22 => {
@@ -13118,7 +13118,7 @@ pub fn func_0800BF24() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x0800C02D)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x0800C02D)) return;
             continue :blk 7;
         },
         else => unreachable,
@@ -18645,14 +18645,14 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800CAEF)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800CAEF)) return;
             continue :blk 1;
         },
         3 => {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E3A0, 0x0800CAFF)) return;
+            if (!abi.call(hw.drawMapTileRowAbi, 0x0800CAFF)) return;
             continue :blk 5;
         },
         4 => {
@@ -18669,7 +18669,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             rt.r[8] = rt.r[0];
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E3A0, 0x0800CB19)) return;
+            if (!abi.call(hw.drawMapTileRowAbi, 0x0800CB19)) return;
             continue :blk 7;
         },
         7 => {
@@ -18689,7 +18689,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E3A0, 0x0800CB2F)) return;
+            if (!abi.call(hw.drawMapTileRowAbi, 0x0800CB2F)) return;
             continue :blk 10;
         },
         9 => {
@@ -18757,7 +18757,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800E4B8, 0x0800CC4F)) return;
+            if (!abi.call(hw.drawMapTileColumnAbi, 0x0800CC4F)) return;
             continue :blk 23;
         },
         17 => {
@@ -18842,7 +18842,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         27 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800CEB9)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800CEB9)) return;
             continue :blk 20;
         },
         28 => {
@@ -19022,7 +19022,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800E4B8, 0x0800D21F)) return;
+            if (!abi.call(hw.drawMapTileColumnAbi, 0x0800D21F)) return;
             continue :blk 59;
         },
         41 => {
@@ -19340,7 +19340,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         70 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D5C5)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D5C5)) return;
             continue :blk 71;
         },
         71 => {
@@ -19793,7 +19793,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[5], 0x1, true);
             rt.r[1] = rt.r[12];
-            if (!abi.call(hw.func_0800E5B8, 0x0800CC35)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800CC35)) return;
             continue :blk 135;
         },
         111 => {
@@ -19851,14 +19851,14 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[3], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800CE1D)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800CE1D)) return;
             continue :blk 140;
         },
         116 => {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[5], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800CEA7)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800CEA7)) return;
             continue :blk 141;
         },
         117 => {
@@ -20387,7 +20387,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         166 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D4E9)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D4E9)) return;
             continue :blk 167;
         },
         167 => {
@@ -20522,7 +20522,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800D205)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800D205)) return;
             continue :blk 204;
         },
         183 => {
@@ -20589,7 +20589,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800D4A9)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800D4A9)) return;
             continue :blk 36;
         },
         189 => {
@@ -20796,7 +20796,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         209 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800D41B)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800D41B)) return;
             continue :blk 229;
         },
         210 => {
@@ -23161,7 +23161,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         437 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         438 => {
             abi.fetches(4);
@@ -23311,13 +23311,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[5], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 464;
         },
         452 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         453 => {
             abi.fetches(4);
@@ -23329,7 +23329,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         454 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         455 => {
             abi.fetches(4);
@@ -23449,13 +23449,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[6], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 475;
         },
         465 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         466 => {
             abi.fetches(4);
@@ -23467,7 +23467,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         467 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         468 => {
             abi.fetches(14);
@@ -23483,7 +23483,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 478;
         },
@@ -23566,13 +23566,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 484;
         },
         476 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         477 => {
             abi.fetches(14);
@@ -23608,7 +23608,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 487;
         },
@@ -23686,13 +23686,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x27, true);
             if (!rt.CPU_Z) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 491;
         },
         485 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         486 => {
             abi.fetches(12);
@@ -23721,7 +23721,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 494;
         },
@@ -23784,13 +23784,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 498;
         },
         492 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         493 => {
             abi.fetches(3);
@@ -23808,7 +23808,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 500;
         },
@@ -23854,7 +23854,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 503;
         },
@@ -23889,7 +23889,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 506;
         },
@@ -23916,13 +23916,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 507;
         },
         504 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         505 => {
             abi.fetches(12);
@@ -23952,7 +23952,7 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 510;
         },
@@ -23968,13 +23968,13 @@ pub fn func_0800CAB8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 511;
         },
         508 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         509 => {
             abi.fetches(11);
@@ -24007,7 +24007,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         512 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         513 => {
             abi.fetches(11);
@@ -24026,7 +24026,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         514 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         515 => {
             abi.fetches(10);
@@ -24041,7 +24041,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         516 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         517 => {
             abi.fetches(6);
@@ -24052,7 +24052,7 @@ pub fn func_0800CAB8() callconv(.c) void {
         },
         518 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         else => unreachable,
     }
@@ -24114,7 +24114,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[5], 0x1, true);
             rt.r[1] = rt.r[12];
-            if (!abi.call(hw.func_0800E5B8, 0x0800CC35)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800CC35)) return;
             continue :blk 8;
         },
         6 => {
@@ -24142,7 +24142,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800CEB9)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800CEB9)) return;
             continue :blk 7;
         },
         10 => {
@@ -24222,7 +24222,7 @@ pub fn func_0800CC02() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800E4B8, 0x0800D21F)) return;
+            if (!abi.call(hw.drawMapTileColumnAbi, 0x0800D21F)) return;
             continue :blk 27;
         },
         17 => {
@@ -24377,7 +24377,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         31 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D5C5)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D5C5)) return;
             continue :blk 32;
         },
         32 => {
@@ -25170,7 +25170,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         100 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D4E9)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D4E9)) return;
             continue :blk 101;
         },
         101 => {
@@ -25305,7 +25305,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800D205)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800D205)) return;
             continue :blk 135;
         },
         117 => {
@@ -25372,7 +25372,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800D4A9)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800D4A9)) return;
             continue :blk 12;
         },
         123 => {
@@ -25549,7 +25549,7 @@ pub fn func_0800CC02() callconv(.c) void {
         140 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E5B8, 0x0800D41B)) return;
+            if (!abi.call(hw.writeMapBgTileEntryAbi, 0x0800D41B)) return;
             continue :blk 157;
         },
         141 => {
@@ -27901,7 +27901,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         365 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         366 => {
             abi.fetches(4);
@@ -28051,13 +28051,13 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[5], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 392;
         },
         380 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         381 => {
             abi.fetches(4);
@@ -28069,7 +28069,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         382 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         383 => {
             abi.fetches(4);
@@ -28189,13 +28189,13 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[6], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 403;
         },
         393 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         394 => {
             abi.fetches(4);
@@ -28207,7 +28207,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         395 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         396 => {
             abi.fetches(14);
@@ -28223,7 +28223,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 406;
         },
@@ -28306,13 +28306,13 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 412;
         },
         404 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         405 => {
             abi.fetches(14);
@@ -28348,7 +28348,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 415;
         },
@@ -28426,13 +28426,13 @@ pub fn func_0800CC02() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x27, true);
             if (!rt.CPU_Z) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 419;
         },
         413 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         414 => {
             abi.fetches(12);
@@ -28461,7 +28461,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 422;
         },
@@ -28524,13 +28524,13 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 426;
         },
         420 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         421 => {
             abi.fetches(3);
@@ -28548,7 +28548,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 428;
         },
@@ -28594,7 +28594,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 431;
         },
@@ -28629,7 +28629,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 434;
         },
@@ -28656,13 +28656,13 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 435;
         },
         432 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         433 => {
             abi.fetches(12);
@@ -28692,7 +28692,7 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 438;
         },
@@ -28708,13 +28708,13 @@ pub fn func_0800CC02() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 439;
         },
         436 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         437 => {
             abi.fetches(11);
@@ -28747,7 +28747,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         440 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         441 => {
             abi.fetches(11);
@@ -28766,7 +28766,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         442 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         443 => {
             abi.fetches(10);
@@ -28781,7 +28781,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         444 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         445 => {
             abi.fetches(6);
@@ -28792,7 +28792,7 @@ pub fn func_0800CC02() callconv(.c) void {
         },
         446 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         else => unreachable,
     }
@@ -28807,7 +28807,7 @@ pub fn func_0800D214() callconv(.c) void {
             rt.cpuAdd(&rt.r[4], rt.r[6], 0x1, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800E4B8, 0x0800D21F)) return;
+            if (!abi.call(hw.drawMapTileColumnAbi, 0x0800D21F)) return;
             continue :blk 1;
         },
         1 => {
@@ -28995,7 +28995,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D5C5)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D5C5)) return;
             continue :blk 21;
         },
         21 => {
@@ -29313,7 +29313,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         51 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D4E9)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D4E9)) return;
             continue :blk 52;
         },
         52 => {
@@ -31733,7 +31733,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         282 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         283 => {
             abi.fetches(4);
@@ -31883,13 +31883,13 @@ pub fn func_0800D214() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[5], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 309;
         },
         297 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         298 => {
             abi.fetches(4);
@@ -31901,7 +31901,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         299 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         300 => {
             abi.fetches(4);
@@ -32021,13 +32021,13 @@ pub fn func_0800D214() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[6], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 320;
         },
         310 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         311 => {
             abi.fetches(4);
@@ -32039,7 +32039,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         312 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         313 => {
             abi.fetches(14);
@@ -32055,7 +32055,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 323;
         },
@@ -32138,13 +32138,13 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 329;
         },
         321 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         322 => {
             abi.fetches(14);
@@ -32180,7 +32180,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 332;
         },
@@ -32258,13 +32258,13 @@ pub fn func_0800D214() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x27, true);
             if (!rt.CPU_Z) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 336;
         },
         330 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         331 => {
             abi.fetches(12);
@@ -32293,7 +32293,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 339;
         },
@@ -32356,13 +32356,13 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 343;
         },
         337 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         338 => {
             abi.fetches(3);
@@ -32380,7 +32380,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 345;
         },
@@ -32426,7 +32426,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 348;
         },
@@ -32461,7 +32461,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 351;
         },
@@ -32488,13 +32488,13 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 352;
         },
         349 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         350 => {
             abi.fetches(12);
@@ -32524,7 +32524,7 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 355;
         },
@@ -32540,13 +32540,13 @@ pub fn func_0800D214() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 356;
         },
         353 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         354 => {
             abi.fetches(11);
@@ -32579,7 +32579,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         357 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         358 => {
             abi.fetches(11);
@@ -32598,7 +32598,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         359 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         360 => {
             abi.fetches(10);
@@ -32613,7 +32613,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         361 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         362 => {
             abi.fetches(6);
@@ -32624,7 +32624,7 @@ pub fn func_0800D214() callconv(.c) void {
         },
         363 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         else => unreachable,
     }
@@ -32688,7 +32688,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D5C5)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D5C5)) return;
             continue :blk 5;
         },
         5 => {
@@ -32744,7 +32744,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800E38E, 0x0800D4E9)) return;
+            if (!abi.call(hw.drawMapTilePairReturnAbi, 0x0800D4E9)) return;
             continue :blk 10;
         },
         10 => {
@@ -35198,7 +35198,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         242 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         243 => {
             abi.fetches(4);
@@ -35348,13 +35348,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[5], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 269;
         },
         257 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         258 => {
             abi.fetches(4);
@@ -35366,7 +35366,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         259 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         260 => {
             abi.fetches(4);
@@ -35486,13 +35486,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[6], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 280;
         },
         270 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         271 => {
             abi.fetches(4);
@@ -35504,7 +35504,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         272 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         273 => {
             abi.fetches(14);
@@ -35520,7 +35520,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 283;
         },
@@ -35603,13 +35603,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 289;
         },
         281 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         282 => {
             abi.fetches(14);
@@ -35645,7 +35645,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 292;
         },
@@ -35723,13 +35723,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x27, true);
             if (!rt.CPU_Z) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 296;
         },
         290 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         291 => {
             abi.fetches(12);
@@ -35758,7 +35758,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 299;
         },
@@ -35821,13 +35821,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 303;
         },
         297 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         298 => {
             abi.fetches(3);
@@ -35845,7 +35845,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 305;
         },
@@ -35891,7 +35891,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 308;
         },
@@ -35926,7 +35926,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 311;
         },
@@ -35953,13 +35953,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 312;
         },
         309 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         310 => {
             abi.fetches(12);
@@ -35989,7 +35989,7 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 315;
         },
@@ -36005,13 +36005,13 @@ pub fn func_0800D4B2() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 316;
         },
         313 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         314 => {
             abi.fetches(11);
@@ -36044,7 +36044,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         317 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         318 => {
             abi.fetches(11);
@@ -36063,7 +36063,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         319 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         320 => {
             abi.fetches(10);
@@ -36078,7 +36078,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         321 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         322 => {
             abi.fetches(6);
@@ -36089,7 +36089,7 @@ pub fn func_0800D4B2() callconv(.c) void {
         },
         323 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         else => unreachable,
     }
@@ -37654,7 +37654,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         151 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         152 => {
             abi.fetches(4);
@@ -37804,13 +37804,13 @@ pub fn func_0800D920() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[5], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 178;
         },
         166 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         167 => {
             abi.fetches(4);
@@ -37822,7 +37822,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         168 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         169 => {
             abi.fetches(4);
@@ -37942,13 +37942,13 @@ pub fn func_0800D920() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[6], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 189;
         },
         179 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         180 => {
             abi.fetches(4);
@@ -37960,7 +37960,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         181 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         182 => {
             abi.fetches(14);
@@ -37976,7 +37976,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 192;
         },
@@ -38059,13 +38059,13 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 198;
         },
         190 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         191 => {
             abi.fetches(14);
@@ -38101,7 +38101,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 201;
         },
@@ -38179,13 +38179,13 @@ pub fn func_0800D920() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x27, true);
             if (!rt.CPU_Z) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 205;
         },
         199 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         200 => {
             abi.fetches(12);
@@ -38214,7 +38214,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 208;
         },
@@ -38277,13 +38277,13 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 212;
         },
         206 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         207 => {
             abi.fetches(3);
@@ -38301,7 +38301,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 214;
         },
@@ -38347,7 +38347,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 217;
         },
@@ -38382,7 +38382,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 220;
         },
@@ -38409,13 +38409,13 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 221;
         },
         218 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         219 => {
             abi.fetches(12);
@@ -38445,7 +38445,7 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 224;
         },
@@ -38461,13 +38461,13 @@ pub fn func_0800D920() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 225;
         },
         222 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         223 => {
             abi.fetches(11);
@@ -38500,7 +38500,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         226 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         227 => {
             abi.fetches(11);
@@ -38519,7 +38519,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         228 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         229 => {
             abi.fetches(10);
@@ -38534,7 +38534,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         230 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         231 => {
             abi.fetches(6);
@@ -38545,7 +38545,7 @@ pub fn func_0800D920() callconv(.c) void {
         },
         232 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         else => unreachable,
     }
@@ -38824,7 +38824,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         26 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         27 => {
             abi.fetches(4);
@@ -38884,13 +38884,13 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[5], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 39;
         },
         33 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         34 => {
             abi.fetches(4);
@@ -38902,7 +38902,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         35 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         36 => {
             abi.fetches(4);
@@ -38956,13 +38956,13 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[6], 0x1, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 46;
         },
         40 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         41 => {
             abi.fetches(4);
@@ -38974,7 +38974,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         42 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         43 => {
             abi.fetches(14);
@@ -38990,7 +38990,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 49;
         },
@@ -39039,13 +39039,13 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 52;
         },
         47 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         48 => {
             abi.fetches(14);
@@ -39081,7 +39081,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 55;
         },
@@ -39131,13 +39131,13 @@ pub fn func_0800DE60() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x27, true);
             if (!rt.CPU_Z) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 58;
         },
         53 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         54 => {
             abi.fetches(12);
@@ -39166,7 +39166,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 61;
         },
@@ -39213,13 +39213,13 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 64;
         },
         59 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         60 => {
             abi.fetches(3);
@@ -39237,7 +39237,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 66;
         },
@@ -39276,7 +39276,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 69;
         },
@@ -39311,7 +39311,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 72;
         },
@@ -39338,13 +39338,13 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 73;
         },
         70 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         71 => {
             abi.fetches(12);
@@ -39374,7 +39374,7 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 76;
         },
@@ -39390,13 +39390,13 @@ pub fn func_0800DE60() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if ((rt.CPU_C and !rt.CPU_Z)) {
-                hw.func_0800E38E(); return;
+                hw.drawMapTilePairReturnAbi(); return;
             }
             continue :blk 77;
         },
         74 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         75 => {
             abi.fetches(11);
@@ -39429,7 +39429,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         78 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         79 => {
             abi.fetches(11);
@@ -39448,7 +39448,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         80 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         81 => {
             abi.fetches(10);
@@ -39463,7 +39463,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         82 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         83 => {
             abi.fetches(6);
@@ -39474,7 +39474,7 @@ pub fn func_0800DE60() callconv(.c) void {
         },
         84 => {
             abi.fetches(3);
-            hw.func_0800E38E(); return;
+            hw.drawMapTilePairReturnAbi(); return;
         },
         else => unreachable,
     }
@@ -39718,7 +39718,7 @@ pub fn func_08008306() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800F00C, 0x08008407)) return;
+            if (!abi.call(hw.syncMapCameraScrollAbi, 0x08008407)) return;
             continue :blk 46;
         },
         31 => {
@@ -39931,7 +39931,7 @@ pub fn func_08008306() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x08008547)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08008547)) return;
             continue :blk 63;
         },
         61 => {
@@ -40594,7 +40594,7 @@ pub fn func_0800C004() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x0800C02D)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x0800C02D)) return;
             continue :blk 5;
         },
         5 => {
@@ -41742,7 +41742,7 @@ pub fn func_0800AA84() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x0800AAD7)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x0800AAD7)) return;
             continue :blk 10;
         },
         10 => {

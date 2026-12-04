@@ -746,7 +746,7 @@ pub fn func_0803FCE0() callconv(.c) void {
     if (!abi.enter(0x0803FCE0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_0800FC58, 0x0803FCE7)) return;
+    if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x0803FCE7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -757,7 +757,7 @@ pub fn func_0804B430() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0804B43C);
-    if (!abi.call(hw.func_0800FC74, 0x0804B439)) return;
+    if (!abi.call(hw.setVBlankHookAbi, 0x0804B439)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -768,7 +768,7 @@ pub fn func_08042DC4() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x08042DD0);
-    if (!abi.call(hw.func_0800FC74, 0x08042DCD)) return;
+    if (!abi.call(hw.setVBlankHookAbi, 0x08042DCD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -874,7 +874,7 @@ pub fn func_08038240() callconv(.c) void {
     if (!abi.enter(0x08038240)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_0800FC58, 0x08038247)) return;
+    if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x08038247)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08038258);
     if (!abi.call(loop.setVBlankCallback, 0x0803824D)) return;
@@ -1063,7 +1063,7 @@ pub fn func_0803902C() callconv(.c) void {
     rt.r[9] = a3;
     rt.r[4] = a4;
     rt.r[0] = abi.read32(0x08039068);
-    if (!abi.call(hw.func_0800FC74, 0x08039047)) return;
+    if (!abi.call(hw.setVBlankHookAbi, 0x08039047)) return;
 
     abi.fetches(5);
     rt.r[0] = a0;
@@ -1101,7 +1101,7 @@ pub fn func_0803906C() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0803907C);
-    if (!abi.call(hw.func_0800FC9C, 0x08039075)) return;
+    if (!abi.call(hw.setHBlankHookAbi, 0x08039075)) return;
     abi.fetches(4);
     if (!abi.call(map.legacy_wrap.func_0803901C, 0x08039079)) return;
     abi.fetches(4);
@@ -1122,7 +1122,7 @@ pub fn func_08039154() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08039180);
-    if (!abi.call(hw.func_0800FC74, 0x0803916F)) return;
+    if (!abi.call(hw.setVBlankHookAbi, 0x0803916F)) return;
 
     abi.fetches(4);
     if (!abi.call(campaign.legacy_wrap.func_0803FB00, 0x08039173)) return;
@@ -1273,7 +1273,7 @@ pub fn func_0804F924() callconv(.c) void {
     if (!abi.enter(0x0804F924)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_0800FC58, 0x0804F92B)) return;
+    if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x0804F92B)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0804F93C);

@@ -1799,7 +1799,7 @@ pub fn func_08010968() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(hw.func_08010544, 0x0801096F)) return;
+            if (!abi.call(hw.initFadeBlendRegsAbi, 0x0801096F)) return;
             continue :blk 1;
         },
         1 => {
@@ -4354,7 +4354,7 @@ pub fn func_08010144() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800FD54, 0x080102E5)) return;
+            if (!abi.call(hw.dmaTransferWithConfigAbi, 0x080102E5)) return;
             continue :blk 9;
         },
         7 => {
@@ -4624,7 +4624,7 @@ pub fn func_080101FE() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(hw.func_0800FD54, 0x080102E5)) return;
+            if (!abi.call(hw.dmaTransferWithConfigAbi, 0x080102E5)) return;
             continue :blk 6;
         },
         5 => {
@@ -8917,7 +8917,7 @@ pub fn func_080102F8() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(hw.func_0800FB0C, 0x0801030F)) return;
+            if (!abi.call(hw.scalePaletteBrightnessAbi, 0x0801030F)) return;
             continue :blk 1;
         },
         1 => {
@@ -8936,7 +8936,7 @@ pub fn func_080102F8() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[5] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x40);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800FB0C, 0x08010327)) return;
+            if (!abi.call(hw.scalePaletteBrightnessAbi, 0x08010327)) return;
             continue :blk 3;
         },
         3 => {
@@ -8944,7 +8944,7 @@ pub fn func_080102F8() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[5] +% 0x4);
             abi.setRegNz(&rt.r[0], 0x84);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800FB0C, 0x08010331)) return;
+            if (!abi.call(hw.scalePaletteBrightnessAbi, 0x08010331)) return;
             continue :blk 4;
         },
         4 => {
@@ -8957,7 +8957,7 @@ pub fn func_080102F8() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] << 1);
             abi.setRegNz(&rt.r[0], 0x98);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0800FB0C, 0x08010345)) return;
+            if (!abi.call(hw.scalePaletteBrightnessAbi, 0x08010345)) return;
             continue :blk 5;
         },
         5 => {
@@ -12086,7 +12086,7 @@ pub fn func_08017680() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 14));
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(hw.func_08010AF8, 0x08017755)) return;
+            if (!abi.call(hw.registerIrqHandlers12Abi, 0x08017755)) return;
             continue :blk 5;
         },
         5 => {
@@ -12163,7 +12163,7 @@ pub fn func_08017680() callconv(.c) void {
             rt.r[0] = abi.read32(0x0801782C);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[0] = abi.read32(0x08017830);
-            if (!abi.call(hw.func_0800FBEC, 0x080177FB)) return;
+            if (!abi.call(hw.resetWindowAndBlendShadowAbi, 0x080177FB)) return;
             continue :blk 13;
         },
         13 => {
@@ -13621,7 +13621,7 @@ pub fn func_08017638() callconv(.c) void {
             rt.r[0] = abi.read32(0x08017678);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[2]));
             rt.r[0] = abi.read32(0x0801767C);
-            if (!abi.call(hw.func_0800FBEC, 0x0801766B)) return;
+            if (!abi.call(hw.resetWindowAndBlendShadowAbi, 0x0801766B)) return;
             continue :blk 3;
         },
         2 => {
@@ -13670,14 +13670,14 @@ pub fn func_0801786C() callconv(.c) void {
             rt.r[0] = abi.read32(0x080178B0);
             abi.write16(rt.r[0] +% 0x0, @truncate(rt.r[2]));
             rt.r[0] = abi.read32(0x080178B4);
-            if (!abi.call(hw.func_0800FBEC, 0x080178A3)) return;
+            if (!abi.call(hw.resetWindowAndBlendShadowAbi, 0x080178A3)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write32(rt.r[1] +% 0x8, rt.r[0]);
-            if (!abi.call(hw.func_08010B18, 0x08017887)) return;
+            if (!abi.call(hw.flushHwStateBlockAbi, 0x08017887)) return;
             continue :blk 4;
         },
         3 => {
@@ -14528,7 +14528,7 @@ pub fn func_08017560() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.setRegNz(&rt.r[1], 0x90);
             abi.setRegNz(&rt.r[1], rt.r[1] << 3);
-            if (!abi.call(hw.func_0800FED0, 0x08017585)) return;
+            if (!abi.call(hw.pushOamSpriteAffineAbi, 0x08017585)) return;
             continue :blk 4;
         },
         3 => {

@@ -7,6 +7,7 @@ const dispatch = @import("dispatch.zig");
 const math = @import("math.zig");
 const legacy_clusters = @import("legacy_clusters.zig");
 const bios = @import("bios.zig");
+const lz77 = @import("lz77.zig");
 const abi = @import("abi.zig");
 const campaign = @import("campaign.zig");
 const dma = @import("dma.zig");
@@ -422,7 +423,7 @@ pub fn forwardAudioInitAbi() callconv(.c) void {
     if (!abi.enter(0x080782E4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_080775B0, 0x080782EB)) return;
+    if (!abi.call(lz77.initAudioDmaBufferAbi, 0x080782EB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -741,7 +742,7 @@ pub fn decode24BitChannelOffsetAbi() callconv(.c) void {
     rt.r[3] = b1;
     rt.r[0] = val;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(hw.func_08077A58, 0x08077A99)) return;
+    if (!abi.call(lz77.decodeChannelOffsetAbi, 0x08077A99)) return;
     abi.fetches(6);
     rt.r[0] |= rt.r[3];
     rt.updateNz(rt.r[0]);
@@ -6562,7 +6563,7 @@ pub fn m4aSoundVSyncOffAbi() callconv(.c) void {
     rt.r[2] = p;
     abi.write32(rt.r[1] +% 0x40, p);
     rt.cpuAdd(&rt.r[0], abi.read32(0x08077C00), idx, true);
-    if (!abi.call(hw.func_08077A76, 0x08077BFD)) return;
+    if (!abi.call(lz77.unpackChannelStepAbi, 0x08077BFD)) return;
     abi.fetches(4);
     abi.write8(rt.r[0], @truncate(rt.r[3]));
     dispatch.awre_cpu_bx(rt.r[12]);

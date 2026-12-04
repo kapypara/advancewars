@@ -2785,7 +2785,7 @@ pub fn switchTurnOverlayStageNative(cur_stage: u16, next_stage: u16, param: u16)
         rt.r[1] = 3;
         rt.r[2] = 0x11;
         rt.r[3] = 0x1A;
-        _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08032B63);
+        _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08032B63);
 
         const oam_ptr = mem.readU32(types.addr.turn_banner_proc_table +% (@as(u32, next_stage) << 2));
         abi.write32(rt.r[13], 0xC0 << 6);
@@ -4202,7 +4202,7 @@ pub fn openLinkDisconnectPromptProcNative() void {
     rt.r[1] = 0xA;
     rt.r[2] = 5;
     rt.r[3] = 0xC;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x080336E5);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x080336E5);
 
     const tm_ptr = types.addr.turn_mode_ptr;
     const msg_idx: i32 = ((@as(i32, mem.readI8(mem.readU32(tm_ptr) +% 7)) << 17) +% (0x80 << 10)) >> 16;
@@ -4831,7 +4831,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         rt.r[1] = 3;
         rt.r[2] = 0x11;
         rt.r[3] = 0x1A;
-        _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x080342F7);
+        _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x080342F7);
         _ = shared.callAbiPreservingLr(sprite_anim.func_080124D4, 0x080342FB);
 
         abi.write32(rt.r[13], 0xC0 << 6);
@@ -4878,7 +4878,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         _ = mem.readU32(dma3 +% 8);
         rt.r[0] = types.addr.multiboot_loader_stub_rom;
         rt.r[1] = types.addr.multiboot_loader_ewram_dst;
-        _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x08034397);
+        _ = shared.callAbiPreservingLr(hw.dispatchDmaCallbackAbi, 0x08034397);
         rt.r[4] = types.addr.multiboot_loader_ewram_dst;
         _ = shared.callAbiPreservingLr(math.callViaR4, 0x0803439B);
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);

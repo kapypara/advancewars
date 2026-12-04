@@ -127,10 +127,10 @@ pub fn stepMapPreviewRevealAnimNative(proc_ptr: u32) void {
         overlayMinimapUnitBlipsNative(arg);
     } else if (m == 0x3E) {
         rt.r[0] = arg;
-        _ = abi.call(hw.func_0801B850, 0x08038FF9);
+        _ = abi.call(hw.callIwramHandler6A0DAbi, 0x08038FF9);
     } else if (m == 0x3F) {
         rt.r[0] = arg;
-        _ = abi.call(hw.func_0801B860, 0x08039001);
+        _ = abi.call(hw.callIwramHandler6CCDAbi, 0x08039001);
     }
 }
 /// Step map preview reveal animation (`0x08038FC8`).
@@ -165,9 +165,9 @@ pub fn initMapPreviewTilemapNative(tilemap_dst: u32) void {
         }
     }
     rt.r[0] = tilemap_dst;
-    _ = abi.call(hw.func_0801B850, 0x08039251);
+    _ = abi.call(hw.callIwramHandler6A0DAbi, 0x08039251);
     rt.r[0] = tilemap_dst;
-    _ = abi.call(hw.func_0801B860, 0x08039257);
+    _ = abi.call(hw.callIwramHandler6CCDAbi, 0x08039257);
     const pb = mem.readU32(types.addr.tile_info_proc_ptr);
     const sx: i32 = @divFloor((@as(i32, mem.readI16(pb)) << 2) - 0xF0, 2);
     const sy: i32 = @divFloor((@as(i32, mem.readI16(pb +% 2)) << 2) - 0xA0, 2);

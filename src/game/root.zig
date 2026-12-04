@@ -15,6 +15,7 @@ pub const sound = @import("sound.zig");
 pub const save_flash = @import("save_flash.zig");
 pub const legacy_clusters = @import("legacy_clusters.zig");
 pub const hw = @import("hw.zig");
+pub const lz77 = @import("lz77.zig");
 pub const link = @import("link.zig");
 pub const proc = @import("proc.zig");
 pub const sprite_anim = @import("sprite_anim.zig");

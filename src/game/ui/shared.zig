@@ -726,7 +726,7 @@ pub fn fillBoxWith174ThenSync(
     abi.setRegNz(&rt.r[1], a1);
     abi.setRegNz(&rt.r[2], a2);
     abi.setRegNz(&rt.r[3], a3);
-    if (!abi.call(hw.func_08010C70, if (sync_41328) r0 else r1)) return;
+    if (!abi.call(hw.fillBgTilemapRectAbi, if (sync_41328) r0 else r1)) return;
     if (sync_41328) {
         abi.fetches(4);
         if (!abi.call(call_first, r1)) return;
@@ -769,7 +769,7 @@ pub fn dmaPaletteAndResetPanel(
     }
     abi.fetches(5);
     rt.r[0] = abi.read32(reset_ref);
-    if (!abi.call(hw.func_0800FC74, if (src2_ref != null) r2 else r1)) return;
+    if (!abi.call(hw.setVBlankHookAbi, if (src2_ref != null) r2 else r1)) return;
     abi.fetches(if (src2_ref != null) 5 else 4);
     if (src2_ref != null) {
         rt.r[4] = abi.read32(rt.r[13]);
@@ -808,7 +808,7 @@ pub fn clearPalAndDraw1B888(
     rt.r[1] = rt.r[5];
     rt.r[2] = abi.read32(tbl2_ref);
     rt.r[3] = abi.read32(tbl3_ref);
-    if (!abi.call(hw.func_0801B888, ret2)) return;
+    if (!abi.call(hw.callIwramHandler6725Abi, ret2)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -956,7 +956,7 @@ pub fn drawPanelCopy1B888(comptime tbl_copy: u32, comptime tbl_pal: u32, comptim
     const idx = abi.read8(panel_ptr +% 0x48);
     rt.r[4] = idx;
     rt.r[3] = (abi.read16(rt.r[13] +% (@as(u32, idx) << 1)) +% (@as(u32, 0xC0) << 7)) & 0xFFFF;
-    if (!abi.call(hw.func_0801B888, ret2)) return;
+    if (!abi.call(hw.callIwramHandler6725Abi, ret2)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 8;
@@ -997,7 +997,7 @@ pub fn fillDualBgBoxesAndFlush(
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], y1);
     abi.setRegNz(&rt.r[3], 0x10);
-    if (!abi.call(hw.func_08010C70, ret1)) return false;
+    if (!abi.call(hw.fillBgTilemapRectAbi, ret1)) return false;
 
     abi.fetches(11);
     abi.write32(rt.r[13], h2);
@@ -1006,7 +1006,7 @@ pub fn fillDualBgBoxesAndFlush(
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], y2);
     abi.setRegNz(&rt.r[3], w2);
-    if (!abi.call(hw.func_08010C70, ret2)) return false;
+    if (!abi.call(hw.fillBgTilemapRectAbi, ret2)) return false;
 
     abi.fetches(4);
     if (!abi.call(proc_mod.func_08011804, ret3)) return false;
@@ -1043,7 +1043,7 @@ pub fn drawAnimatedMenuIconPalette(
     rt.r[1] = sy;
     rt.r[2] = gfx;
     abi.setRegNz(&rt.r[3], tile_lo | ((pal_bank & 0xF) << 12));
-    if (!abi.call(hw.func_0801B888, ret1)) return;
+    if (!abi.call(hw.callIwramHandler6725Abi, ret1)) return;
 
     abi.fetches(8);
     abi.setRegNz(&rt.r[0], abi.read32(abi.read32(cnt_ref)) >> 2);
@@ -1275,7 +1275,7 @@ pub fn callTextLabel(x: u32, y: u32, str_ptr: u32, ret_lr: u32) bool {
     rt.r[1] = y;
     rt.r[2] = str_ptr;
     rt.updateNz(y);
-    return abi.call(hw.func_0800FADC, ret_lr);
+    return abi.call(hw.applyPaletteBrightnessAbi, ret_lr);
 }
 
 
@@ -1284,7 +1284,7 @@ pub fn callTextNum(x: u32, y: u32, val: u32, ret_lr: u32) bool {
     rt.r[1] = y;
     rt.r[2] = val;
     rt.updateNz(y);
-    return abi.call(hw.func_0800FB58, ret_lr);
+    return abi.call(hw.fadePaletteToTargetAbi, ret_lr);
 }
 
 

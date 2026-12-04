@@ -660,7 +660,7 @@ pub fn func_0800F628() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
 
     rt.r[4] = rt.r[0];
-    if (!abi.call(hw.func_08010B44, 0x0800F631)) return;
+    if (!abi.call(hw.disableDisplayVBlankIrqAltAbi, 0x0800F631)) return;
 
     abi.fetches(7);
     abi.write32(rt.r[4] +% 8, 0);
@@ -876,7 +876,7 @@ pub fn func_08004608() callconv(.c) void {
     if (!abi.enter(0x08004608)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(hw.func_0800FC58, 0x0800460F)) return;
+    if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x0800460F)) return;
     abi.fetches(8);
     rt.r[0] = abi.read32(abi.read32(0x08004620)) +% 0x9C;
     abi.setRegNz(&rt.r[1], 8);
@@ -1813,7 +1813,7 @@ pub fn func_0800353C() callconv(.c) void {
         rt.r[2] = abi.read32(it.pool);
         rt.r[3] = 0xD0 << 8;
         rt.updateNz(0x18);
-        if (!abi.call(hw.func_0801B888, it.ret)) return;
+        if (!abi.call(hw.callIwramHandler6725Abi, it.ret)) return;
     }
     abi.fetches(5);
     rt.r[4] = abi.popReg();
@@ -2069,7 +2069,7 @@ fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0xE);
-    if (!abi.call(hw.func_0806CB34, pools.ret_6cb34)) return;
+    if (!abi.call(hw.uploadObjPaletteBankAbi, pools.ret_6cb34)) return;
 
     abi.fetches(4);
     if (is_ending) {
@@ -2812,7 +2812,7 @@ pub fn func_08073364() callconv(.c) void {
         abi.setRegNz(&rt.r[1], 0);
         abi.setRegNz(&rt.r[2], 0);
         abi.setRegNz(&rt.r[3], 0x20);
-        if (!abi.call(hw.func_08010C70, m.ret)) return;
+        if (!abi.call(hw.fillBgTilemapRectAbi, m.ret)) return;
     }
 
     inline for ([_]struct { f: fn () callconv(.c) void, r: u32 }{
@@ -2957,7 +2957,7 @@ pub fn func_080749A0() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0xF);
-    if (!abi.call(hw.func_0806CEA4, 0x08074A41)) return;
+    if (!abi.call(hw.uploadPaletteSlot32Abi, 0x08074A41)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x08074B5C);
@@ -3055,11 +3055,11 @@ pub fn func_080749A0() callconv(.c) void {
     abi.write32(dma_ptr +% 4, abi.read32(0x08074B44));
     abi.write32(dma_ptr +% 8, abi.read32(0x08074B84));
     rt.r[0] = abi.read32(dma_ptr +% 8);
-    if (!abi.call(hw.func_0800FC58, 0x08074B09)) return;
+    if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x08074B09)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08074B88);
-    if (!abi.call(hw.func_0800FC74, 0x08074B0F)) return;
+    if (!abi.call(hw.setVBlankHookAbi, 0x08074B0F)) return;
 
     abi.fetches(4);
     if (!abi.call(ui.legacy_wrap_2.func_080754F4, 0x08074B13)) return;
@@ -10331,7 +10331,7 @@ pub fn func_080079D8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800E75C, 0x08007AA1)) return;
+            if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08007AA1)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -10469,7 +10469,7 @@ pub fn func_08007E10() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_0800EF54, 0x08007E99)) return;
+            if (!abi.call(hw.drawBgTileWindowAbi, 0x08007E99)) return;
             continue :blk 16;
         },
         15 => {

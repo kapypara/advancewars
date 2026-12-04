@@ -176,17 +176,17 @@ fn runVBlankCoreNative(immediate_dma: bool, with_sprite_anim: bool) void {
     if (immediate_dma) mem.writeU16(types.addr.dma_immediate_flag, 1);
     if (!abi.call(sound.m4aVSyncWrapperAbi, 0x080383A7)) return;
     link.processLinkIncomingPacketsNative();
-    if (!abi.call(hw.func_0800FCD4, 0x080383AF)) return;
-    if (!abi.call(hw.func_08015A54, 0x080383B3)) return;
+    if (!abi.call(hw.dispatchHBlankCallbackAbi, 0x080383AF)) return;
+    if (!abi.call(hw.copyOamDefault80Abi, 0x080383B3)) return;
     if (!abi.call(hw.resetPaletteFadeState, 0x080383B7)) return;
     if (mem.readU8(types.addr.frame_tick_done) != 0) {
         abi.fetches(12);
         mem.writeU8(types.addr.frame_tick_done, 0);
-        if (!abi.call(hw.func_08015A38, 0x080383C7)) return;
+        if (!abi.call(hw.copyBgTilemap380Abi, 0x080383C7)) return;
         if (!abi.call(proc.func_08010974, 0x080383CB)) return;
         if (!abi.call(proc.func_08010144, 0x080383CF)) return;
         if (!abi.call(proc.func_08011844, 0x080383D3)) return;
-        if (!abi.call(hw.func_0800FC18, 0x080383D7)) return;
+        if (!abi.call(hw.invokeVBlankCallbacksAbi, 0x080383D7)) return;
         if (with_sprite_anim) {
             if (!abi.call(sprite_anim.func_080159CC, 0x08038543)) return;
         }
@@ -273,7 +273,7 @@ pub fn haltInfiniteLoop() callconv(.c) void {
 pub fn resetEngineAndEnterTitleNative() void {
     abi.fetches(50);
     mem.writeU32(0x0300_4440, 0);
-    _ = abi.call(hw.func_0800F1B0, 0x080385D9);
+    _ = abi.call(hw.startDisplayFadeAndProcAbi, 0x080385D9);
     setActiveSceneCallbackNative(0);
     setVBlankCallbackNative(0);
     mem.writeU8(types.addr.frame_tick_done, 0);
@@ -288,13 +288,13 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(turn.legacy_wrap.func_08034C74, 0x0803860D);
     _ = abi.call(sprite_anim.func_080149E0, 0x08038611);
     _ = abi.call(proc.func_080134D4, 0x08038615);
-    _ = abi.call(hw.func_0800FD54, 0x08038619);
-    _ = abi.call(hw.func_0800FC58, 0x0803861D);
-    _ = abi.call(hw.func_0800FBC4, 0x08038621);
+    _ = abi.call(hw.dmaTransferWithConfigAbi, 0x08038619);
+    _ = abi.call(hw.flushPaletteShadowToHwAbi, 0x0803861D);
+    _ = abi.call(hw.flushDisplayPaletteAndOamAbi, 0x08038621);
     _ = abi.call(legacy_wrap.func_08018290, 0x08038625);
     _ = abi.call(proc.func_080130A0, 0x08038629);
     turn.missions.resetMapAnimSlotsAndTilesNative();
-    _ = abi.call(hw.func_0800F164, 0x08038631);
+    _ = abi.call(hw.fadeDisplayFromBlackAbi, 0x08038631);
     _ = abi.call(proc.func_0801114C, 0x08038635);
     _ = abi.call(legacy_wrap.func_0801CCF0, 0x08038639);
     _ = abi.call(proc.func_08010A00, 0x0803863D);
@@ -335,7 +335,7 @@ pub fn gbaEntryPointMain() callconv(.c) void {
     mem.writeU16(0x0400_0204, 0x45B4);
     const keys: u16 = (~mem.readU16(types.addr.reg_keyinput)) & 0x3FF;
     mem.writeU16(rt.r[13] +% 4, keys);
-    if (!abi.call(hw.func_0807AE14, 0x0803872B)) return;
+    if (!abi.call(hw.resetDisplayOamAndClearVramAbi, 0x0803872B)) return;
     rt.r[0] = 0x0200_8000;
     rt.r[1] = 0x8000;
     if (!abi.call(proc.func_08012CF0, 0x08038735)) return;
@@ -670,7 +670,7 @@ pub fn isBattleClearEligible() callconv(.c) void {
 pub fn recordBattleResultAndRankNative() void {
     setVBlankCallbackNative(0x0803_83A1);
     setActiveSceneCallbackNative(0x0803_83F9);
-    _ = abi.call(hw.func_0800FC58, 0x08039D5D);
+    _ = abi.call(hw.flushPaletteShadowToHwAbi, 0x08039D5D);
     if (isBattleClearEligibleNative() == 0) {
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 1);
         return;

@@ -57,7 +57,7 @@ pub fn func_08069FB4() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069FF5)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069FF5)) return;
             continue :blk 3;
         },
         2 => {
@@ -2284,7 +2284,7 @@ pub fn func_0806C6D8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x3);
             abi.setRegNz(&rt.r[1], 0x7E);
             rt.r[14] = 0x0806C72D;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806C72D)) return;
             continue :blk 8;
@@ -2319,7 +2319,7 @@ pub fn func_0806C6D8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xF);
             abi.setRegNz(&rt.r[1], 0x7E);
             rt.r[14] = 0x0806C74B;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806C74B)) return;
             continue :blk 11;
@@ -2337,7 +2337,7 @@ pub fn func_0806C6D8() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x7E);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806C763;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806C763)) return;
             continue :blk 14;
@@ -2370,7 +2370,7 @@ pub fn func_0806C6D8() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x7E);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806C76F;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806C76F)) return;
             continue :blk 19;
@@ -3900,7 +3900,7 @@ pub fn func_0806A088() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.r[14] = 0x0806A167;
-            rt.g_ret = 0; hw.func_08069B1C();
+            rt.g_ret = 0; hw.resetSioRegistersAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 22; }
             if (!rt.recompCalled(0x0806A167)) return;
             continue :blk 23;
@@ -4457,7 +4457,7 @@ pub fn func_0806A988() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[6] << 18);
             abi.setRegNz(&rt.r[3], rt.r[3] >> 16);
             rt.r[14] = 0x0806A9FB;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806A9FB)) return;
             continue :blk 9;
@@ -4725,7 +4725,7 @@ pub fn func_0806A988() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[13] +% 0x4);
             rt.r[3] = abi.read32(rt.r[13] +% 0x8);
             rt.r[14] = 0x0806AA8D;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806AA8D)) return;
             continue :blk 13;
@@ -5010,7 +5010,7 @@ pub fn func_0806ACB8() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[4], true);
             abi.setRegNz(&rt.r[3], rt.r[3] >> 16);
             rt.r[14] = 0x0806AD79;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AD79)) return;
             continue :blk 24;
@@ -5059,7 +5059,7 @@ pub fn func_0806ACB8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = abi.read32(0x0806ADB4);
             rt.r[14] = 0x0806ADA1;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806ADA1)) return;
             continue :blk 29;
@@ -5076,7 +5076,7 @@ pub fn func_0806ACB8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = abi.read32(0x0806AE00);
             rt.r[14] = 0x0806ADD9;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806ADD9)) return;
             continue :blk 30;
@@ -5418,7 +5418,7 @@ pub fn func_0806AEB0() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[4], true);
             abi.setRegNz(&rt.r[3], rt.r[3] >> 16);
             rt.r[14] = 0x0806AF8D;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AF8D)) return;
             continue :blk 24;
@@ -5467,7 +5467,7 @@ pub fn func_0806AEB0() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = abi.read32(0x0806AFC8);
             rt.r[14] = 0x0806AFB5;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AFB5)) return;
             continue :blk 29;
@@ -5484,7 +5484,7 @@ pub fn func_0806AEB0() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.r[2] = abi.read32(0x0806B014);
             rt.r[14] = 0x0806AFED;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AFED)) return;
             continue :blk 30;
@@ -5810,7 +5810,7 @@ pub fn func_0806B218() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[6] << 18);
             abi.setRegNz(&rt.r[3], rt.r[3] >> 16);
             rt.r[14] = 0x0806B2C9;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806B2C9)) return;
             continue :blk 25;
@@ -5962,7 +5962,7 @@ pub fn func_0806B48C() callconv(.c) void {
             abi.write32(rt.r[5] +% 0x28, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806B537;
-            rt.g_ret = 0; hw.func_0806A638();
+            rt.g_ret = 0; hw.drawMaskedSpriteDescAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 9; }
             if (!rt.recompCalled(0x0806B537)) return;
             continue :blk 10;
@@ -6695,7 +6695,7 @@ pub fn func_0806B70C() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[7], true);
             abi.setRegNz(&rt.r[3], rt.r[3] >> 16);
             rt.r[14] = 0x0806B7CF;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806B7CF)) return;
             continue :blk 25;
@@ -6725,7 +6725,7 @@ pub fn func_0806B70C() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x40, true);
             rt.r[3] = abi.read16(rt.r[3] +% 0x0);
             rt.r[14] = 0x0806B7FF;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806B7FF)) return;
             continue :blk 26;
@@ -7058,7 +7058,7 @@ pub fn func_0806B8E0() callconv(.c) void {
             abi.write32(rt.r[5] +% 0x28, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806B9AF;
-            rt.g_ret = 0; hw.func_0806A638();
+            rt.g_ret = 0; hw.drawMaskedSpriteDescAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806B9AF)) return;
             continue :blk 25;
@@ -7386,7 +7386,7 @@ pub fn func_0806B9E0() callconv(.c) void {
             abi.write32(rt.r[5] +% 0x28, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806BAA9;
-            rt.g_ret = 0; hw.func_0806A638();
+            rt.g_ret = 0; hw.drawMaskedSpriteDescAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0806BAA9)) return;
             continue :blk 25;
@@ -7521,7 +7521,7 @@ pub fn func_0806BB60() callconv(.c) void {
             rt.r[3] = abi.read8(rt.r[3] +% 0x0);
             abi.setRegNz(&rt.r[3], rt.r[3] << 2);
             rt.r[14] = 0x0806BBD5;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806BBD5)) return;
             continue :blk 7;
@@ -7559,7 +7559,7 @@ pub fn func_0806BB60() callconv(.c) void {
             rt.r[3] = abi.read8(rt.r[3] +% 0x0);
             abi.setRegNz(&rt.r[3], rt.r[3] << 2);
             rt.r[14] = 0x0806BBF9;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806BBF9)) return;
             continue :blk 10;
@@ -7607,7 +7607,7 @@ pub fn func_0806BB60() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[14] = 0x0806BC0B;
-            rt.g_ret = 0; hw.func_0806A638();
+            rt.g_ret = 0; hw.drawMaskedSpriteDescAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806BC0B)) return;
             continue :blk 19;
@@ -7976,7 +7976,7 @@ pub fn func_0806C4B0() callconv(.c) void {
         25 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0806C6BC);
-            if (!abi.call(hw.func_0806CC78, 0x0806C60F)) return;
+            if (!abi.call(hw.uploadObjTiles580Abi, 0x0806C60F)) return;
             continue :blk 26;
         },
         26 => {
@@ -8457,7 +8457,7 @@ pub fn func_0806DA4C() callconv(.c) void {
             rt.r[4] = abi.read32(0x0806DB34);
             rt.cpuAdd(&rt.r[3], rt.r[3], rt.r[4], true);
             rt.r[14] = 0x0806DAEF;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0806DAEF)) return;
             continue :blk 9;
@@ -8478,7 +8478,7 @@ pub fn func_0806DA4C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806DB0D;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0806DB0D)) return;
             continue :blk 11;
@@ -8505,7 +8505,7 @@ pub fn func_0806DA4C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806DB27;
-            rt.g_ret = 0; hw.func_0801B888();
+            rt.g_ret = 0; hw.callIwramHandler6725Abi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0806DB27)) return;
             continue :blk 14;
@@ -8731,7 +8731,7 @@ pub fn func_08069B58() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x08069BA3;
-            rt.g_ret = 0; hw.func_08069B1C();
+            rt.g_ret = 0; hw.resetSioRegistersAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 13; }
             if (!rt.recompCalled(0x08069BA3)) return;
             continue :blk 14;
@@ -9231,7 +9231,7 @@ pub fn func_08069B58() callconv(.c) void {
         64 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069BF5)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069BF5)) return;
             continue :blk 78;
         },
         65 => {
@@ -9381,7 +9381,7 @@ pub fn func_08069B58() callconv(.c) void {
         80 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069EE9)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069EE9)) return;
             continue :blk 96;
         },
         81 => {
@@ -9608,7 +9608,7 @@ pub fn func_08069B58() callconv(.c) void {
         106 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069F31)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069F31)) return;
             continue :blk 115;
         },
         107 => {
@@ -9741,7 +9741,7 @@ pub fn func_08069B58() callconv(.c) void {
         123 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069E6F)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069E6F)) return;
             continue :blk 125;
         },
         124 => {
@@ -9951,7 +9951,7 @@ pub fn func_08069F44() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069F83)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069F83)) return;
             continue :blk 3;
         },
         2 => {
@@ -10012,7 +10012,7 @@ pub fn func_08069F90() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(hw.func_08069B1C, 0x08069FA1)) return;
+            if (!abi.call(hw.resetSioRegistersAbi, 0x08069FA1)) return;
             continue :blk 4;
         },
         3 => {
@@ -10585,7 +10585,7 @@ pub fn func_0806CAF0() callconv(.c) void {
             rt.r[1] = abi.read32(0x0806CB0C);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.setRegNz(&rt.r[1], 0x80);
-            if (!abi.call(hw.func_0800FED0, 0x0806CB07)) return;
+            if (!abi.call(hw.pushOamSpriteAffineAbi, 0x0806CB07)) return;
             continue :blk 4;
         },
         3 => {
@@ -10999,7 +10999,7 @@ pub fn func_0806D80C() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[2] +% rt.r[1]));
             abi.setRegNz(&rt.r[3], 0x2A);
             rt.r[1] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
-            if (!abi.call(hw.func_0806D7AC, 0x0806D849)) return;
+            if (!abi.call(hw.drawWrappedObjD000Abi, 0x0806D849)) return;
             continue :blk 3;
         },
         2 => {
@@ -11009,7 +11009,7 @@ pub fn func_0806D80C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1A, true);
             abi.setRegNz(&rt.r[3], 0x2A);
             rt.r[1] = rt.sext16(abi.read16(rt.r[2] +% rt.r[3]));
-            if (!abi.call(hw.func_0806D7DC, 0x0806D837)) return;
+            if (!abi.call(hw.drawWrappedObjAttrAbi, 0x0806D837)) return;
             continue :blk 4;
         },
         3 => {
@@ -12075,7 +12075,7 @@ pub fn func_0806B894() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[2] +% 0x28);
             abi.write32(rt.r[4] +% 0x28, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_0806A638, 0x0806B8C1)) return;
+            if (!abi.call(hw.drawMaskedSpriteDescAbi, 0x0806B8C1)) return;
             continue :blk 3;
         },
         3 => {
@@ -12848,7 +12848,7 @@ pub fn func_0806C9C0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.setRegNz(&rt.r[1], 0x80);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
-            if (!abi.call(hw.func_0800FED0, 0x0806C9D9)) return;
+            if (!abi.call(hw.pushOamSpriteAffineAbi, 0x0806C9D9)) return;
             continue :blk 4;
         },
         3 => {

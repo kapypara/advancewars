@@ -78,7 +78,7 @@ pub fn renderBattleInfoHudNative() void {
     rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast((mem.readU8(layout +% 0x15) +% panel_y) | 0x400))));
     rt.r[2] = types.addr.hud_terrain_card_oam;
     rt.r[3] = 0x1000;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802AEBF);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802AEBF);
 
     const owner_raw: u8 = (raw_terrain & 0xE0) >> 5;
     var owner_co_id: u16 = if (owner_raw != 0)
@@ -102,7 +102,7 @@ pub fn renderBattleInfoHudNative() void {
     rt.r[1] = ((@as(u32, mem.readU8(layout +% 0x13)) +% panel_y) & 0xFF) | 0x400;
     rt.r[2] = types.addr.hud_terrain_box_oam;
     rt.r[3] = 0x6000;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802AFF9);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802AFF9);
 
     const def_src = if (terrain_id == 8)
         types.addr.hud_defense_tiles_rom +% @as(u32, @bitCast((@as(i32, @as(i16, @bitCast(owner_co_id))) << 8) +% 0x1200))
@@ -134,7 +134,7 @@ pub fn renderBattleInfoHudNative() void {
         rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast((mem.readU8(layout +% 3) +% panel_y) | 0x400))));
         rt.r[2] = types.addr.hud_unit_card_oam;
         rt.r[3] = 0x1000;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802B1B1);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802B1B1);
 
         const entity_base = mem.readU32(types.addr.entity_table_ptr);
         const unit_co_id = mem.readU8(entity_base +% (@as(u32, unit_army_1based) *% 0x68) +% 0x1A);
@@ -153,7 +153,7 @@ pub fn renderBattleInfoHudNative() void {
         rt.r[1] = @bitCast(@as(i32, @as(i16, @bitCast((mem.readU8(layout +% 5) +% panel_y) | 0x400))));
         rt.r[2] = types.addr.hud_cap_slash_oam;
         rt.r[3] = 0x2000;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802B23B);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802B23B);
 
         const show_unit_stats: bool = if (!unit.records.areArmiesHostileNative(mem.readU16(types.addr.active_cursor_state), unit_army_1based)) blk: {
             const army_next_ptr = mem.readU32(types.addr.entity_table_ptr) +% (@as(u32, unit_army_1based) *% 0x68);
@@ -271,13 +271,13 @@ pub fn renderBattleInfoHudNative() void {
         rt.r[1] = @bitCast(cap_y_raw);
         rt.r[2] = types.addr.hud_def_icon_oam;
         rt.r[3] = 0x2000;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802B717);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802B717);
     } else {
         rt.r[0] = @as(u32, @bitCast(@as(i32, mem.readU8(layout +% 0x16)) +% cap_x_base)) & 0x1FF;
         rt.r[1] = @bitCast(cap_y_raw);
         rt.r[2] = types.addr.hud_cap_icon_oam;
         rt.r[3] = 0x2000;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x0802B77B);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x0802B77B);
 
         const cap_u16: u16 = @truncate(@as(u32, @bitCast(@as(i32, cap_pts) -% 1)));
         const blink_show = cap_u16 > 0x12 or math.modUnsigned32(mem.readU32(types.addr.frame_gate_mask), 0x1E) > 9;
@@ -2224,7 +2224,7 @@ pub fn initLinkLobbyUiScreenNative() void {
 
     rt.r[0] = 0x0808_D57C;
     rt.r[1] = 0x0601_3920;
-    _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x08032443);
+    _ = shared.callAbiPreservingLr(hw.dispatchDmaCallbackAbi, 0x08032443);
 
     rt.r[0] = types.addr.blink_pal_slot14_a;
     rt.r[1] = 0xA0 << 2;
@@ -2287,11 +2287,11 @@ pub fn initLinkLobbyUiScreenNative() void {
 
     rt.r[0] = 0x080F_0DE0;
     rt.r[1] = 0x0601_36A0;
-    _ = shared.callAbiPreservingLr(hw.func_0800FE18, 0x080324C9);
+    _ = shared.callAbiPreservingLr(hw.clearHwBuffersAbi, 0x080324C9);
 
     rt.r[0] = 0x0812_82CC;
     rt.r[1] = 0x0600_8100;
-    _ = shared.callAbiPreservingLr(hw.func_0800FE24, 0x080324D1);
+    _ = shared.callAbiPreservingLr(hw.dispatchDmaCallbackAbi, 0x080324D1);
 
     rt.r[0] = 0x0812_8CA4;
     rt.r[1] = 0xE0 << 1;
@@ -2737,7 +2737,7 @@ pub fn stepLinkLobbyStatusUiProcNative(proc_ptr: u32) void {
     rt.r[1] = 0x20;
     rt.r[2] = 0x082E_B08A;
     rt.r[3] = 0x7E1A;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080326CD);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080326CD);
 
     const ov_ptr = mem.readU32(types.addr.map_overlay_ptr);
     const ov_mode = mem.readU16(ov_ptr +% 2);
@@ -2765,7 +2765,7 @@ pub fn stepLinkLobbyStatusUiProcNative(proc_ptr: u32) void {
                 rt.r[1] = @bitCast(@as(i32, slot_y));
                 rt.r[2] = types.addr.link_lobby_slot_oam_table;
                 rt.r[3] = tile_attr;
-                _ = shared.callAbiPreservingLr(hw.func_0801B888, if (mem.readU8(tm) == 2) @as(u32, 0x0803272F) else @as(u32, 0x08032787));
+                _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, if (mem.readU8(tm) == 2) @as(u32, 0x0803272F) else @as(u32, 0x08032787));
 
                 const src = types.addr.link_lobby_dot_tiles +% (s_u32 << 5) +% ((frame >> 2) << 1);
                 const dst_base: u16 = @truncate((s_u32 +% 0x18) << 5);
@@ -2783,7 +2783,7 @@ pub fn stepLinkLobbyStatusUiProcNative(proc_ptr: u32) void {
                 rt.r[1] = @bitCast(@as(i32, slot_y));
                 rt.r[2] = types.addr.link_lobby_slot_oam_table;
                 rt.r[3] = tile_attr;
-                _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080327C9);
+                _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080327C9);
 
                 const status = mem.readU8(mem.readU32(types.addr.turn_mode_ptr) +% 0xA +% s_u32);
                 const dst_base: u16 = @truncate((s_u32 +% 0x18) << 5);
@@ -3214,7 +3214,7 @@ pub fn drawLinkLobbyPlayerStatusIconsNative(mode: i16) void {
             rt.r[1] = 0xE;
             rt.r[2] = y_pos;
             rt.r[3] = 8;
-            _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08032A41);
+            _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08032A41);
         }
         if (mode != 0) {
             if (!state_mod.link.isLinkPlayerConnectedNative(@intCast(slot))) continue;
@@ -3533,14 +3533,14 @@ pub fn drawMapLoadingProgressBarProcNative() void {
         rt.r[1] = 0x38;
         rt.r[2] = types.addr.link_progress_bar_left_oam;
         rt.r[3] = 0x515D;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080331A9);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080331A9);
     }
     if (segs != 0) {
         rt.r[0] = 0x6E;
         rt.r[1] = 0x38;
         rt.r[2] = mem.readU32(types.addr.link_progress_bar_fill_oam_table +% (segs << 2));
         rt.r[3] = 0x515D;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080331BF);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080331BF);
     }
     if (segs != 10) {
         const x_i32: i32 = @as(i32, @bitCast((segs << 19) +% (0xDC << 15))) >> 16;
@@ -3548,14 +3548,14 @@ pub fn drawMapLoadingProgressBarProcNative() void {
         rt.r[1] = 0x38;
         rt.r[2] = mem.readU32(types.addr.link_progress_bar_empty_oam_table +% ((10 -% segs) << 2));
         rt.r[3] = 0x515D;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080331E1);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080331E1);
     }
     {
         rt.r[0] = 0xBE;
         rt.r[1] = 0x38;
         rt.r[2] = types.addr.link_progress_bar_right_oam;
         rt.r[3] = 0x515D;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080331ED);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080331ED);
     }
     {
         rt.r[0] = 0xA0;
@@ -3690,7 +3690,7 @@ pub fn tickSaveProgressBarProcNative(proc_ptr: u32) void {
     rt.r[1] = @bitCast(y);
     rt.r[2] = oam_ptr;
     rt.r[3] = 0x41C9;
-    _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x080332E9);
+    _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x080332E9);
 }
 
 
@@ -3927,7 +3927,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     rt.r[1] = 0;
     rt.r[2] = 0;
     rt.r[3] = 0x20;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033935);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033935);
 
     abi.write32(rt.r[13], 0x14);
     abi.write32(rt.r[13] +% 4, 0xBA << 1);
@@ -3935,7 +3935,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     rt.r[1] = 0;
     rt.r[2] = 0;
     rt.r[3] = 0x20;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033945);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033945);
 
     abi.write32(rt.r[13], 4);
     abi.write32(rt.r[13] +% 4, 0x33F);
@@ -3943,7 +3943,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     rt.r[1] = 0xD;
     rt.r[2] = 1;
     rt.r[3] = 0xD;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033959);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033959);
 
     rt.r[0] = 0xB;
     rt.r[1] = 5;
@@ -4578,7 +4578,7 @@ pub fn drawLinkPlayerNameHeaderNative() void {
     rt.r[1] = 0;
     rt.r[2] = 0;
     rt.r[3] = 0x20;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033C2B);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033C2B);
 
     const ov = mem.readU32(ov_ptr);
     const ov_slot: u32 = mem.readU8(ov +% 9);
@@ -4590,7 +4590,7 @@ pub fn drawLinkPlayerNameHeaderNative() void {
         rt.r[1] = 3;
         rt.r[2] = 4;
         rt.r[3] = 9;
-        _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033C4F);
+        _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033C4F);
 
         const slot: i32 = mem.readI16(mem.readU32(ov_ptr) +% 4);
         const name_ptr = types.addr.link_player_name_buf +% @as(u32, @bitCast(slot *% 19));
@@ -4911,14 +4911,14 @@ pub fn renderLinkSlotPanelNative() void {
         rt.r[1] = 0x4C;
         rt.r[2] = types.addr.link_slot_arrow_right_oam;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08033D6D);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08033D6D);
 
         const osc2 = mem.readU8(types.addr.link_slot_arrow_osc_table +% ((mem.readU32(types.addr.frame_gate_mask) >> 3) & 3));
         rt.r[0] = 0xD8 +% osc2;
         rt.r[1] = 0x4C;
         rt.r[2] = types.addr.link_slot_arrow_left_oam;
         rt.r[3] = 0;
-        _ = shared.callAbiPreservingLr(hw.func_0801B888, 0x08033D83);
+        _ = shared.callAbiPreservingLr(hw.callIwramHandler6725Abi, 0x08033D83);
     }
 
     rt.r[13] -%= 8;
@@ -4930,7 +4930,7 @@ pub fn renderLinkSlotPanelNative() void {
     rt.r[1] = 0xE;
     rt.r[2] = 2;
     rt.r[3] = 0xC;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033D9B);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033D9B);
 
     const slot0: i32 = mem.readI16(mem.readU32(ov_ptr) +% 4);
     const label_oam = mem.readU32(types.addr.link_slot_label_oam_table +% @as(u32, @bitCast(slot0 << 2)));
@@ -5113,7 +5113,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     rt.r[1] = 0xA;
     rt.r[2] = 5;
     rt.r[3] = 0xC;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033EE9);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033EE9);
 
     abi.write32(rt.r[13], 0xA);
     abi.write32(rt.r[13] +% 4, 0xBA << 1);
@@ -5121,7 +5121,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     rt.r[1] = 0xA;
     rt.r[2] = 5;
     rt.r[3] = 0xC;
-    _ = shared.callAbiPreservingLr(hw.func_08010C70, 0x08033EFD);
+    _ = shared.callAbiPreservingLr(hw.fillBgTilemapRectAbi, 0x08033EFD);
 
     rt.r[0] = 0xD;
     rt.r[1] = 1;

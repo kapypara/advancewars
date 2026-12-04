@@ -53,7 +53,7 @@ pub inline fn queryTileAttrCall(comptime ret_addr: u32) bool {
 
 /// Typed cross-module bridge updating a tile overlay grid cell (`func_0800E698`).
 pub inline fn updateTileOverlayCall(comptime ret_addr: u32) bool {
-    return abi.call(hw.func_0800E698, ret_addr);
+    return abi.call(hw.drawMapTileGridRowAbi, ret_addr);
 }
 
 
@@ -6245,7 +6245,7 @@ pub fn redrawFullViewportTerrain() callconv(.c) void {
 
 /// Step animated terrain and unit tile frames when pending DMA load `<= 0x1000` (`0x0801F824`).
 pub fn tickMapTerrainAndUnitAnimNative() void {
-    _ = shared.callAbiPreservingLr(hw.func_0800FD10, 0x0801F82B);
+    _ = shared.callAbiPreservingLr(hw.setBgControlShadowAbi, 0x0801F82B);
     const pending: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
     if (pending > 0x1000) return;
 
@@ -6303,7 +6303,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(hw.func_0800FD10, 0x0801F82B)) return;
+            if (!abi.call(hw.setBgControlShadowAbi, 0x0801F82B)) return;
             continue :blk 1;
         },
         1 => {
@@ -6633,7 +6633,7 @@ pub fn tickMapTerrainAndUnitAnim() callconv(.c) void {
 
 /// Step animated shoreline tiles in VRAM (`0x0600_3EC0`) when pending DMA load `<= 0x1000` (`0x0801FA94`).
 pub fn tickMapShorelineTileAnimNative() void {
-    _ = shared.callAbiPreservingLr(hw.func_0800FD10, 0x0801FA9B);
+    _ = shared.callAbiPreservingLr(hw.setBgControlShadowAbi, 0x0801FA9B);
     const pending: i16 = @bitCast(@as(u16, @truncate(rt.r[0])));
     if (pending > 0x1000) return;
 
@@ -6668,7 +6668,7 @@ pub fn tickMapShorelineTileAnim() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(hw.func_0800FD10, 0x0801FA9B)) return;
+            if (!abi.call(hw.setBgControlShadowAbi, 0x0801FA9B)) return;
             continue :blk 1;
         },
         1 => {

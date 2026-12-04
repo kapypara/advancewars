@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const rt = @import("runtime");
+const lz77 = @import("lz77.zig");
 const abi = @import("abi.zig");
 const ai = @import("ai.zig");
 const battle = @import("battle.zig");
@@ -127,12 +128,12 @@ pub fn clusterBattleSceneAudioStep(start_block: u32) void {
     rt.r[4] = abi.read32(rt.r[1] +% 0x4);
     rt.cpuSub(&rt.r[0], rt.r[0], rt.r[5], true);
     abi.copyRegFlags(&rt.r[1], rt.r[7]);
-    if (!abi.call(hw.func_080775A0, 0x08078201)) return;
+    if (!abi.call(lz77.clearUnpackBufferAbi, 0x08078201)) return;
     abi.fetches(7);
     abi.copyRegFlags(&rt.r[1], rt.r[0]);
     rt.cpuAdd(&rt.r[1], rt.r[5], rt.r[1], true);
     abi.copyRegFlags(&rt.r[0], rt.r[4]);
-    if (!abi.call(hw.func_080775A0, 0x0807820B)) return;
+    if (!abi.call(lz77.clearUnpackBufferAbi, 0x0807820B)) return;
     abi.fetches(5);
     popRegsSeq(&.{ 4, 5, 6, 7 });
     popReturnTo(1);
@@ -981,7 +982,7 @@ pub fn clusterStateMainInit(start_block: u32) void {
         11 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(hw.func_0807B51C, 0x0807B517)) return;
+            if (!abi.call(hw.runtimeLibNoopAbi, 0x0807B517)) return;
             continue :blk 12;
         },
         12 => {
@@ -1805,7 +1806,7 @@ pub fn clusterM4aPitchStep(start_block: u32) void {
             abi.write32(rt.r[5] +% 0x3C, rt.r[0]);
             rt.r[4] = abi.read32(0x08078720);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(hw.func_08077A40, 0x080786D3)) return;
+            if (!abi.call(lz77.readUnpackChannelByteAbi, 0x080786D3)) return;
             continue :blk 7;
         },
         7 => {
