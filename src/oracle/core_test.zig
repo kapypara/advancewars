@@ -2817,4 +2817,74 @@ test "oracle 10B: Rain weather BFS, detour shortest path, and hidden-unit Fog bl
     try std.testing.expectEqualSlices(u8, &int_steps, &nat_steps);
 }
 
+test "oracle 10C: commitActiveUnitPostMoveFlags and consumeActiveUnitMoveFuel" {
+    oracle.resetWram();
+    const ws = oracle.seedMapDimensions(8, 8);
+    _ = ws;
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    for (0..128) |idx| {
+        rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+    }
+
+    const unit_ptr = unit_list +% @as(u32, types.unit_record_stride);
+    for ([_]u8{ 0, types.UnitRecord.status_carried_mask }) |init_status| {
+        for ([_]u8{ 0, 1 }) |fog_flag| {
+            // Test commitActiveUnitPostMoveFlagsNative (0x080260CC)
+            oracle.resetWram();
+            _ = oracle.seedMapDimensions(8, 8);
+            rt.bus_write32(types.addr.active_unit_ptr, unit_ptr);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "unit_type"), 1);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "status"), init_status);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"), 2);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"), 3);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "fuel"), 40);
+            rt.bus_write16(types.addr.unit_move_target, 5);
+            rt.bus_write16(types.addr.unit_move_target +% 2, 6);
+            rt.bus_write8(types.addr.move_fuel_cost, 7);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_flag);
+            unit.records.commitActiveUnitPostMoveFlagsNative();
+            const nat_x = rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
+            const nat_y = rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
+            const nat_st = rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "status"));
+
+            oracle.resetWram();
+            _ = oracle.seedMapDimensions(8, 8);
+            rt.bus_write32(types.addr.active_unit_ptr, unit_ptr);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "unit_type"), 1);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "status"), init_status);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"), 2);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"), 3);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "fuel"), 40);
+            rt.bus_write16(types.addr.unit_move_target, 5);
+            rt.bus_write16(types.addr.unit_move_target +% 2, 6);
+            rt.bus_write8(types.addr.move_fuel_cost, 7);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_flag);
+            _ = oracle.runInterp(0x080260CC, .{ 0, 0, 0, 0 });
+            try std.testing.expectEqual(rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x")), nat_x);
+            try std.testing.expectEqual(rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y")), nat_y);
+            try std.testing.expectEqual(rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "status")), nat_st);
+
+            // Test consumeActiveUnitMoveFuelNative (0x080241B0)
+            oracle.resetWram();
+            _ = oracle.seedMapDimensions(8, 8);
+            rt.bus_write32(types.addr.active_unit_ptr, unit_ptr);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "fuel"), 40);
+            rt.bus_write8(types.addr.move_fuel_cost, 7);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_flag);
+            unit.records.consumeActiveUnitMoveFuelNative();
+            const nat_fuel = rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "fuel"));
+
+            oracle.resetWram();
+            _ = oracle.seedMapDimensions(8, 8);
+            rt.bus_write32(types.addr.active_unit_ptr, unit_ptr);
+            rt.bus_write8(unit_ptr +% @offsetOf(types.UnitRecord, "fuel"), 40);
+            rt.bus_write8(types.addr.move_fuel_cost, 7);
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_flag);
+            _ = oracle.runInterp(0x080241B0, .{ 0, 0, 0, 0 });
+            try std.testing.expectEqual(rt.bus_read8(unit_ptr +% @offsetOf(types.UnitRecord, "fuel")), nat_fuel);
+        }
+    }
+}
+
+
 
