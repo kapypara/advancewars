@@ -378,14 +378,14 @@ pub fn drawUnitDetailRowPairs(comptime cfg: UnitDetailRowCfg) void {
         rt.r[1] = cur_x;
         rt.r[2] = pal;
         rt.r[3] = flag;
-        if (!abi.call(ui.legacy_wrap_1.func_0805E908, cfg.ret_addrs[iter * 2])) return;
+        if (!abi.call(ui.screens.uiWriteBgTilemapEntry15DCAbi, cfg.ret_addrs[iter * 2])) return;
 
         abi.fetches(14);
         rt.r[0] = (abi.read16(tile_ptr) +% 0xE5) & 0xFFFF;
         rt.r[1] = (cur_x +% 0x20) & 0xFFFF;
         rt.r[2] = pal;
         rt.r[3] = flag;
-        if (!abi.call(ui.legacy_wrap_1.func_0805E908, cfg.ret_addrs[iter * 2 + 1])) return;
+        if (!abi.call(ui.screens.uiWriteBgTilemapEntry15DCAbi, cfg.ret_addrs[iter * 2 + 1])) return;
     }
 
     abi.fetches(12);

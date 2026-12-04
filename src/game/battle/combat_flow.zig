@@ -3964,17 +3964,17 @@ pub fn finalizeCombatModeSummaryNative() void {
         0 => {
             const map_id = mem.readU8(ui_base +% types.BattleUiState.map_id_off);
             mem.writeU8(types.addr.result_summary_buf +% 0x1F, map_id -% 0x74);
-            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
+            _ = shared.callAbiPreservingLr(ui.screens.uiSpawnProc3DB7CAbi, 0x0802C4EF);
         },
         1 => {
             _ = shared.callAbiPreservingLr(cutscene.cutsceneActorInitAbi, 0x0802C4F9);
-            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
+            _ = shared.callAbiPreservingLr(ui.screens.uiSpawnProc3DB7CAbi, 0x0802C4EF);
         },
         2 => {
-            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF);
+            _ = shared.callAbiPreservingLr(ui.screens.uiSpawnProc3DB7CAbi, 0x0802C4EF);
         },
         3 => {
-            _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4FF);
+            _ = shared.callAbiPreservingLr(ui.screens.uiSpawnProc3DB7CAbi, 0x0802C4FF);
         },
         else => {},
     }
@@ -4036,7 +4036,7 @@ pub fn finalizeCombatModeSummary() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4EF)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3DB7CAbi, 0x0802C4EF)) return;
             continue :blk 10;
         },
         7 => {
@@ -4076,7 +4076,7 @@ pub fn finalizeCombatModeSummary() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0802C4FF)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3DB7CAbi, 0x0802C4FF)) return;
             continue :blk 11;
         },
         else => unreachable,

@@ -304,7 +304,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     rt.r[0] = 3;
     _ = abi.call(sound.playSongTableEntryAbi, 0x0803864B);
     _ = abi.call(turn.phase_ui.turnResetPhaseScratchpadBoundsAbi, 0x0803864F);
-    _ = abi.call(ui.legacy_wrap_1.func_08042E24, 0x08038653);
+    _ = abi.call(ui.screens.uiMenuStepClusterAbi, 0x08038653);
 }
 /// Full engine/graphics/sound reset and enter title (`0x080385CC`).
 pub fn resetEngineAndEnterTitle() callconv(.c) void {
@@ -788,7 +788,7 @@ pub fn advanceFieldTrainingNextMissionNative() void {
     }
     turn.missions.initBattleUiModeAndSettingsNative();
     if (graduated) {
-        _ = abi.call(ui.legacy_wrap_1.func_0803DB00, 0x08039FE1);
+        _ = abi.call(ui.screens.uiSpawnProc3DB10Abi, 0x08039FE1);
     } else {
         rt.r[0] = mem.readU8(ui_base +% 1);
         _ = abi.call(sprite_anim.spritePoolTickCallbacksAbi, 0x08039FF5);

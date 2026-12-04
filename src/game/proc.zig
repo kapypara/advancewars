@@ -8192,12 +8192,12 @@ pub fn procSpriteListUpdateAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[2], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[3], 0x0, true);
-            if (!abi.call(ui.legacy_wrap_1.func_08019F90, 0x08013527)) return;
+            if (!abi.call(ui.screens.uiOamQueueInitZeroR3Abi, 0x08013527)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_08019F04, 0x0801351B)) return;
+            if (!abi.call(ui.screens.uiOamQueueAllocWrapAbi, 0x0801351B)) return;
             continue :blk 4;
         },
         3 => {

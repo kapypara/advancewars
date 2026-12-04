@@ -796,7 +796,7 @@ pub fn unitClearByte24AndRefreshAbi() callconv(.c) void {
     abi.write8(units +% (unit_id *% 0x68) +% 0x24, 0);
     rt.r[0] = unit_id;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(ui.legacy_wrap_1.func_0803BC2C, 0x0801C145)) return;
+    if (!abi.call(ui.screens.uiSpawnOverlayProc3BC44Abi, 0x0801C145)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);

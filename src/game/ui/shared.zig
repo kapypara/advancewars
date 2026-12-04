@@ -288,7 +288,7 @@ pub fn spawnBannerProc3291C(comptime id: u32, comptime x_ref: u32, comptime ret_
     rt.r[1] = abi.read32(x_ref);
     abi.setRegNz(&rt.r[0], id);
     abi.setRegNz(&rt.r[2], 0xE);
-    if (!abi.call(facade.legacy_wrap_1.func_0803291C, ret_addr)) return;
+    if (!abi.call(facade.screens.uiSpawnBannerProcC18CAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

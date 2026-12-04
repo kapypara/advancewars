@@ -639,7 +639,7 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x08077491)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x08077491)) return;
             continue :blk 19;
         },
         16 => {
@@ -663,12 +663,12 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0807749D)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0807749D)) return;
             continue :blk 21;
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x080774D7)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x080774D7)) return;
             continue :blk 22;
         },
         21 => {
@@ -682,7 +682,7 @@ pub fn unpackVramBlockAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x7);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x080774E3)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x080774E3)) return;
             continue :blk 24;
         },
         23 => {
@@ -825,7 +825,7 @@ pub fn unpackVramStepAbi() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x08077491)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x08077491)) return;
             continue :blk 15;
         },
         12 => {
@@ -849,12 +849,12 @@ pub fn unpackVramStepAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0807749D)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0807749D)) return;
             continue :blk 17;
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x080774D7)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x080774D7)) return;
             continue :blk 18;
         },
         17 => {
@@ -868,7 +868,7 @@ pub fn unpackVramStepAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x7);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x080774E3)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x080774E3)) return;
             continue :blk 20;
         },
         19 => {

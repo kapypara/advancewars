@@ -524,7 +524,7 @@ pub fn turnRefreshCoBannerAndPromptYAbi() callconv(.c) void {
     const res: u32 = @bitCast(abi.signExtend16(@truncate(term)));
     abi.setRegNz(&rt.r[0], res);
     rt.r[4] = 6;
-    if (!abi.call(ui.legacy_wrap_1.func_0803385C, 0x080338DF)) return;
+    if (!abi.call(ui.screens.uiPlayBannerEffect54Abi, 0x080338DF)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1251,12 +1251,12 @@ pub fn turnResetMinimapSubControllersAbi() callconv(.c) void {
     abi.fetches(5);
     abi.pushLr();
     const steps = .{
-        .{ ui.legacy_wrap_1.func_0803293C, @as(u32, 0x080340FF) },
-        .{ ui.legacy_wrap_1.func_080328B8, @as(u32, 0x08034103) },
+        .{ ui.screens.uiEndBannerProcC18CAbi, @as(u32, 0x080340FF) },
+        .{ ui.screens.uiClearHudBitsEndC17CAbi, @as(u32, 0x08034103) },
         .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x08034107) },
-        .{ ui.legacy_wrap_1.func_0803322C, @as(u32, 0x0803410B) },
-        .{ ui.legacy_wrap_1.func_080333A0, @as(u32, 0x0803410F) },
-        .{ ui.legacy_wrap_1.func_0803401C, @as(u32, 0x08034113) },
+        .{ ui.screens.uiEndPanelProc33238Abi, @as(u32, 0x0803410B) },
+        .{ ui.screens.uiEndCenteredProcC1BCAbi, @as(u32, 0x0803410F) },
+        .{ ui.screens.uiEndProcC5C4Abi, @as(u32, 0x08034113) },
         .{ facade.cycle.endDayBannerProc, @as(u32, 0x08034117) },
     };
     inline for (steps) |s| {
@@ -1298,7 +1298,7 @@ pub fn turnTeardownCombatUiSubsystemsAbi() callconv(.c) void {
     abi.fetches(7);
     if (!abi.call(proc.fadeCommitAndStepAbi, 0x0802FCFF)) return;
     abi.fetches(4);
-    if (!abi.call(ui.legacy_wrap_1.func_08042E24, 0x0802FD03)) return;
+    if (!abi.call(ui.screens.uiMenuStepClusterAbi, 0x0802FD03)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD24);
     if (!abi.call(proc.fadeBgResetAndStartAbi, 0x0802FD09)) return;

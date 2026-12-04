@@ -962,7 +962,7 @@ pub fn menuEnterMapFieldSetupAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 2);
     abi.setRegNz(&rt.r[2], 3);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(ui.legacy_wrap_1.func_080195E8, 0x08004987)) return;
+    if (!abi.call(ui.screens.uiWidgetDraw4ArgZeroAbi, 0x08004987)) return;
 
     abi.fetches(4);
     if (!abi.call(menuEnqueueIconDmaAbi, 0x0800498B)) return;
@@ -1200,7 +1200,7 @@ pub fn menuInitBattleScreenLimitsAbi() callconv(.c) void {
     rt.r[1] = 2;
     rt.r[2] = 2;
     rt.r[3] = 0;
-    if (!abi.call(ui.legacy_wrap_1.func_080195E8, 0x080048A5)) return;
+    if (!abi.call(ui.screens.uiWidgetDraw4ArgZeroAbi, 0x080048A5)) return;
     abi.fetches(5);
     rt.r[0] = 7;
     if (!abi.call(crt.setMainLoopMode, 0x080048AB)) return;
@@ -16913,7 +16913,7 @@ pub fn menuOpenOptionsDialogWrapAAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x2);
             abi.setRegNz(&rt.r[2], 0x4);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ui.legacy_wrap_1.func_080193C0, 0x08005559)) return;
+            if (!abi.call(ui.screens.uiWidgetDraw5ArgAbi, 0x08005559)) return;
             continue :blk 4;
         },
         4 => {
@@ -18182,7 +18182,7 @@ pub fn menuOpenOptionsDialogWrapBAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x2);
             abi.setRegNz(&rt.r[2], 0x6);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(ui.legacy_wrap_1.func_080193C0, 0x080056D9)) return;
+            if (!abi.call(ui.screens.uiWidgetDraw5ArgAbi, 0x080056D9)) return;
             continue :blk 5;
         },
         5 => {

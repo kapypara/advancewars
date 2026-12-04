@@ -6,7 +6,7 @@ const link = @import("../link.zig");
 const save_flash = @import("../save_flash.zig");
 const proc = @import("../proc.zig");
 const cutscene = @import("../cutscene.zig");
-const legacy_wrap_1 = @import("legacy_wrap_1.zig");
+const screens = @import("screens.zig");
 const legacy_clusters = @import("../legacy_clusters.zig");
 const text = @import("text.zig");
 const crt = @import("../crt.zig");
@@ -142,7 +142,7 @@ pub fn func_0806E2B0() callconv(.c) void {
     rt.r[1] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x28)))) +% 8;
     rt.r[2] = abi.read16(rt.r[4] +% 0x1C);
     rt.r[3] = rt.r[2] << 1;
-    if (!abi.call(facade.legacy_wrap_1.func_0806DE20, 0x0806E2CB)) return;
+    if (!abi.call(facade.screens.uiBindActivePanelSlotOnlyAbi, 0x0806E2CB)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -552,7 +552,7 @@ pub fn func_08076934() callconv(.c) void {
 /// Forward UI close via `0x0806A8E4` (`0x0807753C`).
 pub fn func_0807753C() callconv(.c) void {
     if (!abi.enter(0x0807753C)) return;
-    shared.callVoidForward(facade.legacy_wrap_1.func_0806A8E4, 0x08077543);
+    shared.callVoidForward(facade.screens.uiEndProc6A8F0Abi, 0x08077543);
 }
 
 
@@ -1044,7 +1044,7 @@ pub fn func_0802C8D8() callconv(.c) void {
 /// Clear War Room window region `(1, 11, 28, 8)` to `0x174` and commit `0x08041328` + `0x08011804` (`0x080416B8`).
 pub fn func_080416B8() callconv(.c) void {
     if (!abi.enter(0x080416B8)) return;
-    shared.fillBoxWith174ThenSync(legacy_wrap_1.func_08041328, 0x080416E0, 8, 1, 0xB, 0x1C, true, 0x080416D3, 0x080416D7, 0x080416DB);
+    shared.fillBoxWith174ThenSync(screens.uiShopWriteTilemapAndAnimAAbi, 0x080416E0, 8, 1, 0xB, 0x1C, true, 0x080416D3, 0x080416D7, 0x080416DB);
 }
 
 
@@ -3010,7 +3010,7 @@ pub fn func_08046564() callconv(.c) void {
 
     const obj = rt.r[0];
     rt.r[1] = abi.read8(obj +% 0x1E);
-    if (!abi.call(legacy_wrap_1.func_08045AC8, 0x08046571)) return;
+    if (!abi.call(screens.uiScreenStateHelperStubAbi, 0x08046571)) return;
 
     abi.fetches(14);
     const bg_buf = abi.read32(0x080465C4);
@@ -3042,7 +3042,7 @@ pub fn func_08046564() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = obj;
-    if (!abi.call(legacy_wrap_1.func_0804625C, 0x080465B9)) return;
+    if (!abi.call(screens.uiScreenDivCopyTilemapAnimAbi, 0x080465B9)) return;
 
     abi.fetches(4);
     if (!hw.markDisplayDirtyCall(0x080465BD)) return;
@@ -3353,7 +3353,7 @@ pub fn func_08049834() callconv(.c) void {
         if (!abi.call(proc.procKillByScriptDefAbi, ret_addr)) return;
     }
     abi.fetches(4);
-    if (!abi.call(facade.legacy_wrap_1.func_080498B0, 0x08049859)) return;
+    if (!abi.call(facade.screens.uiFreeWorkBuf498C0Abi, 0x08049859)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -4006,7 +4006,7 @@ pub fn func_08072DB0() callconv(.c) void {
     rt.r[1] = 0x10;
     rt.r[2] = 0;
     rt.r[3] = 0xFFFF_FFFE;
-    if (!abi.call(facade.legacy_wrap_1.func_08072C6C, 0x08072E25)) return;
+    if (!abi.call(facade.screens.uiConfigFullBlendMaskStore3Abi, 0x08072E25)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 0x34;
@@ -4277,7 +4277,7 @@ pub fn func_08041A80() callconv(.c) void {
     const idx_ptr = abi.read32(0x08041B78);
     rt.r[0] = abi.read16(idx_ptr);
     rt.r[1] = 0x160;
-    if (!abi.call(legacy_wrap_1.func_080465C8, 0x08041ABD)) return;
+    if (!abi.call(screens.uiScreenResolveCombatStubAbi, 0x08041ABD)) return;
 
     abi.fetches(7);
     rt.r[0] = tile_base +% 0x1F;
@@ -4348,7 +4348,7 @@ pub fn func_08041A80() callconv(.c) void {
     if (!sprite_anim.spawnSpriteAnimCall(0x08041B59)) return;
 
     abi.fetches(4);
-    if (!abi.call(legacy_wrap_1.func_08041428, 0x08041B5D)) return;
+    if (!abi.call(screens.uiShopTilemapStepAAbi, 0x08041B5D)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -4406,8 +4406,8 @@ pub fn func_08041BB0() callconv(.c) void {
     if (!dma.copyVramCheckedCall(0x08041C1B)) return;
 
     const tail_calls = [_]struct { func: *const fn () callconv(.c) void, ret: u32 }{
-        .{ .func = legacy_wrap_1.func_08040BDC, .ret = 0x08041C1F },
-        .{ .func = facade.legacy_wrap_1.func_08040B00, .ret = 0x08041C23 },
+        .{ .func = screens.uiIntelCopyAutoAndDispatchAbi, .ret = 0x08041C1F },
+        .{ .func = facade.screens.uiCopyTileRect40B1CAbi, .ret = 0x08041C23 },
         .{ .func = proc.bg0OffsetShadowSetAbi, .ret = 0x08041C27 },
         .{ .func = proc.bg2OffsetShadowSetAbi, .ret = 0x08041C2B },
     };
@@ -5290,7 +5290,7 @@ pub fn func_0806A484() callconv(.c) void {
     rt.r[0] = abi.read16(st +% 0x26);
     rt.r[1] = abi.read16(st +% 0x20);
     abi.setRegNz(&rt.r[2], 3);
-    if (!abi.call(legacy_wrap_1.func_08043008, 0x0806A4D9)) return;
+    if (!abi.call(screens.uiIntelFillRectAndDmaAbi, 0x0806A4D9)) return;
 
     abi.fetches(9);
     const pal_base = abi.read32(0x0806A5C0);
@@ -5329,7 +5329,7 @@ pub fn func_0806A484() callconv(.c) void {
     rt.r[1] = abi.read32(0x0806A5C8);
     rt.r[2] = 7;
     rt.updateNz(7);
-    if (!abi.call(facade.legacy_wrap_1.func_0806A8C4, 0x0806A52B)) return;
+    if (!abi.call(facade.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0806A52B)) return;
 
     inline for ([_]struct { a0: u32, a1: u32, a2: u32, ret: u32 }{
         .{ .a0 = 0x20, .a1 = 0, .a2 = 0x1A, .ret = 0x0806A535 },
@@ -5809,7 +5809,7 @@ pub fn func_08072CE8() callconv(.c) void {
     abi.setRegNz(&rt.r[2], 0);
     rt.r[3] = 0 -% @as(u32, 2);
     rt.updateNz(rt.r[3]);
-    if (!abi.call(facade.legacy_wrap_1.func_08072C6C, 0x08072D8F)) return;
+    if (!abi.call(facade.screens.uiConfigFullBlendMaskStore3Abi, 0x08072D8F)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 0x34;
@@ -6220,7 +6220,7 @@ pub fn func_08048000() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x63, true);
             abi.setRegNz(&rt.r[1], 0x1);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(legacy_wrap_1.func_080487B4, 0x08048079)) return;
+            if (!abi.call(screens.uiDispatchIndexed487D0Abi, 0x08048079)) return;
             continue :blk 7;
         },
         5 => {
@@ -8668,7 +8668,7 @@ pub fn func_0804C240() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(legacy_wrap_1.func_08049000, 0x0804C2CB)) return;
+            if (!abi.call(screens.uiDialogStateWrite1A1EAbi, 0x0804C2CB)) return;
             continue :blk 6;
         },
         4 => {
@@ -9507,7 +9507,7 @@ pub fn func_0804CDAC() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 3);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804CE6F)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804CE6F)) return;
             continue :blk 9;
         },
         9 => {
@@ -11927,7 +11927,7 @@ pub fn func_08048588() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(legacy_wrap_1.func_080478EC, 0x080485AF)) return;
+            if (!abi.call(screens.uiScreenTailHelperStubAbi, 0x080485AF)) return;
             continue :blk 3;
         },
         2 => {
@@ -12986,7 +12986,7 @@ pub fn func_0804A778() callconv(.c) void {
         },
         36 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_0804A3BC, 0x0804A8FD)) return;
+            if (!abi.call(screens.uiApplyBlendPreset4618Abi, 0x0804A8FD)) return;
             continue :blk 37;
         },
         37 => {
@@ -14314,7 +14314,7 @@ pub fn func_0804C984() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x53);
             abi.setRegNz(&rt.r[2], 0x1);
-            if (!abi.call(legacy_wrap_1.func_08042284, 0x0804CB1F)) return;
+            if (!abi.call(screens.uiShopCopyVramCheckedAbi, 0x0804CB1F)) return;
             continue :blk 29;
         },
         29 => {
@@ -16229,7 +16229,7 @@ pub fn func_0804810C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(legacy_wrap_1.func_080478EC, 0x08048129)) return;
+            if (!abi.call(screens.uiScreenTailHelperStubAbi, 0x08048129)) return;
             continue :blk 1;
         },
         1 => {
@@ -16417,7 +16417,7 @@ pub fn func_0804810C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(legacy_wrap_1.func_08047FB4, 0x080482C1)) return;
+            if (!abi.call(screens.uiScreenStateResetStubAbi, 0x080482C1)) return;
             continue :blk 30;
         },
         25 => {
@@ -16558,7 +16558,7 @@ pub fn func_0804810C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(legacy_wrap_1.func_080478EC, 0x0804830B)) return;
+            if (!abi.call(screens.uiScreenTailHelperStubAbi, 0x0804830B)) return;
             continue :blk 49;
         },
         44 => {
@@ -16726,7 +16726,7 @@ pub fn func_0804810C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(legacy_wrap_1.func_080478EC, 0x0804843F)) return;
+            if (!abi.call(screens.uiScreenTailHelperStubAbi, 0x0804843F)) return;
             continue :blk 69;
         },
         60 => {
@@ -16875,7 +16875,7 @@ pub fn func_0804810C() callconv(.c) void {
         },
         78 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_08047F74, 0x0804822D)) return;
+            if (!abi.call(screens.uiScreenForwardTailHelperAbi, 0x0804822D)) return;
             continue :blk 86;
         },
         79 => {
@@ -16945,7 +16945,7 @@ pub fn func_0804810C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(legacy_wrap_1.func_080478EC, 0x0804837D)) return;
+            if (!abi.call(screens.uiScreenTailHelperStubAbi, 0x0804837D)) return;
             continue :blk 92;
         },
         88 => {
@@ -17011,7 +17011,7 @@ pub fn func_0804810C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(legacy_wrap_1.func_080478EC, 0x0804839B)) return;
+            if (!abi.call(screens.uiScreenTailHelperStubAbi, 0x0804839B)) return;
             continue :blk 95;
         },
         95 => {
@@ -19838,7 +19838,7 @@ pub fn func_0804B924() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0xD0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(legacy_wrap_1.func_08041F54, 0x0804BC0D)) return;
+            if (!abi.call(screens.uiScreenRunCopyPalSyncBAbi, 0x0804BC0D)) return;
             continue :blk 44;
         },
         41 => {
@@ -20844,7 +20844,7 @@ pub fn func_0804D240() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0804D2A0);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D273)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D273)) return;
             continue :blk 42;
         },
         22 => {
@@ -21071,7 +21071,7 @@ pub fn func_0804D240() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x14, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D3C3)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D3C3)) return;
             continue :blk 64;
         },
         48 => {
@@ -21122,7 +21122,7 @@ pub fn func_0804D240() callconv(.c) void {
             rt.r[3] = abi.read16(rt.r[3] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[3], rt.r[4], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(legacy_wrap_1.func_0803EE30, 0x0804D4ED)) return;
+            if (!abi.call(screens.uiDispatchSlotCallbackPairAbi, 0x0804D4ED)) return;
             continue :blk 68;
         },
         52 => {
@@ -21181,7 +21181,7 @@ pub fn func_0804D240() callconv(.c) void {
         58 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804D76C);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D75F)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D75F)) return;
             continue :blk 76;
         },
         59 => {
@@ -21358,7 +21358,7 @@ pub fn func_0804D240() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D7B9)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D7B9)) return;
             continue :blk 39;
         },
         78 => {
@@ -21409,7 +21409,7 @@ pub fn func_0804D240() callconv(.c) void {
         83 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804D44C);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D437)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D437)) return;
             continue :blk 93;
         },
         84 => {
@@ -21509,13 +21509,13 @@ pub fn func_0804D240() callconv(.c) void {
         94 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804D48C);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D479)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D479)) return;
             continue :blk 104;
         },
         95 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804D4A4);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D49B)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D49B)) return;
             continue :blk 105;
         },
         96 => {
@@ -22264,7 +22264,7 @@ pub fn func_0804DCA8() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xA3);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0xD);
-            if (!abi.call(legacy_wrap_1.func_08043CC4, 0x0804DFD5)) return;
+            if (!abi.call(screens.uiIntelCopyPalSyncRegAbi, 0x0804DFD5)) return;
             continue :blk 58;
         },
         58 => {
@@ -22298,7 +22298,7 @@ pub fn func_0804DCA8() callconv(.c) void {
         },
         63 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_0804DC68, 0x0804DFF5)) return;
+            if (!abi.call(screens.uiApplyBlendPreset4418Abi, 0x0804DFF5)) return;
             continue :blk 64;
         },
         64 => {
@@ -22959,7 +22959,7 @@ pub fn func_0804E8E4() callconv(.c) void {
             abi.setRegNz(&rt.r[3], 0xD);
             abi.write32(rt.r[13] +% 0x4, rt.r[3]);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(legacy_wrap_1.func_08043D2C, 0x0804EAE3)) return;
+            if (!abi.call(screens.uiIntelDrawRankBadgeAbi, 0x0804EAE3)) return;
             continue :blk 49;
         },
         49 => {
@@ -24140,7 +24140,7 @@ pub fn func_0804D864() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0804D88C);
-            if (!abi.call(legacy_wrap_1.func_0804C680, 0x0804D881)) return;
+            if (!abi.call(screens.uiStoreAndLookupText4C694Abi, 0x0804D881)) return;
             continue :blk 6;
         },
         6 => {
@@ -28440,7 +28440,7 @@ pub fn func_08050A74() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_08050C70, 0x08050A91)) return;
+            if (!abi.call(screens.uiSpawnProc50C80Abi, 0x08050A91)) return;
             continue :blk 5;
         },
         3 => {
@@ -28593,7 +28593,7 @@ pub fn func_08050A74() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_08050C70, 0x08050C0D)) return;
+            if (!abi.call(screens.uiSpawnProc50C80Abi, 0x08050C0D)) return;
             continue :blk 6;
         },
         16 => {
@@ -29513,7 +29513,7 @@ pub fn func_08050670() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_08050620, 0x08050825)) return;
+            if (!abi.call(screens.uiSpawnProc50630Abi, 0x08050825)) return;
             continue :blk 10;
         },
         6 => {
@@ -34584,7 +34584,7 @@ pub fn func_08050804() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_08050620, 0x08050825)) return;
+            if (!abi.call(screens.uiSpawnProc50630Abi, 0x08050825)) return;
             continue :blk 2;
         },
         2 => {
@@ -36009,7 +36009,7 @@ pub fn func_08073B38() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(legacy_wrap_1.func_08038C24, 0x08073B99)) return;
+            if (!abi.call(screens.uiCheckProc38C40ActiveAbi, 0x08073B99)) return;
             continue :blk 9;
         },
         8 => {
@@ -41543,7 +41543,7 @@ pub fn func_0807465C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xB);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.r[2] = rt.r[9];
-            if (!abi.call(legacy_wrap_1.func_08074630, 0x08074797)) return;
+            if (!abi.call(screens.uiWriteVerticalTilePair2B40Abi, 0x08074797)) return;
             continue :blk 20;
         },
         20 => {
@@ -43499,7 +43499,7 @@ pub fn func_08072E3C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x10);
             abi.setRegNz(&rt.r[3], 0x2);
-            if (!abi.call(legacy_wrap_1.func_08072C6C, 0x08072E63)) return;
+            if (!abi.call(screens.uiConfigFullBlendMaskStore3Abi, 0x08072E63)) return;
             continue :blk 1;
         },
         6 => {
@@ -44715,7 +44715,7 @@ pub fn func_08075ACC() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(legacy_wrap_1.func_0803D4D0, 0x08075AD3)) return;
+            if (!abi.call(screens.uiCheckProc3D4ECActiveAbi, 0x08075AD3)) return;
             continue :blk 1;
         },
         1 => {

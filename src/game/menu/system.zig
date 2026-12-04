@@ -774,13 +774,13 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         abi.fetches(4);
         if (!abi.call(ui.legacy_wrap_2.func_08076914, 0x08076C9F)) return;
         abi.fetches(4);
-        if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x08076CA3)) return;
+        if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x08076CA3)) return;
         abi.fetches(8);
         rt.r[0] = 7;
         rt.r[1] = 0xF0 << 1;
         rt.r[2] = 0xF;
         rt.updateNz(0xF);
-        if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x08076CAF)) return;
+        if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x08076CAF)) return;
         abi.fetches(4);
         if (!abi.call(ui.legacy_wrap_2.func_08076778, 0x08076CB3)) return;
         abi.fetches(4);

@@ -917,7 +917,7 @@ pub fn uploadCombatUiTileBank(comptime cfg: CombatTileBankCfg) void {
     const side_ptr = abi.read32(cfg.side_pool);
     const side = abi.read16(side_ptr);
     rt.r[0] = if (cfg.head_lut_pool) |hlp| abi.read16(abi.read32(hlp) +% (@as(u32, side) << 1)) else side;
-    if (!abi.call(ui.legacy_wrap_1.func_0805EC38, cfg.ret_head)) return;
+    if (!abi.call(ui.screens.uiConfigBgControlShadowsAbi, cfg.ret_head)) return;
 
     const lut_base = abi.read32(cfg.lut_pool);
     if (cfg.write_one_flag) {

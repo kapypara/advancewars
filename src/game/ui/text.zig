@@ -28,7 +28,7 @@ const types = @import("../types.zig");
 const ui = @import("../ui.zig");
 const unit = @import("../unit.zig");
 const hud = @import("hud.zig");
-const legacy_wrap_1 = @import("legacy_wrap_1.zig");
+const screens = @import("screens.zig");
 const legacy_wrap_2 = @import("legacy_wrap_2.zig");
 const menus = @import("menus.zig");
 const shared = @import("shared.zig");
@@ -163,7 +163,7 @@ pub fn textUploadCoPortraitTagsAAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0806E4CF)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0806E4CF)) return;
             continue :blk 1;
         },
         1 => {
@@ -305,7 +305,7 @@ pub fn textUploadCoPortraitTagsBAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0806E59F)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0806E59F)) return;
             continue :blk 1;
         },
         1 => {
@@ -436,7 +436,7 @@ pub fn textUploadCoPortraitTagsBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[6], 0x0, true);
-            if (!abi.call(ui.legacy_wrap_1.func_0806DFAC, 0x0806E64D)) return;
+            if (!abi.call(ui.screens.uiBindActivePanelSlot4EAbi, 0x0806E64D)) return;
             continue :blk 12;
         },
         12 => {
@@ -469,7 +469,7 @@ pub fn textUploadCoPortraitTagsCAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x8);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0806E68F)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0806E68F)) return;
             continue :blk 1;
         },
         1 => {
@@ -2809,7 +2809,7 @@ pub fn textDialogSfxAllocAndUploadAbi() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[7] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x35, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[4]));
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x08070057)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x08070057)) return;
             continue :blk 8;
         },
         7 => {
@@ -5740,7 +5740,7 @@ pub fn textAllocProcAndClearPanelAbi() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x0806E74F)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x0806E74F)) return;
             continue :blk 1;
         },
         1 => {
@@ -8346,7 +8346,7 @@ pub fn textDialogTrigAllocAndDrawAbi() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[7] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x35, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[4]));
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x08070057)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x08070057)) return;
             continue :blk 21;
         },
         20 => {
@@ -9409,7 +9409,7 @@ pub fn textKillOverlayAndResetWinAbi() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8E4, 0x0807024F)) return;
+            if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x0807024F)) return;
             continue :blk 1;
         },
         1 => {

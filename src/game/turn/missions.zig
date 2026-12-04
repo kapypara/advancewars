@@ -915,14 +915,14 @@ pub fn sendWeatherActionPacket() callconv(.c) void {
 }
 
 
-/// Step AI camera/cursor, handle B fast-forward (`ui.func_08030D90`), and attach battle preview mode `3` (`0x080349EC`).
+/// Step AI camera/cursor, handle B fast-forward (`ui.uiSendPacket4Cmd39Abi`), and attach battle preview mode `3` (`0x080349EC`).
 pub fn updateAiTurnCameraAndFastForwardNative() void {
     map.cursor_fog.stepCameraTargetTowardsGoalNative();
     map.cursor_fog.stepAiDpadCursorRepeatNative();
     map.cursor_fog.updateCameraFollowCursorNative();
     const keys = mem.readU16(mem.readU32(types.addr.ai_input_state_ptr_31b4) +% 4);
     if ((keys & 2) != 0) {
-        _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08030D90, 0x08034A0D);
+        _ = shared.callAbiPreservingLr(ui.screens.uiSendPacket4Cmd39Abi, 0x08034A0D);
     }
     battle.damage.attachBattlePreviewModeProcNative(3);
 }
@@ -972,7 +972,7 @@ pub fn updateAiTurnCameraAndFastForward() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_08030D90, 0x08034A0D)) return;
+            if (!abi.call(ui.screens.uiSendPacket4Cmd39Abi, 0x08034A0D)) return;
             continue :blk 4;
         },
         6 => {
@@ -2470,7 +2470,7 @@ pub fn applyDailyTurnUpkeepAndAdvancePhase() callconv(.c) void {
 pub fn stepTurnPhase14EventCheckNative() void {
     _ = shared.callAbiPreservingLr(state.init.stateScriptPoolLookupAAbi, 0x080351CF);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
-        _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08039EEC, 0x080351DB);
+        _ = shared.callAbiPreservingLr(ui.screens.uiSpawnProc39EFCAbi, 0x080351DB);
         mem.writeU16(types.addr.turn_phase, 0);
     }
 }
@@ -2509,7 +2509,7 @@ pub fn stepTurnPhase14EventCheck() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_08039EEC, 0x080351DB)) return;
+            if (!abi.call(ui.screens.uiSpawnProc39EFCAbi, 0x080351DB)) return;
             continue :blk 4;
         },
         4 => {

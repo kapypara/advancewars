@@ -718,7 +718,7 @@ pub fn battlePlayCancelAndCloseSubmenuAbi() callconv(.c) void {
     abi.pushLr();
     if (!sound.playSfxCall(0x76, 0x0802F5CD)) return;
     abi.fetches(4);
-    if (!abi.call(ui.legacy_wrap_1.func_0802C694, 0x0802F5D1)) return;
+    if (!abi.call(ui.screens.uiSpawnProcAndClearFlag2Abi, 0x0802F5D1)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1143,14 +1143,14 @@ pub fn battleRenderPreviewRowsAndBadgesAbi() callconv(.c) void {
 /// Set `[0x0802DF04] = u8(r1)`, reset UI, and enter `0x08040AEC` (`0x0802DEE4`).
 pub fn battleSubmenuEnter40AECAbi() callconv(.c) void {
     if (!abi.enter(0x0802DEE4)) return;
-    shared.enterBattleSubmenu(0x0802DF04, 0, ui.legacy_wrap_1.func_08040AEC, 0x0802DEF3, 0x0802DEF7, 0x0802DEFB, 0x0802DEFF);
+    shared.enterBattleSubmenu(0x0802DF04, 0, ui.screens.uiSpawnProc40AFCAbi, 0x0802DEF3, 0x0802DEF7, 0x0802DEFB, 0x0802DEFF);
 }
 
 
 /// Set `[0x0802DF28] = u8(r1)`, reset UI, and enter `0x08041F20` (`0x0802DF08`).
 pub fn battleSubmenuEnter41F20Abi() callconv(.c) void {
     if (!abi.enter(0x0802DF08)) return;
-    shared.enterBattleSubmenu(0x0802DF28, 0, ui.legacy_wrap_1.func_08041F20, 0x0802DF17, 0x0802DF1B, 0x0802DF1F, 0x0802DF23);
+    shared.enterBattleSubmenu(0x0802DF28, 0, ui.screens.uiSpawnProc41F20BodyAbi, 0x0802DF17, 0x0802DF1B, 0x0802DF1F, 0x0802DF23);
 }
 
 
@@ -1521,8 +1521,8 @@ pub fn battleSceneInitBothSideBadgesAbi() callconv(.c) void {
         .{ scene.sceneInvokeHudInitR2AAbi, @as(u32, 1), @as(u32, 0x0805AED7) },
         .{ scene.sceneInvokeHudInitR2BAbi, @as(u32, 0), @as(u32, 0x0805AEDD) },
         .{ scene.sceneInvokeHudInitR2BAbi, @as(u32, 1), @as(u32, 0x0805AEE3) },
-        .{ ui.legacy_wrap_1.func_0805A5B4, @as(u32, 0), @as(u32, 0x0805AEE9) },
-        .{ ui.legacy_wrap_1.func_0805A5B4, @as(u32, 1), @as(u32, 0x0805AEEF) },
+        .{ ui.screens.uiForwardPanelCallbackR12Abi, @as(u32, 0), @as(u32, 0x0805AEE9) },
+        .{ ui.screens.uiForwardPanelCallbackR12Abi, @as(u32, 1), @as(u32, 0x0805AEEF) },
     };
     inline for (steps) |s| {
         rt.r[0] = s[1];
@@ -1573,7 +1573,7 @@ pub fn battleAnimResetSubStateAndAudioAbi() callconv(.c) void {
     rt.r[13] -%= 4;
     abi.write32(rt.r[13], rt.r[4]);
 
-    if (!abi.call(ui.legacy_wrap_1.func_08044644, 0x0806A5E3)) return;
+    if (!abi.call(ui.screens.uiIntelSubScreenTailStubAbi, 0x0806A5E3)) return;
 
     abi.fetches(8);
     abi.write16(abi.read32(0x0806A610) +% 2, @truncate(rt.r[0]));
@@ -1730,7 +1730,7 @@ pub fn battleAnimSpawnPrimaryParticleProcAbi() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = rt.r[4];
-    if (!abi.call(ui.legacy_wrap_1.func_0806BADC, 0x0806BE17)) return;
+    if (!abi.call(ui.screens.uiSpawnLinkedProc6BB18Abi, 0x0806BE17)) return;
 
     abi.fetches(6);
     rt.r[0] = rt.r[4];
@@ -1800,7 +1800,7 @@ pub fn battleAnimSpawnProjectileProcAbi() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = rt.r[4];
-    if (!abi.call(ui.legacy_wrap_1.func_0806BADC, 0x0806BF11)) return;
+    if (!abi.call(ui.screens.uiSpawnLinkedProc6BB18Abi, 0x0806BF11)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -1925,7 +1925,7 @@ pub fn battleAnimTeardownSecondaryScreenAbi() callconv(.c) void {
     const steps = .{
         .{ ui.legacy_wrap_2.func_08049834, @as(u32, 0x0806C919) },
         .{ link.linkFxKillSecondaryProcAbi, @as(u32, 0x0806C91D) },
-        .{ ui.legacy_wrap_1.func_0806A8E4, @as(u32, 0x0806C921) },
+        .{ ui.screens.uiEndProc6A8F0Abi, @as(u32, 0x0806C921) },
         .{ ui.legacy_wrap_2.func_0806C368, @as(u32, 0x0806C925) },
     };
     inline for (steps) |s| {
@@ -3312,8 +3312,8 @@ pub fn battleSceneInitBothSidePanelsAbi() callconv(.c) void {
         .{ .f = scene.sceneInvokeHudInitR2AAbi, .a0 = 1, .ret = 0x0805AEA5 },
         .{ .f = scene.sceneInvokeHudInitR2BAbi, .a0 = 0, .ret = 0x0805AEAB },
         .{ .f = scene.sceneInvokeHudInitR2BAbi, .a0 = 1, .ret = 0x0805AEB1 },
-        .{ .f = ui.legacy_wrap_1.func_0805A5B4, .a0 = 0, .ret = 0x0805AEB7 },
-        .{ .f = ui.legacy_wrap_1.func_0805A5B4, .a0 = 1, .ret = 0x0805AEBD },
+        .{ .f = ui.screens.uiForwardPanelCallbackR12Abi, .a0 = 0, .ret = 0x0805AEB7 },
+        .{ .f = ui.screens.uiForwardPanelCallbackR12Abi, .a0 = 1, .ret = 0x0805AEBD },
     };
     inline for (steps) |s| {
         abi.fetches(5);

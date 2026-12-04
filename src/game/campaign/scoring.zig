@@ -322,7 +322,7 @@ pub fn campaignSubmenuExitMarkCompleteAbi() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0803E48B)) return;
     abi.fetches(4);
-    if (!abi.call(ui.legacy_wrap_1.func_080347A8, 0x0803E48F)) return;
+    if (!abi.call(ui.screens.uiSpawnOverlayProc347B8Abi, 0x0803E48F)) return;
     abi.fetches(7);
     rt.r[1] = abi.read32(0x0803E498);
     abi.setRegNz(&rt.r[0], 1);
@@ -835,7 +835,7 @@ pub fn campaignResetMapTransitionWinAbi() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(campaignSaveShadowClearAAbi, 0x0803DBA7)) return;
     abi.fetches(4);
-    if (!abi.call(ui.legacy_wrap_1.func_08042E24, 0x0803DBAB)) return;
+    if (!abi.call(ui.screens.uiMenuStepClusterAbi, 0x0803DBAB)) return;
     abi.fetches(7);
     rt.r[0] = abi.read32(0x0803DBB8);
     rt.r[1] = abi.read32(0x0803DBBC);
@@ -1144,7 +1144,7 @@ pub fn campaignPreBattleCompareSetupAbi() callconv(.c) void {
     abi.write32(panel_refs +% 0, panel);
     abi.write32(panel_refs +% 4, panel);
     abi.write16(abi.read32(0x08038BE8), @truncate(s68));
-    if (!abi.call(ui.legacy_wrap_1.func_0805B5AC, 0x08038B8D)) return;
+    if (!abi.call(ui.screens.uiSetFlagsAndResetField02Abi, 0x08038B8D)) return;
 
     abi.fetches(27);
     const disp_state = abi.read32(0x08038BEC);
@@ -1874,7 +1874,7 @@ pub fn campaignFlowBonusMapUnlockStepAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DB28, 0x0803A1FF)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3DB38Abi, 0x0803A1FF)) return;
             continue :blk 11;
         },
         9 => {
@@ -4304,7 +4304,7 @@ pub fn campaignSpritePoolFindAndStepAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[0] = abi.read32(0x0803E124);
             rt.r[0] = abi.read16(rt.r[0] +% 0x18);
-            if (!abi.call(ui.legacy_wrap_1.func_0804B454, 0x0803E0D3)) return;
+            if (!abi.call(ui.screens.uiSetCursorByteFD93Abi, 0x0803E0D3)) return;
             continue :blk 1;
         },
         1 => {
@@ -9629,7 +9629,7 @@ pub fn campaignCameraPanAndResetProcsAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[7], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(ui.legacy_wrap_1.func_08045A28, 0x0803CBA5)) return;
+            if (!abi.call(ui.screens.uiSpawnOverlayAndRefreshMapAbi, 0x0803CBA5)) return;
             continue :blk 22;
         },
         else => unreachable,
@@ -10192,7 +10192,7 @@ pub fn campaignFadeOutAndAudioStepAbi() callconv(.c) void {
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803D2CC, 0x0803D3BD)) return;
+            if (!abi.call(ui.screens.uiDispatchPanelInitB478Abi, 0x0803D3BD)) return;
             continue :blk 26;
         },
         22 => {
@@ -10214,7 +10214,7 @@ pub fn campaignFadeOutAndAudioStepAbi() callconv(.c) void {
         },
         24 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803D2D8, 0x0803D397)) return;
+            if (!abi.call(ui.screens.uiDispatchPanelCleanupB4F8Abi, 0x0803D397)) return;
             continue :blk 30;
         },
         25 => {
@@ -16563,12 +16563,12 @@ pub fn campaignFlowRestoreUiAndSettingsAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0803A259)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3DB7CAbi, 0x0803A259)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DB6C, 0x0803A269)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3DB7CAbi, 0x0803A269)) return;
             continue :blk 6;
         },
         5 => {
@@ -16858,7 +16858,7 @@ pub fn campaignBriefingTilemapCopyAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803D2B0, 0x0803D46B)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3D2C0Abi, 0x0803D46B)) return;
             continue :blk 4;
         },
         4 => {
@@ -16980,7 +16980,7 @@ pub fn campaignWorldSceneStepAAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DC44, 0x0803DC8D)) return;
+            if (!abi.call(ui.screens.uiOpenWindowMode3Abi, 0x0803DC8D)) return;
             continue :blk 3;
         },
         2 => {
@@ -17068,7 +17068,7 @@ pub fn campaignWorldSceneStepDAbi() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DE0C, 0x0803DD21)) return;
+            if (!abi.call(ui.screens.uiSetMode2SpawnProc3DE24Abi, 0x0803DD21)) return;
             continue :blk 3;
         },
         2 => {
@@ -20408,7 +20408,7 @@ pub fn campaignBriefingStepTransitionAAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803D2CC, 0x0803D3BD)) return;
+            if (!abi.call(ui.screens.uiDispatchPanelInitB478Abi, 0x0803D3BD)) return;
             continue :blk 7;
         },
         5 => {
@@ -20532,7 +20532,7 @@ pub fn campaignBriefingStepTransitionBAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803D43C, 0x0803D4A1)) return;
+            if (!abi.call(ui.screens.uiSpawnProc3D44CAbi, 0x0803D4A1)) return;
             continue :blk 5;
         },
         5 => {
@@ -20747,7 +20747,7 @@ pub fn campaignWorldSceneHelperWrapAbi() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0803DC44, 0x0803DD8F)) return;
+            if (!abi.call(ui.screens.uiOpenWindowMode3Abi, 0x0803DD8F)) return;
             continue :blk 6;
         },
         5 => {

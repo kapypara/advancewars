@@ -35,7 +35,7 @@ const shared = @import("shared.zig");
 
 
 /// Write UI dialog state halfwords `+0x1A = u16(r0)` and `+0x1E = u16(r1)` (`0x08049000`).
-pub fn func_08049000() callconv(.c) void {
+pub fn uiDialogStateWrite1A1EAbi() callconv(.c) void {
     if (!abi.enter(0x08049000)) return;
     abi.fetches(7);
     const state_ptr = mem.readU32(types.addr.ui_dialog_state_ptr);
@@ -47,7 +47,7 @@ pub fn func_08049000() callconv(.c) void {
 
 
 /// Read UI dialog state halfword `+0x1A` (`0x08049010`).
-pub fn func_08049010() callconv(.c) void {
+pub fn uiDialogStateRead1AAbi() callconv(.c) void {
     if (!abi.enter(0x08049010)) return;
     abi.fetches(6);
     const state_ptr = mem.readU32(types.addr.ui_dialog_state_ptr);
@@ -57,7 +57,7 @@ pub fn func_08049010() callconv(.c) void {
 
 
 /// Snapshot post-battle/summary stats (`0x0201_226C` & `0x0201_2B3C`) into panel `[r0 + 0x20..0x2E]` (`0x0803D038`).
-pub fn func_0803D038() callconv(.c) void {
+pub fn uiSnapshotSummaryStatsAbi() callconv(.c) void {
     if (!abi.enter(0x0803D038)) return;
     abi.fetches(43);
     abi.pushLr();
@@ -100,7 +100,7 @@ pub fn func_0803D038() callconv(.c) void {
 
 
 /// Clear panel `+0x1E = 0` and `+0x20 = 0` (`u16`) (`0x0803D2C4`).
-pub fn func_0803D2C4() callconv(.c) void {
+pub fn uiClearPanelFields1E20Abi() callconv(.c) void {
     if (!abi.enter(0x0803D2C4)) return;
     abi.fetches(6);
     abi.write16(rt.r[0] +% 0x1E, 0);
@@ -111,7 +111,7 @@ pub fn func_0803D2C4() callconv(.c) void {
 
 
 /// Initialize summary result flags `[0x0201_226C + 0x0C] = 0`, `[+0x1D] = 1` (`0x0803D588`).
-pub fn func_0803D588() callconv(.c) void {
+pub fn uiInitSummaryResultFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x0803D588)) return;
     abi.fetches(8);
     const base = abi.read32(0x0803D594);
@@ -124,7 +124,7 @@ pub fn func_0803D588() callconv(.c) void {
 
 
 /// Increment `[*(0x082E_BB70) + 0x8CF]` (`u8`) (`0x0804505C`).
-pub fn func_0804505C() callconv(.c) void {
+pub fn uiIncrWorkStructByte8CFAbi() callconv(.c) void {
     if (!abi.enter(0x0804505C)) return;
     abi.fetches(10);
     const dst = abi.read32(abi.read32(0x0804506C)) +% abi.read32(0x08045070);
@@ -137,7 +137,7 @@ pub fn func_0804505C() callconv(.c) void {
 
 
 /// Set `[*(0x0300_48D4) + 0x22] = 1` (`0x08048BD0`).
-pub fn func_08048BD0() callconv(.c) void {
+pub fn uiSetPtr48D4Byte22OneAbi() callconv(.c) void {
     if (!abi.enter(0x08048BD0)) return;
     abi.fetches(8);
     const dst = abi.read32(abi.read32(0x08048BDC)) +% 0x22;
@@ -149,7 +149,7 @@ pub fn func_08048BD0() callconv(.c) void {
 
 
 /// Set `[*(0x0300_48D4) + 0x20] = 0xFF` (`0x08048F4C`).
-pub fn func_08048F4C() callconv(.c) void {
+pub fn uiSetPtr48D4Byte20FFAbi() callconv(.c) void {
     if (!abi.enter(0x08048F4C)) return;
     abi.fetches(8);
     const dst = abi.read32(abi.read32(0x08048F58)) +% 0x20;
@@ -161,7 +161,7 @@ pub fn func_08048F4C() callconv(.c) void {
 
 
 /// Increment menu step byte `[0x0201_FD7F]` (`0x080494B4`).
-pub fn func_080494B4() callconv(.c) void {
+pub fn uiIncrMenuStepByteAbi() callconv(.c) void {
     if (!abi.enter(0x080494B4)) return;
     abi.fetches(7);
     const dst = abi.read32(0x080494C0);
@@ -174,7 +174,7 @@ pub fn func_080494B4() callconv(.c) void {
 
 
 /// Set UI cursor byte `[0x0201_FD93] = u8(r0)` (`0x0804B454`).
-pub fn func_0804B454() callconv(.c) void {
+pub fn uiSetCursorByteFD93Abi() callconv(.c) void {
     if (!abi.enter(0x0804B454)) return;
     abi.fetches(5);
     const dst = abi.read32(0x0804B45C);
@@ -185,7 +185,7 @@ pub fn func_0804B454() callconv(.c) void {
 
 
 /// Sync cursor coordinates `[0x0300_48FC] = [0x0300_48EC]`, `[0x0300_48E4] = [0x0300_48DC]` (`0x0804B4E8`).
-pub fn func_0804B4E8() callconv(.c) void {
+pub fn uiSyncCursorCoords48FCAbi() callconv(.c) void {
     if (!abi.enter(0x0804B4E8)) return;
     abi.fetches(11);
     abi.write16(abi.read32(0x0804B4FC), abi.read16(abi.read32(0x0804B500)));
@@ -199,7 +199,7 @@ pub fn func_0804B4E8() callconv(.c) void {
 
 
 /// Reset `*(0x0300_4904) + 0x36 = 0` and `+0x38 = 0x10` (`0x0804C3B8`).
-pub fn func_0804C3B8() callconv(.c) void {
+pub fn uiResetWork4904FieldsAbi() callconv(.c) void {
     if (!abi.enter(0x0804C3B8)) return;
     abi.fetches(9);
     const base = abi.read32(abi.read32(0x0804C3C8));
@@ -212,7 +212,7 @@ pub fn func_0804C3B8() callconv(.c) void {
 
 
 /// UI predicate returning `1` (`0x0804C664`).
-pub fn func_0804C664() callconv(.c) void {
+pub fn uiPredicateTrueAbi() callconv(.c) void {
     if (!abi.enter(0x0804C664)) return;
     abi.fetches(4);
     abi.setRegNz(&rt.r[0], 1);
@@ -221,7 +221,7 @@ pub fn func_0804C664() callconv(.c) void {
 
 
 /// Initialize card transition state using `[0x0201_FDD5]` and `*(0x0830_9118)` (`0x0805196C`).
-pub fn func_0805196C() callconv(.c) void {
+pub fn uiInitCardTransitionStateAbi() callconv(.c) void {
     if (!abi.enter(0x0805196C)) return;
     abi.fetches(36);
     abi.pushLr();
@@ -266,7 +266,7 @@ pub fn func_0805196C() callconv(.c) void {
 
 
 /// Reset `*(0x0830_95F0) + 0x26 = 0` and `+0x24 = 0x07D0` (`0x08051D18`).
-pub fn func_08051D18() callconv(.c) void {
+pub fn uiResetWork3095F0FieldsAbi() callconv(.c) void {
     if (!abi.enter(0x08051D18)) return;
     abi.fetches(10);
     const obj = abi.read32(abi.read32(0x08051D28));
@@ -279,7 +279,7 @@ pub fn func_08051D18() callconv(.c) void {
 
 
 /// Initialize menu layout globals from cursor table `0x083B_7BEC` / `0x083B_7C02` (`0x0805A2F8`).
-pub fn func_0805A2F8() callconv(.c) void {
+pub fn uiInitMenuLayoutGlobalsAbi() callconv(.c) void {
     if (!abi.enter(0x0805A2F8)) return;
     abi.fetches(40);
     abi.pushLr();
@@ -321,7 +321,7 @@ pub fn func_0805A2F8() callconv(.c) void {
 
 
 /// Set UI flag bits in `0x0300_4918` and reset `+0x02 = 0xFFFF` (`0x0805B5AC`).
-pub fn func_0805B5AC() callconv(.c) void {
+pub fn uiSetFlagsAndResetField02Abi() callconv(.c) void {
     if (!abi.enter(0x0805B5AC)) return;
     abi.fetches(24);
     const addr = abi.read32(0x0805B5D8);
@@ -341,7 +341,7 @@ pub fn func_0805B5AC() callconv(.c) void {
 
 
 /// Populate 5 menu grid halfwords into `0x0300_4CB0[row * 0xB4 + col * 36]` (`0x0805DC84`).
-pub fn func_0805DC84() callconv(.c) void {
+pub fn uiPopulateMenuGridHalfwordsAbi() callconv(.c) void {
     if (!abi.enter(0x0805DC84)) return;
     abi.fetches(62);
     abi.pushLr();
@@ -381,21 +381,21 @@ pub fn func_0805DC84() callconv(.c) void {
 
 
 /// Write BG tilemap screen entry into `0x0202_25DC[r1]` (`0x0805E680`).
-pub fn func_0805E680() callconv(.c) void {
+pub fn uiWriteBgTilemapEntry25DCAbi() callconv(.c) void {
     if (!abi.enter(0x0805E680)) return;
     shared.writeTilemapScreenEntry(0x0805E6A4);
 }
 
 
 /// Write BG tilemap screen entry into `0x0202_15DC[r1]` (`0x0805E908`).
-pub fn func_0805E908() callconv(.c) void {
+pub fn uiWriteBgTilemapEntry15DCAbi() callconv(.c) void {
     if (!abi.enter(0x0805E908)) return;
     shared.writeTilemapScreenEntry(0x0805E92C);
 }
 
 
 /// Enable blend layer bits in `bldcnt_shadow` (`0x0300_3354`) (`0x0805EC0C`).
-pub fn func_0805EC0C() callconv(.c) void {
+pub fn uiEnableBlendShadowBitsAbi() callconv(.c) void {
     if (!abi.enter(0x0805EC0C)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -421,7 +421,7 @@ pub fn func_0805EC0C() callconv(.c) void {
 
 
 /// Configure BG control shadows (`0x0300_3364`, `0x0300_2F2C`) from table `0x083B_7CE0` (`0x0805EC38`).
-pub fn func_0805EC38() callconv(.c) void {
+pub fn uiConfigBgControlShadowsAbi() callconv(.c) void {
     if (!abi.enter(0x0805EC38)) return;
     abi.fetches(29);
     abi.pushLr();
@@ -460,7 +460,7 @@ pub fn func_0805EC38() callconv(.c) void {
 
 
 /// UI no-op stub (`0x08062EC8`).
-pub fn func_08062EC8() callconv(.c) void {
+pub fn uiNoopStub62EC8Abi() callconv(.c) void {
     if (!abi.enter(0x08062EC8)) return;
     abi.fetches(3);
     abi.retLr();
@@ -468,7 +468,7 @@ pub fn func_08062EC8() callconv(.c) void {
 
 
 /// UI no-op stub (`0x0806586C`).
-pub fn func_0806586C() callconv(.c) void {
+pub fn uiNoopStub6586CAbi() callconv(.c) void {
     if (!abi.enter(0x0806586C)) return;
     abi.fetches(3);
     abi.retLr();
@@ -476,63 +476,63 @@ pub fn func_0806586C() callconv(.c) void {
 
 
 /// Increment UI panel manager dirty byte `[*(0x083B_918C) + 0x2D]` (`0x0806D8D4`).
-pub fn func_0806D8D4() callconv(.c) void {
+pub fn uiIncrPanelManagerDirtyAAbi() callconv(.c) void {
     if (!abi.enter(0x0806D8D4)) return;
     shared.uiResetCursorDirty(0x0806D8E4);
 }
 
 
 /// Bump UI dirty counter and set panel `+0x26 = 0x10` (`0x0806D944`).
-pub fn func_0806D944() callconv(.c) void {
+pub fn uiBumpDirtySetMode16AAbi() callconv(.c) void {
     if (!abi.enter(0x0806D944)) return;
     shared.uiSetMode16AndBump(0x0806D958);
 }
 
 
 /// Bind active UI panel slot without updating `+0x38` (`0x0806DE20`).
-pub fn func_0806DE20() callconv(.c) void {
+pub fn uiBindActivePanelSlotOnlyAbi() callconv(.c) void {
     if (!abi.enter(0x0806DE20)) return;
     shared.uiSetActiveItem(0x0806DE48, false);
 }
 
 
 /// Set fade target `0xFFFE` and clear timer `+0x3A` (`0x0806DF00`).
-pub fn func_0806DF00() callconv(.c) void {
+pub fn uiSetFadeTargetFFFEAAbi() callconv(.c) void {
     if (!abi.enter(0x0806DF00)) return;
     shared.uiSetFadeMaskFFFE(0x0806DF0C);
 }
 
 
 /// Bump UI dirty counter and set fade target `2`, `+0x3A = 0` (`0x0806DF48`).
-pub fn func_0806DF48() callconv(.c) void {
+pub fn uiBumpAndSetFadeTarget2AAbi() callconv(.c) void {
     if (!abi.enter(0x0806DF48)) return;
     shared.uiBumpAndSetFade2(0x0806DF60);
 }
 
 
 /// Bind active UI panel slot with `+0x38 = 0x4E` (`0x0806DFAC`).
-pub fn func_0806DFAC() callconv(.c) void {
+pub fn uiBindActivePanelSlot4EAbi() callconv(.c) void {
     if (!abi.enter(0x0806DFAC)) return;
     shared.uiSetActiveItem(0x0806DFD8, true);
 }
 
 
 /// Set fade target `0xFFFE` and clear timer `+0x3A` (`0x0806E2D4`).
-pub fn func_0806E2D4() callconv(.c) void {
+pub fn uiSetFadeTargetFFFEBAbi() callconv(.c) void {
     if (!abi.enter(0x0806E2D4)) return;
     shared.uiSetFadeMaskFFFE(0x0806E2E0);
 }
 
 
 /// Bump UI dirty counter and set fade target `2`, `+0x3A = 0` (`0x0806E31C`).
-pub fn func_0806E31C() callconv(.c) void {
+pub fn uiBumpAndSetFadeTarget2BAbi() callconv(.c) void {
     if (!abi.enter(0x0806E31C)) return;
     shared.uiBumpAndSetFade2(0x0806E334);
 }
 
 
 /// Bump UI dirty counter and set panel `+0x26 = 0xB, +0x38 = 0` (`0x0806E380`).
-pub fn func_0806E380() callconv(.c) void {
+pub fn uiBumpAndSetMode0BAbi() callconv(.c) void {
     if (!abi.enter(0x0806E380)) return;
     abi.fetches(13);
     const ctr = shared.bumpUiDirtyCounter(0x0806E398);
@@ -547,7 +547,7 @@ pub fn func_0806E380() callconv(.c) void {
 
 
 /// Set panel state `[r0 + 0x26] = 3` (`0x0806F564`).
-pub fn func_0806F564() callconv(.c) void {
+pub fn uiSetPanelState3Abi() callconv(.c) void {
     if (!abi.enter(0x0806F564)) return;
     abi.fetches(5);
     abi.write16(rt.r[0] +% 0x26, 3);
@@ -557,7 +557,7 @@ pub fn func_0806F564() callconv(.c) void {
 
 
 /// Reset panel anim counters `+0x30 = 0x200`, `+0x34 = -1` (`0x08070EFC`).
-pub fn func_08070EFC() callconv(.c) void {
+pub fn uiResetPanelAnimCountersAbi() callconv(.c) void {
     if (!abi.enter(0x08070EFC)) return;
     abi.fetches(9);
     abi.write32(rt.r[0] +% 0x30, 0x200);
@@ -569,7 +569,7 @@ pub fn func_08070EFC() callconv(.c) void {
 
 
 /// Set panel `+0x44 = 0x10`, enable upper bits in `ui_blend_ctrl`, write `0x10` to `0x0300_1E40` (`0x08070F78`).
-pub fn func_08070F78() callconv(.c) void {
+pub fn uiEnableUpperBlendCtrlAbi() callconv(.c) void {
     if (!abi.enter(0x08070F78)) return;
     abi.fetches(13);
     abi.write16(rt.r[0] +% 0x44, 0x10);
@@ -586,14 +586,14 @@ pub fn func_08070F78() callconv(.c) void {
 
 
 /// Configure blend mask + fade `0x10` / `0` and panel `+0x44=0x19, +0x2C=0x200` (`0x08071004`).
-pub fn func_08071004() callconv(.c) void {
+pub fn uiApplyBlendFade19And200Abi() callconv(.c) void {
     if (!abi.enter(0x08071004)) return;
     shared.uiApplyBlendReset(0x08071064, 0x08071068, 0x0807106C, 0x10, 0, 0);
 }
 
 
 /// Set panel `+0x44 = 7` (`u16`) (`0x08071184`).
-pub fn func_08071184() callconv(.c) void {
+pub fn uiSetPanelField44SevenAbi() callconv(.c) void {
     if (!abi.enter(0x08071184)) return;
     abi.fetches(6);
     rt.r[0] +%= 0x44;
@@ -604,14 +604,14 @@ pub fn func_08071184() callconv(.c) void {
 
 
 /// Configure blend mask + fade `8` / `8` and clear panel `+0x44 = 0` (`0x080714C4`).
-pub fn func_080714C4() callconv(.c) void {
+pub fn uiApplyBlendFade8Clear44Abi() callconv(.c) void {
     if (!abi.enter(0x080714C4)) return;
     shared.uiApplyBlendReset(0x08071518, 0x0807151C, 0x08071520, 8, 8, 1);
 }
 
 
 /// Configure full blend mask on `0x0300_3388` and store `(r1, r3, r2)` in panel `+0x30/34/38` (`0x08072C6C`).
-pub fn func_08072C6C() callconv(.c) void {
+pub fn uiConfigFullBlendMaskStore3Abi() callconv(.c) void {
     if (!abi.enter(0x08072C6C)) return;
     abi.fetches(40);
     abi.pushLr();
@@ -647,7 +647,7 @@ pub fn func_08072C6C() callconv(.c) void {
 
 
 /// Clear panel `+0x48 = 0` (`u8`) and `+0x2C = 0` (`u32`) (`0x08073B08`).
-pub fn func_08073B08() callconv(.c) void {
+pub fn uiClearPanelFields48And2CAbi() callconv(.c) void {
     if (!abi.enter(0x08073B08)) return;
     abi.fetches(8);
     abi.write8(rt.r[0] +% 0x48, 0);
@@ -659,14 +659,14 @@ pub fn func_08073B08() callconv(.c) void {
 
 
 /// Configure blend mask and set fade `0` / `0x10` (`0x08073CE8`).
-pub fn func_08073CE8() callconv(.c) void {
+pub fn uiApplyBlendFade0And10Abi() callconv(.c) void {
     if (!abi.enter(0x08073CE8)) return;
     shared.uiApplyBlendReset(0x08073D34, 0x08073D38, 0x08073D3C, 0, 0x10, 2);
 }
 
 
 /// Write vertical 1x2 BG tile pair (`tile+0x2A`, `tile+0x3A`) into `0x0201_2B40` at `(x, y)` (`0x08074630`).
-pub fn func_08074630() callconv(.c) void {
+pub fn uiWriteVerticalTilePair2B40Abi() callconv(.c) void {
     if (!abi.enter(0x08074630)) return;
     abi.fetches(21);
     abi.pushLr();
@@ -703,7 +703,7 @@ pub fn func_08074630() callconv(.c) void {
 
 
 /// Set panel `+0x44 = 0x0F` (`u16`) (`0x08075090`).
-pub fn func_08075090() callconv(.c) void {
+pub fn uiSetPanelField44FifteenAbi() callconv(.c) void {
     if (!abi.enter(0x08075090)) return;
     abi.fetches(6);
     rt.r[0] +%= 0x44;
@@ -714,28 +714,28 @@ pub fn func_08075090() callconv(.c) void {
 
 
 /// Configure blend mask + fade `0` / `0x10` and reset panel `+0x1C=1, +0x42=0, +0x44=0` (`0x08075B60`).
-pub fn func_08075B60() callconv(.c) void {
+pub fn uiApplyBlendFade0And10ResetAbi() callconv(.c) void {
     if (!abi.enter(0x08075B60)) return;
     shared.uiApplyBlendReset(0x08075BC0, 0x08075BC4, 0x08075BC8, 0, 0x10, 3);
 }
 
 
 /// Increment UI panel manager dirty byte `[*(0x083B_918C) + 0x2D]` (`0x080761C0`).
-pub fn func_080761C0() callconv(.c) void {
+pub fn uiIncrPanelManagerDirtyBAbi() callconv(.c) void {
     if (!abi.enter(0x080761C0)) return;
     shared.uiResetCursorDirty(0x080761D0);
 }
 
 
 /// Bump UI dirty counter and set panel `+0x26 = 0x10` (`0x08076228`).
-pub fn func_08076228() callconv(.c) void {
+pub fn uiBumpDirtySetMode16BAbi() callconv(.c) void {
     if (!abi.enter(0x08076228)) return;
     shared.uiSetMode16AndBump(0x0807623C);
 }
 
 
 /// Bump UI dirty counter and set panel `+0x26 = 0x10, +0x28 = 0xF0` (`0x0807660C`).
-pub fn func_0807660C() callconv(.c) void {
+pub fn uiBumpDirtySetMode16AndF0Abi() callconv(.c) void {
     if (!abi.enter(0x0807660C)) return;
     abi.fetches(13);
     const ctr = shared.bumpUiDirtyCounter(0x08076624);
@@ -749,21 +749,21 @@ pub fn func_0807660C() callconv(.c) void {
 
 
 /// Forward to `0x08018D84(1, 0x10)` (`0x08018DE4`).
-pub fn func_08018DE4() callconv(.c) void {
+pub fn uiPanelMode16Slot1Abi() callconv(.c) void {
     if (!abi.enter(0x08018DE4)) return;
     shared.callUiPanelMode16(1, 0x08018DEF);
 }
 
 
 /// Forward to `0x08018D84(2, 0x10)` (`0x08018DF4`).
-pub fn func_08018DF4() callconv(.c) void {
+pub fn uiPanelMode16Slot2Abi() callconv(.c) void {
     if (!abi.enter(0x08018DF4)) return;
     shared.callUiPanelMode16(2, 0x08018DFF);
 }
 
 
 /// Forward to `0x080193C0(r0, u16(r1), u16(r2), u16(r3), 0)` (`0x080195E8`).
-pub fn func_080195E8() callconv(.c) void {
+pub fn uiWidgetDraw4ArgZeroAbi() callconv(.c) void {
     if (!abi.enter(0x080195E8)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -776,7 +776,7 @@ pub fn func_080195E8() callconv(.c) void {
     rt.r[3] &= 0xFFFF;
     rt.r[4] = 0;
     rt.updateNz(0);
-    if (!abi.call(func_080193C0, 0x08019601)) return;
+    if (!abi.call(uiWidgetDraw5ArgAbi, 0x08019601)) return;
     abi.fetches(6);
     rt.r[13] +%= 4;
     rt.r[4] = abi.read32(rt.r[13]);
@@ -790,7 +790,7 @@ pub fn func_080195E8() callconv(.c) void {
 
 
 /// Forward to `0x08019E60(r0, r1, r2, r3, 0)` returning `r0` (`0x08019F04`).
-pub fn func_08019F04() callconv(.c) void {
+pub fn uiOamQueueAllocWrapAbi() callconv(.c) void {
     if (!abi.enter(0x08019F04)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -814,7 +814,7 @@ pub fn func_08019F04() callconv(.c) void {
 
 
 /// Forward to `0x08019F18(r0, r1, r2, r3, 0, 0x27)` returning `r0` (`0x08019F60`).
-pub fn func_08019F60() callconv(.c) void {
+pub fn uiOamQueueInitDefaultAbi() callconv(.c) void {
     if (!abi.enter(0x08019F60)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -839,7 +839,7 @@ pub fn func_08019F60() callconv(.c) void {
 
 
 /// Forward to `0x08019F18(r0, r1, r2, 0, orig_r3, sp_arg)` returning `r0` (`0x08019F78`).
-pub fn func_08019F78() callconv(.c) void {
+pub fn uiOamQueueInitWithSpAbi() callconv(.c) void {
     if (!abi.enter(0x08019F78)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -865,7 +865,7 @@ pub fn func_08019F78() callconv(.c) void {
 
 
 /// Forward to `0x08019F18(r0, r1, r2, 0, 0, 0x27)` returning `r0` (`0x08019F90`).
-pub fn func_08019F90() callconv(.c) void {
+pub fn uiOamQueueInitZeroR3Abi() callconv(.c) void {
     if (!abi.enter(0x08019F90)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -885,14 +885,14 @@ pub fn func_08019F90() callconv(.c) void {
 
 
 /// Emit 4-byte command `0x39` with active slot & `0x0300_4310 + 0x3E` flag (`0x08030D90`).
-pub fn func_08030D90() callconv(.c) void {
+pub fn uiSendPacket4Cmd39Abi() callconv(.c) void {
     if (!abi.enter(0x08030D90)) return;
     shared.sendPacket4(0x39, 0x08030DBC, 0x08030DC0, 0x08030DC4, 0x08030DB7);
 }
 
 
 /// Spawn `0x0828_C17C` UI proc with `proc->+0x1C = 0` (`0x080328A0`).
-pub fn func_080328A0() callconv(.c) void {
+pub fn uiSpawnBannerProcC17CAbi() callconv(.c) void {
     if (!abi.enter(0x080328A0)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -906,7 +906,7 @@ pub fn func_080328A0() callconv(.c) void {
 
 
 /// Clear HUD/window bits `0x41` / `0x21` and end proc `0x0828_C17C` (`0x080328B8`).
-pub fn func_080328B8() callconv(.c) void {
+pub fn uiClearHudBitsEndC17CAbi() callconv(.c) void {
     if (!abi.enter(0x080328B8)) return;
     abi.fetches(18);
     abi.pushLr();
@@ -922,7 +922,7 @@ pub fn func_080328B8() callconv(.c) void {
 
 
 /// Update banner position using `(proc->+0x1E, proc->+0x20)` via `0x08049998` (`0x0803290C`).
-pub fn func_0803290C() callconv(.c) void {
+pub fn uiUpdateBannerPosAbi() callconv(.c) void {
     if (!abi.enter(0x0803290C)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -937,7 +937,7 @@ pub fn func_0803290C() callconv(.c) void {
 
 
 /// Spawn `0x0828_C18C` banner proc storing `(id=r0, x=r1, y=r2)` (`0x0803291C`).
-pub fn func_0803291C() callconv(.c) void {
+pub fn uiSpawnBannerProcC18CAbi() callconv(.c) void {
     if (!abi.enter(0x0803291C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -964,42 +964,42 @@ pub fn func_0803291C() callconv(.c) void {
 
 
 /// End `0x0828_C18C` banner proc (`0x0803293C`).
-pub fn func_0803293C() callconv(.c) void {
+pub fn uiEndBannerProcC18CAbi() callconv(.c) void {
     if (!abi.enter(0x0803293C)) return;
     shared.endProcPool(0x08032948, 0x08032945);
 }
 
 
 /// Spawn banner proc variant `0x12` at X from `0x0803295C` (`0x0803294C`).
-pub fn func_0803294C() callconv(.c) void {
+pub fn uiSpawnBannerVariant12Abi() callconv(.c) void {
     if (!abi.enter(0x0803294C)) return;
     shared.spawnBannerProc3291C(0x12, 0x0803295C, 0x08032959);
 }
 
 
 /// Spawn banner proc variant `0x13` at X from `0x08032970` (`0x08032960`).
-pub fn func_08032960() callconv(.c) void {
+pub fn uiSpawnBannerVariant13Abi() callconv(.c) void {
     if (!abi.enter(0x08032960)) return;
     shared.spawnBannerProc3291C(0x13, 0x08032970, 0x0803296D);
 }
 
 
 /// Spawn banner proc variant `0x14` at X from `0x08032984` (`0x08032974`).
-pub fn func_08032974() callconv(.c) void {
+pub fn uiSpawnBannerVariant14Abi() callconv(.c) void {
     if (!abi.enter(0x08032974)) return;
     shared.spawnBannerProc3291C(0x14, 0x08032984, 0x08032981);
 }
 
 
 /// End UI panel proc `0x08033238` (`0x0803322C`).
-pub fn func_0803322C() callconv(.c) void {
+pub fn uiEndPanelProc33238Abi() callconv(.c) void {
     if (!abi.enter(0x0803322C)) return;
     shared.endProcPool(0x08033238, 0x08033235);
 }
 
 
 /// Spawn `0x0828_C1BC` proc with default coordinates `(0x64, 0x48)` and ID `0x64` (`0x08033384`).
-pub fn func_08033384() callconv(.c) void {
+pub fn uiSpawnCenteredProcC1BCAbi() callconv(.c) void {
     if (!abi.enter(0x08033384)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1015,28 +1015,28 @@ pub fn func_08033384() callconv(.c) void {
 
 
 /// End `0x0828_C1BC` UI proc (`0x080333A0`).
-pub fn func_080333A0() callconv(.c) void {
+pub fn uiEndCenteredProcC1BCAbi() callconv(.c) void {
     if (!abi.enter(0x080333A0)) return;
     shared.endProcPool(0x080333AC, 0x080333A9);
 }
 
 
 /// Emit 4-byte command `0x38` with active slot & zero payload (`0x080335F4`).
-pub fn func_080335F4() callconv(.c) void {
+pub fn uiSendPacket4Cmd38Abi() callconv(.c) void {
     if (!abi.enter(0x080335F4)) return;
     shared.sendPacket4(0x38, 0x08033614, 0x08033618, null, 0x0803360F);
 }
 
 
 /// End `0x0828_C21C` UI proc (`0x0803361C`).
-pub fn func_0803361C() callconv(.c) void {
+pub fn uiEndPanelProcC21CAbi() callconv(.c) void {
     if (!abi.enter(0x0803361C)) return;
     shared.endProcPool(0x08033628, 0x08033625);
 }
 
 
 /// Play/queue UI banner effect `0x54` at signed `i16(arg0 + 48)` with priority `3` (`0x0803385C`).
-pub fn func_0803385C() callconv(.c) void {
+pub fn uiPlayBannerEffect54Abi() callconv(.c) void {
     if (!abi.enter(0x0803385C)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -1051,77 +1051,77 @@ pub fn func_0803385C() callconv(.c) void {
 
 
 /// Spawn `0x0828_C54C` proc (`0x080338E8`).
-pub fn func_080338E8() callconv(.c) void {
+pub fn uiSpawnProcC54CAbi() callconv(.c) void {
     if (!abi.enter(0x080338E8)) return;
     shared.spawnProcZero(0x080338F8, 0x080338F3);
 }
 
 
 /// Spawn `0x0828_C5C4` proc (`0x08034008`).
-pub fn func_08034008() callconv(.c) void {
+pub fn uiSpawnProcC5C4Abi() callconv(.c) void {
     if (!abi.enter(0x08034008)) return;
     shared.spawnProcZero(0x08034018, 0x08034013);
 }
 
 
 /// End `0x0828_C5C4` proc (`0x0803401C`).
-pub fn func_0803401C() callconv(.c) void {
+pub fn uiEndProcC5C4Abi() callconv(.c) void {
     if (!abi.enter(0x0803401C)) return;
     shared.endProcPool(0x08034028, 0x08034025);
 }
 
 
 /// Spawn `0x0828_C2C4` UI overlay proc (`0x0803470C`).
-pub fn func_0803470C() callconv(.c) void {
+pub fn uiSpawnOverlayProcC2C4Abi() callconv(.c) void {
     if (!abi.enter(0x0803470C)) return;
     shared.spawnProcZero(0x0803471C, 0x08034717);
 }
 
 
 /// Return `1` if `0x0803473C` proc is currently running, else `0` (`0x08034720`).
-pub fn func_08034720() callconv(.c) void {
+pub fn uiCheckOverlayProc3473CAbi() callconv(.c) void {
     if (!abi.enter(0x08034720)) return;
     shared.checkProcActive(0x0803473C, 0x08034729);
 }
 
 
 /// Spawn `0x0828_C79C` UI overlay proc (`0x08034740`).
-pub fn func_08034740() callconv(.c) void {
+pub fn uiSpawnOverlayProcC79CAbi() callconv(.c) void {
     if (!abi.enter(0x08034740)) return;
     shared.spawnProcZero(0x08034750, 0x0803474B);
 }
 
 
 /// Return `1` if `0x0828_C79C` proc is currently running, else `0` (`0x08034754`).
-pub fn func_08034754() callconv(.c) void {
+pub fn uiCheckOverlayProcC79CAbi() callconv(.c) void {
     if (!abi.enter(0x08034754)) return;
     shared.checkProcActive(0x08034770, 0x0803475D);
 }
 
 
 /// Spawn `0x0828_C974` UI overlay proc (`0x08034774`).
-pub fn func_08034774() callconv(.c) void {
+pub fn uiSpawnOverlayProcC974Abi() callconv(.c) void {
     if (!abi.enter(0x08034774)) return;
     shared.spawnProcZero(0x08034784, 0x0803477F);
 }
 
 
 /// Return `1` if `0x0828_C974` proc is currently running, else `0` (`0x08034788`).
-pub fn func_08034788() callconv(.c) void {
+pub fn uiCheckOverlayProcC974Abi() callconv(.c) void {
     if (!abi.enter(0x08034788)) return;
     shared.checkProcActive(0x080347A4, 0x08034791);
 }
 
 
 /// Spawn `0x080347B8` UI overlay proc (`0x080347A8`).
-pub fn func_080347A8() callconv(.c) void {
+pub fn uiSpawnOverlayProc347B8Abi() callconv(.c) void {
     if (!abi.enter(0x080347A8)) return;
     shared.spawnProcZero(0x080347B8, 0x080347B3);
 }
 
 
 /// Forward 5-arg `(r0, u16 r1..r3, u16 [sp+0])` UI widget draw to `0x08019424` (`0x080193C0`).
-pub fn func_080193C0() callconv(.c) void {
+pub fn uiWidgetDraw5ArgAbi() callconv(.c) void {
     if (!abi.enter(0x080193C0)) return;
     abi.fetches(16);
     abi.pushLr();
@@ -1149,14 +1149,14 @@ pub fn func_080193C0() callconv(.c) void {
 
 
 /// Resolve UI text resource `0x0802C66C` via `0x08018400` (`0x0802C660`).
-pub fn func_0802C660() callconv(.c) void {
+pub fn uiResolveText2C66CAbi() callconv(.c) void {
     if (!abi.enter(0x0802C660)) return;
     shared.callUI18400Pool(0x0802C66C, 0x0802C669);
 }
 
 
 /// Resolve UI string `0x0802C67C` via `0x080183C0` (`0x0802C670`).
-pub fn func_0802C670() callconv(.c) void {
+pub fn uiResolveString2C67CAbi() callconv(.c) void {
     if (!abi.enter(0x0802C670)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1168,7 +1168,7 @@ pub fn func_0802C670() callconv(.c) void {
 
 
 /// Spawn `0x0802C6B0` proc and clear HUD flag bit `2` at `*(0x0802C6B4) + 1` (`0x0802C694`).
-pub fn func_0802C694() callconv(.c) void {
+pub fn uiSpawnProcAndClearFlag2Abi() callconv(.c) void {
     if (!abi.enter(0x0802C694)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1183,14 +1183,14 @@ pub fn func_0802C694() callconv(.c) void {
 
 
 /// Dispatch UI menu mode `1` via `0x080353A8` (`0x08037FC4`).
-pub fn func_08037FC4() callconv(.c) void {
+pub fn uiDispatchMenuMode1AAbi() callconv(.c) void {
     if (!abi.enter(0x08037FC4)) return;
     shared.callMenuAction353A8(1, 0x08037FCD);
 }
 
 
 /// Close/reset active menu panel via `0x08035804` (`0x08037FD0`).
-pub fn func_08037FD0() callconv(.c) void {
+pub fn uiCloseActiveMenuPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08037FD0)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1201,35 +1201,35 @@ pub fn func_08037FD0() callconv(.c) void {
 
 
 /// Dispatch UI menu mode `0` via `0x080353A8` (`0x08037FDC`).
-pub fn func_08037FDC() callconv(.c) void {
+pub fn uiDispatchMenuMode0Abi() callconv(.c) void {
     if (!abi.enter(0x08037FDC)) return;
     shared.callMenuAction353A8(0, 0x08037FE5);
 }
 
 
 /// Dispatch UI menu mode `1` via `0x080353A8` (`0x08037FE8`).
-pub fn func_08037FE8() callconv(.c) void {
+pub fn uiDispatchMenuMode1BAbi() callconv(.c) void {
     if (!abi.enter(0x08037FE8)) return;
     shared.callMenuAction353A8(1, 0x08037FF1);
 }
 
 
 /// Dispatch UI menu mode `2` via `0x080353A8` (`0x08037FF4`).
-pub fn func_08037FF4() callconv(.c) void {
+pub fn uiDispatchMenuMode2Abi() callconv(.c) void {
     if (!abi.enter(0x08037FF4)) return;
     shared.callMenuAction353A8(2, 0x08037FFD);
 }
 
 
 /// Resolve UI text resource `0x08038928` via `0x08018400` (`0x0803891C`).
-pub fn func_0803891C() callconv(.c) void {
+pub fn uiResolveText38928Abi() callconv(.c) void {
     if (!abi.enter(0x0803891C)) return;
     shared.callUI18400Pool(0x08038928, 0x08038925);
 }
 
 
 /// Refresh tactical HUD via `0x08019608` (`0x080389DC`).
-pub fn func_080389DC() callconv(.c) void {
+pub fn uiRefreshTacticalHudAbi() callconv(.c) void {
     if (!abi.enter(0x080389DC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1240,14 +1240,14 @@ pub fn func_080389DC() callconv(.c) void {
 
 
 /// Return `1` if `0x08038C40` proc is active, else `0` (`0x08038C24`).
-pub fn func_08038C24() callconv(.c) void {
+pub fn uiCheckProc38C40ActiveAbi() callconv(.c) void {
     if (!abi.enter(0x08038C24)) return;
     shared.checkProcActive(0x08038C40, 0x08038C2D);
 }
 
 
 /// Spawn `0x080397B4` overlay proc storing `u16(r0)` at `+0x1E` (`0x0803979C`).
-pub fn func_0803979C() callconv(.c) void {
+pub fn uiSpawnOverlayProc397B4Abi() callconv(.c) void {
     if (!abi.enter(0x0803979C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1268,28 +1268,28 @@ pub fn func_0803979C() callconv(.c) void {
 
 
 /// End `0x08039A30` UI proc (`0x08039A24`).
-pub fn func_08039A24() callconv(.c) void {
+pub fn uiEndProc39A30Abi() callconv(.c) void {
     if (!abi.enter(0x08039A24)) return;
     shared.endProcPool(0x08039A30, 0x08039A2D);
 }
 
 
 /// Spawn `0x08039EFC` UI proc (`0x08039EEC`).
-pub fn func_08039EEC() callconv(.c) void {
+pub fn uiSpawnProc39EFCAbi() callconv(.c) void {
     if (!abi.enter(0x08039EEC)) return;
     shared.spawnProcZero(0x08039EFC, 0x08039EF7);
 }
 
 
 /// Spawn `0x0803A660` UI proc (`0x0803A650`).
-pub fn func_0803A650() callconv(.c) void {
+pub fn uiSpawnProc3A660Abi() callconv(.c) void {
     if (!abi.enter(0x0803A650)) return;
     shared.spawnProcZero(0x0803A660, 0x0803A65B);
 }
 
 
 /// Spawn `0x0803BC44` overlay proc storing `u8(r0)` at `+0x20` (`0x0803BC2C`).
-pub fn func_0803BC2C() callconv(.c) void {
+pub fn uiSpawnOverlayProc3BC44Abi() callconv(.c) void {
     if (!abi.enter(0x0803BC2C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1310,14 +1310,14 @@ pub fn func_0803BC2C() callconv(.c) void {
 
 
 /// Return `1` if `0x0803BD70` proc is active, else `0` (`0x0803BD54`).
-pub fn func_0803BD54() callconv(.c) void {
+pub fn uiCheckProc3BD70ActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0803BD54)) return;
     shared.checkProcActive(0x0803BD70, 0x0803BD5D);
 }
 
 
 /// Queue overlay callback `0x0803C828` with arg `1` via `0x08015824` (`0x0803C818`).
-pub fn func_0803C818() callconv(.c) void {
+pub fn uiQueueOverlayCallback3C828Abi() callconv(.c) void {
     if (!abi.enter(0x0803C818)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1330,21 +1330,21 @@ pub fn func_0803C818() callconv(.c) void {
 
 
 /// Return `1` if `0x0803D034` UI proc is active, else `0` (`0x0803D018`).
-pub fn func_0803D018() callconv(.c) void {
+pub fn uiCheckProc3D034ActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0803D018)) return;
     shared.checkProcActive(0x0803D034, 0x0803D021);
 }
 
 
 /// Spawn `0x0803D2C0` UI proc (`0x0803D2B0`).
-pub fn func_0803D2B0() callconv(.c) void {
+pub fn uiSpawnProc3D2C0Abi() callconv(.c) void {
     if (!abi.enter(0x0803D2B0)) return;
     shared.spawnProcZero(0x0803D2C0, 0x0803D2BB);
 }
 
 
 /// Dispatch UI palette/panel init `0x0801B478` (`0x0803D2CC`).
-pub fn func_0803D2CC() callconv(.c) void {
+pub fn uiDispatchPanelInitB478Abi() callconv(.c) void {
     if (!abi.enter(0x0803D2CC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1355,7 +1355,7 @@ pub fn func_0803D2CC() callconv(.c) void {
 
 
 /// Dispatch UI palette/panel cleanup `0x0801B4F8` (`0x0803D2D8`).
-pub fn func_0803D2D8() callconv(.c) void {
+pub fn uiDispatchPanelCleanupB4F8Abi() callconv(.c) void {
     if (!abi.enter(0x0803D2D8)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1366,28 +1366,28 @@ pub fn func_0803D2D8() callconv(.c) void {
 
 
 /// Spawn `0x0803D44C` UI proc (`0x0803D43C`).
-pub fn func_0803D43C() callconv(.c) void {
+pub fn uiSpawnProc3D44CAbi() callconv(.c) void {
     if (!abi.enter(0x0803D43C)) return;
     shared.spawnProcZero(0x0803D44C, 0x0803D447);
 }
 
 
 /// End `0x0803D4CC` UI proc (`0x0803D4C0`).
-pub fn func_0803D4C0() callconv(.c) void {
+pub fn uiEndProc3D4CCAbi() callconv(.c) void {
     if (!abi.enter(0x0803D4C0)) return;
     shared.endProcPool(0x0803D4CC, 0x0803D4C9);
 }
 
 
 /// Return `1` if `0x0803D4EC` UI proc is active, else `0` (`0x0803D4D0`).
-pub fn func_0803D4D0() callconv(.c) void {
+pub fn uiCheckProc3D4ECActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0803D4D0)) return;
     shared.checkProcActive(0x0803D4EC, 0x0803D4D9);
 }
 
 
 /// Clear `[0x0803D584]` flag byte and configure menu via `0x08048AA4(..., 6)` (`0x0803D570`).
-pub fn func_0803D570() callconv(.c) void {
+pub fn uiClearFlagAndConfigMenuAbi() callconv(.c) void {
     if (!abi.enter(0x0803D570)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -1402,141 +1402,141 @@ pub fn func_0803D570() callconv(.c) void {
 
 
 /// Spawn indexed proc `0x0803D614` via `0x080131E0` (`0x0803D604`).
-pub fn func_0803D604() callconv(.c) void {
+pub fn uiSpawnIndexedProc3D614Abi() callconv(.c) void {
     if (!abi.enter(0x0803D604)) return;
     shared.callUIProc31E0(0x0803D614, 0x0803D60F);
 }
 
 
 /// End `0x0803D624` UI proc (`0x0803D618`).
-pub fn func_0803D618() callconv(.c) void {
+pub fn uiEndProc3D624Abi() callconv(.c) void {
     if (!abi.enter(0x0803D618)) return;
     shared.endProcPool(0x0803D624, 0x0803D621);
 }
 
 
 /// Spawn `0x0803DB10` UI proc (`0x0803DB00`).
-pub fn func_0803DB00() callconv(.c) void {
+pub fn uiSpawnProc3DB10Abi() callconv(.c) void {
     if (!abi.enter(0x0803DB00)) return;
     shared.spawnProcZero(0x0803DB10, 0x0803DB0B);
 }
 
 
 /// Query byte proc flag `0x0803DB24` via `0x08013BA0` (`0x0803DB14`).
-pub fn func_0803DB14() callconv(.c) void {
+pub fn uiQueryProcFlag3DB24Abi() callconv(.c) void {
     if (!abi.enter(0x0803DB14)) return;
     shared.queryUI13BA0(0x0803DB24, 0x0803DB1D);
 }
 
 
 /// Spawn `0x0803DB38` UI proc (`0x0803DB28`).
-pub fn func_0803DB28() callconv(.c) void {
+pub fn uiSpawnProc3DB38Abi() callconv(.c) void {
     if (!abi.enter(0x0803DB28)) return;
     shared.spawnProcZero(0x0803DB38, 0x0803DB33);
 }
 
 
 /// Query byte proc flag `0x0803DB4C` via `0x08013BA0` (`0x0803DB3C`).
-pub fn func_0803DB3C() callconv(.c) void {
+pub fn uiQueryProcFlag3DB4CAbi() callconv(.c) void {
     if (!abi.enter(0x0803DB3C)) return;
     shared.queryUI13BA0(0x0803DB4C, 0x0803DB45);
 }
 
 
 /// Spawn `0x0803DB7C` UI proc (`0x0803DB6C`).
-pub fn func_0803DB6C() callconv(.c) void {
+pub fn uiSpawnProc3DB7CAbi() callconv(.c) void {
     if (!abi.enter(0x0803DB6C)) return;
     shared.spawnProcZero(0x0803DB7C, 0x0803DB77);
 }
 
 
 /// Open/draw UI window preset `0x0803DBD4..0x0803DBDC` (`0x0803DBC4`).
-pub fn func_0803DBC4() callconv(.c) void {
+pub fn uiOpenWindowPreset3DBD4Abi() callconv(.c) void {
     if (!abi.enter(0x0803DBC4)) return;
     shared.callUIWindow11060(null, null, 0x0803DBD4, 0x0803DBD8, 0x0803DBDC, 0x0803DBD1);
 }
 
 
 /// Spawn `0x0803DC10` UI proc (`0x0803DC00`).
-pub fn func_0803DC00() callconv(.c) void {
+pub fn uiSpawnProc3DC10Abi() callconv(.c) void {
     if (!abi.enter(0x0803DC00)) return;
     shared.spawnProcZero(0x0803DC10, 0x0803DC0B);
 }
 
 
 /// Dispatch UI panel mode `1` via `0x0803DD24` (`0x0803DC14`).
-pub fn func_0803DC14() callconv(.c) void {
+pub fn uiDispatchPanelMode1Abi() callconv(.c) void {
     if (!abi.enter(0x0803DC14)) return;
     shared.callUIStep3DD24(1, 0x0803DC1D);
 }
 
 
 /// Dispatch UI panel mode `2` via `0x0803DD24` (`0x0803DC20`).
-pub fn func_0803DC20() callconv(.c) void {
+pub fn uiDispatchPanelMode2Abi() callconv(.c) void {
     if (!abi.enter(0x0803DC20)) return;
     shared.callUIStep3DD24(2, 0x0803DC29);
 }
 
 
 /// Dispatch UI panel mode `3` via `0x0803DD24` (`0x0803DC2C`).
-pub fn func_0803DC2C() callconv(.c) void {
+pub fn uiDispatchPanelMode3Abi() callconv(.c) void {
     if (!abi.enter(0x0803DC2C)) return;
     shared.callUIStep3DD24(3, 0x0803DC35);
 }
 
 
 /// Dispatch UI panel mode `4` via `0x0803DD24` (`0x0803DC38`).
-pub fn func_0803DC38() callconv(.c) void {
+pub fn uiDispatchPanelMode4Abi() callconv(.c) void {
     if (!abi.enter(0x0803DC38)) return;
     shared.callUIStep3DD24(4, 0x0803DC41);
 }
 
 
 /// Set UI window mode byte `3` and open window `0x0803DC60..0x0803DC68` (`0x0803DC44`).
-pub fn func_0803DC44() callconv(.c) void {
+pub fn uiOpenWindowMode3Abi() callconv(.c) void {
     if (!abi.enter(0x0803DC44)) return;
     shared.callUIWindow11060(3, 0x0803DC5C, 0x0803DC60, 0x0803DC64, 0x0803DC68, 0x0803DC57);
 }
 
 
 /// Trigger UI helper `0x0806A3A0` (`0x0803DD94`).
-pub fn func_0803DD94() callconv(.c) void {
+pub fn uiTriggerPanelSetup6A3A0Abi() callconv(.c) void {
     if (!abi.enter(0x0803DD94)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0806A3A0, 0x0803DD9B)) return;
+    if (!abi.call(uiClearCountersSpawn6A3C4Abi, 0x0803DD9B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Set UI window mode byte `4` and open window `0x0803DDBC..0x0803DDC4` (`0x0803DDA0`).
-pub fn func_0803DDA0() callconv(.c) void {
+pub fn uiOpenWindowMode4AAbi() callconv(.c) void {
     if (!abi.enter(0x0803DDA0)) return;
     shared.callUIWindow11060(4, 0x0803DDB8, 0x0803DDBC, 0x0803DDC0, 0x0803DDC4, 0x0803DDB3);
 }
 
 
 /// Set UI window mode byte `4` and open window `0x0803DDE4..0x0803DDEC` (`0x0803DDC8`).
-pub fn func_0803DDC8() callconv(.c) void {
+pub fn uiOpenWindowMode4BAbi() callconv(.c) void {
     if (!abi.enter(0x0803DDC8)) return;
     shared.callUIWindow11060(4, 0x0803DDE0, 0x0803DDE4, 0x0803DDE8, 0x0803DDEC, 0x0803DDDB);
 }
 
 
 /// Trigger UI helper `0x0804DA34` (`0x0803DDF0`).
-pub fn func_0803DDF0() callconv(.c) void {
+pub fn uiTriggerOverlay4DA34Abi() callconv(.c) void {
     if (!abi.enter(0x0803DDF0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0804DA34, 0x0803DDF7)) return;
+    if (!abi.call(uiSpawnProc4DA44Abi, 0x0803DDF7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Set mode byte `2` at `*(0x0803DE20)+1` and spawn `0x0803DE24` proc (`0x0803DE0C`).
-pub fn func_0803DE0C() callconv(.c) void {
+pub fn uiSetMode2SpawnProc3DE24Abi() callconv(.c) void {
     if (!abi.enter(0x0803DE0C)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1550,21 +1550,21 @@ pub fn func_0803DE0C() callconv(.c) void {
 
 
 /// Spawn `0x0803E934` UI proc (`0x0803E924`).
-pub fn func_0803E924() callconv(.c) void {
+pub fn uiSpawnProc3E934Abi() callconv(.c) void {
     if (!abi.enter(0x0803E924)) return;
     shared.spawnProcZero(0x0803E934, 0x0803E92F);
 }
 
 
 /// Return `1` if `0x0803E954` UI proc is active, else `0` (`0x0803E938`).
-pub fn func_0803E938() callconv(.c) void {
+pub fn uiCheckProc3E954ActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0803E938)) return;
     shared.checkProcActive(0x0803E954, 0x0803E941);
 }
 
 
 /// Dispatch slot entry `u8(r0)` (stride `24`) callback pair `(+0x10, 1, +0x0C)` via `0x0807B454` (`0x0803EE30`).
-pub fn func_0803EE30() callconv(.c) void {
+pub fn uiDispatchSlotCallbackPairAbi() callconv(.c) void {
     if (!abi.enter(0x0803EE30)) return;
     abi.fetches(19);
     abi.pushLr();
@@ -1580,28 +1580,28 @@ pub fn func_0803EE30() callconv(.c) void {
 
 
 /// Return `1` if `0x0803FBD0` UI proc is active, else `0` (`0x0803FBB4`).
-pub fn func_0803FBB4() callconv(.c) void {
+pub fn uiCheckProc3FBD0ActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0803FBB4)) return;
     shared.checkProcActive(0x0803FBD0, 0x0803FBBD);
 }
 
 
 /// Spawn `0x08040178` UI proc (`0x08040168`).
-pub fn func_08040168() callconv(.c) void {
+pub fn uiSpawnProc40178Abi() callconv(.c) void {
     if (!abi.enter(0x08040168)) return;
     shared.spawnProcZero(0x08040178, 0x08040173);
 }
 
 
 /// Spawn `0x08040AFC` UI proc (`0x08040AEC`).
-pub fn func_08040AEC() callconv(.c) void {
+pub fn uiSpawnProc40AFCAbi() callconv(.c) void {
     if (!abi.enter(0x08040AEC)) return;
     shared.spawnProcZero(0x08040AFC, 0x08040AF7);
 }
 
 
 /// Trigger transition via `0x08010C18` with `(0x08040B1C, 0x08040B20, 0, 0, stack: 0x08040B24)` (`0x08040B00`).
-pub fn func_08040B00() callconv(.c) void {
+pub fn uiCopyTileRect40B1CAbi() callconv(.c) void {
     if (!abi.enter(0x08040B00)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -1619,14 +1619,14 @@ pub fn func_08040B00() callconv(.c) void {
 
 
 /// Spawn `0x08041F0C` UI proc (`0x08041EFC`).
-pub fn func_08041EFC() callconv(.c) void {
+pub fn uiSpawnProc41F0CAbi() callconv(.c) void {
     if (!abi.enter(0x08041EFC)) return;
     shared.spawnProcZero(0x08041F0C, 0x08041F07);
 }
 
 
 /// Reset hardware audio/display state and apply blend preset `(0xF, 6)` (`0x08042B28`).
-pub fn func_08042B28() callconv(.c) void {
+pub fn uiApplyBlendPresetF6Abi() callconv(.c) void {
     if (!abi.enter(0x08042B28)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1642,42 +1642,42 @@ pub fn func_08042B28() callconv(.c) void {
 
 
 /// Spawn `0x08044E7C` UI proc (`0x08044E6C`).
-pub fn func_08044E6C() callconv(.c) void {
+pub fn uiSpawnProc44E7CAbi() callconv(.c) void {
     if (!abi.enter(0x08044E6C)) return;
     shared.callUIProc320C(0x08044E7C, 1, null, 0x08044E77);
 }
 
 
 /// End `0x08044E8C` UI proc (`0x08044E80`).
-pub fn func_08044E80() callconv(.c) void {
+pub fn uiEndProc44E8CAbi() callconv(.c) void {
     if (!abi.enter(0x08044E80)) return;
     shared.endProcPool(0x08044E8C, 0x08044E89);
 }
 
 
 /// Spawn `0x08044EA0` UI proc at priority `0x7E` (`0x08044E90`).
-pub fn func_08044E90() callconv(.c) void {
+pub fn uiSpawnProc44EA0Prio7EAbi() callconv(.c) void {
     if (!abi.enter(0x08044E90)) return;
     shared.callUIProc320C(0x08044EA0, 0x7E, null, 0x08044E9B);
 }
 
 
 /// Spawn `0x08044EB4` UI proc at priority `0x7F` (`0x08044EA4`).
-pub fn func_08044EA4() callconv(.c) void {
+pub fn uiSpawnProc44EB4Prio7FAbi() callconv(.c) void {
     if (!abi.enter(0x08044EA4)) return;
     shared.callUIProc320C(0x08044EB4, 0x7F, null, 0x08044EAF);
 }
 
 
 /// Spawn `0x08045084` UI proc (`0x08045074`).
-pub fn func_08045074() callconv(.c) void {
+pub fn uiSpawnProc45084Abi() callconv(.c) void {
     if (!abi.enter(0x08045074)) return;
     shared.spawnProcZero(0x08045084, 0x0804507F);
 }
 
 
 /// Trigger UI helper `0x08020D14(2)` (`0x08045568`).
-pub fn func_08045568() callconv(.c) void {
+pub fn uiPanCameraTowardsCursor2Abi() callconv(.c) void {
     if (!abi.enter(0x08045568)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1689,20 +1689,20 @@ pub fn func_08045568() callconv(.c) void {
 
 
 /// Invoke `0x08045308` with state bytes `[0x080459BC]` and `[0x080459C0]` (`0x080459A8`).
-pub fn func_080459A8() callconv(.c) void {
+pub fn uiScreenInvoke45308WithBytesAbi() callconv(.c) void {
     if (!abi.enter(0x080459A8)) return;
     abi.fetches(9);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x080459BC));
     rt.r[1] = abi.read8(abi.read32(0x080459C0));
-    if (!abi.call(func_08045308, 0x080459B7)) return;
+    if (!abi.call(uiScreenDrawDivParticleAbi, 0x080459B7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 
 /// Reset UI/unit panel state via `0x0801B8D4(0)` (`0x08045A0C`).
-pub fn func_08045A0C() callconv(.c) void {
+pub fn uiResetUnitPanelStateAAbi() callconv(.c) void {
     if (!abi.enter(0x08045A0C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1714,14 +1714,14 @@ pub fn func_08045A0C() callconv(.c) void {
 
 
 /// End `0x08045A24` UI proc (`0x08045A18`).
-pub fn func_08045A18() callconv(.c) void {
+pub fn uiEndProc45A24Abi() callconv(.c) void {
     if (!abi.enter(0x08045A18)) return;
     shared.endProcPool(0x08045A24, 0x08045A21);
 }
 
 
 /// Reset UI/unit panel state via `0x0801B8D4(0)` (`0x08046DAC`).
-pub fn func_08046DAC() callconv(.c) void {
+pub fn uiResetUnitPanelStateBAbi() callconv(.c) void {
     if (!abi.enter(0x08046DAC)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1733,14 +1733,14 @@ pub fn func_08046DAC() callconv(.c) void {
 
 
 /// Spawn `0x08046DFC` UI proc (`0x08046DEC`).
-pub fn func_08046DEC() callconv(.c) void {
+pub fn uiSpawnProc46DFCAbi() callconv(.c) void {
     if (!abi.enter(0x08046DEC)) return;
     shared.spawnProcZero(0x08046DFC, 0x08046DF7);
 }
 
 
 /// Store `u16(r0)` at `*(0x080471C0)+0x2A` and dispatch table entry `0x080471C4[r0]` via `0x08018400` (`0x080471A4`).
-pub fn func_080471A4() callconv(.c) void {
+pub fn uiStore2ADispatch471C4Abi() callconv(.c) void {
     if (!abi.enter(0x080471A4)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -1756,7 +1756,7 @@ pub fn func_080471A4() callconv(.c) void {
 
 
 /// Dispatch table entry `0x0804720C[u16(r0)]` via `0x08018400` (`0x080471F8`).
-pub fn func_080471F8() callconv(.c) void {
+pub fn uiDispatchTable4720CAbi() callconv(.c) void {
     if (!abi.enter(0x080471F8)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1770,7 +1770,7 @@ pub fn func_080471F8() callconv(.c) void {
 
 
 /// Reset hardware audio/display state and apply blend preset `(0x42, 0x18, 0xF, 6)` (`0x0804723C`).
-pub fn func_0804723C() callconv(.c) void {
+pub fn uiApplyBlendPreset4218Abi() callconv(.c) void {
     if (!abi.enter(0x0804723C)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1781,35 +1781,35 @@ pub fn func_0804723C() callconv(.c) void {
 
 
 /// Dispatch UI callback `0x08047584` via `0x08018400` (`0x08047578`).
-pub fn func_08047578() callconv(.c) void {
+pub fn uiDispatchCallback47584Abi() callconv(.c) void {
     if (!abi.enter(0x08047578)) return;
     shared.callUI18400Direct(0x08047584, 0x08047581);
 }
 
 
 /// Spawn `0x080478D8` UI proc (`0x080478C8`).
-pub fn func_080478C8() callconv(.c) void {
+pub fn uiSpawnProc478D8Abi() callconv(.c) void {
     if (!abi.enter(0x080478C8)) return;
     shared.spawnProcZero(0x080478D8, 0x080478D3);
 }
 
 
 /// End `0x080478E8` UI proc (`0x080478DC`).
-pub fn func_080478DC() callconv(.c) void {
+pub fn uiEndProc478E8Abi() callconv(.c) void {
     if (!abi.enter(0x080478DC)) return;
     shared.endProcPool(0x080478E8, 0x080478E5);
 }
 
 
 /// Spawn `0x080487B0` UI proc (`0x080487A0`).
-pub fn func_080487A0() callconv(.c) void {
+pub fn uiSpawnProc487B0Abi() callconv(.c) void {
     if (!abi.enter(0x080487A0)) return;
     shared.spawnProcZero(0x080487B0, 0x080487AB);
 }
 
 
 /// Dispatch indexed callback `0x080487D0[*(0x080487D4)+0x5C]` via `0x08018400` (`0x080487B4`).
-pub fn func_080487B4() callconv(.c) void {
+pub fn uiDispatchIndexed487D0Abi() callconv(.c) void {
     if (!abi.enter(0x080487B4)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -1823,28 +1823,28 @@ pub fn func_080487B4() callconv(.c) void {
 
 
 /// Dispatch UI callback `0x08048810` via `0x08018400` (`0x08048804`).
-pub fn func_08048804() callconv(.c) void {
+pub fn uiDispatchCallback48810Abi() callconv(.c) void {
     if (!abi.enter(0x08048804)) return;
     shared.callUI18400Direct(0x08048810, 0x0804880D);
 }
 
 
 /// Allocate `0x6C`-byte UI buffer into `[0x08048AA0]` (`0x08048A8C`).
-pub fn func_08048A8C() callconv(.c) void {
+pub fn uiAllocWorkBuf6CAbi() callconv(.c) void {
     if (!abi.enter(0x08048A8C)) return;
     shared.allocProcWorkBuf(0x08048AA0, 0x6C, 0x08048A97);
 }
 
 
 /// Release UI buffer `[0x08048B3C]` (`0x08048B2C`).
-pub fn func_08048B2C() callconv(.c) void {
+pub fn uiFreeWorkBuf48B3CAbi() callconv(.c) void {
     if (!abi.enter(0x08048B2C)) return;
     shared.freeProcWorkBuf(0x08048B3C, 0x08048B37);
 }
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x08048B5C)) != -1`, else `0` (`0x08048B40`).
-pub fn func_08048B40() callconv(.c) void {
+pub fn uiCheckProc48B5CActiveAbi() callconv(.c) void {
     if (!abi.enter(0x08048B40)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1865,42 +1865,42 @@ pub fn func_08048B40() callconv(.c) void {
 
 
 /// Clear flag `[0x08048B74]+1` and spawn `0x08048B78` UI proc (`0x08048B60`).
-pub fn func_08048B60() callconv(.c) void {
+pub fn uiClearFlagSpawnProc48B78Abi() callconv(.c) void {
     if (!abi.enter(0x08048B60)) return;
     shared.callUIProc320C(0x08048B78, 0, 0x08048B74, 0x08048B6F);
 }
 
 
 /// Spawn indexed proc `0x0804921C` via `0x080131E0` (`0x0804920C`).
-pub fn func_0804920C() callconv(.c) void {
+pub fn uiSpawnIndexedProc4921CAbi() callconv(.c) void {
     if (!abi.enter(0x0804920C)) return;
     shared.callUIProc31E0(0x0804921C, 0x08049217);
 }
 
 
 /// Allocate `0x24`-byte UI buffer into `[0x080495A8]` (`0x08049594`).
-pub fn func_08049594() callconv(.c) void {
+pub fn uiAllocWorkBuf24Abi() callconv(.c) void {
     if (!abi.enter(0x08049594)) return;
     shared.allocProcWorkBuf(0x080495A8, 0x24, 0x0804959F);
 }
 
 
 /// Release UI buffer `[0x080495BC]` (`0x080495AC`).
-pub fn func_080495AC() callconv(.c) void {
+pub fn uiFreeWorkBuf495BCAbi() callconv(.c) void {
     if (!abi.enter(0x080495AC)) return;
     shared.freeProcWorkBuf(0x080495BC, 0x080495B7);
 }
 
 
 /// Release UI buffer `[0x080498C0]` (`0x080498B0`).
-pub fn func_080498B0() callconv(.c) void {
+pub fn uiFreeWorkBuf498C0Abi() callconv(.c) void {
     if (!abi.enter(0x080498B0)) return;
     shared.freeProcWorkBuf(0x080498C0, 0x080498BB);
 }
 
 
 /// Set flag word `*(0x08049E1C)+0x50 = 0x40` and reset via `0x0804A400(0)` (`0x08049E08`).
-pub fn func_08049E08() callconv(.c) void {
+pub fn uiSetFlag50AndReset4A400Abi() callconv(.c) void {
     if (!abi.enter(0x08049E08)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1914,7 +1914,7 @@ pub fn func_08049E08() callconv(.c) void {
 
 
 /// Upload selected `0x7F`-masked UI graphics table entry via `0x080122D8` (`0x0804A1A8`).
-pub fn func_0804A1A8() callconv(.c) void {
+pub fn uiUploadMaskedGfxEntryAbi() callconv(.c) void {
     if (!abi.enter(0x0804A1A8)) return;
     abi.fetches(29);
     abi.pushLr();
@@ -1936,7 +1936,7 @@ pub fn func_0804A1A8() callconv(.c) void {
 
 
 /// Reset hardware audio/display state and apply blend preset `(0x46, 0x18, 0xF, 6)` (`0x0804A3BC`).
-pub fn func_0804A3BC() callconv(.c) void {
+pub fn uiApplyBlendPreset4618Abi() callconv(.c) void {
     if (!abi.enter(0x0804A3BC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1947,35 +1947,35 @@ pub fn func_0804A3BC() callconv(.c) void {
 
 
 /// Spawn `0x0804B41C` UI proc (`0x0804B40C`).
-pub fn func_0804B40C() callconv(.c) void {
+pub fn uiSpawnProc4B41CAbi() callconv(.c) void {
     if (!abi.enter(0x0804B40C)) return;
     shared.spawnProcZero(0x0804B41C, 0x0804B417);
 }
 
 
 /// End `0x0804B42C` UI proc (`0x0804B420`).
-pub fn func_0804B420() callconv(.c) void {
+pub fn uiEndProc4B42CAbi() callconv(.c) void {
     if (!abi.enter(0x0804B420)) return;
     shared.endProcPool(0x0804B42C, 0x0804B429);
 }
 
 
 /// Spawn `0x0804B450` UI proc (`0x0804B440`).
-pub fn func_0804B440() callconv(.c) void {
+pub fn uiSpawnProc4B450Abi() callconv(.c) void {
     if (!abi.enter(0x0804B440)) return;
     shared.spawnProcZero(0x0804B450, 0x0804B44B);
 }
 
 
 /// Dispatch UI callback `0x0804C1B4` via `0x08018400` (`0x0804C1A8`).
-pub fn func_0804C1A8() callconv(.c) void {
+pub fn uiDispatchCallback4C1B4Abi() callconv(.c) void {
     if (!abi.enter(0x0804C1A8)) return;
     shared.callUI18400Direct(0x0804C1B4, 0x0804C1B1);
 }
 
 
 /// Clear byte `*(0x0804C23C)+0x33`, query `0x08049010`, and store result into `+0x34` (`0x0804C220`).
-pub fn func_0804C220() callconv(.c) void {
+pub fn uiClearByte33CopyDialog1AAbi() callconv(.c) void {
     if (!abi.enter(0x0804C220)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -1985,7 +1985,7 @@ pub fn func_0804C220() callconv(.c) void {
     rt.r[4] = abi.read32(0x0804C23C);
     abi.write8(abi.read32(rt.r[4]) +% 0x33, 0);
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(func_08049010, 0x0804C231)) return;
+    if (!abi.call(uiDialogStateRead1AAbi, 0x0804C231)) return;
 
     abi.fetches(7);
     rt.r[1] = abi.read32(rt.r[4]);
@@ -1997,35 +1997,35 @@ pub fn func_0804C220() callconv(.c) void {
 
 
 /// Spawn `0x0804C5AC` UI proc (`0x0804C59C`).
-pub fn func_0804C59C() callconv(.c) void {
+pub fn uiSpawnProc4C5ACAbi() callconv(.c) void {
     if (!abi.enter(0x0804C59C)) return;
     shared.spawnProcZero(0x0804C5AC, 0x0804C5A7);
 }
 
 
 /// Allocate `0x40`-byte UI buffer into `[0x0804C618]` (`0x0804C604`).
-pub fn func_0804C604() callconv(.c) void {
+pub fn uiAllocWorkBuf40Abi() callconv(.c) void {
     if (!abi.enter(0x0804C604)) return;
     shared.allocProcWorkBuf(0x0804C618, 0x40, 0x0804C60F);
 }
 
 
 /// Spawn `0x0804C64C` UI proc (`0x0804C63C`).
-pub fn func_0804C63C() callconv(.c) void {
+pub fn uiSpawnProc4C64CAbi() callconv(.c) void {
     if (!abi.enter(0x0804C63C)) return;
     shared.spawnProcZero(0x0804C64C, 0x0804C647);
 }
 
 
 /// Release UI buffer `[0x0804C660]` (`0x0804C650`).
-pub fn func_0804C650() callconv(.c) void {
+pub fn uiFreeWorkBuf4C660Abi() callconv(.c) void {
     if (!abi.enter(0x0804C650)) return;
     shared.freeProcWorkBuf(0x0804C660, 0x0804C65B);
 }
 
 
 /// Store `r0` at `*(0x0804C694) + [0x0804C698]` and forward `r0` to `0x08018400` (`0x0804C680`).
-pub fn func_0804C680() callconv(.c) void {
+pub fn uiStoreAndLookupText4C694Abi() callconv(.c) void {
     if (!abi.enter(0x0804C680)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -2041,21 +2041,21 @@ pub fn func_0804C680() callconv(.c) void {
 
 
 /// Spawn indexed proc `0x0804D994` via `0x080131E0` (`0x0804D984`).
-pub fn func_0804D984() callconv(.c) void {
+pub fn uiSpawnIndexedProc4D994Abi() callconv(.c) void {
     if (!abi.enter(0x0804D984)) return;
     shared.callUIProc31E0(0x0804D994, 0x0804D98F);
 }
 
 
 /// Spawn `0x0804DA44` UI proc (`0x0804DA34`).
-pub fn func_0804DA34() callconv(.c) void {
+pub fn uiSpawnProc4DA44Abi() callconv(.c) void {
     if (!abi.enter(0x0804DA34)) return;
     shared.spawnProcZero(0x0804DA44, 0x0804DA3F);
 }
 
 
 /// Reset hardware audio/display state and apply blend preset `(0x44, 0x18, 0xF, 6)` (`0x0804DC68`).
-pub fn func_0804DC68() callconv(.c) void {
+pub fn uiApplyBlendPreset4418Abi() callconv(.c) void {
     if (!abi.enter(0x0804DC68)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -2066,7 +2066,7 @@ pub fn func_0804DC68() callconv(.c) void {
 
 
 /// Upload VRAM `0x0804E4F0..0x0804E4F4` (`0x2000` bytes) via `0x08010C18` and apply blend `(0x44, 0x18, 0xF, 6)` (`0x0804E4A8`).
-pub fn func_0804E4A8() callconv(.c) void {
+pub fn uiUploadVramAndBlend4418Abi() callconv(.c) void {
     if (!abi.enter(0x0804E4A8)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -2085,18 +2085,18 @@ pub fn func_0804E4A8() callconv(.c) void {
 
 
 /// End `0x0804F1F4` UI proc (`0x0804F1E8`).
-pub fn func_0804F1E8() callconv(.c) void {
+pub fn uiEndProc4F1F4Abi() callconv(.c) void {
     if (!abi.enter(0x0804F1E8)) return;
     shared.endProcPool(0x0804F1F4, 0x0804F1F1);
 }
 
 
 /// Close UI proc via `0x0804F7AC` and set `*(0x0804F6E4)+0x24 = 0xFF` (`0x0804F6D0`).
-pub fn func_0804F6D0() callconv(.c) void {
+pub fn uiCloseProcAndMark24FFAbi() callconv(.c) void {
     if (!abi.enter(0x0804F6D0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_0804F7AC, 0x0804F6D7)) return;
+    if (!abi.call(uiEndProc4F7B8Abi, 0x0804F6D7)) return;
 
     abi.fetches(8);
     rt.r[1] = abi.read32(abi.read32(0x0804F6E4));
@@ -2107,84 +2107,84 @@ pub fn func_0804F6D0() callconv(.c) void {
 
 
 /// End `0x0804F7B8` UI proc (`0x0804F7AC`).
-pub fn func_0804F7AC() callconv(.c) void {
+pub fn uiEndProc4F7B8Abi() callconv(.c) void {
     if (!abi.enter(0x0804F7AC)) return;
     shared.endProcPool(0x0804F7B8, 0x0804F7B5);
 }
 
 
 /// End `0x0804F7C8` UI proc (`0x0804F7BC`).
-pub fn func_0804F7BC() callconv(.c) void {
+pub fn uiEndProc4F7C8Abi() callconv(.c) void {
     if (!abi.enter(0x0804F7BC)) return;
     shared.endProcPool(0x0804F7C8, 0x0804F7C5);
 }
 
 
 /// End `0x0804F7D8` UI proc (`0x0804F7CC`).
-pub fn func_0804F7CC() callconv(.c) void {
+pub fn uiEndProc4F7D8Abi() callconv(.c) void {
     if (!abi.enter(0x0804F7CC)) return;
     shared.endProcPool(0x0804F7D8, 0x0804F7D5);
 }
 
 
 /// Spawn `0x0804F7EC` UI proc at priority `0x7E` (`0x0804F7DC`).
-pub fn func_0804F7DC() callconv(.c) void {
+pub fn uiSpawnProc4F7ECPrio7EAbi() callconv(.c) void {
     if (!abi.enter(0x0804F7DC)) return;
     shared.callUIProc320C(0x0804F7EC, 0x7E, null, 0x0804F7E7);
 }
 
 
 /// End `0x0804F7FC` UI proc (`0x0804F7F0`).
-pub fn func_0804F7F0() callconv(.c) void {
+pub fn uiEndProc4F7FCAbi() callconv(.c) void {
     if (!abi.enter(0x0804F7F0)) return;
     shared.endProcPool(0x0804F7FC, 0x0804F7F9);
 }
 
 
 /// Release UI buffer `[0x0804F834]` (`0x0804F824`).
-pub fn func_0804F824() callconv(.c) void {
+pub fn uiFreeWorkBuf4F834Abi() callconv(.c) void {
     if (!abi.enter(0x0804F824)) return;
     shared.freeProcWorkBuf(0x0804F834, 0x0804F82F);
 }
 
 
 /// Spawn `0x08050564` UI proc (`0x08050554`).
-pub fn func_08050554() callconv(.c) void {
+pub fn uiSpawnProc50564Abi() callconv(.c) void {
     if (!abi.enter(0x08050554)) return;
     shared.spawnProcZero(0x08050564, 0x0805055F);
 }
 
 
 /// Spawn `0x08050630` UI proc (`0x08050620`).
-pub fn func_08050620() callconv(.c) void {
+pub fn uiSpawnProc50630Abi() callconv(.c) void {
     if (!abi.enter(0x08050620)) return;
     shared.spawnProcZero(0x08050630, 0x0805062B);
 }
 
 
 /// Spawn `0x08050C80` UI proc (`0x08050C70`).
-pub fn func_08050C70() callconv(.c) void {
+pub fn uiSpawnProc50C80Abi() callconv(.c) void {
     if (!abi.enter(0x08050C70)) return;
     shared.spawnProcZero(0x08050C80, 0x08050C7B);
 }
 
 
 /// Spawn `0x08050EB0` UI proc (`0x08050EA0`).
-pub fn func_08050EA0() callconv(.c) void {
+pub fn uiSpawnProc50EB0Abi() callconv(.c) void {
     if (!abi.enter(0x08050EA0)) return;
     shared.spawnProcZero(0x08050EB0, 0x08050EAB);
 }
 
 
 /// Spawn `0x08051884` UI proc (`0x08051874`).
-pub fn func_08051874() callconv(.c) void {
+pub fn uiSpawnProc51884Abi() callconv(.c) void {
     if (!abi.enter(0x08051874)) return;
     shared.spawnProcZero(0x08051884, 0x0805187F);
 }
 
 
 /// Reset UI panel state via `0x0801B8D4(0)` and clear `[0x08051C38]` / `*(0x08051C3C)+0x2C` (`0x08051C1C`).
-pub fn func_08051C1C() callconv(.c) void {
+pub fn uiResetPanelAndClear2CAbi() callconv(.c) void {
     if (!abi.enter(0x08051C1C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -2201,49 +2201,49 @@ pub fn func_08051C1C() callconv(.c) void {
 
 
 /// Store `u8(r0)` at `*(0x08051CF0)+0x2E` and spawn `0x08051CF4` UI proc (`0x08051CD8`).
-pub fn func_08051CD8() callconv(.c) void {
+pub fn uiSetByte2ESpawn51CF4Abi() callconv(.c) void {
     if (!abi.enter(0x08051CD8)) return;
     shared.callUISet2ESpawn320C(0x08051CF0, 0x08051CF4, 0x08051CEB);
 }
 
 
 /// Store `u8(r0)` at `*(0x08051D10)+0x2E` and spawn `0x08051D14` UI proc (`0x08051CF8`).
-pub fn func_08051CF8() callconv(.c) void {
+pub fn uiSetByte2ESpawn51D14Abi() callconv(.c) void {
     if (!abi.enter(0x08051CF8)) return;
     shared.callUISet2ESpawn320C(0x08051D10, 0x08051D14, 0x08051D0B);
 }
 
 
 /// Spawn `0x080521FC` UI proc (`0x080521EC`).
-pub fn func_080521EC() callconv(.c) void {
+pub fn uiSpawnProc521FCAbi() callconv(.c) void {
     if (!abi.enter(0x080521EC)) return;
     shared.spawnProcZero(0x080521FC, 0x080521F7);
 }
 
 
 /// Spawn `0x0805222C` UI proc (`0x0805221C`).
-pub fn func_0805221C() callconv(.c) void {
+pub fn uiSpawnProc5222CAbi() callconv(.c) void {
     if (!abi.enter(0x0805221C)) return;
     shared.spawnProcZero(0x0805222C, 0x08052227);
 }
 
 
 /// Dispatch `u16(r0)` to `0x08053368` (`0x08053400`).
-pub fn func_08053400() callconv(.c) void {
+pub fn uiDispatchU16Mask53368AAbi() callconv(.c) void {
     if (!abi.enter(0x08053400)) return;
     shared.callUIMaskU16Step53368(0x0805340B);
 }
 
 
 /// Dispatch `u16(r0)` to `0x08053368` (`0x08053410`).
-pub fn func_08053410() callconv(.c) void {
+pub fn uiDispatchU16Mask53368BAbi() callconv(.c) void {
     if (!abi.enter(0x08053410)) return;
     shared.callUIMaskU16Step53368(0x0805341B);
 }
 
 
 /// Select item `u16(r0)`, copy table word `[0x08053518][r0]` into `[0x08053514]`, and dispatch `0x08053368` (`0x080534F0`).
-pub fn func_080534F0() callconv(.c) void {
+pub fn uiSelectItemCopyAndDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x080534F0)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -2261,21 +2261,21 @@ pub fn func_080534F0() callconv(.c) void {
 
 
 /// Dispatch `0x60`-strided UI entry `(+0x30, +0x34)` via `0x08054BA8` (`0x08054840`).
-pub fn func_08054840() callconv(.c) void {
+pub fn uiDispatch60StrideMetricAAbi() callconv(.c) void {
     if (!abi.enter(0x08054840)) return;
     shared.callMenuMetric54BA8(0x08054868, 0x0805486C, 0x08054863);
 }
 
 
 /// Dispatch `0x60`-strided UI entry `(+0x30, +0x34)` via `0x08054BA8` (`0x08055260`).
-pub fn func_08055260() callconv(.c) void {
+pub fn uiDispatch60StrideMetricBAbi() callconv(.c) void {
     if (!abi.enter(0x08055260)) return;
     shared.callMenuMetric54BA8(0x08055288, 0x0805528C, 0x08055283);
 }
 
 
 /// Forward masked `(u16 r0, u16 r1, u16 r2)` to `0x080573B4` (`0x0805739C`).
-pub fn func_0805739C() callconv(.c) void {
+pub fn uiUploadCompactCardTilesWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0805739C)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -2289,21 +2289,21 @@ pub fn func_0805739C() callconv(.c) void {
 
 
 /// Trigger UI action `0x08059E6C` (`0x08059E44`).
-pub fn func_08059E44() callconv(.c) void {
+pub fn uiTriggerSceneClearMaskAbi() callconv(.c) void {
     if (!abi.enter(0x08059E44)) return;
     shared.callVoidForward(battle.scene.sceneClearControllerMaskAbi, 0x08059E4B);
 }
 
 
 /// Trigger UI action `0x0805A198` (`0x08059FFC`).
-pub fn func_08059FFC() callconv(.c) void {
+pub fn uiTriggerSceneTeardownAbi() callconv(.c) void {
     if (!abi.enter(0x08059FFC)) return;
     shared.callVoidForward(battle.scene.sceneTeardownFullBattleSceneAbi, 0x0805A003);
 }
 
 
 /// Forward `u16(r0)` to `0x0805A5C4` (`0x0805A5B4`).
-pub fn func_0805A5B4() callconv(.c) void {
+pub fn uiForwardPanelCallbackR12Abi() callconv(.c) void {
     if (!abi.enter(0x0805A5B4)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -2315,21 +2315,21 @@ pub fn func_0805A5B4() callconv(.c) void {
 
 
 /// Trigger UI action `0x08061DA0` (`0x08064900`).
-pub fn func_08064900() callconv(.c) void {
+pub fn uiTriggerClearAiUnitFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x08064900)) return;
     shared.callVoidForward(ai.scoring.clearAiUnitAssignedFlags, 0x08064907);
 }
 
 
 /// Trigger UI action `0x08066040` (`0x08064C88`).
-pub fn func_08064C88() callconv(.c) void {
+pub fn uiTriggerAdvanceAiUnitStateAbi() callconv(.c) void {
     if (!abi.enter(0x08064C88)) return;
     shared.callVoidForward(ai.actions.advanceAiUnitByState, 0x08064C8F);
 }
 
 
 /// Clear `[0x0806A3BC]` UI counters, set `[0x0806A3C0]+1 = 4`, and spawn `0x0806A3C4` proc (`0x0806A3A0`).
-pub fn func_0806A3A0() callconv(.c) void {
+pub fn uiClearCountersSpawn6A3C4Abi() callconv(.c) void {
     if (!abi.enter(0x0806A3A0)) return;
     abi.fetches(14);
     abi.pushLr();
@@ -2346,14 +2346,14 @@ pub fn func_0806A3A0() callconv(.c) void {
 
 
 /// Return `1` if `i8(procFindSlotByScriptDefAbi(0x0806A3E4)) != -1`, else `0` (`0x0806A3C8`).
-pub fn func_0806A3C8() callconv(.c) void {
+pub fn uiCheckProc6A3E4ActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0806A3C8)) return;
     shared.checkUIProc13B70Active(0x0806A3E4, 0x0806A3D1);
 }
 
 
 /// Pass `(u16 r0+0x24, u16 r0+0x28)` to `0x08049998` (`0x0806A8B4`).
-pub fn func_0806A8B4() callconv(.c) void {
+pub fn uiForwardPair49998Abi() callconv(.c) void {
     if (!abi.enter(0x0806A8B4)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -2367,7 +2367,7 @@ pub fn func_0806A8B4() callconv(.c) void {
 
 
 /// Spawn `0x0806A8E0` UI proc and record `(r1, r2, r0)` at `+0x24/+0x28/+0x2C` (`0x0806A8C4`).
-pub fn func_0806A8C4() callconv(.c) void {
+pub fn uiSpawnProc6A8E0WithArgsAbi() callconv(.c) void {
     if (!abi.enter(0x0806A8C4)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -2400,14 +2400,14 @@ pub fn func_0806A8C4() callconv(.c) void {
 
 
 /// End `0x0806A8F0` UI proc (`0x0806A8E4`).
-pub fn func_0806A8E4() callconv(.c) void {
+pub fn uiEndProc6A8F0Abi() callconv(.c) void {
     if (!abi.enter(0x0806A8E4)) return;
     shared.endProcPool(0x0806A8F0, 0x0806A8ED);
 }
 
 
 /// Spawn `0x0806BB18` overlay proc linked to parent `r0`, initializing table ptr `+0x3C` and timer `+0x44 = 8` (`0x0806BADC`).
-pub fn func_0806BADC() callconv(.c) void {
+pub fn uiSpawnLinkedProc6BB18Abi() callconv(.c) void {
     if (!abi.enter(0x0806BADC)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -2444,7 +2444,7 @@ pub fn func_0806BADC() callconv(.c) void {
 
 
 /// Spawn `0x0806BB5C` overlay proc storing parent `r0` at `+0x20` (`0x0806BB48`).
-pub fn func_0806BB48() callconv(.c) void {
+pub fn uiSpawnLinkedProc6BB5CAbi() callconv(.c) void {
     if (!abi.enter(0x0806BB48)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -2465,7 +2465,7 @@ pub fn func_0806BB48() callconv(.c) void {
 
 
 /// Set UI proc timers `(r0+0x1C = 1, r0+0x44 = 0x10)` and signal `0x08013BD0([0x0806BD34])` (`0x0806BD1C`).
-pub fn func_0806BD1C() callconv(.c) void {
+pub fn uiSetProcTimersAndSignalAbi() callconv(.c) void {
     if (!abi.enter(0x0806BD1C)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -2487,19 +2487,19 @@ pub fn func_0806BD1C() callconv(.c) void {
 
 
 
-pub fn func_08040304() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x08040304); }
+pub fn uiScreenStubReturnBAbi() callconv(.c) void { legacy_clusters.popReturnFetches4Legacy(0x08040304); }
 
-pub fn func_08041F0C() callconv(.c) void {
+pub fn uiScreenRunTailClearAAbi() callconv(.c) void {
     if (!abi.enter(0x08041F0C)) return;
-    run08041F0C(0);
+    runScreenTailClearBody(0);
 }
 
-pub fn func_08041F10() callconv(.c) void {
+pub fn uiScreenRunTailClearBAbi() callconv(.c) void {
     if (!abi.enter(0x08041F10)) return;
-    run08041F0C(1);
+    runScreenTailClearBody(1);
 }
 
-pub fn func_08044374() callconv(.c) void {
+pub fn uiIntelStubNoopAbi() callconv(.c) void {
     if (!abi.enter(0x08044374)) return;
     abi.fetches(19);
     abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
@@ -2520,17 +2520,17 @@ pub fn func_08044374() callconv(.c) void {
     legacy_clusters.popReturnTo(0);
 }
 
-pub fn func_08041F50() callconv(.c) void {
+pub fn uiScreenRunCopyPalSyncAAbi() callconv(.c) void {
     if (!abi.enter(0x08041F50)) return;
-    run08041F50(0);
+    runScreenCopyPalSyncBody(0);
 }
 
-pub fn func_08041F54() callconv(.c) void {
+pub fn uiScreenRunCopyPalSyncBAbi() callconv(.c) void {
     if (!abi.enter(0x08041F54)) return;
-    run08041F50(1);
+    runScreenCopyPalSyncBody(1);
 }
 
-pub fn func_08040300() callconv(.c) void {
+pub fn uiScreenStubReturnAAbi() callconv(.c) void {
     if (!abi.enter(0x08040300)) return;
     abi.fetches(3);
     abi.fetches(3);
@@ -2539,12 +2539,12 @@ pub fn func_08040300() callconv(.c) void {
     legacy_clusters.popReturnTo(0);
 }
 
-pub fn func_08042E24() callconv(.c) void {
+pub fn uiMenuStepClusterAbi() callconv(.c) void {
     if (!abi.enter(0x08042E24)) return;
     legacy_clusters.clusterUiMenuStep(0);
 }
 
-pub fn func_08040506() callconv(.c) void {
+pub fn uiIntelDrawMissionEntrySfxAbi() callconv(.c) void {
     if (!abi.enter(0x08040506)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2746,7 +2746,7 @@ pub fn func_08040506() callconv(.c) void {
     }
 }
 
-pub fn func_0804062C() callconv(.c) void {
+pub fn uiIntelSpawnUnitOverlayAbi() callconv(.c) void {
     if (!abi.enter(0x0804062C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2916,7 +2916,7 @@ pub fn func_0804062C() callconv(.c) void {
     }
 }
 
-pub fn func_08040B28() callconv(.c) void {
+pub fn uiIntelDrawMapMetaPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08040B28)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3030,7 +3030,7 @@ pub fn func_08040B28() callconv(.c) void {
     }
 }
 
-pub fn func_08041328() callconv(.c) void {
+pub fn uiShopWriteTilemapAndAnimAAbi() callconv(.c) void {
     if (!abi.enter(0x08041328)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3186,7 +3186,7 @@ pub fn func_08041328() callconv(.c) void {
     }
 }
 
-pub fn func_080413E6() callconv(.c) void {
+pub fn uiShopWriteTilemapAndAnimBAbi() callconv(.c) void {
     if (!abi.enter(0x080413E6)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3323,7 +3323,7 @@ pub fn func_080413E6() callconv(.c) void {
     }
 }
 
-pub fn func_080416E4() callconv(.c) void {
+pub fn uiShopSpawnParticleAndSfxAbi() callconv(.c) void {
     if (!abi.enter(0x080416E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3494,7 +3494,7 @@ pub fn func_080416E4() callconv(.c) void {
     }
 }
 
-pub fn func_08042C58() callconv(.c) void {
+pub fn uiShopDrawPackedObjModAbi() callconv(.c) void {
     if (!abi.enter(0x08042C58)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3707,7 +3707,7 @@ pub fn func_08042C58() callconv(.c) void {
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(func_080427D0, 0x08042D55)) return;
+            if (!abi.call(uiShopKillProcAndQueueOamAbi, 0x08042D55)) return;
             continue :blk 23;
         },
         21 => {
@@ -3745,7 +3745,7 @@ pub fn func_08042C58() callconv(.c) void {
     }
 }
 
-pub fn func_08042F08() callconv(.c) void {
+pub fn uiIntelMissionFlagSpawnAnimAbi() callconv(.c) void {
     if (!abi.enter(0x08042F08)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3850,7 +3850,7 @@ pub fn func_08042F08() callconv(.c) void {
     }
 }
 
-pub fn func_08043478() callconv(.c) void {
+pub fn uiIntelUploadSmallCoPortraitAbi() callconv(.c) void {
     if (!abi.enter(0x08043478)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4039,7 +4039,7 @@ pub fn func_08043478() callconv(.c) void {
     }
 }
 
-pub fn func_080435A8() callconv(.c) void {
+pub fn uiIntelUploadCoTagsAndPalAbi() callconv(.c) void {
     if (!abi.enter(0x080435A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4188,7 +4188,7 @@ pub fn func_080435A8() callconv(.c) void {
     }
 }
 
-pub fn func_08043680() callconv(.c) void {
+pub fn uiIntelDrawFlaggedLabelAbi() callconv(.c) void {
     if (!abi.enter(0x08043680)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4368,7 +4368,7 @@ pub fn func_08043680() callconv(.c) void {
     }
 }
 
-pub fn func_08043918() callconv(.c) void {
+pub fn uiIntelCopyPalAndScoreDivAbi() callconv(.c) void {
     if (!abi.enter(0x08043918)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4430,7 +4430,7 @@ pub fn func_08043918() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_080438E4, 0x08043A19)) return;
+            if (!abi.call(uiIntelKillProcAndRelease4228Abi, 0x08043A19)) return;
             continue :blk 8;
         },
         6 => {
@@ -4574,7 +4574,7 @@ pub fn func_08043918() callconv(.c) void {
     }
 }
 
-pub fn func_08043D2C() callconv(.c) void {
+pub fn uiIntelDrawRankBadgeAbi() callconv(.c) void {
     if (!abi.enter(0x08043D2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4765,7 +4765,7 @@ pub fn func_08043D2C() callconv(.c) void {
     }
 }
 
-pub fn func_08044660() callconv(.c) void {
+pub fn uiIntelKillProcPlaySfxScoreAbi() callconv(.c) void {
     if (!abi.enter(0x08044660)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4815,7 +4815,7 @@ pub fn func_08044660() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_080438E4, 0x0804468F)) return;
+            if (!abi.call(uiIntelKillProcAndRelease4228Abi, 0x0804468F)) return;
             continue :blk 6;
         },
         5 => {
@@ -4873,7 +4873,7 @@ pub fn func_08044660() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(func_080438E4, 0x080446F5)) return;
+            if (!abi.call(uiIntelKillProcAndRelease4228Abi, 0x080446F5)) return;
             continue :blk 13;
         },
         12 => {
@@ -4930,7 +4930,7 @@ pub fn func_08044660() callconv(.c) void {
     }
 }
 
-pub fn func_08044C3C() callconv(.c) void {
+pub fn uiIntelClearProcSlotOnlyAbi() callconv(.c) void {
     if (!abi.enter(0x08044C3C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5089,7 +5089,7 @@ pub fn func_08044C3C() callconv(.c) void {
     }
 }
 
-pub fn func_08044CF0() callconv(.c) void {
+pub fn uiIntelClearProcAndBg1DirtyAbi() callconv(.c) void {
     if (!abi.enter(0x08044CF0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5324,7 +5324,7 @@ pub fn func_08044CF0() callconv(.c) void {
     }
 }
 
-pub fn func_08044F44() callconv(.c) void {
+pub fn uiScreenDrawDivModPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08044F44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5466,7 +5466,7 @@ pub fn func_08044F44() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08044EE8, 0x08044F9F)) return;
+            if (!abi.call(uiScreenDrawHelperStubAbi, 0x08044F9F)) return;
             continue :blk 16;
         },
         14 => {
@@ -5474,7 +5474,7 @@ pub fn func_08044F44() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08044EE8, 0x08044FD3)) return;
+            if (!abi.call(uiScreenDrawHelperStubAbi, 0x08044FD3)) return;
             continue :blk 17;
         },
         15 => {
@@ -5482,7 +5482,7 @@ pub fn func_08044F44() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08044EE8, 0x08045007)) return;
+            if (!abi.call(uiScreenDrawHelperStubAbi, 0x08045007)) return;
             continue :blk 18;
         },
         16 => {
@@ -5506,7 +5506,7 @@ pub fn func_08044F44() callconv(.c) void {
     }
 }
 
-pub fn func_08045088() callconv(.c) void {
+pub fn uiScreenMarkDirtySpawnAnimAbi() callconv(.c) void {
     if (!abi.enter(0x08045088)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5718,7 +5718,7 @@ pub fn func_08045088() callconv(.c) void {
     }
 }
 
-pub fn func_0804521C() callconv(.c) void {
+pub fn uiScreenDrawPropertyIncomeAbi() callconv(.c) void {
     if (!abi.enter(0x0804521C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5851,7 +5851,7 @@ pub fn func_0804521C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08045088, 0x080452F7)) return;
+            if (!abi.call(uiScreenMarkDirtySpawnAnimAbi, 0x080452F7)) return;
             continue :blk 11;
         },
         10 => {
@@ -5877,7 +5877,7 @@ pub fn func_0804521C() callconv(.c) void {
     }
 }
 
-pub fn func_08045574() callconv(.c) void {
+pub fn uiScreenPanCameraPlaySfxAbi() callconv(.c) void {
     if (!abi.enter(0x08045574)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5959,7 +5959,7 @@ pub fn func_08045574() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(func_08045A18, 0x0804563F)) return;
+            if (!abi.call(uiEndProc45A24Abi, 0x0804563F)) return;
             continue :blk 11;
         },
         9 => {
@@ -5983,7 +5983,7 @@ pub fn func_08045574() callconv(.c) void {
             abi.fetches(6);
             rt.r[4] = abi.read32(0x08045658);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(func_080451DC, 0x080455F1)) return;
+            if (!abi.call(uiScreenFillTileRectDirtyAbi, 0x080455F1)) return;
             continue :blk 13;
         },
         11 => {
@@ -5998,7 +5998,7 @@ pub fn func_08045574() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
             rt.r[1] = abi.read32(0x080455DC);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(func_08045088, 0x080455C3)) return;
+            if (!abi.call(uiScreenMarkDirtySpawnAnimAbi, 0x080455C3)) return;
             continue :blk 15;
         },
         13 => {
@@ -6056,7 +6056,7 @@ pub fn func_08045574() callconv(.c) void {
     }
 }
 
-pub fn func_08045FEC() callconv(.c) void {
+pub fn uiScreenCursorHelperAAbi() callconv(.c) void {
     if (!abi.enter(0x08045FEC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6188,7 +6188,7 @@ pub fn func_08045FEC() callconv(.c) void {
     }
 }
 
-pub fn func_08046B54() callconv(.c) void {
+pub fn uiScreenDrawDivJitterParticleAbi() callconv(.c) void {
     if (!abi.enter(0x08046B54)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6367,7 +6367,7 @@ pub fn func_08046B54() callconv(.c) void {
     }
 }
 
-pub fn func_08046C4C() callconv(.c) void {
+pub fn uiScreenDrawCompositeStepAbi() callconv(.c) void {
     if (!abi.enter(0x08046C4C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6385,13 +6385,13 @@ pub fn func_08046C4C() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08046B54, 0x08046C83)) return;
+            if (!abi.call(uiScreenDrawDivJitterParticleAbi, 0x08046C83)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08046948, 0x08046C5F)) return;
+            if (!abi.call(uiScreenPlaySfxAndStepAbi, 0x08046C5F)) return;
             continue :blk 4;
         },
         3 => {
@@ -6486,7 +6486,7 @@ pub fn func_08046C4C() callconv(.c) void {
     }
 }
 
-pub fn func_08046D08() callconv(.c) void {
+pub fn uiScreenClearProcPlaySfxAbi() callconv(.c) void {
     if (!abi.enter(0x08046D08)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6528,7 +6528,7 @@ pub fn func_08046D08() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_080468CC, 0x08046D8B)) return;
+            if (!abi.call(uiScreenCopyMaskedPalDivAbi, 0x08046D8B)) return;
             continue :blk 7;
         },
         5 => {
@@ -6551,7 +6551,7 @@ pub fn func_08046D08() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_08046C4C, 0x08046D91)) return;
+            if (!abi.call(uiScreenDrawCompositeStepAbi, 0x08046D91)) return;
             continue :blk 11;
         },
         8 => {
@@ -6561,7 +6561,7 @@ pub fn func_08046D08() callconv(.c) void {
             rt.r[6] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_08045FEC, 0x08046D41)) return;
+            if (!abi.call(uiScreenCursorHelperAAbi, 0x08046D41)) return;
             continue :blk 12;
         },
         9 => {
@@ -6613,7 +6613,7 @@ pub fn func_08046D08() callconv(.c) void {
     }
 }
 
-pub fn func_080475C8() callconv(.c) void {
+pub fn uiScreenPlaySfxAndUpdateTextAbi() callconv(.c) void {
     if (!abi.enter(0x080475C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6731,7 +6731,7 @@ pub fn func_080475C8() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[0] +% 0x20);
             abi.setRegNz(&rt.r[0], 0x4);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(func_08046E8C, 0x08047683)) return;
+            if (!abi.call(uiScreenFillRectDirtyAnimAbi, 0x08047683)) return;
             continue :blk 6;
         },
         10 => {
@@ -6785,14 +6785,14 @@ pub fn func_080475C8() callconv(.c) void {
             rt.r[0] = abi.read32(0x0804768C);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x1E);
-            if (!abi.call(func_080471A4, 0x08047675)) return;
+            if (!abi.call(uiStore2ADispatch471C4Abi, 0x08047675)) return;
             continue :blk 9;
         },
         else => unreachable,
     }
 }
 
-pub fn func_080479A4() callconv(.c) void {
+pub fn uiScreenTrigAnimCoordsAbi() callconv(.c) void {
     if (!abi.enter(0x080479A4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6818,7 +6818,7 @@ pub fn func_080479A4() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(func_080478EC, 0x080479D3)) return;
+            if (!abi.call(uiScreenTailHelperStubAbi, 0x080479D3)) return;
             continue :blk 1;
         },
         1 => {
@@ -7029,7 +7029,7 @@ pub fn func_080479A4() callconv(.c) void {
     }
 }
 
-pub fn func_080403FE() callconv(.c) void {
+pub fn uiIntelDrawPaletteRowAAbi() callconv(.c) void {
     if (!abi.enter(0x080403FE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7452,7 +7452,7 @@ pub fn func_080403FE() callconv(.c) void {
     }
 }
 
-pub fn func_0804040A() callconv(.c) void {
+pub fn uiIntelDrawPaletteRowBAbi() callconv(.c) void {
     if (!abi.enter(0x0804040A)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7866,7 +7866,7 @@ pub fn func_0804040A() callconv(.c) void {
     }
 }
 
-pub fn func_080407C4() callconv(.c) void {
+pub fn uiIntelCopyPalAndRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x080407C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8176,7 +8176,7 @@ pub fn func_080407C4() callconv(.c) void {
     }
 }
 
-pub fn func_08041428() callconv(.c) void {
+pub fn uiShopTilemapStepAAbi() callconv(.c) void {
     if (!abi.enter(0x08041428)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8354,7 +8354,7 @@ pub fn func_08041428() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(func_08041328, 0x08041533)) return;
+            if (!abi.call(uiShopWriteTilemapAndAnimAAbi, 0x08041533)) return;
             continue :blk 19;
         },
         18 => {
@@ -8450,7 +8450,7 @@ pub fn func_08041428() callconv(.c) void {
     }
 }
 
-pub fn func_08041558() callconv(.c) void {
+pub fn uiShopTilemapDivStepAbi() callconv(.c) void {
     if (!abi.enter(0x08041558)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8655,7 +8655,7 @@ pub fn func_08041558() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(func_08041328, 0x08041693)) return;
+            if (!abi.call(uiShopWriteTilemapAndAnimAAbi, 0x08041693)) return;
             continue :blk 22;
         },
         20 => {
@@ -8762,7 +8762,7 @@ pub fn func_08041558() callconv(.c) void {
     }
 }
 
-pub fn func_080417A8() callconv(.c) void {
+pub fn uiShopDrawDispatchDivAbi() callconv(.c) void {
     if (!abi.enter(0x080417A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9119,7 +9119,7 @@ pub fn func_080417A8() callconv(.c) void {
     }
 }
 
-pub fn func_08041824() callconv(.c) void {
+pub fn uiShopDrawDispatchOnlyAbi() callconv(.c) void {
     if (!abi.enter(0x08041824)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9402,14 +9402,14 @@ pub fn func_08041824() callconv(.c) void {
     }
 }
 
-pub fn func_08041D00() callconv(.c) void {
+pub fn uiShopFillRectAndCommitAbi() callconv(.c) void {
     if (!abi.enter(0x08041D00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 14 });
             rt.r[13] -%= 0x8;
-            if (!abi.call(func_08041C70, 0x08041D09)) return;
+            if (!abi.call(uiShopCopyMaskedPaletteAbi, 0x08041D09)) return;
             continue :blk 1;
         },
         1 => {
@@ -9451,7 +9451,7 @@ pub fn func_08041D00() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_08040BDC, 0x08041E13)) return;
+            if (!abi.call(uiIntelCopyAutoAndDispatchAbi, 0x08041E13)) return;
             continue :blk 8;
         },
         5 => {
@@ -9647,7 +9647,7 @@ pub fn func_08041D00() callconv(.c) void {
         },
         31 => {
             abi.fetches(4);
-            if (!abi.call(func_08041C58, 0x08041DA3)) return;
+            if (!abi.call(uiShopStateStubAbi, 0x08041DA3)) return;
             continue :blk 33;
         },
         32 => {
@@ -9668,12 +9668,12 @@ pub fn func_08041D00() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(func_08040B28, 0x08041E6B)) return;
+            if (!abi.call(uiIntelDrawMapMetaPanelAbi, 0x08041E6B)) return;
             continue :blk 37;
         },
         35 => {
             abi.fetches(4);
-            if (!abi.call(func_080419C4, 0x08041E8D)) return;
+            if (!abi.call(uiShopDrawItemRowStepAbi, 0x08041E8D)) return;
             continue :blk 30;
         },
         36 => {
@@ -9737,7 +9737,7 @@ pub fn func_08041D00() callconv(.c) void {
     }
 }
 
-pub fn func_08042560() callconv(.c) void {
+pub fn uiShopDrawDivMenuGridAbi() callconv(.c) void {
     if (!abi.enter(0x08042560)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10000,7 +10000,7 @@ pub fn func_08042560() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x38);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(func_08042284, 0x0804273B)) return;
+            if (!abi.call(uiShopCopyVramCheckedAbi, 0x0804273B)) return;
             continue :blk 27;
         },
         21 => {
@@ -10173,7 +10173,7 @@ pub fn func_08042560() callconv(.c) void {
     }
 }
 
-pub fn func_08042850() callconv(.c) void {
+pub fn uiShopRefreshCombatAndTilesAbi() callconv(.c) void {
     if (!abi.enter(0x08042850)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10420,7 +10420,7 @@ pub fn func_08042850() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x38);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(func_08042284, 0x08042989)) return;
+            if (!abi.call(uiShopCopyVramCheckedAbi, 0x08042989)) return;
             continue :blk 23;
         },
         23 => {
@@ -10546,7 +10546,7 @@ pub fn func_08042850() callconv(.c) void {
             rt.r[0] = abi.read32(0x08042A7C);
             abi.write32(rt.r[1] +% 0x8, rt.r[0]);
             rt.r[0] = abi.read32(rt.r[1] +% 0x8);
-            if (!abi.call(func_080423E8, 0x08042A21)) return;
+            if (!abi.call(uiShopUploadCoTagAndPalAAbi, 0x08042A21)) return;
             continue :blk 37;
         },
         37 => {
@@ -10558,7 +10558,7 @@ pub fn func_08042850() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x30);
             abi.setRegNz(&rt.r[1], 0xC);
-            if (!abi.call(func_08041F54, 0x08042A2D)) return;
+            if (!abi.call(uiScreenRunCopyPalSyncBAbi, 0x08042A2D)) return;
             continue :blk 39;
         },
         39 => {
@@ -10572,7 +10572,7 @@ pub fn func_08042850() callconv(.c) void {
     }
 }
 
-pub fn func_08042B7C() callconv(.c) void {
+pub fn uiShopDrawPackedObjPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08042B7C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10634,7 +10634,7 @@ pub fn func_08042B7C() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_08042374, 0x08042B9F)) return;
+            if (!abi.call(uiShopCopyCoTagOverlayAutoAbi, 0x08042B9F)) return;
             continue :blk 1;
         },
         6 => {
@@ -10683,7 +10683,7 @@ pub fn func_08042B7C() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_08042464, 0x08042C31)) return;
+            if (!abi.call(uiShopUploadCoTagAndPalBAbi, 0x08042C31)) return;
             continue :blk 4;
         },
         11 => {
@@ -10974,7 +10974,7 @@ pub fn func_08042B7C() callconv(.c) void {
         },
         41 => {
             abi.fetches(4);
-            if (!abi.call(func_080427D0, 0x08042D55)) return;
+            if (!abi.call(uiShopKillProcAndQueueOamAbi, 0x08042D55)) return;
             continue :blk 44;
         },
         42 => {
@@ -11012,7 +11012,7 @@ pub fn func_08042B7C() callconv(.c) void {
     }
 }
 
-pub fn func_08043A7C() callconv(.c) void {
+pub fn uiIntelDrawMaskedParticleAbi() callconv(.c) void {
     if (!abi.enter(0x08043A7C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11379,7 +11379,7 @@ pub fn func_08043A7C() callconv(.c) void {
     }
 }
 
-pub fn func_080443D8() callconv(.c) void {
+pub fn uiIntelSetupPortraitScreenAbi() callconv(.c) void {
     if (!abi.enter(0x080443D8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11443,7 +11443,7 @@ pub fn func_080443D8() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[1] +% 0x26);
             rt.r[1] = abi.read16(rt.r[1] +% 0x20);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(func_08043008, 0x08044621)) return;
+            if (!abi.call(uiIntelFillRectAndDmaAbi, 0x08044621)) return;
             continue :blk 10;
         },
         6 => {
@@ -11506,7 +11506,7 @@ pub fn func_080443D8() callconv(.c) void {
         12 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_080443AC, 0x0804441D)) return;
+            if (!abi.call(uiIntelInitBg1StyleDirtyAbi, 0x0804441D)) return;
             continue :blk 17;
         },
         13 => {
@@ -11516,7 +11516,7 @@ pub fn func_080443D8() callconv(.c) void {
         14 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x2);
-            if (!abi.call(func_080443AC, 0x0804447D)) return;
+            if (!abi.call(uiIntelInitBg1StyleDirtyAbi, 0x0804447D)) return;
             continue :blk 18;
         },
         15 => {
@@ -11562,7 +11562,7 @@ pub fn func_080443D8() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(func_08043EB8, 0x0804450D)) return;
+            if (!abi.call(uiIntelStateHelperCAbi, 0x0804450D)) return;
             continue :blk 25;
         },
         20 => {
@@ -11649,7 +11649,7 @@ pub fn func_080443D8() callconv(.c) void {
         },
         29 => {
             abi.fetches(4);
-            if (!abi.call(func_08043E80, 0x080444E5)) return;
+            if (!abi.call(uiIntelStateHelperBAbi, 0x080444E5)) return;
             continue :blk 36;
         },
         30 => {
@@ -11676,7 +11676,7 @@ pub fn func_080443D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[4] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(func_080443AC, 0x0804452D)) return;
+            if (!abi.call(uiIntelInitBg1StyleDirtyAbi, 0x0804452D)) return;
             continue :blk 39;
         },
         32 => {
@@ -11686,7 +11686,7 @@ pub fn func_080443D8() callconv(.c) void {
             rt.cpuSub(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[4] +% 0x0, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(func_080443AC, 0x0804455F)) return;
+            if (!abi.call(uiIntelInitBg1StyleDirtyAbi, 0x0804455F)) return;
             continue :blk 40;
         },
         33 => {
@@ -11711,7 +11711,7 @@ pub fn func_080443D8() callconv(.c) void {
         },
         36 => {
             abi.fetches(4);
-            if (!abi.call(func_08043EB8, 0x080444E9)) return;
+            if (!abi.call(uiIntelStateHelperCAbi, 0x080444E9)) return;
             continue :blk 42;
         },
         37 => {
@@ -11822,7 +11822,7 @@ pub fn func_080443D8() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x1E);
-            if (!abi.call(func_08043478, 0x0804460F)) return;
+            if (!abi.call(uiIntelUploadSmallCoPortraitAbi, 0x0804460F)) return;
             continue :blk 51;
         },
         50 => {
@@ -11847,7 +11847,7 @@ pub fn func_080443D8() callconv(.c) void {
         },
         51 => {
             abi.fetches(4);
-            if (!abi.call(func_080435A8, 0x08044613)) return;
+            if (!abi.call(uiIntelUploadCoTagsAndPalAbi, 0x08044613)) return;
             continue :blk 5;
         },
         52 => {
@@ -11892,7 +11892,7 @@ pub fn func_080443D8() callconv(.c) void {
         },
         56 => {
             abi.fetches(4);
-            if (!abi.call(func_08043E80, 0x080445BB)) return;
+            if (!abi.call(uiIntelStateHelperBAbi, 0x080445BB)) return;
             continue :blk 57;
         },
         57 => {
@@ -11908,7 +11908,7 @@ pub fn func_080443D8() callconv(.c) void {
     }
 }
 
-pub fn func_0804473C() callconv(.c) void {
+pub fn uiIntelDrawDivPanelAbi() callconv(.c) void {
     if (!abi.enter(0x0804473C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12140,7 +12140,7 @@ pub fn func_0804473C() callconv(.c) void {
     }
 }
 
-pub fn func_080448B0() callconv(.c) void {
+pub fn uiIntelDrawFullStatsTableAbi() callconv(.c) void {
     if (!abi.enter(0x080448B0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12301,7 +12301,7 @@ pub fn func_080448B0() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(func_08044F44, 0x080448FD)) return;
+            if (!abi.call(uiScreenDrawDivModPanelAbi, 0x080448FD)) return;
             continue :blk 6;
         },
         15 => {
@@ -12345,7 +12345,7 @@ pub fn func_080448B0() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x4, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x47);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_08043D2C, 0x08044939)) return;
+            if (!abi.call(uiIntelDrawRankBadgeAbi, 0x08044939)) return;
             continue :blk 21;
         },
         19 => {
@@ -12370,7 +12370,7 @@ pub fn func_080448B0() callconv(.c) void {
         },
         21 => {
             abi.fetches(4);
-            if (!abi.call(func_08043680, 0x0804493D)) return;
+            if (!abi.call(uiIntelDrawFlaggedLabelAbi, 0x0804493D)) return;
             continue :blk 1;
         },
         22 => {
@@ -12516,7 +12516,7 @@ pub fn func_080448B0() callconv(.c) void {
     }
 }
 
-pub fn func_08045308() callconv(.c) void {
+pub fn uiScreenDrawDivParticleAbi() callconv(.c) void {
     if (!abi.enter(0x08045308)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12883,7 +12883,7 @@ pub fn func_08045308() callconv(.c) void {
     }
 }
 
-pub fn func_08046088() callconv(.c) void {
+pub fn uiScreenCursorHelperBAbi() callconv(.c) void {
     if (!abi.enter(0x08046088)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13298,7 +13298,7 @@ pub fn func_08046088() callconv(.c) void {
     }
 }
 
-pub fn func_0804662C() callconv(.c) void {
+pub fn uiScreenInitFullSubScreenAbi() callconv(.c) void {
     if (!abi.enter(0x0804662C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13343,7 +13343,7 @@ pub fn func_0804662C() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[2] +% 0x0);
             abi.setRegNz(&rt.r[1], 0xAC);
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
-            if (!abi.call(func_080465C8, 0x08046675)) return;
+            if (!abi.call(uiScreenResolveCombatStubAbi, 0x08046675)) return;
             continue :blk 3;
         },
         3 => {
@@ -13560,7 +13560,7 @@ pub fn func_0804662C() callconv(.c) void {
             abi.fetches(6);
             rt.r[1] = abi.read8(rt.r[7] +% 0x1E);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_08045AC8, 0x080467A9)) return;
+            if (!abi.call(uiScreenStateHelperStubAbi, 0x080467A9)) return;
             continue :blk 24;
         },
         24 => {
@@ -13669,7 +13669,7 @@ pub fn func_0804662C() callconv(.c) void {
         32 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(func_0804625C, 0x08046897)) return;
+            if (!abi.call(uiScreenDivCopyTilemapAnimAbi, 0x08046897)) return;
             continue :blk 33;
         },
         33 => {
@@ -13697,7 +13697,7 @@ pub fn func_0804662C() callconv(.c) void {
     }
 }
 
-pub fn func_08046948() callconv(.c) void {
+pub fn uiScreenPlaySfxAndStepAbi() callconv(.c) void {
     if (!abi.enter(0x08046948)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13775,7 +13775,7 @@ pub fn func_08046948() callconv(.c) void {
             abi.write8(rt.r[4] +% 0x1F, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[7], 0x1);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080468C0, 0x08046971)) return;
+            if (!abi.call(uiScreenAudioHelperStubAbi, 0x08046971)) return;
             continue :blk 12;
         },
         7 => {
@@ -13788,7 +13788,7 @@ pub fn func_08046948() callconv(.c) void {
             abi.write8(rt.r[4] +% 0x1F, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[7], 0x1);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080468C0, 0x080469C9)) return;
+            if (!abi.call(uiScreenAudioHelperStubAbi, 0x080469C9)) return;
             continue :blk 13;
         },
         9 => {
@@ -14091,7 +14091,7 @@ pub fn func_08046948() callconv(.c) void {
             abi.write8(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[7], 0x1);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080468C0, 0x08046AD9)) return;
+            if (!abi.call(uiScreenAudioHelperStubAbi, 0x08046AD9)) return;
             continue :blk 49;
         },
         42 => {
@@ -14149,7 +14149,7 @@ pub fn func_08046948() callconv(.c) void {
             abi.write8(rt.r[4] +% 0x1E, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[7], 0x1);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080468C0, 0x08046B09)) return;
+            if (!abi.call(uiScreenAudioHelperStubAbi, 0x08046B09)) return;
             continue :blk 53;
         },
         51 => {
@@ -14179,7 +14179,7 @@ pub fn func_08046948() callconv(.c) void {
     }
 }
 
-pub fn func_08046E8C() callconv(.c) void {
+pub fn uiScreenFillRectDirtyAnimAbi() callconv(.c) void {
     if (!abi.enter(0x08046E8C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14426,7 +14426,7 @@ pub fn func_08046E8C() callconv(.c) void {
     }
 }
 
-pub fn func_08047064() callconv(.c) void {
+pub fn uiScreenDrawDivPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08047064)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14669,7 +14669,7 @@ pub fn func_08047064() callconv(.c) void {
     }
 }
 
-pub fn func_08047694() callconv(.c) void {
+pub fn uiScreenInitPreviewAndPanelsAAbi() callconv(.c) void {
     if (!abi.enter(0x08047694)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -14850,7 +14850,7 @@ pub fn func_08047694() callconv(.c) void {
         },
         23 => {
             abi.fetches(4);
-            if (!abi.call(func_080475C8, 0x080477F9)) return;
+            if (!abi.call(uiScreenPlaySfxAndUpdateTextAbi, 0x080477F9)) return;
             continue :blk 29;
         },
         24 => {
@@ -14881,7 +14881,7 @@ pub fn func_08047694() callconv(.c) void {
         27 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x1E);
-            if (!abi.call(func_080471A4, 0x080477CD)) return;
+            if (!abi.call(uiStore2ADispatch471C4Abi, 0x080477CD)) return;
             continue :blk 32;
         },
         28 => {
@@ -14900,7 +14900,7 @@ pub fn func_08047694() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(func_08046FFC, 0x08047811)) return;
+            if (!abi.call(uiScreenCopyPalModDrawAbi, 0x08047811)) return;
             continue :blk 24;
         },
         30 => {
@@ -14913,7 +14913,7 @@ pub fn func_08047694() callconv(.c) void {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x1E);
-            if (!abi.call(func_080471F8, 0x08047719)) return;
+            if (!abi.call(uiDispatchTable4720CAbi, 0x08047719)) return;
             continue :blk 34;
         },
         32 => {
@@ -14927,7 +14927,7 @@ pub fn func_08047694() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[0] +% 0x20);
             abi.setRegNz(&rt.r[0], 0x4);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(func_08046E8C, 0x080477E3)) return;
+            if (!abi.call(uiScreenFillRectDirtyAnimAbi, 0x080477E3)) return;
             continue :blk 35;
         },
         33 => {
@@ -15002,7 +15002,7 @@ pub fn func_08047694() callconv(.c) void {
     }
 }
 
-pub fn func_08040328() callconv(.c) void {
+pub fn uiIntelDrawArmyHudCardAbi() callconv(.c) void {
     if (!abi.enter(0x08040328)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -15592,7 +15592,7 @@ pub fn func_08040328() callconv(.c) void {
     }
 }
 
-pub fn func_08040BDC() callconv(.c) void {
+pub fn uiIntelCopyAutoAndDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x08040BDC)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -16744,7 +16744,7 @@ pub fn func_08040BDC() callconv(.c) void {
     }
 }
 
-pub fn func_08040EB8() callconv(.c) void {
+pub fn uiIntelEvalMapMetaDivAAbi() callconv(.c) void {
     if (!abi.enter(0x08040EB8)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -17516,7 +17516,7 @@ pub fn func_08040EB8() callconv(.c) void {
     }
 }
 
-pub fn func_08040F1E() callconv(.c) void {
+pub fn uiIntelEvalMapMetaDivBAbi() callconv(.c) void {
     if (!abi.enter(0x08040F1E)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -18233,7 +18233,7 @@ pub fn func_08040F1E() callconv(.c) void {
     }
 }
 
-pub fn func_08043008() callconv(.c) void {
+pub fn uiIntelFillRectAndDmaAbi() callconv(.c) void {
     if (!abi.enter(0x08043008)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -18565,7 +18565,7 @@ pub fn func_08043008() callconv(.c) void {
             rt.r[2] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[1] = abi.read32(rt.r[13] +% 0xC);
-            if (!abi.call(func_08042F08, 0x080432D5)) return;
+            if (!abi.call(uiIntelMissionFlagSpawnAnimAbi, 0x080432D5)) return;
             continue :blk 37;
         },
         31 => {
@@ -18664,7 +18664,7 @@ pub fn func_08043008() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[1] = abi.read32(rt.r[13] +% 0xC);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(func_08042F08, 0x080430D1)) return;
+            if (!abi.call(uiIntelMissionFlagSpawnAnimAbi, 0x080430D1)) return;
             continue :blk 47;
         },
         40 => {
@@ -19047,7 +19047,7 @@ pub fn func_08043008() callconv(.c) void {
     }
 }
 
-pub fn func_08043F04() callconv(.c) void {
+pub fn uiIntelInitOverviewScreenAbi() callconv(.c) void {
     if (!abi.enter(0x08043F04)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -19085,7 +19085,7 @@ pub fn func_08043F04() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x40);
             abi.setRegNz(&rt.r[0], rt.r[0] | rt.r[1]);
             abi.write8(rt.r[2] +% 0x1, @truncate(rt.r[0]));
-            if (!abi.call(func_08042E8C, 0x08043F31)) return;
+            if (!abi.call(uiIntelSummaryHelperAbi, 0x08043F31)) return;
             continue :blk 5;
         },
         5 => {
@@ -19193,7 +19193,7 @@ pub fn func_08043F04() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x08044158);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(func_08043E28, 0x08044039)) return;
+            if (!abi.call(uiIntelStateHelperAAbi, 0x08044039)) return;
             continue :blk 15;
         },
         13 => {
@@ -19244,7 +19244,7 @@ pub fn func_08043F04() callconv(.c) void {
             rt.r[2] = abi.read32(0x08044028);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(func_08043E28, 0x0804401D)) return;
+            if (!abi.call(uiIntelStateHelperAAbi, 0x0804401D)) return;
             continue :blk 22;
         },
         20 => {
@@ -19527,7 +19527,7 @@ pub fn func_08043F04() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x10);
             abi.setRegNz(&rt.r[1], 0xB8);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(func_08043CC4, 0x080441A7)) return;
+            if (!abi.call(uiIntelCopyPalSyncRegAbi, 0x080441A7)) return;
             continue :blk 53;
         },
         52 => {
@@ -19578,7 +19578,7 @@ pub fn func_08043F04() callconv(.c) void {
         57 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_08043918, 0x080441DD)) return;
+            if (!abi.call(uiIntelCopyPalAndScoreDivAbi, 0x080441DD)) return;
             continue :blk 58;
         },
         58 => {
@@ -19586,7 +19586,7 @@ pub fn func_08043F04() callconv(.c) void {
             rt.r[4] = abi.read32(0x0804429C);
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read16(rt.r[0] +% 0x1E);
-            if (!abi.call(func_08043478, 0x080441E7)) return;
+            if (!abi.call(uiIntelUploadSmallCoPortraitAbi, 0x080441E7)) return;
             continue :blk 59;
         },
         59 => {
@@ -19599,7 +19599,7 @@ pub fn func_08043F04() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[1] +% 0x26);
             rt.r[1] = abi.read16(rt.r[1] +% 0x20);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(func_08043008, 0x080441FB)) return;
+            if (!abi.call(uiIntelFillRectAndDmaAbi, 0x080441FB)) return;
             continue :blk 60;
         },
         60 => {
@@ -19761,7 +19761,7 @@ pub fn func_08043F04() callconv(.c) void {
         },
         79 => {
             abi.fetches(4);
-            if (!abi.call(func_080435A8, 0x0804431F)) return;
+            if (!abi.call(uiIntelUploadCoTagsAndPalAbi, 0x0804431F)) return;
             continue :blk 80;
         },
         80 => {
@@ -19775,7 +19775,7 @@ pub fn func_08043F04() callconv(.c) void {
     }
 }
 
-pub fn func_08045670() callconv(.c) void {
+pub fn uiScreenInitMapTilesAndPalAbi() callconv(.c) void {
     if (!abi.enter(0x08045670)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -20269,7 +20269,7 @@ pub fn func_08045670() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x080459A4);
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(func_0804521C, 0x0804596F)) return;
+            if (!abi.call(uiScreenDrawPropertyIncomeAbi, 0x0804596F)) return;
             continue :blk 50;
         },
         49 => {
@@ -20313,7 +20313,7 @@ pub fn func_08045670() callconv(.c) void {
     }
 }
 
-pub fn func_08045AC8() callconv(.c) void {
+pub fn uiScreenStateHelperStubAbi() callconv(.c) void {
     if (!abi.enter(0x08045AC8)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -21470,7 +21470,7 @@ pub fn func_08045AC8() callconv(.c) void {
     }
 }
 
-pub fn func_0804625C() callconv(.c) void {
+pub fn uiScreenDivCopyTilemapAnimAbi() callconv(.c) void {
     if (!abi.enter(0x0804625C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -21551,7 +21551,7 @@ pub fn func_0804625C() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = rt.r[10];
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08045FEC, 0x080462BB)) return;
+            if (!abi.call(uiScreenCursorHelperAAbi, 0x080462BB)) return;
             continue :blk 8;
         },
         7 => {
@@ -21587,7 +21587,7 @@ pub fn func_0804625C() callconv(.c) void {
             abi.setRegNz(&rt.r[3], rt.r[3] >> 16);
             rt.r[0] = rt.r[10];
             rt.r[1] = rt.r[8];
-            if (!abi.call(func_08046088, 0x080462E9)) return;
+            if (!abi.call(uiScreenCursorHelperBAbi, 0x080462E9)) return;
             continue :blk 11;
         },
         10 => {
@@ -21975,7 +21975,7 @@ pub fn func_0804625C() callconv(.c) void {
     }
 }
 
-pub fn func_0804727C() callconv(.c) void {
+pub fn uiScreenInitMinimapAndPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0804727C)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -22263,7 +22263,7 @@ pub fn func_0804727C() callconv(.c) void {
             rt.r[0] = abi.read32(0x08047524);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(func_08043CC4, 0x080473ED)) return;
+            if (!abi.call(uiIntelCopyPalSyncRegAbi, 0x080473ED)) return;
             continue :blk 31;
         },
         31 => {
@@ -22307,7 +22307,7 @@ pub fn func_0804727C() callconv(.c) void {
             rt.r[1] = abi.read32(0x0804752C);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[2], 0x0);
-            if (!abi.call(func_08042284, 0x08047427)) return;
+            if (!abi.call(uiShopCopyVramCheckedAbi, 0x08047427)) return;
             continue :blk 36;
         },
         36 => {
@@ -22414,7 +22414,7 @@ pub fn func_0804727C() callconv(.c) void {
             rt.r[1] = abi.read16(rt.r[0] +% 0x20);
             rt.cpuAdd(&rt.r[0], rt.r[2], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x3);
-            if (!abi.call(func_08046E8C, 0x080474A1)) return;
+            if (!abi.call(uiScreenFillRectDirtyAnimAbi, 0x080474A1)) return;
             continue :blk 44;
         },
         47 => {
@@ -22489,7 +22489,7 @@ pub fn func_0804727C() callconv(.c) void {
         },
         58 => {
             abi.fetches(4);
-            if (!abi.call(func_0804723C, 0x080474FB)) return;
+            if (!abi.call(uiApplyBlendPreset4218Abi, 0x080474FB)) return;
             continue :blk 59;
         },
         59 => {
@@ -22509,7 +22509,7 @@ pub fn func_0804727C() callconv(.c) void {
     }
 }
 
-pub fn func_08047B64() callconv(.c) void {
+pub fn uiScreenSetupVramAndPalettesAbi() callconv(.c) void {
     if (!abi.enter(0x08047B64)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -22812,7 +22812,7 @@ pub fn func_08047B64() callconv(.c) void {
         },
         25 => {
             abi.fetches(4);
-            if (!abi.call(func_08047FCC, 0x08047D3D)) return;
+            if (!abi.call(uiScreenTailNoopStubAbi, 0x08047D3D)) return;
             continue :blk 26;
         },
         26 => {
@@ -23197,7 +23197,7 @@ pub fn func_08047B64() callconv(.c) void {
     }
 }
 
-pub fn func_080401FE() callconv(.c) void {
+pub fn uiAnimSetCoordXYStubAbi() callconv(.c) void {
     if (!abi.enter(0x080401FE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23227,7 +23227,7 @@ pub fn func_080401FE() callconv(.c) void {
     }
 }
 
-pub fn func_08040200() callconv(.c) void {
+pub fn uiAnimSetCoordYStubAbi() callconv(.c) void {
     if (!abi.enter(0x08040200)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23252,7 +23252,7 @@ pub fn func_08040200() callconv(.c) void {
     }
 }
 
-pub fn func_08040602() callconv(.c) void {
+pub fn uiIntelDrawDispatchStubAbi() callconv(.c) void {
     if (!abi.enter(0x08040602)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23278,7 +23278,7 @@ pub fn func_08040602() callconv(.c) void {
     }
 }
 
-pub fn func_08041C58() callconv(.c) void {
+pub fn uiShopStateStubAbi() callconv(.c) void {
     if (!abi.enter(0x08041C58)) return;
     abi.fetches(12);
     rt.r[2] = abi.read32(0x08041C6C);
@@ -23293,7 +23293,7 @@ pub fn func_08041C58() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08044644() callconv(.c) void {
+pub fn uiIntelSubScreenTailStubAbi() callconv(.c) void {
     if (!abi.enter(0x08044644)) return;
     abi.fetches(11);
     rt.r[1] = abi.read32(0x08044658);
@@ -23307,7 +23307,7 @@ pub fn func_08044644() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_080468C0() callconv(.c) void {
+pub fn uiScreenAudioHelperStubAbi() callconv(.c) void {
     if (!abi.enter(0x080468C0)) return;
     abi.fetches(7);
     abi.setRegNz(&rt.r[1], 0x31);
@@ -23317,7 +23317,7 @@ pub fn func_080468C0() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08047FB4() callconv(.c) void {
+pub fn uiScreenStateResetStubAbi() callconv(.c) void {
     if (!abi.enter(0x08047FB4)) return;
     abi.fetches(12);
     rt.r[0] = abi.read32(0x08047FC8);
@@ -23332,7 +23332,7 @@ pub fn func_08047FB4() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08040022() callconv(.c) void {
+pub fn uiDrawHudPanelClearAAbi() callconv(.c) void {
     if (!abi.enter(0x08040022)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23386,7 +23386,7 @@ pub fn func_08040022() callconv(.c) void {
     }
 }
 
-pub fn func_080400EC() callconv(.c) void {
+pub fn uiDrawHudPanelClearBAbi() callconv(.c) void {
     if (!abi.enter(0x080400EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23444,7 +23444,7 @@ pub fn func_080400EC() callconv(.c) void {
     }
 }
 
-pub fn func_080400F4() callconv(.c) void {
+pub fn uiRebuildMasksClearProcAbi() callconv(.c) void {
     if (!abi.enter(0x080400F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23491,7 +23491,7 @@ pub fn func_080400F4() callconv(.c) void {
     }
 }
 
-pub fn func_08040A3E() callconv(.c) void {
+pub fn uiIntelOpenSummaryPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08040A3E)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23525,12 +23525,12 @@ pub fn func_08040A3E() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_08040988, 0x08040A69)) return;
+            if (!abi.call(uiIntelBgShadowSfxUpdateAbi, 0x08040A69)) return;
             continue :blk 4;
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_08040328, 0x08040A6D)) return;
+            if (!abi.call(uiIntelDrawArmyHudCardAbi, 0x08040A6D)) return;
             continue :blk 5;
         },
         5 => {
@@ -23543,7 +23543,7 @@ pub fn func_08040A3E() callconv(.c) void {
     }
 }
 
-pub fn func_08040A74() callconv(.c) void {
+pub fn uiIntelKillProcCheckMetaAbi() callconv(.c) void {
     if (!abi.enter(0x08040A74)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23590,7 +23590,7 @@ pub fn func_08040A74() callconv(.c) void {
     }
 }
 
-pub fn func_08041F1C() callconv(.c) void {
+pub fn uiSpawnProc41F20EntryAbi() callconv(.c) void {
     if (!abi.enter(0x08041F1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23641,7 +23641,7 @@ pub fn func_08041F1C() callconv(.c) void {
     }
 }
 
-pub fn func_08041F20() callconv(.c) void {
+pub fn uiSpawnProc41F20BodyAbi() callconv(.c) void {
     if (!abi.enter(0x08041F20)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23686,7 +23686,7 @@ pub fn func_08041F20() callconv(.c) void {
     }
 }
 
-pub fn func_08042284() callconv(.c) void {
+pub fn uiShopCopyVramCheckedAbi() callconv(.c) void {
     if (!abi.enter(0x08042284)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23737,7 +23737,7 @@ pub fn func_08042284() callconv(.c) void {
     }
 }
 
-pub fn func_080438B0() callconv(.c) void {
+pub fn uiIntelRelease4228PanelAbi() callconv(.c) void {
     if (!abi.enter(0x080438B0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23761,7 +23761,7 @@ pub fn func_080438B0() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_08043780, 0x080438C5)) return;
+            if (!abi.call(uiIntelPanelHelperStubAbi, 0x080438C5)) return;
             continue :blk 1;
         },
         3 => {
@@ -23781,7 +23781,7 @@ pub fn func_080438B0() callconv(.c) void {
     }
 }
 
-pub fn func_080438E4() callconv(.c) void {
+pub fn uiIntelKillProcAndRelease4228Abi() callconv(.c) void {
     if (!abi.enter(0x080438E4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23829,7 +23829,7 @@ pub fn func_080438E4() callconv(.c) void {
     }
 }
 
-pub fn func_08043E80() callconv(.c) void {
+pub fn uiIntelStateHelperBAbi() callconv(.c) void {
     if (!abi.enter(0x08043E80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23879,7 +23879,7 @@ pub fn func_08043E80() callconv(.c) void {
     }
 }
 
-pub fn func_08043EB8() callconv(.c) void {
+pub fn uiIntelStateHelperCAbi() callconv(.c) void {
     if (!abi.enter(0x08043EB8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23929,7 +23929,7 @@ pub fn func_08043EB8() callconv(.c) void {
     }
 }
 
-pub fn func_080443AC() callconv(.c) void {
+pub fn uiIntelInitBg1StyleDirtyAbi() callconv(.c) void {
     if (!abi.enter(0x080443AC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -23970,7 +23970,7 @@ pub fn func_080443AC() callconv(.c) void {
     }
 }
 
-pub fn func_0804486C() callconv(.c) void {
+pub fn uiIntelRefreshPortraitWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0804486C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24000,7 +24000,7 @@ pub fn func_0804486C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_08043A7C, 0x080448A5)) return;
+            if (!abi.call(uiIntelDrawMaskedParticleAbi, 0x080448A5)) return;
             continue :blk 3;
         },
         2 => {
@@ -24021,14 +24021,14 @@ pub fn func_0804486C() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_080443D8, 0x0804488B)) return;
+            if (!abi.call(uiIntelSetupPortraitScreenAbi, 0x0804488B)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08044B6C() callconv(.c) void {
+pub fn uiIntelClearProcScoreWrapAbi() callconv(.c) void {
     if (!abi.enter(0x08044B6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24054,7 +24054,7 @@ pub fn func_08044B6C() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x1);
-            if (!abi.call(func_08043918, 0x08044B85)) return;
+            if (!abi.call(uiIntelCopyPalAndScoreDivAbi, 0x08044B85)) return;
             continue :blk 3;
         },
         3 => {
@@ -24068,7 +24068,7 @@ pub fn func_08044B6C() callconv(.c) void {
     }
 }
 
-pub fn func_08044E34() callconv(.c) void {
+pub fn uiIntelClearProcSlotEndAbi() callconv(.c) void {
     if (!abi.enter(0x08044E34)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24119,7 +24119,7 @@ pub fn func_08044E34() callconv(.c) void {
     }
 }
 
-pub fn func_080451DC() callconv(.c) void {
+pub fn uiScreenFillTileRectDirtyAbi() callconv(.c) void {
     if (!abi.enter(0x080451DC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24173,7 +24173,7 @@ pub fn func_080451DC() callconv(.c) void {
     }
 }
 
-pub fn func_0804781C() callconv(.c) void {
+pub fn uiScreenClearProcScriptLookupAbi() callconv(.c) void {
     if (!abi.enter(0x0804781C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24207,7 +24207,7 @@ pub fn func_0804781C() callconv(.c) void {
     }
 }
 
-pub fn func_080478EC() callconv(.c) void {
+pub fn uiScreenTailHelperStubAbi() callconv(.c) void {
     if (!abi.enter(0x080478EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24281,7 +24281,7 @@ pub fn func_080478EC() callconv(.c) void {
     }
 }
 
-pub fn func_08047FCC() callconv(.c) void {
+pub fn uiScreenTailNoopStubAbi() callconv(.c) void {
     if (!abi.enter(0x08047FCC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24330,7 +24330,7 @@ pub fn func_08047FCC() callconv(.c) void {
     }
 }
 
-pub fn func_08040008() callconv(.c) void {
+pub fn uiDrawRankBadgeClearAAbi() callconv(.c) void {
     if (!abi.enter(0x08040008)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24401,7 +24401,7 @@ pub fn func_08040008() callconv(.c) void {
     }
 }
 
-pub fn func_080400FC() callconv(.c) void {
+pub fn uiDrawRankBadgeClearBAbi() callconv(.c) void {
     if (!abi.enter(0x080400FC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24466,7 +24466,7 @@ pub fn func_080400FC() callconv(.c) void {
     }
 }
 
-pub fn func_08040100() callconv(.c) void {
+pub fn uiDrawRankBadgeClearCAbi() callconv(.c) void {
     if (!abi.enter(0x08040100)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24525,7 +24525,7 @@ pub fn func_08040100() callconv(.c) void {
     }
 }
 
-pub fn func_08040190() callconv(.c) void {
+pub fn uiTrigAnimSetCoordsAbi() callconv(.c) void {
     if (!abi.enter(0x08040190)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24627,7 +24627,7 @@ pub fn func_08040190() callconv(.c) void {
     }
 }
 
-pub fn func_080408F8() callconv(.c) void {
+pub fn uiIntelCopyRectAndCommitAbi() callconv(.c) void {
     if (!abi.enter(0x080408F8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24727,7 +24727,7 @@ pub fn func_080408F8() callconv(.c) void {
     }
 }
 
-pub fn func_08040988() callconv(.c) void {
+pub fn uiIntelBgShadowSfxUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x08040988)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24829,7 +24829,7 @@ pub fn func_08040988() callconv(.c) void {
     }
 }
 
-pub fn func_08040A00() callconv(.c) void {
+pub fn uiIntelTeardownAndPlaySfxAAbi() callconv(.c) void {
     if (!abi.enter(0x08040A00)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24881,17 +24881,17 @@ pub fn func_08040A00() callconv(.c) void {
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_08040988, 0x08040A69)) return;
+            if (!abi.call(uiIntelBgShadowSfxUpdateAbi, 0x08040A69)) return;
             continue :blk 8;
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(func_08040A74, 0x08040A21)) return;
+            if (!abi.call(uiIntelKillProcCheckMetaAbi, 0x08040A21)) return;
             continue :blk 9;
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(func_08040328, 0x08040A6D)) return;
+            if (!abi.call(uiIntelDrawArmyHudCardAbi, 0x08040A6D)) return;
             continue :blk 10;
         },
         9 => {
@@ -24930,7 +24930,7 @@ pub fn func_08040A00() callconv(.c) void {
     }
 }
 
-pub fn func_08040A06() callconv(.c) void {
+pub fn uiIntelTeardownAndPlaySfxBAbi() callconv(.c) void {
     if (!abi.enter(0x08040A06)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -24975,17 +24975,17 @@ pub fn func_08040A06() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_08040988, 0x08040A69)) return;
+            if (!abi.call(uiIntelBgShadowSfxUpdateAbi, 0x08040A69)) return;
             continue :blk 7;
         },
         6 => {
             abi.fetches(4);
-            if (!abi.call(func_08040A74, 0x08040A21)) return;
+            if (!abi.call(uiIntelKillProcCheckMetaAbi, 0x08040A21)) return;
             continue :blk 8;
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(func_08040328, 0x08040A6D)) return;
+            if (!abi.call(uiIntelDrawArmyHudCardAbi, 0x08040A6D)) return;
             continue :blk 9;
         },
         8 => {
@@ -25024,7 +25024,7 @@ pub fn func_08040A06() callconv(.c) void {
     }
 }
 
-pub fn func_080419C4() callconv(.c) void {
+pub fn uiShopDrawItemRowStepAbi() callconv(.c) void {
     if (!abi.enter(0x080419C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25071,7 +25071,7 @@ pub fn func_080419C4() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(func_080416E4, 0x080419F1)) return;
+            if (!abi.call(uiShopSpawnParticleAndSfxAbi, 0x080419F1)) return;
             continue :blk 3;
         },
         5 => {
@@ -25122,7 +25122,7 @@ pub fn func_080419C4() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_080417A8, 0x08041A41)) return;
+            if (!abi.call(uiShopDrawDispatchDivAbi, 0x08041A41)) return;
             continue :blk 11;
         },
         11 => {
@@ -25135,7 +25135,7 @@ pub fn func_080419C4() callconv(.c) void {
     }
 }
 
-pub fn func_08041C70() callconv(.c) void {
+pub fn uiShopCopyMaskedPaletteAbi() callconv(.c) void {
     if (!abi.enter(0x08041C70)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25245,7 +25245,7 @@ pub fn func_08041C70() callconv(.c) void {
     }
 }
 
-pub fn func_08042048() callconv(.c) void {
+pub fn uiShopActionForward41F90Abi() callconv(.c) void {
     if (!abi.enter(0x08042048)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25313,7 +25313,7 @@ pub fn func_08042048() callconv(.c) void {
     }
 }
 
-pub fn func_0804214C() callconv(.c) void {
+pub fn uiShopClearProcAndCoordAAbi() callconv(.c) void {
     if (!abi.enter(0x0804214C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25385,7 +25385,7 @@ pub fn func_0804214C() callconv(.c) void {
     }
 }
 
-pub fn func_0804219C() callconv(.c) void {
+pub fn uiShopClearProcAndCoordBAbi() callconv(.c) void {
     if (!abi.enter(0x0804219C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25457,7 +25457,7 @@ pub fn func_0804219C() callconv(.c) void {
     }
 }
 
-pub fn func_0804231C() callconv(.c) void {
+pub fn uiShopCopyCoSubtableAutoAbi() callconv(.c) void {
     if (!abi.enter(0x0804231C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25521,7 +25521,7 @@ pub fn func_0804231C() callconv(.c) void {
     }
 }
 
-pub fn func_08042374() callconv(.c) void {
+pub fn uiShopCopyCoTagOverlayAutoAbi() callconv(.c) void {
     if (!abi.enter(0x08042374)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25595,7 +25595,7 @@ pub fn func_08042374() callconv(.c) void {
     }
 }
 
-pub fn func_080423E8() callconv(.c) void {
+pub fn uiShopUploadCoTagAndPalAAbi() callconv(.c) void {
     if (!abi.enter(0x080423E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25682,7 +25682,7 @@ pub fn func_080423E8() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(func_08042374, 0x08042457)) return;
+            if (!abi.call(uiShopCopyCoTagOverlayAutoAbi, 0x08042457)) return;
             continue :blk 8;
         },
         8 => {
@@ -25695,7 +25695,7 @@ pub fn func_080423E8() callconv(.c) void {
     }
 }
 
-pub fn func_08042464() callconv(.c) void {
+pub fn uiShopUploadCoTagAndPalBAbi() callconv(.c) void {
     if (!abi.enter(0x08042464)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25774,7 +25774,7 @@ pub fn func_08042464() callconv(.c) void {
     }
 }
 
-pub fn func_080424D0() callconv(.c) void {
+pub fn uiShopPanelHelperAbi() callconv(.c) void {
     if (!abi.enter(0x080424D0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25883,7 +25883,7 @@ pub fn func_080424D0() callconv(.c) void {
     }
 }
 
-pub fn func_080427D0() callconv(.c) void {
+pub fn uiShopKillProcAndQueueOamAbi() callconv(.c) void {
     if (!abi.enter(0x080427D0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -25973,7 +25973,7 @@ pub fn func_080427D0() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(func_080424D0, 0x08042813)) return;
+            if (!abi.call(uiShopPanelHelperAbi, 0x08042813)) return;
             continue :blk 12;
         },
         11 => {
@@ -26001,7 +26001,7 @@ pub fn func_080427D0() callconv(.c) void {
     }
 }
 
-pub fn func_08042A80() callconv(.c) void {
+pub fn uiShopPlaySfxCueAbi() callconv(.c) void {
     if (!abi.enter(0x08042A80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26103,7 +26103,7 @@ pub fn func_08042A80() callconv(.c) void {
     }
 }
 
-pub fn func_08042E8C() callconv(.c) void {
+pub fn uiIntelSummaryHelperAbi() callconv(.c) void {
     if (!abi.enter(0x08042E8C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26176,7 +26176,7 @@ pub fn func_08042E8C() callconv(.c) void {
     }
 }
 
-pub fn func_08043780() callconv(.c) void {
+pub fn uiIntelPanelHelperStubAbi() callconv(.c) void {
     if (!abi.enter(0x08043780)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26280,7 +26280,7 @@ pub fn func_08043780() callconv(.c) void {
     }
 }
 
-pub fn func_08043CC4() callconv(.c) void {
+pub fn uiIntelCopyPalSyncRegAbi() callconv(.c) void {
     if (!abi.enter(0x08043CC4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26358,7 +26358,7 @@ pub fn func_08043CC4() callconv(.c) void {
     }
 }
 
-pub fn func_08043E28() callconv(.c) void {
+pub fn uiIntelStateHelperAAbi() callconv(.c) void {
     if (!abi.enter(0x08043E28)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26443,13 +26443,13 @@ pub fn func_08043E28() callconv(.c) void {
     }
 }
 
-pub fn func_08044AE4() callconv(.c) void {
+pub fn uiIntelDrawStatsRowWrapAbi() callconv(.c) void {
     if (!abi.enter(0x08044AE4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(func_0804473C, 0x08044AEB)) return;
+            if (!abi.call(uiIntelDrawDivPanelAbi, 0x08044AEB)) return;
             continue :blk 1;
         },
         1 => {
@@ -26551,7 +26551,7 @@ pub fn func_08044AE4() callconv(.c) void {
     }
 }
 
-pub fn func_08044B98() callconv(.c) void {
+pub fn uiIntelClearProcPlaySfxFlagAbi() callconv(.c) void {
     if (!abi.enter(0x08044B98)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26602,7 +26602,7 @@ pub fn func_08044B98() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_08043780, 0x08044BCB)) return;
+            if (!abi.call(uiIntelPanelHelperStubAbi, 0x08044BCB)) return;
             continue :blk 6;
         },
         6 => {
@@ -26648,7 +26648,7 @@ pub fn func_08044B98() callconv(.c) void {
     }
 }
 
-pub fn func_08044EE8() callconv(.c) void {
+pub fn uiScreenDrawHelperStubAbi() callconv(.c) void {
     if (!abi.enter(0x08044EE8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26726,7 +26726,7 @@ pub fn func_08044EE8() callconv(.c) void {
     }
 }
 
-pub fn func_080459C4() callconv(.c) void {
+pub fn uiScreenRefreshViewportAndDirtyAbi() callconv(.c) void {
     if (!abi.enter(0x080459C4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26790,7 +26790,7 @@ pub fn func_080459C4() callconv(.c) void {
     }
 }
 
-pub fn func_08045A28() callconv(.c) void {
+pub fn uiSpawnOverlayAndRefreshMapAbi() callconv(.c) void {
     if (!abi.enter(0x08045A28)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -26900,7 +26900,7 @@ pub fn func_08045A28() callconv(.c) void {
     }
 }
 
-pub fn func_080465C8() callconv(.c) void {
+pub fn uiScreenResolveCombatStubAbi() callconv(.c) void {
     if (!abi.enter(0x080465C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27018,7 +27018,7 @@ pub fn func_080465C8() callconv(.c) void {
     }
 }
 
-pub fn func_080468CC() callconv(.c) void {
+pub fn uiScreenCopyMaskedPalDivAbi() callconv(.c) void {
     if (!abi.enter(0x080468CC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27123,7 +27123,7 @@ pub fn func_080468CC() callconv(.c) void {
     }
 }
 
-pub fn func_08046FFC() callconv(.c) void {
+pub fn uiScreenCopyPalModDrawAbi() callconv(.c) void {
     if (!abi.enter(0x08046FFC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27199,7 +27199,7 @@ pub fn func_08046FFC() callconv(.c) void {
     }
 }
 
-pub fn func_0804711E() callconv(.c) void {
+pub fn uiScreenDrawDivUiTextAbi() callconv(.c) void {
     if (!abi.enter(0x0804711E)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27280,7 +27280,7 @@ pub fn func_0804711E() callconv(.c) void {
     }
 }
 
-pub fn func_08047588() callconv(.c) void {
+pub fn uiScreenClearProcDispatchTextAbi() callconv(.c) void {
     if (!abi.enter(0x08047588)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27319,13 +27319,13 @@ pub fn func_08047588() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[1] +% 0x1E);
-            if (!abi.call(func_080471F8, 0x080475A9)) return;
+            if (!abi.call(uiDispatchTable4720CAbi, 0x080475A9)) return;
             continue :blk 6;
         },
         5 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[1] +% 0x1E);
-            if (!abi.call(func_080471A4, 0x080475B7)) return;
+            if (!abi.call(uiStore2ADispatch471C4Abi, 0x080475B7)) return;
             continue :blk 7;
         },
         6 => {
@@ -27343,7 +27343,7 @@ pub fn func_08047588() callconv(.c) void {
     }
 }
 
-pub fn func_08047716() callconv(.c) void {
+pub fn uiScreenInitPreviewAndPanelsBAbi() callconv(.c) void {
     if (!abi.enter(0x08047716)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27414,7 +27414,7 @@ pub fn func_08047716() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(func_080475C8, 0x080477F9)) return;
+            if (!abi.call(uiScreenPlaySfxAndUpdateTextAbi, 0x080477F9)) return;
             continue :blk 11;
         },
         10 => {
@@ -27436,14 +27436,14 @@ pub fn func_08047716() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             abi.setRegNz(&rt.r[0], 0x3);
-            if (!abi.call(func_08046FFC, 0x08047811)) return;
+            if (!abi.call(uiScreenCopyPalModDrawAbi, 0x08047811)) return;
             continue :blk 10;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08047838() callconv(.c) void {
+pub fn uiScreenDrawRankAndTitleTilesAbi() callconv(.c) void {
     if (!abi.enter(0x08047838)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27473,7 +27473,7 @@ pub fn func_08047838() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_08047064, 0x08047881)) return;
+            if (!abi.call(uiScreenDrawDivPanelAbi, 0x08047881)) return;
             continue :blk 4;
         },
         3 => {
@@ -27496,7 +27496,7 @@ pub fn func_08047838() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x65);
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[3], 0x4);
-            if (!abi.call(func_08043D2C, 0x08047897)) return;
+            if (!abi.call(uiIntelDrawRankBadgeAbi, 0x08047897)) return;
             continue :blk 6;
         },
         5 => {
@@ -27535,7 +27535,7 @@ pub fn func_08047838() callconv(.c) void {
     }
 }
 
-pub fn func_08047F74() callconv(.c) void {
+pub fn uiScreenForwardTailHelperAbi() callconv(.c) void {
     if (!abi.enter(0x08047F74)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -27564,7 +27564,7 @@ pub fn func_08047F74() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(func_080478EC, 0x08047FA3)) return;
+            if (!abi.call(uiScreenTailHelperStubAbi, 0x08047FA3)) return;
             continue :blk 3;
         },
         2 => {
@@ -27590,7 +27590,7 @@ pub fn func_08047F74() callconv(.c) void {
 
 
 
-fn run08041F0C(start_block: u32) void {
+fn runScreenTailClearBody(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(4);
         legacy_clusters.pushRegs(&.{ 6, 14 });
@@ -27605,7 +27605,7 @@ fn run08041F0C(start_block: u32) void {
 }
 
 
-fn run08041F50(start_block: u32) void {
+fn runScreenCopyPalSyncBody(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(4);
         legacy_clusters.pushRegs(&.{ 4, 6, 14 });

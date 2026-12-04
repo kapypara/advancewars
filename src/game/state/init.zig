@@ -963,13 +963,13 @@ pub fn stateCloseOverlayAndActivateFlagAbi() callconv(.c) void {
 /// Close overlay `0x08019608` and enter screen `0x0804DA34` (`0x080389E8`).
 pub fn stateCloseOverlayEnterScreenAAbi() callconv(.c) void {
     if (!abi.enter(0x080389E8)) return;
-    close19608ThenVoid(ui.legacy_wrap_1.func_0804DA34, 0x080389EF, 0x080389F3);
+    close19608ThenVoid(ui.screens.uiSpawnProc4DA44Abi, 0x080389EF, 0x080389F3);
 }
 
 /// Close overlay `0x08019608` and enter screen `0x08045074` (`0x080389F8`).
 pub fn stateCloseOverlayEnterScreenBAbi() callconv(.c) void {
     if (!abi.enter(0x080389F8)) return;
-    close19608ThenVoid(ui.legacy_wrap_1.func_08045074, 0x080389FF, 0x08038A03);
+    close19608ThenVoid(ui.screens.uiSpawnProc45084Abi, 0x080389FF, 0x08038A03);
 }
 
 /// Enter map/status submenu mode `5` (`0x08038A08`).
@@ -981,7 +981,7 @@ pub fn stateEnterStatusSubmenuMode5Abi() callconv(.c) void {
 /// Close overlay `0x08019608` and enter screen `0x080347A8` (`0x08038A28`).
 pub fn stateCloseOverlayEnterScreenCAbi() callconv(.c) void {
     if (!abi.enter(0x08038A28)) return;
-    close19608ThenVoid(ui.legacy_wrap_1.func_080347A8, 0x08038A2F, 0x08038A33);
+    close19608ThenVoid(ui.screens.uiSpawnOverlayProc347B8Abi, 0x08038A2F, 0x08038A33);
 }
 
 /// Close overlay `0x08019608` and notify `0x08027FA0(1)` (`0x08038A38`).
@@ -1178,7 +1178,7 @@ pub fn stateSyncWinAndActivateScreenAAbi() callconv(.c) void {
     const arg: u32 = @bitCast(abi.signExtend8(@truncate(val)));
     rt.r[4] = arg;
     abi.setRegNz(&rt.r[0], arg);
-    if (!abi.call(ui.legacy_wrap_1.func_08051CD8, 0x08039A4F)) return;
+    if (!abi.call(ui.screens.uiSetByte2ESpawn51CF4Abi, 0x08039A4F)) return;
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
     rt.r[13] +%= 4;
@@ -1195,7 +1195,7 @@ pub fn stateSyncWinAndActivateScreenBAbi() callconv(.c) void {
     if (!abi.call(hw.clearWindowShadows, 0x08039A5F)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 1);
-    if (!abi.call(ui.legacy_wrap_1.func_08051CF8, 0x08039A65)) return;
+    if (!abi.call(ui.screens.uiSetByte2ESpawn51D14Abi, 0x08039A65)) return;
     abi.fetches(4);
     abi.popReturn();
 }

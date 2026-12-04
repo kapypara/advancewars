@@ -495,7 +495,7 @@ pub fn openBattleStatusMenuCallbackNative(key_flags: u8) void {
     _ = shared.callAbiPreservingLr(state.init.stateReadLinkFxPanelStateAbi, 0x0802E0A7);
     _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E0AB);
     _ = shared.callAbiPreservingLr(turn.missions.enterTurnPhase17, 0x0802E0AF);
-    _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08046DEC, 0x0802E0B3);
+    _ = shared.callAbiPreservingLr(ui.screens.uiSpawnProc46DFCAbi, 0x0802E0B3);
 }
 
 
@@ -545,7 +545,7 @@ pub fn openBattleStatusMenuCallback() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_08046DEC, 0x0802E0B3)) return;
+            if (!abi.call(ui.screens.uiSpawnProc46DFCAbi, 0x0802E0B3)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -685,7 +685,7 @@ pub fn cycleBattleUiMode2C() callconv(.c) void {
 pub fn openBattleOptionsMenuCallbackNative(key_flags: u8) void {
     if ((key_flags & 2) != 0) return;
     _ = shared.callAbiPreservingLr(proc.procScriptDispatchHandleAbi, 0x0802E11F);
-    _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_0802C660, 0x0802E123);
+    _ = shared.callAbiPreservingLr(ui.screens.uiResolveText2C66CAbi, 0x0802E123);
 }
 
 
@@ -725,7 +725,7 @@ pub fn openBattleOptionsMenuCallback() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(ui.legacy_wrap_1.func_0802C660, 0x0802E123)) return;
+            if (!abi.call(ui.screens.uiResolveText2C66CAbi, 0x0802E123)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -2330,7 +2330,7 @@ pub fn openFieldOptionsMenuNative() void {
     rt.r[1] = col;
     rt.r[2] = 1;
     rt.r[3] = 1;
-    _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_080193C0, 0x0802E6A1);
+    _ = shared.callAbiPreservingLr(ui.screens.uiWidgetDraw5ArgAbi, 0x0802E6A1);
     _ = shared.callAbiPreservingLr(state_mod.init.stateIncrTurnSubCounterAAbi, 0x0802E6A5);
 }
 
@@ -2395,7 +2395,7 @@ pub fn openFieldOptionsMenu() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(ui.legacy_wrap_1.func_080193C0, 0x0802E6A1)) return;
+            if (!abi.call(ui.screens.uiWidgetDraw5ArgAbi, 0x0802E6A1)) return;
             continue :blk 6;
         },
         6 => {
@@ -2428,7 +2428,7 @@ pub fn openCoCommandMenuNative() void {
     rt.r[1] = col;
     rt.r[2] = 1;
     rt.r[3] = 1;
-    _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_080193C0, 0x0802E6F5);
+    _ = shared.callAbiPreservingLr(ui.screens.uiWidgetDraw5ArgAbi, 0x0802E6F5);
     _ = shared.callAbiPreservingLr(state_mod.init.stateIncrTurnSubCounterAAbi, 0x0802E6F9);
 }
 
@@ -2493,7 +2493,7 @@ pub fn openCoCommandMenu() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(ui.legacy_wrap_1.func_080193C0, 0x0802E6F5)) return;
+            if (!abi.call(ui.screens.uiWidgetDraw5ArgAbi, 0x0802E6F5)) return;
             continue :blk 6;
         },
         6 => {
@@ -5905,7 +5905,7 @@ pub fn stepBattleIdleStateNative() void {
                 const row_off2 = mem.readU16(ws2 +% types.MapWorkspace.row_table_off +% (@as(u32, cy2) << 1));
                 const cell2 = @as(u32, row_off2) +% cx2;
                 rt.r[0] = mem.readU8(types.MapWorkspace.tileAddrU8(ws2, types.MapWorkspace.fog_overlay_layer_off, cell2));
-                _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08045A28, 0x0802F0E5);
+                _ = shared.callAbiPreservingLr(ui.screens.uiSpawnOverlayAndRefreshMapAbi, 0x0802F0E5);
                 return;
             }
         }
@@ -6277,7 +6277,7 @@ pub fn stepBattleIdleState() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(ui.legacy_wrap_1.func_08045A28, 0x0802F0E5)) return;
+            if (!abi.call(ui.screens.uiSpawnOverlayAndRefreshMapAbi, 0x0802F0E5)) return;
             continue :blk 44;
         },
         40 => {

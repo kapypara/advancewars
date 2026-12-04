@@ -3171,7 +3171,7 @@ pub fn linkInputSyncResetAndSpawnAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 1);
             abi.setRegNz(&rt.r[0], 0x7);
             abi.setRegNz(&rt.r[2], 0xF);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0806DD97)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0806DD97)) return;
             continue :blk 6;
         },
         6 => {
@@ -8010,7 +8010,7 @@ pub fn linkFxLoadCoCutsceneAssetsAbi() callconv(.c) void {
             rt.r[1] = abi.read32(0x0806C6CC);
             abi.setRegNz(&rt.r[0], 0xF);
             abi.setRegNz(&rt.r[2], 0x7);
-            if (!abi.call(ui.legacy_wrap_1.func_0806A8C4, 0x0806C635)) return;
+            if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0806C635)) return;
             continue :blk 31;
         },
         31 => {
@@ -8037,7 +8037,7 @@ pub fn linkFxLoadCoCutsceneAssetsAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x20);
             abi.setRegNz(&rt.r[1], 0x44);
-            if (!abi.call(ui.legacy_wrap_1.func_08049000, 0x0806C659)) return;
+            if (!abi.call(ui.screens.uiDialogStateWrite1A1EAbi, 0x0806C659)) return;
             continue :blk 34;
         },
         34 => {

@@ -5447,7 +5447,7 @@ pub fn handleLinkSlotConfirmProcNative() void {
     const in_slot: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     if (in_slot != out_slot) return;
 
-    _ = shared.callAbiPreservingLr(facade.legacy_wrap_1.func_0803401C, 0x08034077);
+    _ = shared.callAbiPreservingLr(facade.screens.uiEndProcC5C4Abi, 0x08034077);
     rt.r[0] = types.addr.link_slot_slide_out_proc_def;
     _ = shared.callAbiPreservingLr(proc.procKillByScriptDefAbi, 0x0803407D);
     rt.r[0] = types.addr.link_slot_slide_in_proc_def;
@@ -5542,7 +5542,7 @@ pub fn handleLinkSlotConfirmProc() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(facade.legacy_wrap_1.func_0803401C, 0x08034077)) return;
+            if (!abi.call(facade.screens.uiEndProcC5C4Abi, 0x08034077)) return;
             continue :blk 9;
         },
         9 => {

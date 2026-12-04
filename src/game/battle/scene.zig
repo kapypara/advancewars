@@ -2596,7 +2596,7 @@ pub fn sceneTriggerUnitHitSfxAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x64);
             abi.write16(rt.r[1] +% 0xC, @truncate(rt.r[0]));
             rt.r[0] = rt.r[13];
-            if (!abi.call(ui.legacy_wrap_1.func_0805DC84, 0x08055E31)) return;
+            if (!abi.call(ui.screens.uiPopulateMenuGridHalfwordsAbi, 0x08055E31)) return;
             continue :blk 6;
         },
         4 => {
@@ -7417,7 +7417,7 @@ pub fn sceneDrawUnitBadgeSlotCoreAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0805E8E9;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_0805E908();
+            rt.g_ret = 0; ui.screens.uiWriteBgTilemapEntry15DCAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0805E8E9)) return;
             continue :blk 7;
@@ -8098,7 +8098,7 @@ pub fn sceneInitSidePortraitAndBarsAbi() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x08053101;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_08053400();
+            rt.g_ret = 0; ui.screens.uiDispatchU16Mask53368AAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x08053101)) return;
             continue :blk 9;
@@ -8200,7 +8200,7 @@ pub fn sceneInitSidePortraitAndBarsAbi() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x0805312D;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_08053410();
+            rt.g_ret = 0; ui.screens.uiDispatchU16Mask53368BAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0805312D)) return;
             continue :blk 19;
@@ -8439,7 +8439,7 @@ pub fn sceneInitSidePortraitAndBarsAbi() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.r[14] = 0x0805319B;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_080534F0();
+            rt.g_ret = 0; ui.screens.uiSelectItemCopyAndDispatchAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0805319B)) return;
             continue :blk 40;
@@ -8918,7 +8918,7 @@ pub fn sceneTickCombatantCardStepAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x78);
             abi.write16(rt.r[1] +% 0xC, @truncate(rt.r[0]));
             rt.r[0] = rt.r[13];
-            if (!abi.call(ui.legacy_wrap_1.func_0805DC84, 0x08053B33)) return;
+            if (!abi.call(ui.screens.uiPopulateMenuGridHalfwordsAbi, 0x08053B33)) return;
             continue :blk 9;
         },
         9 => {
@@ -11120,7 +11120,7 @@ pub fn sceneTickUnitScrollAndSfxAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x64);
             abi.write16(rt.r[1] +% 0xC, @truncate(rt.r[0]));
             rt.r[0] = rt.r[13];
-            if (!abi.call(ui.legacy_wrap_1.func_0805DC84, 0x08055CBB)) return;
+            if (!abi.call(ui.screens.uiPopulateMenuGridHalfwordsAbi, 0x08055CBB)) return;
             continue :blk 10;
         },
         12 => {
@@ -20729,7 +20729,7 @@ pub fn sceneDrawBadgeBarAndCommitAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x1);
             rt.r[14] = 0x0805E629;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_0805E680();
+            rt.g_ret = 0; ui.screens.uiWriteBgTilemapEntry25DCAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 12; }
             if (!rt.recompCalled(0x0805E629)) return;
             continue :blk 11;
@@ -20789,7 +20789,7 @@ pub fn sceneDrawBadgeBarAndCommitAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
             rt.r[14] = 0x0805E661;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_0805E680();
+            rt.g_ret = 0; ui.screens.uiWriteBgTilemapEntry25DCAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 20; }
             if (!rt.recompCalled(0x0805E661)) return;
             continue :blk 19;
@@ -21358,7 +21358,7 @@ pub fn sceneFadeOutAndInitBlendAbi() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = abi.read32(0x0805EAD8);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            if (!abi.call(ui.legacy_wrap_1.func_0805EC38, 0x0805EA9D)) return;
+            if (!abi.call(ui.screens.uiConfigBgControlShadowsAbi, 0x0805EA9D)) return;
             continue :blk 1;
         },
         1 => {
@@ -21585,7 +21585,7 @@ pub fn sceneFadeOutAndInitBlendAbi() callconv(.c) void {
         18 => {
             abi.fetches(4);
             rt.r[14] = 0x0805EC01;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_0805EC0C();
+            rt.g_ret = 0; ui.screens.uiEnableBlendShadowBitsAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0805EC01)) return;
             continue :blk 24;
@@ -21642,7 +21642,7 @@ pub fn sceneFadeOutAndInitBlendAbi() callconv(.c) void {
         23 => {
             abi.fetches(4);
             rt.r[14] = 0x0805EBFB;
-            rt.g_ret = 0; ui.legacy_wrap_1.func_0805EC0C();
+            rt.g_ret = 0; ui.screens.uiEnableBlendShadowBitsAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 7; }
             if (!rt.recompCalled(0x0805EBFB)) return;
             continue :blk 28;
@@ -28282,7 +28282,7 @@ pub fn sceneBindUnitAnimAndFlipAbi() callconv(.c) void {
             abi.write16(rt.r[0] +% 0x8, @truncate(rt.r[1]));
             abi.write16(rt.r[0] +% 0xA, @truncate(rt.r[1]));
             abi.write16(rt.r[0] +% 0xC, @truncate(rt.r[3]));
-            if (!abi.call(ui.legacy_wrap_1.func_0805DC84, 0x08052C87)) return;
+            if (!abi.call(ui.screens.uiPopulateMenuGridHalfwordsAbi, 0x08052C87)) return;
             continue :blk 1;
         },
         5 => {
