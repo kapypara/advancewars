@@ -1814,22 +1814,22 @@ pub fn func_0800FDF8() callconv(.c) void {
 
 pub fn func_0800F164() callconv(.c) void {
     if (!abi.enter(0x0800F164)) return;
-    legacy_clusters.enter_0800F164(0);
+    legacy_clusters.clusterHwDisplaySetup(0);
 }
 
 pub fn func_0800FBC4() callconv(.c) void {
     if (!abi.enter(0x0800FBC4)) return;
-    legacy_clusters.enter_0800FBC4(0);
+    legacy_clusters.clusterHwBgSync(0);
 }
 
 pub fn func_0800FC58() callconv(.c) void {
     if (!abi.enter(0x0800FC58)) return;
-    legacy_clusters.enter_0800FC58(0);
+    legacy_clusters.clusterHwPaletteFlush(0);
 }
 
 pub fn func_0800FD54() callconv(.c) void {
     if (!abi.enter(0x0800FD54)) return;
-    legacy_clusters.enter_0800FD54(0);
+    legacy_clusters.clusterHwOamDmaFlush(0);
 }
 
 pub fn func_0800E38E() callconv(.c) void {

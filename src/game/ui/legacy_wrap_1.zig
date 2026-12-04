@@ -2541,7 +2541,7 @@ pub fn func_08040300() callconv(.c) void {
 
 pub fn func_08042E24() callconv(.c) void {
     if (!abi.enter(0x08042E24)) return;
-    legacy_clusters.enter_08042E24(0);
+    legacy_clusters.clusterUiMenuStep(0);
 }
 
 pub fn func_08040506() callconv(.c) void {

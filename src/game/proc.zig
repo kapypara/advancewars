@@ -1708,37 +1708,37 @@ test "proc typed call bridges have expected inline signatures" {
 
 pub fn func_0801319C() callconv(.c) void {
     if (!abi.enter(0x0801319C)) return;
-    legacy_clusters.run0801319C(0);
+    legacy_clusters.clusterProcTreeStep(0);
 }
 
 pub fn func_08010A00() callconv(.c) void {
     if (!abi.enter(0x08010A00)) return;
-    legacy_clusters.enter_08010A00(0);
+    legacy_clusters.clusterProcVramSync(0);
 }
 
 pub fn func_0801114C() callconv(.c) void {
     if (!abi.enter(0x0801114C)) return;
-    legacy_clusters.enter_0801114C(0);
+    legacy_clusters.clusterProcSlotAlloc(0);
 }
 
 pub fn func_080130A0() callconv(.c) void {
     if (!abi.enter(0x080130A0)) return;
-    legacy_clusters.enter_080130A0(0);
+    legacy_clusters.clusterProcCallbackStep(0);
 }
 
 pub fn func_080130BE() callconv(.c) void {
     if (!abi.enter(0x080130BE)) return;
-    legacy_clusters.enter_080130A0(2);
+    legacy_clusters.clusterProcCallbackStep(2);
 }
 
 pub fn func_080134D4() callconv(.c) void {
     if (!abi.enter(0x080134D4)) return;
-    legacy_clusters.enter_080134D4(0);
+    legacy_clusters.clusterProcFadeStep(0);
 }
 
 pub fn func_080139D4() callconv(.c) void {
     if (!abi.enter(0x080139D4)) return;
-    legacy_clusters.enter_080139D4(0);
+    legacy_clusters.clusterProcOverlayStep(0);
 }
 
 pub fn func_080103AC() callconv(.c) void {

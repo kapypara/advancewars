@@ -7025,7 +7025,7 @@ fn enter_080149E0(start_block: u32) void {
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
                 continue :blk 2;
             }
-            legacy_clusters.enter_0800FD54(4); return;
+            legacy_clusters.clusterHwOamDmaFlush(4); return;
         },
         4 => {
             abi.fetches(5);

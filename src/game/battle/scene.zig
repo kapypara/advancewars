@@ -38,7 +38,7 @@ pub fn func_0805220E() callconv(.c) void { legacy_clusters.popReturnFetches4Lega
 
 pub fn func_08052368() callconv(.c) void {
     if (!abi.enter(0x08052368)) return;
-    legacy_clusters.run08052368(0);
+    legacy_clusters.clusterBattleSceneAudioStep(0);
 }
 
 pub fn func_0805EDEC() callconv(.c) void {

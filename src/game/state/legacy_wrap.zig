@@ -1455,7 +1455,7 @@ pub fn func_0801A03C() callconv(.c) void {
 
 pub fn func_08018290() callconv(.c) void {
     if (!abi.enter(0x08018290)) return;
-    legacy_clusters.enter_08018290(0);
+    legacy_clusters.clusterStateMainInit(0);
 }
 
 pub fn func_0801A69C() callconv(.c) void {
@@ -1488,7 +1488,7 @@ pub fn func_0801A69C() callconv(.c) void {
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
                 continue :blk 1;
             }
-            legacy_clusters.enter_080134D4(4); return;
+            legacy_clusters.clusterProcFadeStep(4); return;
         },
         else => unreachable,
     }

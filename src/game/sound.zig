@@ -1058,7 +1058,7 @@ pub fn m4aMPlayFadeOutAllAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[6], rt.r[1] >> 24);
     abi.setRegNz(&rt.r[7], rt.r[2] << 24);
     rt.cpuSub(null, rt.r[6], 0xB2, true);
-    legacy_clusters.run08052368(if (!rt.CPU_C or rt.CPU_Z) 3 else 2);
+    legacy_clusters.clusterBattleSceneAudioStep(if (!rt.CPU_C or rt.CPU_Z) 3 else 2);
 }
 
 pub fn m4aSongNumStartAbi() callconv(.c) void {
@@ -1106,9 +1106,9 @@ pub fn m4aSoundClearAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 0x80);
     rt.updateNz(rt.r[0] & rt.r[1]);
     if (rt.CPU_Z) {
-        legacy_clusters.enter_0800FBC4(11); return;
+        legacy_clusters.clusterHwBgSync(11); return;
     }
-    legacy_clusters.enter_0800FBC4(10); return;
+    legacy_clusters.clusterHwBgSync(10); return;
 }
 
 pub fn m4aMPlayImmInitAbi() callconv(.c) void {
@@ -1120,9 +1120,9 @@ pub fn m4aMPlayImmInitAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
     rt.cpuSub(null, rt.r[0], 0x0, true);
     if (rt.CPU_Z) {
-        legacy_clusters.enter_080139D4(6); return;
+        legacy_clusters.clusterProcOverlayStep(6); return;
     }
-    legacy_clusters.enter_080139D4(3); return;
+    legacy_clusters.clusterProcOverlayStep(3); return;
 }
 
 pub fn m4aMPlayTrackStartAbi() callconv(.c) void {
@@ -1134,24 +1134,24 @@ pub fn m4aMPlayTrackStartAbi() callconv(.c) void {
     rt.r[0] = abi.read32(0x08078AD8);
     rt.cpuSub(null, rt.r[1], rt.r[0], true);
     if (!rt.CPU_Z) {
-        legacy_clusters.enter_080134D4(9); return;
+        legacy_clusters.clusterProcFadeStep(9); return;
     }
-    legacy_clusters.enter_080134D4(8); return;
+    legacy_clusters.clusterProcFadeStep(8); return;
 }
 
 pub fn m4aMPlayStartAbi() callconv(.c) void {
     if (!abi.enter(0x08078258)) return;
-    legacy_clusters.enter_08078258(0);
+    legacy_clusters.clusterM4aMPlayStartStep(0);
 }
 
 pub fn m4aMPlayPitchControlAbi() callconv(.c) void {
     if (!abi.enter(0x080784E0)) return;
-    legacy_clusters.enter_080784E0(0);
+    legacy_clusters.clusterM4aPitchStep(0);
 }
 
 pub fn m4aMPlayTempoControlAbi() callconv(.c) void {
     if (!abi.enter(0x08078630)) return;
-    legacy_clusters.enter_08078630(0);
+    legacy_clusters.clusterM4aTempoStep(0);
 }
 
 pub fn m4aSongNumStartOrChangeAbi() callconv(.c) void {
@@ -1165,9 +1165,9 @@ pub fn m4aSongNumStartOrChangeAbi() callconv(.c) void {
     rt.r[0] = abi.read32(0x0807885C);
     rt.cpuSub(null, rt.r[1], rt.r[0], true);
     if (!rt.CPU_Z) {
-        legacy_clusters.enter_08078258(6); return;
+        legacy_clusters.clusterM4aMPlayStartStep(6); return;
     }
-    legacy_clusters.enter_08078258(5); return;
+    legacy_clusters.clusterM4aMPlayStartStep(5); return;
 }
 
 pub fn m4aMPlayTrackStepAbi() callconv(.c) void {

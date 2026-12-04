@@ -55,7 +55,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
   - [x] **9J.1a — CRT, BIOS & Flash Save (`46` entries):** Convert `src/game/crt.zig` (`3`), `src/game/bios.zig` (`11`), and `src/game/save_flash.zig` (`32` + `clampChannel`) into named `*Native` Zig (preserve `.sav` SHA-256).
   - [x] **9J.1b — Math & `libgcc` Soft-Float (`108` entries):** Convert `src/game/math.zig` (`108`) into idiomatic Zig math/fixed-point/soft-float helpers; relocate any non-math display/utility hooks.
   - [x] **9J.1c — m4a Audio Engine (`106` entries):** Convert `src/game/sound.zig` (`104` `func_08*` + `2` `run*`) into named `*Native` m4a mixer/BGM/SFX functions.
-  - [ ] **9J.1d — Shared Cluster Helpers (`20` entries in `legacy_clusters.zig`):** Inline/convert `18` `enter_*` + `2` `run*` in `src/game/legacy_clusters.zig` as their callers are lifted; track remaining multi-caller helpers until `9J.5c` deletes the file.
+  - [x] **9J.1d — Shared Cluster Helpers (`20` entries in `legacy_clusters.zig`):** Inline/convert `18` `enter_*` + `2` `run*` in `src/game/legacy_clusters.zig` as their callers are lifted; track remaining multi-caller helpers until `9J.5c` deletes the file.
 
 - **Group 2 — Engine Core: Display, Proc, Cutscenes & SpriteAnim (`575` entries):**
   - [ ] **9J.2a — Display, DMA, BG/OAM & LZ77/VRAM (`208` entries):** Convert `src/game/hw.zig` (`206` `func_08*` + `2` `run*`); split LZ77/VRAM decompression into `src/game/lz77.zig` if cleaner and relocate any UI helpers.

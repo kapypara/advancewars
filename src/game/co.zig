@@ -3150,12 +3150,12 @@ pub fn func_0801B820() callconv(.c) void {
     rt.r[0] = abi.read32(0x0801B84C);
     rt.cpuSub(&rt.r[0], rt.r[0], rt.r[1], true);
     rt.cpuSub(null, rt.r[0], 0x0, true);
-    legacy_clusters.run0801319C(if (rt.CPU_N == rt.CPU_V) 4 else 3);
+    legacy_clusters.clusterProcTreeStep(if (rt.CPU_N == rt.CPU_V) 4 else 3);
 }
 
 pub fn func_0801B700() callconv(.c) void {
     if (!abi.enter(0x0801B700)) return;
-    legacy_clusters.enter_0801B700(0);
+    legacy_clusters.clusterCoPortraitStep(0);
 }
 
 pub fn func_0801B7F4() callconv(.c) void {

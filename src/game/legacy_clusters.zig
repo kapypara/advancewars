@@ -81,7 +81,7 @@ pub fn negNzcv(comptime reg: u5, val: u32) void {
     rt.cpuSub(&rt.r[reg], 0, val, true);
 }
 
-pub fn run08052368(start_block: u32) void {
+pub fn clusterBattleSceneAudioStep(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(8);
         abi.pushLr();
@@ -138,7 +138,7 @@ pub fn run08052368(start_block: u32) void {
     popReturnTo(1);
 }
 
-pub fn run0801319C(start_block: u32) void {
+pub fn clusterProcTreeStep(start_block: u32) void {
     if (start_block == 0) {
         abi.fetches(14);
         pushRegs(&.{ 4, 5, 6, 14 });
@@ -184,7 +184,7 @@ pub fn run0801319C(start_block: u32) void {
     popReturnTo(0);
 }
 
-pub fn enter_0800FBC4(start_block: u32) void {
+pub fn clusterHwBgSync(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(8);
@@ -239,13 +239,13 @@ pub fn enter_0800FBC4(start_block: u32) void {
             if (!rt.CPU_Z) {
                 continue :blk 4;
             }
-            enter_080139D4(2);
+            clusterProcOverlayStep(2);
             return;
         },
         6 => {
             abi.fetches(4);
             abi.setRegNz(&rt.r[0], 0x1);
-            enter_08018290(4);
+            clusterStateMainInit(4);
             return;
         },
         7 => {
@@ -268,7 +268,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
         9 => {
             abi.fetches(3);
             abi.setRegNz(&rt.r[0], 0x0);
-            enter_08018290(4);
+            clusterStateMainInit(4);
             return;
         },
         10 => {
@@ -276,10 +276,10 @@ pub fn enter_0800FBC4(start_block: u32) void {
             rt.r[4] = abi.read32(rt.r[5] +% 0x20);
             rt.cpuSub(null, rt.r[4], 0x0, true);
             if (rt.CPU_Z) {
-                enter_08018290(6);
+                clusterStateMainInit(6);
                 return;
             }
-            enter_08018290(5);
+            clusterStateMainInit(5);
             return;
         },
         11 => {
@@ -294,7 +294,7 @@ pub fn enter_0800FBC4(start_block: u32) void {
     }
 }
 
-pub fn enter_080134D4(start_block: u32) void {
+pub fn clusterProcFadeStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(5);
@@ -316,7 +316,7 @@ pub fn enter_080134D4(start_block: u32) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (!rt.CPU_Z) {
-                enter_080139D4(2);
+                clusterProcOverlayStep(2);
                 return;
             }
             continue :blk 3;
@@ -329,10 +329,10 @@ pub fn enter_080134D4(start_block: u32) void {
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (!rt.CPU_Z) {
-                enter_080139D4(2);
+                clusterProcOverlayStep(2);
                 return;
             }
-            enter_0800FD54(3);
+            clusterHwOamDmaFlush(3);
             return;
         },
         4 => {
@@ -353,7 +353,7 @@ pub fn enter_080134D4(start_block: u32) void {
             if ((rt.CPU_N != rt.CPU_V)) {
                 continue :blk 6;
             }
-            enter_0801B700(1);
+            clusterCoPortraitStep(1);
             return;
         },
         6 => {
@@ -384,10 +384,10 @@ pub fn enter_080134D4(start_block: u32) void {
             rt.r[5] = abi.read32(rt.r[6] +% 0x2C);
             rt.cpuSub(null, rt.r[4], 0x0, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                enter_0800FD54(9);
+                clusterHwOamDmaFlush(9);
                 return;
             }
-            enter_0800FD54(7);
+            clusterHwOamDmaFlush(7);
             return;
         },
         9 => {
@@ -402,7 +402,7 @@ pub fn enter_080134D4(start_block: u32) void {
     }
 }
 
-pub fn enter_080139D4(start_block: u32) void {
+pub fn clusterProcOverlayStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(13);
@@ -426,10 +426,10 @@ pub fn enter_080139D4(start_block: u32) void {
             rt.r[0] = abi.read16(rt.r[1] +% 0x10);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_080134D4(3);
+                clusterProcFadeStep(3);
                 return;
             }
-            enter_080134D4(2);
+            clusterProcFadeStep(2);
             return;
         },
         2 => {
@@ -483,7 +483,7 @@ pub fn zeroExt8(comptime reg: u5) void {
     abi.setRegNz(&rt.r[reg], rt.r[reg] >> 24);
 }
 
-pub fn enter_0800F164(start_block: u32) void {
+pub fn clusterHwDisplaySetup(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(6);
@@ -552,10 +552,10 @@ pub fn enter_0800F164(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[2], 0xB3, true);
             if ((!rt.CPU_Z and rt.CPU_N == rt.CPU_V)) {
-                enter_0801114C(4);
+                clusterProcSlotAlloc(4);
                 return;
             }
-            enter_0801114C(3);
+            clusterProcSlotAlloc(3);
             return;
         },
         9 => {
@@ -568,7 +568,7 @@ pub fn enter_0800F164(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[1], rt.r[4], true);
             if (rt.CPU_C) {
-                enter_0801114C(6);
+                clusterProcSlotAlloc(6);
                 return;
             }
             continue :blk 11;
@@ -577,7 +577,7 @@ pub fn enter_0800F164(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[1], rt.r[0], true);
             if (rt.CPU_C) {
-                enter_0801114C(6);
+                clusterProcSlotAlloc(6);
                 return;
             }
             continue :blk 12;
@@ -594,17 +594,17 @@ pub fn enter_0800F164(start_block: u32) void {
             rt.r[4] = rt.r[12];
             rt.cpuSub(null, rt.r[4], 0x0, true);
             if (!rt.CPU_N) {
-                enter_0801114C(8);
+                clusterProcSlotAlloc(8);
                 return;
             }
-            enter_0801114C(7);
+            clusterProcSlotAlloc(7);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_0800FC58(start_block: u32) void {
+pub fn clusterHwPaletteFlush(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(5);
@@ -639,10 +639,10 @@ pub fn enter_0800FC58(start_block: u32) void {
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_080139D4(2);
+                clusterProcOverlayStep(2);
                 return;
             }
-            enter_0800FBC4(3);
+            clusterHwBgSync(3);
             return;
         },
         4 => {
@@ -658,24 +658,24 @@ pub fn enter_0800FC58(start_block: u32) void {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], rt.r[0] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            enter_08018290(4);
+            clusterStateMainInit(4);
             return;
         },
         6 => {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[1], 0xF, true);
             if ((!rt.CPU_C or rt.CPU_Z)) {
-                enter_0800FBC4(7);
+                clusterHwBgSync(7);
                 return;
             }
-            enter_0800FBC4(6);
+            clusterHwBgSync(6);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_0800FD54(start_block: u32) void {
+pub fn clusterHwOamDmaFlush(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(10);
@@ -724,10 +724,10 @@ pub fn enter_0800FD54(start_block: u32) void {
             rt.r[0] = abi.read32(rt.r[1] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_080139D4(2);
+                clusterProcOverlayStep(2);
                 return;
             }
-            enter_0800FC58(3);
+            clusterHwPaletteFlush(3);
             return;
         },
         4 => {
@@ -769,14 +769,14 @@ pub fn enter_0800FD54(start_block: u32) void {
             abi.fetches(4);
             rt.r[0] = abi.read32(0x08078AD8);
             abi.write32(rt.r[6] +% 0x34, rt.r[0]);
-            enter_080134D4(9);
+            clusterProcFadeStep(9);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_0801114C(start_block: u32) void {
+pub fn clusterProcSlotAlloc(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(15);
@@ -857,7 +857,7 @@ pub fn enter_0801114C(start_block: u32) void {
         6 => {
             abi.fetches(3);
             abi.setRegNz(&rt.r[4], rt.r[4] << 3);
-            enter_08010A00(1);
+            clusterProcVramSync(1);
             return;
         },
         7 => {
@@ -875,7 +875,7 @@ pub fn enter_0801114C(start_block: u32) void {
     }
 }
 
-pub fn enter_08018290(start_block: u32) void {
+pub fn clusterStateMainInit(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(6);
@@ -913,7 +913,7 @@ pub fn enter_08018290(start_block: u32) void {
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
                 continue :blk 3;
             }
-            enter_080130A0(3);
+            clusterProcCallbackStep(3);
             return;
         },
         4 => {
@@ -927,13 +927,13 @@ pub fn enter_08018290(start_block: u32) void {
         5 => {
             abi.fetches(3);
             abi.setRegNz(&rt.r[6], 0x0);
-            enter_080130A0(5);
+            clusterProcCallbackStep(5);
             return;
         },
         6 => {
             abi.fetches(3);
             abi.write32(rt.r[5] +% 0x20, rt.r[4]);
-            enter_0800FBC4(11);
+            clusterHwBgSync(11);
             return;
         },
         7 => {
@@ -956,10 +956,10 @@ pub fn enter_08018290(start_block: u32) void {
             rt.r[0] = abi.read32(0x0807AF18);
             rt.cpuSub(null, rt.r[1], rt.r[0], true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                enter_080130A0(12);
+                clusterProcCallbackStep(12);
                 return;
             }
-            enter_080130A0(10);
+            clusterProcCallbackStep(10);
             return;
         },
         10 => {
@@ -972,10 +972,10 @@ pub fn enter_08018290(start_block: u32) void {
             abi.setRegNz(&rt.r[2], 0x0);
             rt.cpuSub(null, rt.r[1], 0x0, true);
             if (!rt.CPU_N) {
-                enter_080130A0(14);
+                clusterProcCallbackStep(14);
                 return;
             }
-            enter_080130A0(13);
+            clusterProcCallbackStep(13);
             return;
         },
         11 => {
@@ -995,7 +995,7 @@ pub fn enter_08018290(start_block: u32) void {
     }
 }
 
-pub fn enter_08030634(start_block: u32) void {
+pub fn clusterTurnPhaseStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(9);
@@ -1236,17 +1236,17 @@ pub fn enter_08030634(start_block: u32) void {
             abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_080784E0(5);
+                clusterM4aPitchStep(5);
                 return;
             }
-            enter_080784E0(4);
+            clusterM4aPitchStep(4);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_08078630(start_block: u32) void {
+pub fn clusterM4aTempoStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(14);
@@ -1262,10 +1262,10 @@ pub fn enter_08078630(start_block: u32) void {
             abi.setRegNz(&rt.r[0], rt.r[0] & rt.r[2]);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_08030634(22);
+                clusterTurnPhaseStep(22);
                 return;
             }
-            enter_08030634(21);
+            clusterTurnPhaseStep(21);
             return;
         },
         1 => {
@@ -1296,10 +1296,10 @@ pub fn enter_08078630(start_block: u32) void {
             abi.setRegNz(&rt.r[4], rt.r[4] & rt.r[3]);
             rt.cpuSub(null, rt.r[4], 0x0, true);
             if (rt.CPU_Z) {
-                enter_080784E0(10);
+                clusterM4aPitchStep(10);
                 return;
             }
-            enter_080784E0(9);
+            clusterM4aPitchStep(9);
             return;
         },
         else => unreachable,
@@ -1311,7 +1311,7 @@ pub fn signExt8(comptime reg: u5) void {
     abi.setRegNz(&rt.r[reg], rt.asrConst(rt.r[reg], 24));
 }
 
-pub fn enter_08010A00(start_block: u32) void {
+pub fn clusterProcVramSync(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(8);
@@ -1411,7 +1411,7 @@ pub fn enter_08010A00(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_0800F164(13);
+                clusterHwDisplaySetup(13);
                 return;
             }
             continue :blk 13;
@@ -1420,7 +1420,7 @@ pub fn enter_08010A00(start_block: u32) void {
             abi.fetches(4);
             abi.setRegNz(&rt.r[3], rt.r[3] >> 4);
             if (rt.CPU_Z) {
-                enter_0800F164(13);
+                clusterHwDisplaySetup(13);
                 return;
             }
             continue :blk 14;
@@ -1434,7 +1434,7 @@ pub fn enter_08010A00(start_block: u32) void {
     }
 }
 
-pub fn enter_080130A0(start_block: u32) void {
+pub fn clusterProcCallbackStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(7);
@@ -1495,7 +1495,7 @@ pub fn enter_080130A0(start_block: u32) void {
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
                 continue :blk 4;
             }
-            enter_0800F164(1);
+            clusterHwDisplaySetup(1);
             return;
         },
         5 => {
@@ -1538,7 +1538,7 @@ pub fn enter_080130A0(start_block: u32) void {
             if (!rt.CPU_Z) {
                 continue :blk 5;
             }
-            enter_08018290(6);
+            clusterStateMainInit(6);
             return;
         },
         10 => {
@@ -1560,10 +1560,10 @@ pub fn enter_080130A0(start_block: u32) void {
             rt.cpuAdd(&rt.r[2], rt.r[1], 0x0, true);
             rt.cpuSub(null, rt.r[1], 0xB3, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                enter_08036464(3);
+                clusterCampaignSetupStep(3);
                 return;
             }
-            enter_08036464(2);
+            clusterCampaignSetupStep(2);
             return;
         },
         13 => {
@@ -1575,17 +1575,17 @@ pub fn enter_080130A0(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (!rt.CPU_N) {
-                enter_08036464(5);
+                clusterCampaignSetupStep(5);
                 return;
             }
-            enter_08036464(4);
+            clusterCampaignSetupStep(4);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_0801B700(start_block: u32) void {
+pub fn clusterCoPortraitStep(start_block: u32) void {
     switch (start_block) {
         0 => {
             abi.fetches(11);
@@ -1598,23 +1598,23 @@ pub fn enter_0801B700(start_block: u32) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuSub(null, rt.r[0], 0x1, true);
             if (!rt.CPU_Z) {
-                enter_0800FC58(6);
+                clusterHwPaletteFlush(6);
                 return;
             }
-            enter_0800FC58(4);
+            clusterHwPaletteFlush(4);
             return;
         },
         1 => {
             abi.fetches(4);
             abi.write8(rt.r[6] +% 0x7, @truncate(rt.r[7]));
-            enter_080134D4(7);
+            clusterProcFadeStep(7);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_080784E0(start_block: u32) void {
+pub fn clusterM4aPitchStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(37);
@@ -1884,14 +1884,14 @@ pub fn enter_080784E0(start_block: u32) void {
             abi.fetches(4);
             rt.r[0] = abi.read32(0x0807885C);
             abi.write32(rt.r[5] +% 0x0, rt.r[0]);
-            enter_08078258(6);
+            clusterM4aMPlayStartStep(6);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_08036464(start_block: u32) void {
+pub fn clusterCampaignSetupStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(7);
@@ -1914,7 +1914,7 @@ pub fn enter_08036464(start_block: u32) void {
             if ((!rt.CPU_C or rt.CPU_Z)) {
                 continue :blk 1;
             }
-            enter_08035230(1);
+            clusterStateBattleStep(1);
             return;
         },
         2 => {
@@ -1926,10 +1926,10 @@ pub fn enter_08036464(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[1], 0x5A, true);
             if ((rt.CPU_Z or rt.CPU_N != rt.CPU_V)) {
-                enter_0800F164(8);
+                clusterHwDisplaySetup(8);
                 return;
             }
-            enter_0800F164(7);
+            clusterHwDisplaySetup(7);
             return;
         },
         4 => {
@@ -1941,17 +1941,17 @@ pub fn enter_08036464(start_block: u32) void {
             abi.fetches(4);
             rt.cpuSub(null, rt.r[0], rt.r[1], true);
             if (!rt.CPU_C) {
-                enter_0800F164(13);
+                clusterHwDisplaySetup(13);
                 return;
             }
-            enter_0800F164(9);
+            clusterHwDisplaySetup(9);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_08042E24(start_block: u32) void {
+pub fn clusterUiMenuStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(12);
@@ -2004,17 +2004,17 @@ pub fn enter_08042E24(start_block: u32) void {
             abi.setRegNz(&rt.r[4], rt.r[4] & rt.r[3]);
             rt.cpuSub(null, rt.r[4], 0x0, true);
             if (rt.CPU_Z) {
-                enter_08078630(3);
+                clusterM4aTempoStep(3);
                 return;
             }
-            enter_08078630(1);
+            clusterM4aTempoStep(1);
             return;
         },
         else => unreachable,
     }
 }
 
-pub fn enter_08078258(start_block: u32) void {
+pub fn clusterM4aMPlayStartStep(start_block: u32) void {
     blk: switch (start_block) {
         0 => {
             abi.fetches(13);
@@ -2055,10 +2055,10 @@ pub fn enter_08078258(start_block: u32) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
             rt.cpuSub(null, rt.r[0], 0x0, true);
             if (rt.CPU_Z) {
-                enter_08030634(20);
+                clusterTurnPhaseStep(20);
                 return;
             }
-            enter_08030634(17);
+            clusterTurnPhaseStep(17);
             return;
         },
         5 => {
@@ -2069,10 +2069,10 @@ pub fn enter_08078258(start_block: u32) void {
             abi.setRegNz(&rt.r[4], rt.r[4] & rt.r[3]);
             rt.cpuSub(null, rt.r[4], 0x0, true);
             if (rt.CPU_Z) {
-                enter_08042E24(3);
+                clusterUiMenuStep(3);
                 return;
             }
-            enter_08042E24(2);
+            clusterUiMenuStep(2);
             return;
         },
         6 => {
@@ -2087,7 +2087,7 @@ pub fn enter_08078258(start_block: u32) void {
     }
 }
 
-pub fn enter_08035230(start_block: u32) void {
+pub fn clusterStateBattleStep(start_block: u32) void {
     blk: switch (start_block) {
         1 => {
             abi.fetches(8);
