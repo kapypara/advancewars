@@ -2703,3 +2703,118 @@ test "oracle 10A: full combat simulation, CO power cost/ready, and math edge cas
     }
 }
 
+test "oracle 10B: Rain weather BFS, detour shortest path, and hidden-unit Fog blocking" {
+    oracle.resetWram();
+    const ws = oracle.seedMapDimensions(8, 8);
+    const unit_list = rt.bus_read32(types.addr.unit_list_ptr);
+    _ = oracle.seedEntity(1, 0, 0, 0);
+    _ = oracle.seedEntity(2, 0, 0, 0);
+    rt.bus_write16(types.addr.active_army_slot_4870, 1);
+
+    // Clear all unit records
+    for (0..128) |idx| {
+        rt.bus_write8(unit_list +% @as(u32, @intCast(idx)) *% @as(u32, types.unit_record_stride), 0);
+    }
+
+    const H = struct {
+        fn cell(map_ws: u32, x: u16, y: u16) u32 {
+            return @as(u32, rt.bus_read16(types.MapWorkspace.rowEntryAddr(map_ws, y))) +% @as(u32, x);
+        }
+    };
+
+    // Build an 8x8 obstacle course: Mountains(3) & Rivers(5) & Forests(4) forcing a detour from (1,1) to (5,3)
+    for (0..8) |yy| {
+        for (0..8) |xx| {
+            const cell = H.cell(ws, @intCast(xx), @intCast(yy));
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell), 0x01); // Plains
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_visibility_layer_off, cell), 1); // Visible
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, cell), 0);
+            rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, cell), 0);
+        }
+    }
+    const obstacles = [_][3]u8{
+        .{ 3, 0, 0x03 }, // Mountain
+        .{ 3, 1, 0x03 }, // Mountain
+        .{ 3, 2, 0x03 }, // Mountain
+        .{ 2, 2, 0x04 }, // Forest
+        .{ 4, 2, 0x05 }, // River
+        .{ 4, 3, 0x04 }, // Forest
+    };
+    for (obstacles) |ob| {
+        const cell = H.cell(ws, ob[0], ob[1]);
+        rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_overlay_layer_off, cell), ob[2]);
+    }
+
+    // Place enemy Recon(5) in Fog-hidden Forest(2,2) (vision=0) and visible enemy Tank(6) at (3,4) (vision=1)
+    const hidden_cell = H.cell(ws, 2, 2);
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.fog_visibility_layer_off, hidden_cell), 0);
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, hidden_cell), 64);
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, hidden_cell), 64);
+    const u_hidden = unit_list +% 64 *% @as(u32, types.unit_record_stride);
+    rt.bus_write8(u_hidden +% @offsetOf(types.UnitRecord, "unit_type"), 5);
+    rt.bus_write8(u_hidden +% @offsetOf(types.UnitRecord, "tile_x"), 2);
+    rt.bus_write8(u_hidden +% @offsetOf(types.UnitRecord, "tile_y"), 2);
+    rt.bus_write8(u_hidden +% @offsetOf(types.UnitRecord, "hp_flags"), 100);
+
+    const vis_cell = H.cell(ws, 3, 4);
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_layer_off, vis_cell), 65);
+    rt.bus_write8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.unit_occupancy_layer_off, vis_cell), 65);
+    const u_vis = unit_list +% 65 *% @as(u32, types.unit_record_stride);
+    rt.bus_write8(u_vis +% @offsetOf(types.UnitRecord, "unit_type"), 6);
+    rt.bus_write8(u_vis +% @offsetOf(types.UnitRecord, "tile_x"), 3);
+    rt.bus_write8(u_vis +% @offsetOf(types.UnitRecord, "tile_y"), 4);
+    rt.bus_write8(u_vis +% @offsetOf(types.UnitRecord, "hp_flags"), 100);
+
+    // Verify computeReachableTilesNative across Clear(0), Rain(1), Snow(2) with Fog ON & OFF
+    const reach_layer = ws +% types.MapWorkspace.ai_reach_layer_off;
+    for ([_]u8{ 0, 1 }) |fog_on| {
+        rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, fog_on);
+        for ([_]u8{ 0, 1, 2 }) |weather| {
+            rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, weather);
+            for ([_]u8{ 1, 6 }) |utype| { // Infantry(1) & Tank(6)
+                pathfinding.bindReachabilityGridNative(reach_layer);
+                pathfinding.computeReachableTilesNative(1, 1, utype, 6, 1);
+                var nat_grid: [64]u8 = undefined;
+                for (0..8) |yy| {
+                    for (0..8) |xx| {
+                        const cell = H.cell(ws, @intCast(xx), @intCast(yy));
+                        nat_grid[yy * 8 + xx] = rt.bus_read8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_reach_layer_off, cell));
+                    }
+                }
+
+                pathfinding.bindReachabilityGridNative(reach_layer);
+                pathfinding.fillMapByteLayerNative(reach_layer, 0xAA);
+                _ = oracle.runInterpStack(0x0801CD00, .{ 1, 1, utype, 6 }, &.{1});
+                for (0..8) |yy| {
+                    for (0..8) |xx| {
+                        const cell = H.cell(ws, @intCast(xx), @intCast(yy));
+                        const int_v = rt.bus_read8(types.MapWorkspace.tileAddrU8(ws, types.MapWorkspace.ai_reach_layer_off, cell));
+                        try std.testing.expectEqual(int_v, nat_grid[yy * 8 + xx]);
+                    }
+                }
+            }
+        }
+    }
+
+    // Verify reconstructShortestPathNative (0x0801DC38) on the Clear-weather Infantry detour to (5,3)
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.fog_enabled_off, 0);
+    rt.bus_write8(types.addr.battle_ui_state +% types.BattleUiState.weather_off, 0);
+    pathfinding.bindReachabilityGridNative(reach_layer);
+    pathfinding.computeReachableTilesNative(1, 1, 1, 8, 1);
+
+    const buf_fill: [32]u8 = @splat(0xEE);
+    oracle.writeBytes(types.addr.path_step_buf, &buf_fill);
+    rt.bus_write32(types.addr.rng_seed, 0x1234_5678);
+    pathfinding.reconstructShortestPathNative(5, 3, types.addr.path_step_buf);
+    var nat_steps: [32]u8 = undefined;
+    oracle.readBytes(types.addr.path_step_buf, &nat_steps);
+
+    oracle.writeBytes(types.addr.path_step_buf, &buf_fill);
+    rt.bus_write32(types.addr.rng_seed, 0x1234_5678);
+    _ = oracle.runInterp(0x0801DC38, .{ 5, 3, types.addr.path_step_buf, 0 });
+    var int_steps: [32]u8 = undefined;
+    oracle.readBytes(types.addr.path_step_buf, &int_steps);
+    try std.testing.expectEqualSlices(u8, &int_steps, &nat_steps);
+}
+
+
