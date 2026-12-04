@@ -1348,7 +1348,7 @@ pub fn func_0803D2CC() callconv(.c) void {
     if (!abi.enter(0x0803D2CC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(co.func_0801B478, 0x0803D2D3)) return;
+    if (!abi.call(co.coSaveRecordCommitAndStepAbi, 0x0803D2D3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1359,7 +1359,7 @@ pub fn func_0803D2D8() callconv(.c) void {
     if (!abi.enter(0x0803D2D8)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(co.func_0801B4F8, 0x0803D2DF)) return;
+    if (!abi.call(co.coSaveRecordEraseAndInitAbi, 0x0803D2DF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -3971,7 +3971,7 @@ pub fn func_08043478() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[5] +% 0x0);
-            if (!abi.call(co.func_0801BE30, 0x08043509)) return;
+            if (!abi.call(co.coPortraitSmallPtrAbi, 0x08043509)) return;
             continue :blk 10;
         },
         10 => {
@@ -4116,7 +4116,7 @@ pub fn func_080435A8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BF00, 0x0804360D)) return;
+            if (!abi.call(co.coTagTilesUploadAbi, 0x0804360D)) return;
             continue :blk 5;
         },
         5 => {
@@ -4143,7 +4143,7 @@ pub fn func_080435A8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x9, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BF2C, 0x0804362B)) return;
+            if (!abi.call(co.coUnitPaletteUploadSlotAbi, 0x0804362B)) return;
             continue :blk 9;
         },
         8 => {
@@ -11815,7 +11815,7 @@ pub fn func_080443D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(link.func_0806AC44, 0x08044607)) return;
+            if (!abi.call(link.linkFxKillAndAllocSlotAbi, 0x08044607)) return;
             continue :blk 49;
         },
         49 => {
@@ -22218,7 +22218,7 @@ pub fn func_0804727C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(co.func_0801B910, 0x08047397)) return;
+            if (!abi.call(co.coNameCompareAndMeasureAbi, 0x08047397)) return;
             continue :blk 28;
         },
         27 => {
@@ -25471,7 +25471,7 @@ pub fn func_0804231C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(co.func_0801BEBC, 0x08042333)) return;
+            if (!abi.call(co.coSubtableEntryReadAbi, 0x08042333)) return;
             continue :blk 1;
         },
         1 => {
@@ -25551,7 +25551,7 @@ pub fn func_08042374() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[5], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(co.func_0801BEA0, 0x080423A3)) return;
+            if (!abi.call(co.coTagOverlayPtrAbi, 0x080423A3)) return;
             continue :blk 2;
         },
         2 => {
@@ -25648,14 +25648,14 @@ pub fn func_080423E8() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BF00, 0x0804242B)) return;
+            if (!abi.call(co.coTagTilesUploadAbi, 0x0804242B)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x2, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BF2C, 0x08042433)) return;
+            if (!abi.call(co.coUnitPaletteUploadSlotAbi, 0x08042433)) return;
             continue :blk 6;
         },
         6 => {
@@ -25750,14 +25750,14 @@ pub fn func_08042464() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BF00, 0x080424B1)) return;
+            if (!abi.call(co.coTagTilesUploadAbi, 0x080424B1)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x2, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BF2C, 0x080424B9)) return;
+            if (!abi.call(co.coUnitPaletteUploadSlotAbi, 0x080424B9)) return;
             continue :blk 6;
         },
         6 => {

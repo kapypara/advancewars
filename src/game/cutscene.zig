@@ -4007,7 +4007,7 @@ pub fn cutsceneOamAndVramFlushAbi() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BEBC, 0x08017597)) return;
+            if (!abi.call(co.coSubtableEntryReadAbi, 0x08017597)) return;
             continue :blk 3;
         },
         2 => {
@@ -4043,7 +4043,7 @@ pub fn cutsceneOamAndVramFlushAbi() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801BEE4, 0x080175AF)) return;
+            if (!abi.call(co.coUnitPalettePtrAbi, 0x080175AF)) return;
             continue :blk 6;
         },
         6 => {

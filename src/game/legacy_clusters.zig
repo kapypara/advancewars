@@ -253,7 +253,7 @@ pub fn clusterHwBgSync(start_block: u32) void {
         7 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801B6B8, 0x0801B73B)) return;
+            if (!abi.call(co.coFlashCallbackInvokeR1Abi, 0x0801B73B)) return;
             continue :blk 8;
         },
         8 => {
@@ -264,7 +264,7 @@ pub fn clusterHwBgSync(start_block: u32) void {
             abi.setRegNz(&rt.r[2], 0x80);
             abi.setRegNz(&rt.r[2], rt.r[2] << 5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(co.func_0801B7F4, 0x0801B74B)) return;
+            if (!abi.call(co.coFlashBankValidateAbi, 0x0801B74B)) return;
             continue :blk 9;
         },
         9 => {

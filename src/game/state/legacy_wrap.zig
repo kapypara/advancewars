@@ -1344,7 +1344,7 @@ pub fn func_080168E8() callconv(.c) void {
 
     abi.fetches(6);
     rt.r[0] = abi.read16(abi.read32(0x08016910));
-    if (!abi.call(co.func_0801BE88, 0x0801690B)) return;
+    if (!abi.call(co.coThemeBgmTriggerAbi, 0x0801690B)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2635,7 +2635,7 @@ pub fn func_080192F0() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[8] = rt.r[1];
             rt.r[0] = abi.read32(0x08019310);
-            if (!abi.call(link_mod.func_0806CB80, 0x08019309)) return;
+            if (!abi.call(link_mod.linkFxPanelStateReadAbi, 0x08019309)) return;
             continue :blk 1;
         },
         1 => {
@@ -5312,7 +5312,7 @@ pub fn func_0801AD94() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0801AE00);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-            if (!abi.call(co.func_0801B654, 0x0801ADAD)) return;
+            if (!abi.call(co.coFlashTimerInitAbi, 0x0801ADAD)) return;
             continue :blk 1;
         },
         1 => {
@@ -5359,7 +5359,7 @@ pub fn func_0801AD94() callconv(.c) void {
         5 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(co.func_0801B0F0, 0x0801ADE5)) return;
+            if (!abi.call(co.coSaveSlotReadPayloadAbi, 0x0801ADE5)) return;
             continue :blk 6;
         },
         6 => {
@@ -5410,7 +5410,7 @@ pub fn func_0801AD94() callconv(.c) void {
         11 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(co.func_0801B0F0, 0x0801AE4F)) return;
+            if (!abi.call(co.coSaveSlotReadPayloadAbi, 0x0801AE4F)) return;
             continue :blk 14;
         },
         12 => {
@@ -5497,7 +5497,7 @@ pub fn func_0801AD94() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x0, rt.r[1]);
-            if (!abi.call(co.func_0801B6B8, 0x0801AE8B)) return;
+            if (!abi.call(co.coFlashCallbackInvokeR1Abi, 0x0801AE8B)) return;
             continue :blk 22;
         },
         21 => {
@@ -5640,7 +5640,7 @@ pub fn func_0801AD94() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x0, rt.r[1]);
-            if (!abi.call(co.func_0801B6B8, 0x0801AF25)) return;
+            if (!abi.call(co.coFlashCallbackInvokeR1Abi, 0x0801AF25)) return;
             continue :blk 35;
         },
         33 => {
@@ -5787,7 +5787,7 @@ pub fn func_0801ADAC() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xFF);
-            if (!abi.call(co.func_0801B0F0, 0x0801ADE5)) return;
+            if (!abi.call(co.coSaveSlotReadPayloadAbi, 0x0801ADE5)) return;
             continue :blk 5;
         },
         5 => {
@@ -5838,7 +5838,7 @@ pub fn func_0801ADAC() callconv(.c) void {
         10 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(co.func_0801B0F0, 0x0801AE4F)) return;
+            if (!abi.call(co.coSaveSlotReadPayloadAbi, 0x0801AE4F)) return;
             continue :blk 13;
         },
         11 => {
@@ -5925,7 +5925,7 @@ pub fn func_0801ADAC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x0, rt.r[1]);
-            if (!abi.call(co.func_0801B6B8, 0x0801AE8B)) return;
+            if (!abi.call(co.coFlashCallbackInvokeR1Abi, 0x0801AE8B)) return;
             continue :blk 21;
         },
         20 => {
@@ -6068,7 +6068,7 @@ pub fn func_0801ADAC() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.write32(rt.r[13] +% 0x0, rt.r[1]);
-            if (!abi.call(co.func_0801B6B8, 0x0801AF25)) return;
+            if (!abi.call(co.coFlashCallbackInvokeR1Abi, 0x0801AF25)) return;
             continue :blk 34;
         },
         32 => {
@@ -6983,7 +6983,7 @@ pub fn func_0801A7A4() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0801A7E8);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-            if (!abi.call(co.func_0801B654, 0x0801A7C3)) return;
+            if (!abi.call(co.coFlashTimerInitAbi, 0x0801A7C3)) return;
             continue :blk 1;
         },
         1 => {
@@ -7612,7 +7612,7 @@ pub fn func_0801A7A4() callconv(.c) void {
             rt.r[2] = abi.read32(rt.r[13] +% 0xC0);
             abi.setRegNz(&rt.r[4], rt.r[2] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801B700, 0x0801AAD3)) return;
+            if (!abi.call(co.coPortraitStepClusterAbi, 0x0801AAD3)) return;
             continue :blk 61;
         },
         60 => {
@@ -7629,7 +7629,7 @@ pub fn func_0801A7A4() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[10];
-            if (!abi.call(co.func_0801B758, 0x0801AADB)) return;
+            if (!abi.call(co.coFlashSectorEraseAbi, 0x0801AADB)) return;
             continue :blk 64;
         },
         62 => {
@@ -8167,7 +8167,7 @@ pub fn func_08019A1C() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[0] = abi.read32(0x08019A64);
-            if (!abi.call(link_mod.func_0806CB80, 0x08019A25)) return;
+            if (!abi.call(link_mod.linkFxPanelStateReadAbi, 0x08019A25)) return;
             continue :blk 1;
         },
         1 => {
@@ -10619,7 +10619,7 @@ pub fn func_0801AD38() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(co.func_0801B0F0, 0x0801AD49)) return;
+            if (!abi.call(co.coSaveSlotReadPayloadAbi, 0x0801AD49)) return;
             continue :blk 4;
         },
         3 => {
@@ -10713,7 +10713,7 @@ pub fn func_0801AFEC() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.r[1] = abi.read32(0x0801B038);
             rt.r[1] = abi.read32(rt.r[1] +% 0x0);
-            if (!abi.call(co.func_0801B654, 0x0801AFFF)) return;
+            if (!abi.call(co.coFlashTimerInitAbi, 0x0801AFFF)) return;
             continue :blk 1;
         },
         1 => {
@@ -10731,14 +10731,14 @@ pub fn func_0801AFEC() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x80);
             abi.setRegNz(&rt.r[3], rt.r[3] << 5);
-            if (!abi.call(co.func_0801B7B8, 0x0801B015)) return;
+            if (!abi.call(co.coFlashBankSelectAbi, 0x0801B015)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(co.func_0801B758, 0x0801B01D)) return;
+            if (!abi.call(co.coFlashSectorEraseAbi, 0x0801B01D)) return;
             continue :blk 4;
         },
         4 => {
@@ -10751,7 +10751,7 @@ pub fn func_0801AFEC() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(co.func_0801B070, 0x0801B025)) return;
+            if (!abi.call(co.coSaveSlotVerifyHeaderAbi, 0x0801B025)) return;
             continue :blk 7;
         },
         6 => {
@@ -10829,14 +10829,14 @@ pub fn func_0801AFFE() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[7], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x80);
             abi.setRegNz(&rt.r[3], rt.r[3] << 5);
-            if (!abi.call(co.func_0801B7B8, 0x0801B015)) return;
+            if (!abi.call(co.coFlashBankSelectAbi, 0x0801B015)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[7], 0x0, true);
-            if (!abi.call(co.func_0801B758, 0x0801B01D)) return;
+            if (!abi.call(co.coFlashSectorEraseAbi, 0x0801B01D)) return;
             continue :blk 3;
         },
         3 => {
@@ -10849,7 +10849,7 @@ pub fn func_0801AFFE() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(co.func_0801B070, 0x0801B025)) return;
+            if (!abi.call(co.coSaveSlotVerifyHeaderAbi, 0x0801B025)) return;
             continue :blk 6;
         },
         5 => {
@@ -10921,7 +10921,7 @@ fn run0801A78A() void {
 fn run0801A784() void {
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0x0);
-    if (!abi.call(co.func_0801B2B8, 0x0801A78B)) return;
+    if (!abi.call(co.coSaveRecordLoadPrimaryAbi, 0x0801A78B)) return;
     run0801A78A();
 }
 

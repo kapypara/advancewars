@@ -161,7 +161,7 @@ pub fn func_0803BAA0() callconv(.c) void {
     rt.r[4] = obj;
     rt.r[0] = abi.read16(obj +% 0x20) & 0xFF;
     abi.setRegNz(&rt.r[1], 0);
-    if (!abi.call(co.func_0801BF50, 0x0803BAB1)) return;
+    if (!abi.call(co.coEntityFundsSetAbi, 0x0803BAB1)) return;
 
     abi.fetches(21);
     const ent_idx: u32 = @bitCast(abi.signExtend16(abi.read16(obj +% 0x20)));
@@ -262,7 +262,7 @@ pub fn func_0803D2E4() callconv(.c) void {
     if (!abi.enter(0x0803D2E4)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(co.func_0801B57C, 0x0803D2EB)) return;
+    if (!abi.call(co.coSaveRecordWriteAndStepAbi, 0x0803D2EB)) return;
     abi.fetches(4);
     if (!abi.call(sprite_anim.spritePoolCloneToSlotAbi, 0x0803D2EF)) return;
     abi.fetches(4);
@@ -3263,7 +3263,7 @@ pub fn func_0803BCC0() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[2]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(co.func_0801BE04, 0x0803BCF3)) return;
+            if (!abi.call(co.coAliasRemapAbi, 0x0803BCF3)) return;
             continue :blk 1;
         },
         1 => {
@@ -7819,7 +7819,7 @@ pub fn func_0803B75C() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] *% rt.r[4]);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(co.func_0801BEE4, 0x0803B7AD)) return;
+            if (!abi.call(co.coUnitPalettePtrAbi, 0x0803B7AD)) return;
             continue :blk 2;
         },
         2 => {
@@ -7844,7 +7844,7 @@ pub fn func_0803B75C() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[7] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[6], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(co.func_0801BE04, 0x0803B7CD)) return;
+            if (!abi.call(co.coAliasRemapAbi, 0x0803B7CD)) return;
             continue :blk 5;
         },
         5 => {
@@ -7990,7 +7990,7 @@ pub fn func_0803B75C() callconv(.c) void {
         },
         19 => {
             abi.fetches(4);
-            if (!abi.call(co.func_0801BE04, 0x0803B8E7)) return;
+            if (!abi.call(co.coAliasRemapAbi, 0x0803B8E7)) return;
             continue :blk 22;
         },
         20 => {
@@ -8550,7 +8550,7 @@ pub fn func_0803C1BC() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[5], 0x30, true);
             rt.r[4] = abi.read32(0x0803C30C);
             rt.r[0] = abi.read8(rt.r[0] +% 0x8);
-            if (!abi.call(co.func_0801BD04, 0x0803C23B)) return;
+            if (!abi.call(co.coLookupRosterSlotAAbi, 0x0803C23B)) return;
             continue :blk 3;
         },
         2 => {
@@ -8773,7 +8773,7 @@ pub fn func_0803C348() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.r[5] = abi.read8(rt.r[1] +% 0x1A);
             rt.cpuSub(&rt.r[5], rt.r[5], 0x1, true);
-            if (!abi.call(co.func_0801BD04, 0x0803C375)) return;
+            if (!abi.call(co.coLookupRosterSlotAAbi, 0x0803C375)) return;
             continue :blk 1;
         },
         1 => {
@@ -10384,7 +10384,7 @@ pub fn func_0803E608() callconv(.c) void {
         6 => {
             abi.fetches(5);
             abi.write8(rt.r[4] +% 0x6, @truncate(rt.r[0]));
-            if (!abi.call(co.func_0801BD28, 0x0803E685)) return;
+            if (!abi.call(co.coResolveFactionSelectAbi, 0x0803E685)) return;
             continue :blk 9;
         },
         7 => {
@@ -10403,7 +10403,7 @@ pub fn func_0803E608() callconv(.c) void {
         9 => {
             abi.fetches(5);
             abi.write8(rt.r[4] +% 0x17, @truncate(rt.r[0]));
-            if (!abi.call(co.func_0801BD20, 0x0803E68B)) return;
+            if (!abi.call(co.coLookupRosterSlotBAbi, 0x0803E68B)) return;
             continue :blk 12;
         },
         10 => {

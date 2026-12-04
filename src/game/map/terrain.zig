@@ -6816,7 +6816,7 @@ pub fn drawUnitMapMetaTileNative(
     const cargo_flag: u8 = if (has_cargo != 0) 1 else 0;
     const army_slot: u32 = @as(u32, unit_idx) >> 6;
     rt.r[0] = army_slot +% 1;
-    _ = shared.callAbiPreservingLr(co.func_0801BD04, 0x0801FB91);
+    _ = shared.callAbiPreservingLr(co.coLookupRosterSlotAAbi, 0x0801FB91);
     const pal_bank: u8 = @truncate(rt.r[0]);
 
     const raw_tile = mem.readU16(types.addr.unit_map_tile_base_table +% (@as(u32, pal_bank) +% 1) *% 0x32 +% (@as(u32, unit_type) << 1));
@@ -6951,7 +6951,7 @@ pub fn drawUnitMapMetaTile() callconv(.c) void {
             rt.r[1] = rt.r[8];
             abi.setRegNz(&rt.r[4], rt.r[1] >> 6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x1, true);
-            if (!abi.call(co.func_0801BD04, 0x0801FB91)) return;
+            if (!abi.call(co.coLookupRosterSlotAAbi, 0x0801FB91)) return;
             continue :blk 6;
         },6 => {
             abi.fetches(19);

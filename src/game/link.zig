@@ -34,7 +34,7 @@ const unit = @import("unit.zig");
 
 
 
-pub fn func_08069FB4() callconv(.c) void {
+pub fn linkSioIndirectDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x08069FB4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -186,7 +186,7 @@ pub fn func_08069FB4() callconv(.c) void {
     }
 }
 
-pub fn func_0806A7EC() callconv(.c) void {
+pub fn linkFxCursorOverlayStepAbi() callconv(.c) void {
     if (!abi.enter(0x0806A7EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -240,7 +240,7 @@ pub fn func_0806A7EC() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0x0);
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[2]));
             rt.r[1] = abi.read32(rt.r[5] +% 0x28);
-            if (!abi.call(func_0806A218, 0x0806A847)) return;
+            if (!abi.call(linkFxSpriteDrawDispatchAbi, 0x0806A847)) return;
             continue :blk 3;
         },
         3 => {
@@ -432,7 +432,7 @@ pub fn func_0806A7EC() callconv(.c) void {
     }
 }
 
-pub fn func_0806ABA8() callconv(.c) void {
+pub fn linkFxOrbitProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0806ABA8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -569,7 +569,7 @@ pub fn func_0806ABA8() callconv(.c) void {
     }
 }
 
-pub fn func_0806AC44() callconv(.c) void {
+pub fn linkFxKillAndAllocSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806AC44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -775,7 +775,7 @@ pub fn func_0806AC44() callconv(.c) void {
     }
 }
 
-pub fn func_0806B0AC() callconv(.c) void {
+pub fn linkFxTriggerCosTransformAbi() callconv(.c) void {
     if (!abi.enter(0x0806B0AC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -836,7 +836,7 @@ pub fn func_0806B0AC() callconv(.c) void {
             rt.r[3] = abi.read8(rt.r[3] +% 0x0);
             rt.r[4] = abi.read16(rt.r[4] +% 0x1C);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
-            if (!abi.call(func_0806A988, 0x0806B10B)) return;
+            if (!abi.call(linkFxCosTransformDrawAbi, 0x0806B10B)) return;
             continue :blk 5;
         },
         5 => {
@@ -881,7 +881,7 @@ pub fn func_0806B0AC() callconv(.c) void {
             rt.r[4] = abi.read16(rt.r[4] +% 0x1C);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
             rt.r[14] = 0x0806B10B;
-            rt.g_ret = 0; func_0806A988();
+            rt.g_ret = 0; linkFxCosTransformDrawAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 10; }
             if (!rt.recompCalled(0x0806B10B)) return;
             continue :blk 11;
@@ -1016,7 +1016,7 @@ pub fn func_0806B0AC() callconv(.c) void {
     }
 }
 
-pub fn func_0806B13C() callconv(.c) void {
+pub fn linkFxPanelAdvanceStepAbi() callconv(.c) void {
     if (!abi.enter(0x0806B13C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1192,7 +1192,7 @@ pub fn func_0806B13C() callconv(.c) void {
     }
 }
 
-pub fn func_0806B2EC() callconv(.c) void {
+pub fn linkFxPanelProcSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0806B2EC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1213,7 +1213,7 @@ pub fn func_0806B2EC() callconv(.c) void {
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(func_0806B048, 0x0806B311)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806B311)) return;
             continue :blk 1;
         },
         1 => {
@@ -1230,7 +1230,7 @@ pub fn func_0806B2EC() callconv(.c) void {
             rt.r[2] = rt.r[13] +% 0x4;
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x5, true);
-            if (!abi.call(func_0806B048, 0x0806B32D)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806B32D)) return;
             continue :blk 2;
         },
         2 => {
@@ -1247,7 +1247,7 @@ pub fn func_0806B2EC() callconv(.c) void {
             rt.r[2] = rt.r[13];
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x7, true);
             rt.r[3] = rt.r[13] +% 0x8;
-            if (!abi.call(func_0806B048, 0x0806B349)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806B349)) return;
             continue :blk 3;
         },
         3 => {
@@ -1265,7 +1265,7 @@ pub fn func_0806B2EC() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0xA, true);
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0xB, true);
-            if (!abi.call(func_0806B048, 0x0806B367)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806B367)) return;
             continue :blk 4;
         },
         4 => {
@@ -1282,7 +1282,7 @@ pub fn func_0806B2EC() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0xD, true);
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0xE, true);
-            if (!abi.call(func_0806B048, 0x0806B383)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806B383)) return;
             continue :blk 5;
         },
         5 => {
@@ -1387,7 +1387,7 @@ pub fn func_0806B2EC() callconv(.c) void {
     }
 }
 
-pub fn func_0806BC6C() callconv(.c) void {
+pub fn linkFxPlaySignedSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0806BC6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1540,7 +1540,7 @@ pub fn func_0806BC6C() callconv(.c) void {
     }
 }
 
-pub fn func_0806BE2C() callconv(.c) void {
+pub fn linkFxDivAndPlaySfxAbi() callconv(.c) void {
     if (!abi.enter(0x0806BE2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1782,7 +1782,7 @@ pub fn func_0806BE2C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C21C() callconv(.c) void {
+pub fn linkFxSpawnChildAndCheckTeamAbi() callconv(.c) void {
     if (!abi.enter(0x0806C21C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1792,7 +1792,7 @@ pub fn func_0806C21C() callconv(.c) void {
             rt.r[4] = abi.read32(0x0806C254);
             rt.r[0] = abi.read8(rt.r[4] +% 0x2);
             abi.write16(rt.r[1] +% 0x2, @truncate(rt.r[0]));
-            if (!abi.call(func_0806A1C8, 0x0806C22B)) return;
+            if (!abi.call(linkFxSlotStateCheckAbi, 0x0806C22B)) return;
             continue :blk 1;
         },
         1 => {
@@ -1826,7 +1826,7 @@ pub fn func_0806C21C() callconv(.c) void {
         5 => {
             abi.fetches(4);
             rt.r[14] = 0x0806C23D;
-            rt.g_ret = 0; func_0806B438();
+            rt.g_ret = 0; linkFxActiveMaskQueryAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806C23D)) return;
             continue :blk 7;
@@ -1978,7 +1978,7 @@ pub fn func_0806C21C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C430() callconv(.c) void {
+pub fn linkFxSpawnDamageBurstDivAbi() callconv(.c) void {
     if (!abi.enter(0x0806C430)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2209,7 +2209,7 @@ pub fn func_0806C430() callconv(.c) void {
     }
 }
 
-pub fn func_0806C6D8() callconv(.c) void {
+pub fn linkFxDrawOverlayAndSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0806C6D8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2259,7 +2259,7 @@ pub fn func_0806C6D8() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(func_0806B048, 0x0806C70F)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806C70F)) return;
             continue :blk 6;
         },
         6 => {
@@ -2476,7 +2476,7 @@ pub fn func_0806C6D8() callconv(.c) void {
     }
 }
 
-pub fn func_0806CF9C() callconv(.c) void {
+pub fn linkRot3dTransformProjAbi() callconv(.c) void {
     if (!abi.enter(0x0806CF9C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2684,7 +2684,7 @@ pub fn func_0806CF9C() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806D12C, 0x0806D105)) return;
+            if (!abi.call(linkRot3dProjectVertexAbi, 0x0806D105)) return;
             continue :blk 6;
         },
         6 => {
@@ -2698,7 +2698,7 @@ pub fn func_0806CF9C() callconv(.c) void {
     }
 }
 
-pub fn func_0806D2A0() callconv(.c) void {
+pub fn linkRot3dMatrixMulAbi() callconv(.c) void {
     if (!abi.enter(0x0806D2A0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2857,7 +2857,7 @@ pub fn func_0806D2A0() callconv(.c) void {
     }
 }
 
-pub fn func_0806D394() callconv(.c) void {
+pub fn linkRot3dBuildXyzAndProjAbi() callconv(.c) void {
     if (!abi.enter(0x0806D394)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2899,7 +2899,7 @@ pub fn func_0806D394() callconv(.c) void {
             rt.r[0] = rt.r[13];
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806CF9C, 0x0806D3D1)) return;
+            if (!abi.call(linkRot3dTransformProjAbi, 0x0806D3D1)) return;
             continue :blk 4;
         },
         4 => {
@@ -2907,7 +2907,7 @@ pub fn func_0806D394() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806CF9C, 0x0806D3DB)) return;
+            if (!abi.call(linkRot3dTransformProjAbi, 0x0806D3DB)) return;
             continue :blk 5;
         },
         5 => {
@@ -2950,7 +2950,7 @@ pub fn func_0806D394() callconv(.c) void {
     }
 }
 
-pub fn func_0806D5C0() callconv(.c) void {
+pub fn linkRot3dBoundsCheckAbi() callconv(.c) void {
     if (!abi.enter(0x0806D5C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3036,7 +3036,7 @@ pub fn func_0806D5C0() callconv(.c) void {
     }
 }
 
-pub fn func_0806DCBC() callconv(.c) void {
+pub fn linkInputSyncResetAndSpawnAbi() callconv(.c) void {
     if (!abi.enter(0x0806DCBC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3193,7 +3193,7 @@ pub fn func_0806DCBC() callconv(.c) void {
     }
 }
 
-pub fn func_08069938() callconv(.c) void {
+pub fn linkCameraStepAndPreviewAbi() callconv(.c) void {
     if (!abi.enter(0x08069938)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3714,7 +3714,7 @@ pub fn func_08069938() callconv(.c) void {
     }
 }
 
-pub fn func_0806A088() callconv(.c) void {
+pub fn linkSioHandshakeResetAbi() callconv(.c) void {
     if (!abi.enter(0x0806A088)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3750,7 +3750,7 @@ pub fn func_0806A088() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(func_08069F44, 0x0806A10D)) return;
+            if (!abi.call(linkSioRegsResetPrimaryAbi, 0x0806A10D)) return;
             continue :blk 6;
         },
         4 => {
@@ -3959,7 +3959,7 @@ pub fn func_0806A088() callconv(.c) void {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.r[14] = 0x0806A10D;
-            rt.g_ret = 0; func_08069F44();
+            rt.g_ret = 0; linkSioRegsResetPrimaryAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 22; }
             if (!rt.recompCalled(0x0806A10D)) return;
             continue :blk 29;
@@ -4083,7 +4083,7 @@ pub fn func_0806A088() callconv(.c) void {
     }
 }
 
-pub fn func_0806A6BC() callconv(.c) void {
+pub fn linkFxDrawBoxAndBgShadowAbi() callconv(.c) void {
     if (!abi.enter(0x0806A6BC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4233,7 +4233,7 @@ pub fn func_0806A6BC() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[3]));
             rt.r[1] = abi.read32(rt.r[7] +% 0x28);
             rt.r[14] = 0x0806A773;
-            rt.g_ret = 0; func_0806A218();
+            rt.g_ret = 0; linkFxSpriteDrawDispatchAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806A773)) return;
             continue :blk 15;
@@ -4378,7 +4378,7 @@ pub fn func_0806A6BC() callconv(.c) void {
     }
 }
 
-pub fn func_0806A988() callconv(.c) void {
+pub fn linkFxCosTransformDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0806A988)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4734,7 +4734,7 @@ pub fn func_0806A988() callconv(.c) void {
     }
 }
 
-pub fn func_0806ACB8() callconv(.c) void {
+pub fn linkFxTrigStepPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0806ACB8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5030,7 +5030,7 @@ pub fn func_0806ACB8() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806AD89;
-            rt.g_ret = 0; func_0806A260();
+            rt.g_ret = 0; linkFxTransformPrepAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AD89)) return;
             continue :blk 27;
@@ -5041,7 +5041,7 @@ pub fn func_0806ACB8() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0806ADC3;
-            rt.g_ret = 0; func_0806A260();
+            rt.g_ret = 0; linkFxTransformPrepAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806ADC3)) return;
             continue :blk 28;
@@ -5128,7 +5128,7 @@ pub fn func_0806ACB8() callconv(.c) void {
     }
 }
 
-pub fn func_0806AEB0() callconv(.c) void {
+pub fn linkFxTrigStepSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x0806AEB0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5438,7 +5438,7 @@ pub fn func_0806AEB0() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.r[14] = 0x0806AF9D;
-            rt.g_ret = 0; func_0806A260();
+            rt.g_ret = 0; linkFxTransformPrepAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AF9D)) return;
             continue :blk 27;
@@ -5449,7 +5449,7 @@ pub fn func_0806AEB0() callconv(.c) void {
             rt.r[4] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.r[14] = 0x0806AFD7;
-            rt.g_ret = 0; func_0806A260();
+            rt.g_ret = 0; linkFxTransformPrepAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 6; }
             if (!rt.recompCalled(0x0806AFD7)) return;
             continue :blk 28;
@@ -5536,7 +5536,7 @@ pub fn func_0806AEB0() callconv(.c) void {
     }
 }
 
-pub fn func_0806B218() callconv(.c) void {
+pub fn linkFxTrigHandlerStepAbi() callconv(.c) void {
     if (!abi.enter(0x0806B218)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5845,7 +5845,7 @@ pub fn func_0806B218() callconv(.c) void {
     }
 }
 
-pub fn func_0806B48C() callconv(.c) void {
+pub fn linkFxMaskedSpriteDrawAAbi() callconv(.c) void {
     if (!abi.enter(0x0806B48C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5890,7 +5890,7 @@ pub fn func_0806B48C() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] << 24);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 24));
-            if (!abi.call(func_0806A27C, 0x0806B4BB)) return;
+            if (!abi.call(linkFxUploadPaletteAndSetAbi, 0x0806B4BB)) return;
             continue :blk 1;
         },
         3 => {
@@ -6126,7 +6126,7 @@ pub fn func_0806B48C() callconv(.c) void {
     }
 }
 
-pub fn func_0806B558() callconv(.c) void {
+pub fn linkFxTrigMaskedCompositeAbi() callconv(.c) void {
     if (!abi.enter(0x0806B558)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6374,7 +6374,7 @@ pub fn func_0806B558() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x46, true);
             abi.setRegNz(&rt.r[0], 0x4);
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(func_0806A260, 0x0806B6D1)) return;
+            if (!abi.call(linkFxTransformPrepAbi, 0x0806B6D1)) return;
             continue :blk 21;
         },
         20 => {
@@ -6399,7 +6399,7 @@ pub fn func_0806B558() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[1] = rt.sext8(abi.read8(rt.r[0] +% rt.r[1]));
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(func_0806A27C, 0x0806B6E7)) return;
+            if (!abi.call(linkFxUploadPaletteAndSetAbi, 0x0806B6E7)) return;
             continue :blk 22;
         },
         22 => {
@@ -6413,7 +6413,7 @@ pub fn func_0806B558() callconv(.c) void {
     }
 }
 
-pub fn func_0806B70C() callconv(.c) void {
+pub fn linkFxTrigHandlerMaskedAbi() callconv(.c) void {
     if (!abi.enter(0x0806B70C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -6770,7 +6770,7 @@ pub fn func_0806B70C() callconv(.c) void {
     }
 }
 
-pub fn func_0806B8E0() callconv(.c) void {
+pub fn linkFxMaskedSpriteDrawBAbi() callconv(.c) void {
     if (!abi.enter(0x0806B8E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7101,7 +7101,7 @@ pub fn func_0806B8E0() callconv(.c) void {
     }
 }
 
-pub fn func_0806B9E0() callconv(.c) void {
+pub fn linkFxMaskedSpriteDrawCAbi() callconv(.c) void {
     if (!abi.enter(0x0806B9E0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7429,7 +7429,7 @@ pub fn func_0806B9E0() callconv(.c) void {
     }
 }
 
-pub fn func_0806BB60() callconv(.c) void {
+pub fn linkFxFlushAndMaskedDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0806BB60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7598,7 +7598,7 @@ pub fn func_0806BB60() callconv(.c) void {
         13 => {
             abi.fetches(4);
             rt.r[14] = 0x0806BC05;
-            rt.g_ret = 0; func_0806C02C();
+            rt.g_ret = 0; linkFxFlushShadowPaletteAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 8; }
             if (!rt.recompCalled(0x0806BC05)) return;
             continue :blk 14;
@@ -7712,7 +7712,7 @@ pub fn func_0806BB60() callconv(.c) void {
     }
 }
 
-pub fn func_0806C4B0() callconv(.c) void {
+pub fn linkFxLoadCoCutsceneAssetsAbi() callconv(.c) void {
     if (!abi.enter(0x0806C4B0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8002,7 +8002,7 @@ pub fn func_0806C4B0() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x68);
             abi.setRegNz(&rt.r[1], 0x10);
-            if (!abi.call(func_0806C430, 0x0806C62B)) return;
+            if (!abi.call(linkFxSpawnDamageBurstDivAbi, 0x0806C62B)) return;
             continue :blk 30;
         },
         30 => {
@@ -8067,7 +8067,7 @@ pub fn func_0806C4B0() callconv(.c) void {
     }
 }
 
-pub fn func_0806D408() callconv(.c) void {
+pub fn linkRot3dStepAnimAndDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0806D408)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8335,7 +8335,7 @@ pub fn func_0806D408() callconv(.c) void {
     }
 }
 
-pub fn func_0806DA4C() callconv(.c) void {
+pub fn linkHudGridPanelDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0806DA4C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8356,7 +8356,7 @@ pub fn func_0806DA4C() callconv(.c) void {
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(func_0806B048, 0x0806DA71)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806DA71)) return;
             continue :blk 1;
         },
         1 => {
@@ -8632,7 +8632,7 @@ pub fn func_0806DA4C() callconv(.c) void {
     }
 }
 
-pub fn func_08069B58() callconv(.c) void {
+pub fn linkMultiBootTransferRunAbi() callconv(.c) void {
     if (!abi.enter(0x08069B58)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -8644,7 +8644,7 @@ pub fn func_08069B58() callconv(.c) void {
             rt.r[5] = rt.r[8];
             legacy_clusters.pushRegs(&.{ 5, 6, 7 });
             rt.cpuAdd(&rt.r[6], rt.r[0], 0x0, true);
-            if (!abi.call(func_0806A078, 0x08069B69)) return;
+            if (!abi.call(linkSioStateClearAbi, 0x08069B69)) return;
             continue :blk 1;
         },
         1 => {
@@ -8739,7 +8739,7 @@ pub fn func_08069B58() callconv(.c) void {
         11 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806A088, 0x08069BB9)) return;
+            if (!abi.call(linkSioHandshakeResetAbi, 0x08069BB9)) return;
             continue :blk 15;
         },
         12 => {
@@ -8910,7 +8910,7 @@ pub fn func_08069B58() callconv(.c) void {
         30 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806A078, 0x08069BE3)) return;
+            if (!abi.call(linkSioStateClearAbi, 0x08069BE3)) return;
             continue :blk 40;
         },
         31 => {
@@ -9022,7 +9022,7 @@ pub fn func_08069B58() callconv(.c) void {
         41 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806A078, 0x08069BD7)) return;
+            if (!abi.call(linkSioStateClearAbi, 0x08069BD7)) return;
             continue :blk 54;
         },
         42 => {
@@ -9375,7 +9375,7 @@ pub fn func_08069B58() callconv(.c) void {
         },
         79 => {
             abi.fetches(4);
-            if (!abi.call(func_0806A18C, 0x08069F29)) return;
+            if (!abi.call(linkSessionInitAndResetAbi, 0x08069F29)) return;
             continue :blk 95;
         },
         80 => {
@@ -9541,7 +9541,7 @@ pub fn func_08069B58() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[1], rt.r[1] | rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08069F44, 0x08069F15)) return;
+            if (!abi.call(linkSioRegsResetPrimaryAbi, 0x08069F15)) return;
             continue :blk 111;
         },
         99 => {
@@ -9652,7 +9652,7 @@ pub fn func_08069B58() callconv(.c) void {
         112 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08069F90, 0x08069CCB)) return;
+            if (!abi.call(linkSioRegsResetSecondaryAbi, 0x08069CCB)) return;
             continue :blk 119;
         },
         113 => {
@@ -9668,7 +9668,7 @@ pub fn func_08069B58() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[1], rt.r[1] | rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08069F44, 0x08069DE9)) return;
+            if (!abi.call(linkSioRegsResetPrimaryAbi, 0x08069DE9)) return;
             continue :blk 120;
         },
         115 => {
@@ -9727,7 +9727,7 @@ pub fn func_08069B58() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.r[5] | rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(func_08069F44, 0x08069E23)) return;
+            if (!abi.call(linkSioRegsResetPrimaryAbi, 0x08069E23)) return;
             continue :blk 124;
         },
         122 => {
@@ -9760,7 +9760,7 @@ pub fn func_08069B58() callconv(.c) void {
     }
 }
 
-pub fn func_0806A078() callconv(.c) void {
+pub fn linkSioStateClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806A078)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9790,7 +9790,7 @@ pub fn func_0806A078() callconv(.c) void {
     }
 }
 
-pub fn func_0806A260() callconv(.c) void {
+pub fn linkFxTransformPrepAbi() callconv(.c) void {
     if (!abi.enter(0x0806A260)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9822,7 +9822,7 @@ pub fn func_0806A260() callconv(.c) void {
     }
 }
 
-pub fn func_0806CBDC() callconv(.c) void {
+pub fn linkFxPanelMaskClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806CBDC)) return;
     abi.fetches(8);
     abi.write32(rt.r[0] +% 0x0, rt.r[1]);
@@ -9833,7 +9833,7 @@ pub fn func_0806CBDC() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0806CCA4() callconv(.c) void {
+pub fn linkFxIrqHookStateResetAbi() callconv(.c) void {
     if (!abi.enter(0x0806CCA4)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(rt.r[0] +% 0x0);
@@ -9841,7 +9841,7 @@ pub fn func_0806CCA4() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0806CD50() callconv(.c) void {
+pub fn linkFxIrqHookStateSetAbi() callconv(.c) void {
     if (!abi.enter(0x0806CD50)) return;
     abi.fetches(18);
     rt.r[13] -%= 0x4;
@@ -9862,7 +9862,7 @@ pub fn func_0806CD50() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0806CE28() callconv(.c) void {
+pub fn linkFxSpriteSlotWriteAbi() callconv(.c) void {
     if (!abi.enter(0x0806CE28)) return;
     abi.fetches(10);
     rt.r[1] = abi.read32(0x0806CE38);
@@ -9875,7 +9875,7 @@ pub fn func_0806CE28() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0806CF28() callconv(.c) void {
+pub fn linkFxWindowFlagGetAbi() callconv(.c) void {
     if (!abi.enter(0x0806CF28)) return;
     abi.fetches(7);
     abi.write32(rt.r[0] +% 0x4, rt.r[1]);
@@ -9885,7 +9885,7 @@ pub fn func_0806CF28() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0806CF34() callconv(.c) void {
+pub fn linkFxWindowFlagSetAbi() callconv(.c) void {
     if (!abi.enter(0x0806CF34)) return;
     abi.fetches(11);
     rt.r[0] = abi.read32(0x0806CF48);
@@ -9899,7 +9899,7 @@ pub fn func_0806CF34() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_0806D12C() callconv(.c) void {
+pub fn linkRot3dProjectVertexAbi() callconv(.c) void {
     if (!abi.enter(0x0806D12C)) return;
     abi.fetches(27);
     rt.r[2] = abi.read32(rt.r[0] +% 0x0);
@@ -9929,7 +9929,7 @@ pub fn func_0806D12C() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08069F44() callconv(.c) void {
+pub fn linkSioRegsResetPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x08069F44)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9985,7 +9985,7 @@ pub fn func_08069F44() callconv(.c) void {
     }
 }
 
-pub fn func_08069F90() callconv(.c) void {
+pub fn linkSioRegsResetSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x08069F90)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10028,7 +10028,7 @@ pub fn func_08069F90() callconv(.c) void {
     }
 }
 
-pub fn func_0806A174() callconv(.c) void {
+pub fn linkSessionFlagResetAbi() callconv(.c) void {
     if (!abi.enter(0x0806A174)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10080,7 +10080,7 @@ pub fn func_0806A174() callconv(.c) void {
     }
 }
 
-pub fn func_0806A300() callconv(.c) void {
+pub fn linkFxBindPaletteSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806A300)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10096,7 +10096,7 @@ pub fn func_0806A300() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[1] = rt.sext8(abi.read8(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806A27C, 0x0806A313)) return;
+            if (!abi.call(linkFxUploadPaletteAndSetAbi, 0x0806A313)) return;
             continue :blk 2;
         },
         2 => {
@@ -10118,7 +10118,7 @@ pub fn func_0806A300() callconv(.c) void {
     }
 }
 
-pub fn func_0806A368() callconv(.c) void {
+pub fn linkFxTimerMaskResetAbi() callconv(.c) void {
     if (!abi.enter(0x0806A368)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10174,7 +10174,7 @@ pub fn func_0806A368() callconv(.c) void {
     }
 }
 
-pub fn func_0806A45C() callconv(.c) void {
+pub fn linkFxAllocAndClearSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806A45C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10212,7 +10212,7 @@ pub fn func_0806A45C() callconv(.c) void {
     }
 }
 
-pub fn func_0806B01C() callconv(.c) void {
+pub fn linkFxSpawnAndClearSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806B01C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10249,7 +10249,7 @@ pub fn func_0806B01C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C02C() callconv(.c) void {
+pub fn linkFxFlushShadowPaletteAbi() callconv(.c) void {
     if (!abi.enter(0x0806C02C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10297,7 +10297,7 @@ pub fn func_0806C02C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C0F4() callconv(.c) void {
+pub fn linkFxClearAndCheckActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0806C0F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10316,7 +10316,7 @@ pub fn func_0806C0F4() callconv(.c) void {
         },
         1 => {
             abi.fetches(4);
-            if (!abi.call(func_0806A324, 0x0806C10D)) return;
+            if (!abi.call(linkFxPanelClearFlagsAbi, 0x0806C10D)) return;
             continue :blk 3;
         },
         2 => {
@@ -10326,7 +10326,7 @@ pub fn func_0806C0F4() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(func_0806B438, 0x0806C111)) return;
+            if (!abi.call(linkFxActiveMaskQueryAbi, 0x0806C111)) return;
             continue :blk 5;
         },
         4 => {
@@ -10338,7 +10338,7 @@ pub fn func_0806C0F4() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_0806BFF4, 0x0806C115)) return;
+            if (!abi.call(linkFxSpawnProjectileAndSfxAbi, 0x0806C115)) return;
             continue :blk 6;
         },
         6 => {
@@ -10357,7 +10357,7 @@ pub fn func_0806C0F4() callconv(.c) void {
     }
 }
 
-pub fn func_0806C12C() callconv(.c) void {
+pub fn linkFxClearActiveSlotOnlyAbi() callconv(.c) void {
     if (!abi.enter(0x0806C12C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10409,7 +10409,7 @@ pub fn func_0806C12C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C27C() callconv(.c) void {
+pub fn linkFxCounterUpdateAbi() callconv(.c) void {
     if (!abi.enter(0x0806C27C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10462,7 +10462,7 @@ pub fn func_0806C27C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C494() callconv(.c) void {
+pub fn linkFxKillSecondaryProcAbi() callconv(.c) void {
     if (!abi.enter(0x0806C494)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10496,7 +10496,7 @@ pub fn func_0806C494() callconv(.c) void {
     }
 }
 
-pub fn func_0806C8D0() callconv(.c) void {
+pub fn linkFxPlaySfxAndDrawPanelsAbi() callconv(.c) void {
     if (!abi.enter(0x0806C8D0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10525,7 +10525,7 @@ pub fn func_0806C8D0() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(func_0806C87C, 0x0806C8DF)) return;
+            if (!abi.call(linkFxDrawDualPanelsAndSfxAbi, 0x0806C8DF)) return;
             continue :blk 1;
         },
         3 => {
@@ -10549,7 +10549,7 @@ pub fn func_0806C8D0() callconv(.c) void {
     }
 }
 
-pub fn func_0806CAF0() callconv(.c) void {
+pub fn linkFxPushOamAffineAndDmaAbi() callconv(.c) void {
     if (!abi.enter(0x0806CAF0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10601,7 +10601,7 @@ pub fn func_0806CAF0() callconv(.c) void {
     }
 }
 
-pub fn func_0806CB50() callconv(.c) void {
+pub fn linkFxPanelClearSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806CB50)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10651,7 +10651,7 @@ pub fn func_0806CB50() callconv(.c) void {
     }
 }
 
-pub fn func_0806CB80() callconv(.c) void {
+pub fn linkFxPanelStateReadAbi() callconv(.c) void {
     if (!abi.enter(0x0806CB80)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10704,7 +10704,7 @@ pub fn func_0806CB80() callconv(.c) void {
     }
 }
 
-pub fn func_0806CBAC() callconv(.c) void {
+pub fn linkFxPanelOverlayStepAbi() callconv(.c) void {
     if (!abi.enter(0x0806CBAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10754,7 +10754,7 @@ pub fn func_0806CBAC() callconv(.c) void {
     }
 }
 
-pub fn func_0806CBE8() callconv(.c) void {
+pub fn linkFxPanelReleaseSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806CBE8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10804,7 +10804,7 @@ pub fn func_0806CBE8() callconv(.c) void {
     }
 }
 
-pub fn func_0806CD78() callconv(.c) void {
+pub fn linkFxRegisterIrqHandlerAAbi() callconv(.c) void {
     if (!abi.enter(0x0806CD78)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10862,7 +10862,7 @@ pub fn func_0806CD78() callconv(.c) void {
     }
 }
 
-pub fn func_0806CDD0() callconv(.c) void {
+pub fn linkFxRegisterIrqHandlerBAbi() callconv(.c) void {
     if (!abi.enter(0x0806CDD0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10920,7 +10920,7 @@ pub fn func_0806CDD0() callconv(.c) void {
     }
 }
 
-pub fn func_0806CEF8() callconv(.c) void {
+pub fn linkFxInvokeViaR6Abi() callconv(.c) void {
     if (!abi.enter(0x0806CEF8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10970,7 +10970,7 @@ pub fn func_0806CEF8() callconv(.c) void {
     }
 }
 
-pub fn func_0806D80C() callconv(.c) void {
+pub fn linkWrappedObjAttrDrawAbi() callconv(.c) void {
     if (!abi.enter(0x0806D80C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11025,7 +11025,7 @@ pub fn func_0806D80C() callconv(.c) void {
     }
 }
 
-pub fn func_0806D9C0() callconv(.c) void {
+pub fn linkHudPanelDrawDirectAbi() callconv(.c) void {
     if (!abi.enter(0x0806D9C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11078,7 +11078,7 @@ pub fn func_0806D9C0() callconv(.c) void {
     }
 }
 
-pub fn func_0806DF10() callconv(.c) void {
+pub fn linkInputSyncClearVariantBAbi() callconv(.c) void {
     if (!abi.enter(0x0806DF10)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11125,7 +11125,7 @@ pub fn func_0806DF10() callconv(.c) void {
     }
 }
 
-pub fn func_0806A18C() callconv(.c) void {
+pub fn linkSessionInitAndResetAbi() callconv(.c) void {
     if (!abi.enter(0x0806A18C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11146,7 +11146,7 @@ pub fn func_0806A18C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x96);
             abi.setRegNz(&rt.r[0], rt.r[0] << 2);
-            if (!abi.call(func_0806A174, 0x0806A1B9)) return;
+            if (!abi.call(linkSessionFlagResetAbi, 0x0806A1B9)) return;
             continue :blk 3;
         },
         2 => {
@@ -11185,7 +11185,7 @@ pub fn func_0806A18C() callconv(.c) void {
     }
 }
 
-pub fn func_0806A1C8() callconv(.c) void {
+pub fn linkFxSlotStateCheckAbi() callconv(.c) void {
     if (!abi.enter(0x0806A1C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11234,7 +11234,7 @@ pub fn func_0806A1C8() callconv(.c) void {
     }
 }
 
-pub fn func_0806A218() callconv(.c) void {
+pub fn linkFxSpriteDrawDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x0806A218)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11288,7 +11288,7 @@ pub fn func_0806A218() callconv(.c) void {
     }
 }
 
-pub fn func_0806A27C() callconv(.c) void {
+pub fn linkFxUploadPaletteAndSetAbi() callconv(.c) void {
     if (!abi.enter(0x0806A27C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11299,7 +11299,7 @@ pub fn func_0806A27C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[1], 0xB, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(co.func_0806C9A0, 0x0806A28D)) return;
+            if (!abi.call(co.coObjPaletteBankUploadAbi, 0x0806A28D)) return;
             continue :blk 1;
         },
         1 => {
@@ -11313,13 +11313,13 @@ pub fn func_0806A27C() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806A260, 0x0806A2AD)) return;
+            if (!abi.call(linkFxTransformPrepAbi, 0x0806A2AD)) return;
             continue :blk 4;
         },
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0806A260, 0x0806A297)) return;
+            if (!abi.call(linkFxTransformPrepAbi, 0x0806A297)) return;
             continue :blk 5;
         },
         4 => {
@@ -11328,7 +11328,7 @@ pub fn func_0806A27C() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0806C9C0, 0x0806A2B9)) return;
+            if (!abi.call(linkFxUploadLargeCoPortraitAbi, 0x0806A2B9)) return;
             continue :blk 6;
         },
         5 => {
@@ -11338,7 +11338,7 @@ pub fn func_0806A27C() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.r[2] >> 16);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(func_0806CA64, 0x0806A2A5)) return;
+            if (!abi.call(linkFxUploadCoSubtableGfxAbi, 0x0806A2A5)) return;
             continue :blk 7;
         },
         6 => {
@@ -11347,7 +11347,7 @@ pub fn func_0806A27C() callconv(.c) void {
             rt.r[0] = abi.read32(0x0806A2CC);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0806CAF0, 0x0806A2C5)) return;
+            if (!abi.call(linkFxPushOamAffineAndDmaAbi, 0x0806A2C5)) return;
             continue :blk 8;
         },
         7 => {
@@ -11364,7 +11364,7 @@ pub fn func_0806A27C() callconv(.c) void {
     }
 }
 
-pub fn func_0806A324() callconv(.c) void {
+pub fn linkFxPanelClearFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x0806A324)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11425,7 +11425,7 @@ pub fn func_0806A324() callconv(.c) void {
     }
 }
 
-pub fn func_0806A3E8() callconv(.c) void {
+pub fn linkFxPanelSpawnAndSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0806A3E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11463,13 +11463,13 @@ pub fn func_0806A3E8() callconv(.c) void {
             abi.fetches(6);
             rt.r[4] = abi.read32(0x0806A444);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806CB50, 0x0806A40D)) return;
+            if (!abi.call(linkFxPanelClearSlotAbi, 0x0806A40D)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806CBAC, 0x0806A413)) return;
+            if (!abi.call(linkFxPanelOverlayStepAbi, 0x0806A413)) return;
             continue :blk 6;
         },
         6 => {
@@ -11509,7 +11509,7 @@ pub fn func_0806A3E8() callconv(.c) void {
     }
 }
 
-pub fn func_0806A668() callconv(.c) void {
+pub fn linkFxSpawnOverlayProcAbi() callconv(.c) void {
     if (!abi.enter(0x0806A668)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11572,7 +11572,7 @@ pub fn func_0806A668() callconv(.c) void {
     }
 }
 
-pub fn func_0806A8F4() callconv(.c) void {
+pub fn linkFxPanelAudioResetAbi() callconv(.c) void {
     if (!abi.enter(0x0806A8F4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11680,7 +11680,7 @@ pub fn func_0806A8F4() callconv(.c) void {
     }
 }
 
-pub fn func_0806AE08() callconv(.c) void {
+pub fn linkFxTrigDrawDispatchAbi() callconv(.c) void {
     if (!abi.enter(0x0806AE08)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11717,14 +11717,14 @@ pub fn func_0806AE08() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[5], rt.r[6], true);
             rt.r[4] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0806A260, 0x0806AE33)) return;
+            if (!abi.call(linkFxTransformPrepAbi, 0x0806AE33)) return;
             continue :blk 5;
         },
         4 => {
             abi.fetches(6);
             rt.r[4] = abi.read8(rt.r[6] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0806A260, 0x0806AE69)) return;
+            if (!abi.call(linkFxTransformPrepAbi, 0x0806AE69)) return;
             continue :blk 6;
         },
         5 => {
@@ -11779,7 +11779,7 @@ pub fn func_0806AE08() callconv(.c) void {
     }
 }
 
-pub fn func_0806B048() callconv(.c) void {
+pub fn linkFxDivModGridCalcAbi() callconv(.c) void {
     if (!abi.enter(0x0806B048)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11889,7 +11889,7 @@ pub fn func_0806B048() callconv(.c) void {
     }
 }
 
-pub fn func_0806B438() callconv(.c) void {
+pub fn linkFxActiveMaskQueryAbi() callconv(.c) void {
     if (!abi.enter(0x0806B438)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -11975,7 +11975,7 @@ pub fn func_0806B438() callconv(.c) void {
     }
 }
 
-pub fn func_0806B840() callconv(.c) void {
+pub fn linkFxParticleSpawnHelperAbi() callconv(.c) void {
     if (!abi.enter(0x0806B840)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12018,7 +12018,7 @@ pub fn func_0806B840() callconv(.c) void {
             abi.fetches(6);
             abi.write32(rt.r[5] +% 0x3C, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806A260, 0x0806B87B)) return;
+            if (!abi.call(linkFxTransformPrepAbi, 0x0806B87B)) return;
             continue :blk 5;
         },
         5 => {
@@ -12038,7 +12038,7 @@ pub fn func_0806B840() callconv(.c) void {
     }
 }
 
-pub fn func_0806B894() callconv(.c) void {
+pub fn linkFxMaskedSpriteClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806B894)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12099,7 +12099,7 @@ pub fn func_0806B894() callconv(.c) void {
     }
 }
 
-pub fn func_0806BC1C() callconv(.c) void {
+pub fn linkFxProjectileSpawnHelperAbi() callconv(.c) void {
     if (!abi.enter(0x0806BC1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12147,7 +12147,7 @@ pub fn func_0806BC1C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x4A, true);
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x4B, true);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_0806B048, 0x0806BC61)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806BC61)) return;
             continue :blk 5;
         },
         5 => {
@@ -12160,7 +12160,7 @@ pub fn func_0806BC1C() callconv(.c) void {
     }
 }
 
-pub fn func_0806BD38() callconv(.c) void {
+pub fn linkFxDivClearSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0806BD38)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12221,7 +12221,7 @@ pub fn func_0806BD38() callconv(.c) void {
     }
 }
 
-pub fn func_0806BFF4() callconv(.c) void {
+pub fn linkFxSpawnProjectileAndSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0806BFF4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12277,7 +12277,7 @@ pub fn func_0806BFF4() callconv(.c) void {
     }
 }
 
-pub fn func_0806C080() callconv(.c) void {
+pub fn linkFxInvokeCallbackR6ClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806C080)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12321,7 +12321,7 @@ pub fn func_0806C080() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x0806C0E8);
             rt.r[1] = abi.read32(0x0806C0EC);
-            if (!abi.call(func_0806CEF8, 0x0806C0B5)) return;
+            if (!abi.call(linkFxInvokeViaR6Abi, 0x0806C0B5)) return;
             continue :blk 6;
         },
         4 => {
@@ -12370,7 +12370,7 @@ pub fn func_0806C080() callconv(.c) void {
     }
 }
 
-pub fn func_0806C164() callconv(.c) void {
+pub fn linkFxClearAndResetMaskAbi() callconv(.c) void {
     if (!abi.enter(0x0806C164)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12383,13 +12383,13 @@ pub fn func_0806C164() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0806C1A0);
-            if (!abi.call(func_0806CB80, 0x0806C171)) return;
+            if (!abi.call(linkFxPanelStateReadAbi, 0x0806C171)) return;
             continue :blk 2;
         },
         2 => {
             abi.fetches(5);
             rt.r[1] = abi.read32(0x0806C1A4);
-            if (!abi.call(func_0806CBDC, 0x0806C177)) return;
+            if (!abi.call(linkFxPanelMaskClearAbi, 0x0806C177)) return;
             continue :blk 3;
         },
         3 => {
@@ -12404,13 +12404,13 @@ pub fn func_0806C164() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0806C1A8);
-            if (!abi.call(func_0806CB80, 0x0806C183)) return;
+            if (!abi.call(linkFxPanelStateReadAbi, 0x0806C183)) return;
             continue :blk 5;
         },
         5 => {
             abi.fetches(5);
             rt.r[1] = abi.read32(0x0806C1A4);
-            if (!abi.call(func_0806CBDC, 0x0806C189)) return;
+            if (!abi.call(linkFxPanelMaskClearAbi, 0x0806C189)) return;
             continue :blk 6;
         },
         6 => {
@@ -12434,7 +12434,7 @@ pub fn func_0806C164() callconv(.c) void {
     }
 }
 
-pub fn func_0806C1B0() callconv(.c) void {
+pub fn linkFxKillProcAndClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806C1B0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12524,7 +12524,7 @@ pub fn func_0806C1B0() callconv(.c) void {
     }
 }
 
-pub fn func_0806C2B0() callconv(.c) void {
+pub fn linkFxClearSlotFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x0806C2B0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12612,7 +12612,7 @@ pub fn func_0806C2B0() callconv(.c) void {
     }
 }
 
-pub fn func_0806C78C() callconv(.c) void {
+pub fn linkFxDrawDispatchPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0806C78C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12683,7 +12683,7 @@ pub fn func_0806C78C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C804() callconv(.c) void {
+pub fn linkFxDrawDispatchSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x0806C804)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12754,7 +12754,7 @@ pub fn func_0806C804() callconv(.c) void {
     }
 }
 
-pub fn func_0806C87C() callconv(.c) void {
+pub fn linkFxDrawDualPanelsAndSfxAbi() callconv(.c) void {
     if (!abi.enter(0x0806C87C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12762,14 +12762,14 @@ pub fn func_0806C87C() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], 0x28);
             abi.setRegNz(&rt.r[1], 0x5F);
-            if (!abi.call(func_0806C78C, 0x0806C887)) return;
+            if (!abi.call(linkFxDrawDispatchPrimaryAbi, 0x0806C887)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x28);
             abi.setRegNz(&rt.r[1], 0x97);
-            if (!abi.call(func_0806C804, 0x0806C88F)) return;
+            if (!abi.call(linkFxDrawDispatchSecondaryAbi, 0x0806C88F)) return;
             continue :blk 2;
         },
         2 => {
@@ -12795,7 +12795,7 @@ pub fn func_0806C87C() callconv(.c) void {
             abi.fetches(6);
             rt.r[4] = abi.read32(0x0806C8C8);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806CB50, 0x0806C8A5)) return;
+            if (!abi.call(linkFxPanelClearSlotAbi, 0x0806C8A5)) return;
             continue :blk 5;
         },
         5 => {
@@ -12820,7 +12820,7 @@ pub fn func_0806C87C() callconv(.c) void {
     }
 }
 
-pub fn func_0806C9C0() callconv(.c) void {
+pub fn linkFxUploadLargeCoPortraitAbi() callconv(.c) void {
     if (!abi.enter(0x0806C9C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12838,7 +12838,7 @@ pub fn func_0806C9C0() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(co.func_0801BE10, 0x0806C9ED)) return;
+            if (!abi.call(co.coPortraitLargePtrAbi, 0x0806C9ED)) return;
             continue :blk 3;
         },
         2 => {
@@ -12879,7 +12879,7 @@ pub fn func_0806C9C0() callconv(.c) void {
     }
 }
 
-pub fn func_0806CA64() callconv(.c) void {
+pub fn linkFxUploadCoSubtableGfxAbi() callconv(.c) void {
     if (!abi.enter(0x0806CA64)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -12921,7 +12921,7 @@ pub fn func_0806CA64() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[1], rt.r[4] << 24);
             abi.setRegNz(&rt.r[1], rt.r[1] >> 24);
-            if (!abi.call(co.func_0801BEBC, 0x0806CA99)) return;
+            if (!abi.call(co.coSubtableEntryReadAbi, 0x0806CA99)) return;
             continue :blk 3;
         },
         3 => {
@@ -12972,7 +12972,7 @@ pub fn func_0806CA64() callconv(.c) void {
     }
 }
 
-pub fn func_0806CCAC() callconv(.c) void {
+pub fn linkFxIrqHookQueryAbi() callconv(.c) void {
     if (!abi.enter(0x0806CCAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13055,7 +13055,7 @@ pub fn func_0806CCAC() callconv(.c) void {
     }
 }
 
-pub fn func_0806D624() callconv(.c) void {
+pub fn linkObjAttrDrawDispatchAAbi() callconv(.c) void {
     if (!abi.enter(0x0806D624)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13126,7 +13126,7 @@ pub fn func_0806D624() callconv(.c) void {
     }
 }
 
-pub fn func_0806D69C() callconv(.c) void {
+pub fn linkObjAttrDrawDispatchBAbi() callconv(.c) void {
     if (!abi.enter(0x0806D69C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13197,7 +13197,7 @@ pub fn func_0806D69C() callconv(.c) void {
     }
 }
 
-pub fn func_0806D84C() callconv(.c) void {
+pub fn linkHudPanelDrawViaR1Abi() callconv(.c) void {
     if (!abi.enter(0x0806D84C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13286,7 +13286,7 @@ pub fn func_0806D84C() callconv(.c) void {
     }
 }
 
-pub fn func_0806D8E8() callconv(.c) void {
+pub fn linkHudPanelResetAndDrawAAbi() callconv(.c) void {
     if (!abi.enter(0x0806D8E8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13322,7 +13322,7 @@ pub fn func_0806D8E8() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806D84C, 0x0806D911)) return;
+            if (!abi.call(linkHudPanelDrawViaR1Abi, 0x0806D911)) return;
             continue :blk 4;
         },
         4 => {
@@ -13365,7 +13365,7 @@ pub fn func_0806D8E8() callconv(.c) void {
     }
 }
 
-pub fn func_0806D95C() callconv(.c) void {
+pub fn linkHudPanelResetAndDrawBAbi() callconv(.c) void {
     if (!abi.enter(0x0806D95C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13393,7 +13393,7 @@ pub fn func_0806D95C() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
             abi.write16(rt.r[4] +% 0x2A, @truncate(rt.r[0]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0806D84C, 0x0806D989)) return;
+            if (!abi.call(linkHudPanelDrawViaR1Abi, 0x0806D989)) return;
             continue :blk 3;
         },
         2 => {
@@ -13442,7 +13442,7 @@ pub fn func_0806D95C() callconv(.c) void {
     }
 }
 
-pub fn func_0806DB38() callconv(.c) void {
+pub fn linkHudGridDivDrawAAbi() callconv(.c) void {
     if (!abi.enter(0x0806DB38)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13468,7 +13468,7 @@ pub fn func_0806DB38() callconv(.c) void {
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(func_0806B048, 0x0806DB7B)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806DB7B)) return;
             continue :blk 3;
         },
         2 => {
@@ -13545,7 +13545,7 @@ pub fn func_0806DB38() callconv(.c) void {
     }
 }
 
-pub fn func_0806DBD0() callconv(.c) void {
+pub fn linkHudGridDivDrawBAbi() callconv(.c) void {
     if (!abi.enter(0x0806DBD0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13575,7 +13575,7 @@ pub fn func_0806DBD0() callconv(.c) void {
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(func_0806B048, 0x0806DC1B)) return;
+            if (!abi.call(linkFxDivModGridCalcAbi, 0x0806DC1B)) return;
             continue :blk 3;
         },
         2 => {
@@ -13652,7 +13652,7 @@ pub fn func_0806DBD0() callconv(.c) void {
     }
 }
 
-pub fn func_0806DDC4() callconv(.c) void {
+pub fn linkDialogAllocAndClearAbi() callconv(.c) void {
     if (!abi.enter(0x0806DDC4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13719,14 +13719,14 @@ pub fn func_0806DDC4() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = rt.r[12];
-            if (!abi.call(func_0806CB50, 0x0806DE13)) return;
+            if (!abi.call(linkFxPanelClearSlotAbi, 0x0806DE13)) return;
             continue :blk 2;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0806DE9C() callconv(.c) void {
+pub fn linkInputSyncClearVariantAAbi() callconv(.c) void {
     if (!abi.enter(0x0806DE9C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13806,7 +13806,7 @@ pub fn func_0806DE9C() callconv(.c) void {
     }
 }
 
-pub fn func_0806DF64() callconv(.c) void {
+pub fn linkInputSyncClearVariantCAbi() callconv(.c) void {
     if (!abi.enter(0x0806DF64)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -13862,7 +13862,7 @@ pub fn func_0806DF64() callconv(.c) void {
     }
 }
 
-pub fn func_0806DFDC() callconv(.c) void {
+pub fn linkInputSyncClearVariantDAbi() callconv(.c) void {
     if (!abi.enter(0x0806DFDC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {

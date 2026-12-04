@@ -190,7 +190,7 @@ pub fn turnLookupCoPortraitFrameAbi() callconv(.c) void {
     rt.r[4] = rt.r[0];
     rt.r[5] = abi.read32(0x08035AB8);
     rt.r[0] = abi.read8(rt.r[4] +% 0xA) +% 1;
-    if (!abi.call(co.func_0801BD04, 0x08035A9F)) return;
+    if (!abi.call(co.coLookupRosterSlotAAbi, 0x08035A9F)) return;
 
     abi.fetches(14);
     const col_off = (rt.r[0] & 0xFF) << 2;
@@ -1273,7 +1273,7 @@ pub fn turnTeardownCombatUiSubsystemsAbi() callconv(.c) void {
     abi.fetches(5);
     abi.pushLr();
     const pre_calls = .{
-        .{ co.func_0801B820, @as(u32, 0x0802FCC3) },
+        .{ co.coProcTreeStepClusterAbi, @as(u32, 0x0802FCC3) },
         .{ turnResetTimersAndTerrainAbi, @as(u32, 0x0802FCC7) },
         .{ turnEnterPhaseAndSyncUiAbi, @as(u32, 0x0802FCCB) },
         .{ sprite_anim.oamPoolInitAbi, @as(u32, 0x0802FCCF) },
@@ -1304,7 +1304,7 @@ pub fn turnTeardownCombatUiSubsystemsAbi() callconv(.c) void {
     if (!abi.call(proc.fadeBgResetAndStartAbi, 0x0802FD09)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD28);
-    if (!abi.call(link.func_0806CBE8, 0x0802FD0F)) return;
+    if (!abi.call(link.linkFxPanelReleaseSlotAbi, 0x0802FD0F)) return;
     const post_calls = .{
         .{ hw.dmaTransferWithConfigAbi, @as(u32, 0x0802FD13) },
         .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FD17) },

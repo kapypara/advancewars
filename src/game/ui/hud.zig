@@ -6642,7 +6642,7 @@ pub fn drawHudUnitMiniCardNative(
     const gfx_base = rt.r[0];
 
     rt.r[0] = @bitCast(army_i32);
-    _ = shared.callAbiPreservingLr(co.func_0801BD04, 0x0802BE29);
+    _ = shared.callAbiPreservingLr(co.coLookupRosterSlotAAbi, 0x0802BE29);
     const palette_variant: i32 = @as(u8, @truncate(rt.r[0]));
 
     const unit_type_i32: i32 = @as(i16, @bitCast(unit_type));
@@ -6864,7 +6864,7 @@ pub fn drawHudUnitMiniCard() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(co.func_0801BD04, 0x0802BE29)) return;
+            if (!abi.call(co.coLookupRosterSlotAAbi, 0x0802BE29)) return;
             continue :blk 16;
         },
         14 => {

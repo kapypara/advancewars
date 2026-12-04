@@ -5052,7 +5052,7 @@ pub fn drawCoPowerStarMeter() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[6], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(co.func_0801C000, 0x08026BEF)) return;
+            if (!abi.call(co.coEntityFundsReadAbi, 0x08026BEF)) return;
             continue :blk 1;
         },
         1 => {
@@ -5073,7 +5073,7 @@ pub fn drawCoPowerStarMeter() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(co.func_0801C000, 0x08026C0F)) return;
+            if (!abi.call(co.coEntityFundsReadAbi, 0x08026C0F)) return;
             continue :blk 5;
         },
         4 => {
@@ -5094,7 +5094,7 @@ pub fn drawCoPowerStarMeter() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[1], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(co.func_0801BF50, 0x08026C09)) return;
+            if (!abi.call(co.coEntityFundsSetAbi, 0x08026C09)) return;
             continue :blk 3;
         },
         7 => {
@@ -5105,7 +5105,7 @@ pub fn drawCoPowerStarMeter() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(co.func_0801C000, 0x08026C1D)) return;
+            if (!abi.call(co.coEntityFundsReadAbi, 0x08026C1D)) return;
             continue :blk 10;
         },
         9 => {
@@ -5246,17 +5246,17 @@ pub fn showArmyHudOverlayCardNative(x_px: i16, y_px: u16, army_slot: u16) void {
     const co_id = mem.readU8(ea +% types.UnitEntity.co_id_off);
 
     rt.r[0] = co_id;
-    _ = shared.callAbiPreservingLr(co.func_0801BEE4, 0x08026DCF);
+    _ = shared.callAbiPreservingLr(co.coUnitPalettePtrAbi, 0x08026DCF);
     rt.r[1] = 0xF0 << 2;
     rt.r[2] = 0x20;
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitA, 0x08026DD9);
 
     rt.r[0] = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% types.UnitEntity.co_id_off);
     rt.r[1] = 0x2A;
-    _ = shared.callAbiPreservingLr(link.func_0806C9C0, 0x08026DE5);
+    _ = shared.callAbiPreservingLr(link.linkFxUploadLargeCoPortraitAbi, 0x08026DE5);
 
     rt.r[0] = mem.readU8(mem.entitySlotAddr(mem.entityTableBase(), army_slot) +% types.UnitEntity.co_id_off);
-    _ = shared.callAbiPreservingLr(co.func_0801BE30, 0x08026DEF);
+    _ = shared.callAbiPreservingLr(co.coPortraitSmallPtrAbi, 0x08026DEF);
     rt.r[1] = 0x0601_0640;
     rt.r[2] = 0x80;
     _ = shared.callAbiPreservingLr(dma.enqueueOrCopyVblank, 0x08026DF7);
@@ -5456,7 +5456,7 @@ pub fn showArmyHudOverlayCard() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] *% rt.r[1]);
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
-            if (!abi.call(co.func_0801BEE4, 0x08026DCF)) return;
+            if (!abi.call(co.coUnitPalettePtrAbi, 0x08026DCF)) return;
             continue :blk 12;
         },
         12 => {
@@ -5473,7 +5473,7 @@ pub fn showArmyHudOverlayCard() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x1D);
             abi.setRegNz(&rt.r[1], 0x2A);
-            if (!abi.call(link.func_0806C9C0, 0x08026DE5)) return;
+            if (!abi.call(link.linkFxUploadLargeCoPortraitAbi, 0x08026DE5)) return;
             continue :blk 14;
         },
         14 => {
@@ -5481,7 +5481,7 @@ pub fn showArmyHudOverlayCard() callconv(.c) void {
             rt.r[0] = abi.read32(rt.r[5] +% 0x0);
             rt.cpuAdd(&rt.r[4], rt.r[4], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[4] +% 0x1D);
-            if (!abi.call(co.func_0801BE30, 0x08026DEF)) return;
+            if (!abi.call(co.coPortraitSmallPtrAbi, 0x08026DEF)) return;
             continue :blk 15;
         },
         15 => {
@@ -6143,7 +6143,7 @@ pub fn initPropertyCaptureAnimNative() void {
 
     const cap2 = mem.readU32(types.addr.capture_anim_state_ptr);
     rt.r[0] = @bitCast(@as(i32, mem.readI8(cap2 +% 7)));
-    _ = shared.callAbiPreservingLr(co.func_0801BD04, 0x080272A1);
+    _ = shared.callAbiPreservingLr(co.coLookupRosterSlotAAbi, 0x080272A1);
     const vram_idx: u32 = @as(u8, @truncate(rt.r[0]));
     rt.r[0] = mem.readU32(types.addr.capture_anim_table_a73c +% 4 +% (vram_idx << 2));
     rt.r[1] = 0x0601_3420;
@@ -6342,7 +6342,7 @@ pub fn initPropertyCaptureAnim() callconv(.c) void {
             rt.r[0] = abi.read8(rt.r[0] +% 0x7);
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(co.func_0801BD04, 0x080272A1)) return;
+            if (!abi.call(co.coLookupRosterSlotAAbi, 0x080272A1)) return;
             continue :blk 11;
         },
         11 => {

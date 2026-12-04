@@ -4816,7 +4816,7 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
         rt.r[1] = mem.readU32(types.addr.multiboot_send_start_ptr) +% 0xC0;
         rt.r[2] = mem.readU32(types.addr.multiboot_send_end_ptr) -% 0xC0;
         rt.r[3] = 4;
-        _ = shared.callAbiPreservingLr(link.func_08069FB4, 0x080342B3);
+        _ = shared.callAbiPreservingLr(link.linkSioIndirectDispatchAbi, 0x080342B3);
         mem.writeU16(proc_ptr +% 0x1E, 2);
     }
 
@@ -4846,10 +4846,10 @@ pub fn stepLinkTransferResultProcNative(proc_ptr: u32) void {
 
     if (mem.readU16(proc_ptr +% 0x1E) != 1) {
         rt.r[0] = sio;
-        _ = shared.callAbiPreservingLr(link.func_08069B58, 0x08034329);
+        _ = shared.callAbiPreservingLr(link.linkMultiBootTransferRunAbi, 0x08034329);
     }
     rt.r[0] = sio;
-    _ = shared.callAbiPreservingLr(link.func_0806A078, 0x0803432F);
+    _ = shared.callAbiPreservingLr(link.linkSioStateClearAbi, 0x0803432F);
     if (rt.r[0] != 0) {
         mem.writeU16(types.addr.reg_ime, 0);
         mem.writeU16(types.addr.reg_if, 0xFFFF);
@@ -4969,7 +4969,7 @@ pub fn stepLinkTransferResultProc() callconv(.c) void {
             rt.cpuSub(&rt.r[2], rt.r[2], 0xC0, true);
             abi.write32(rt.r[13] +% 0x0, rt.r[3]);
             abi.setRegNz(&rt.r[3], 0x4);
-            if (!abi.call(link.func_08069FB4, 0x080342B3)) return;
+            if (!abi.call(link.linkSioIndirectDispatchAbi, 0x080342B3)) return;
             continue :blk 12;
         },
         8 => {
@@ -5059,13 +5059,13 @@ pub fn stepLinkTransferResultProc() callconv(.c) void {
         17 => {
             abi.fetches(5);
             rt.r[0] = types.addr.multiboot_sio_state;
-            if (!abi.call(link.func_08069B58, 0x08034329)) return;
+            if (!abi.call(link.linkMultiBootTransferRunAbi, 0x08034329)) return;
             continue :blk 18;
         },
         18 => {
             abi.fetches(5);
             rt.r[0] = types.addr.multiboot_sio_state;
-            if (!abi.call(link.func_0806A078, 0x0803432F)) return;
+            if (!abi.call(link.linkSioStateClearAbi, 0x0803432F)) return;
             continue :blk 22;
         },
         19 => {

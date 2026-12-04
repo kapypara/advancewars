@@ -1843,7 +1843,7 @@ pub fn advanceTurnBannerAndActiveArmyNative() void {
     facade.cycle.advanceActiveArmyAndDayNative();
     _ = shared.callAbiPreservingLr(battle.scene_ui.battleBeginArmyTurnForwardAbi, 0x08034F99);
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(co.func_0801BFE8, 0x08034FA1);
+    _ = shared.callAbiPreservingLr(co.coEntityActiveFlagClearAbi, 0x08034FA1);
     _ = shared.callAbiPreservingLr(unit.overlay.unitMapOverlayRefreshAbi, 0x08034FA5);
     ai.scoring.rebuildAllArmiesAiStrategicRoutesNative();
     if (facade.cycle.hasMultipleHumanTeamsAliveNative() != 0) {
@@ -1917,7 +1917,7 @@ pub fn advanceTurnBannerAndActiveArmy() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = types.addr.active_cursor_state;
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(co.func_0801BFE8, 0x08034FA1)) return;
+            if (!abi.call(co.coEntityActiveFlagClearAbi, 0x08034FA1)) return;
             continue :blk 8;
         },
         7 => {
@@ -2281,7 +2281,7 @@ pub fn beginActiveArmyTurnPhaseNative() void {
     if (@as(i8, @truncate(@as(i32, @bitCast(rt.r[0])))) != -1) return;
 
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(co.func_0801BE88, 0x0803514B);
+    _ = shared.callAbiPreservingLr(co.coThemeBgmTriggerAbi, 0x0803514B);
     ui.hud.initHudPanelStateNative();
     syncAndSpawnWeatherTransitionProcNative();
     mem.writeU16(types.addr.turn_phase, 0xC);
@@ -2385,7 +2385,7 @@ pub fn beginActiveArmyTurnPhase() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = types.addr.active_cursor_state;
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(co.func_0801BE88, 0x0803514B)) return;
+            if (!abi.call(co.coThemeBgmTriggerAbi, 0x0803514B)) return;
             continue :blk 10;
         },
         10 => {

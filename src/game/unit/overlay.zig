@@ -195,7 +195,7 @@ pub fn unitMarkerIconSpawnAAbi() callconv(.c) void {
     rt.r[1] &= 0xFF;
     rt.r[2] = abi.read32(0x0801CCD0);
     abi.setRegNz(&rt.r[3], 5);
-    if (!abi.call(co.func_0803BC48, 0x0801CCCB)) return;
+    if (!abi.call(co.coPanelGfxAndPaletteUploadAbi, 0x0801CCCB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -538,7 +538,7 @@ pub fn unitCursorStepAdvanceAbi() callconv(.c) void {
     const sum = (abi.read16(rt.r[4] +% 0x2C) +% abi.read16(rt.r[4] +% 0x2E)) & 0xFFFF;
     rt.r[2] = sum;
     rt.r[1] = abi.read32(rt.r[4] +% 0x20);
-    if (!abi.call(co.func_0801BAE4, 0x0801BACF)) return;
+    if (!abi.call(co.coCursorStepAndCompareAbi, 0x0801BACF)) return;
 
     abi.fetches(13);
     abi.write8(rt.r[4] +% 0x32, @truncate(abi.read8(rt.r[4] +% 0x32) +% rt.r[0]));
@@ -689,7 +689,7 @@ pub fn unitCurrentCoPaletteRefreshAbi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read16(abi.read32(0x0803BAF4));
-    if (!abi.call(co.func_0801BE88, 0x0803BAEF)) return;
+    if (!abi.call(co.coThemeBgmTriggerAbi, 0x0803BAEF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -789,7 +789,7 @@ pub fn unitClearByte24AndRefreshAbi() callconv(.c) void {
     rt.r[4] = unit_id;
     rt.r[0] = unit_id;
     rt.updateNz(unit_id);
-    if (!abi.call(co.func_0801C0E4, 0x0801C12F)) return;
+    if (!abi.call(co.coEntityCounter25IncrAbi, 0x0801C12F)) return;
 
     abi.fetches(13);
     const units = abi.read32(abi.read32(0x0801C14C));

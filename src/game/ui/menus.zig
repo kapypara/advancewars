@@ -2146,7 +2146,7 @@ pub fn initLinkLobbyUiScreenNative() void {
     _ = shared.callAbiPreservingLr(facade.legacy_wrap_2.func_080402D4, 0x0803232F);
 
     rt.r[0] = 0;
-    _ = shared.callAbiPreservingLr(co.func_0801BEE4, 0x08032335);
+    _ = shared.callAbiPreservingLr(co.coUnitPalettePtrAbi, 0x08032335);
     rt.r[1] = 0xB8 << 2;
     rt.r[2] = 0x20;
     _ = shared.callAbiPreservingLr(dma.copyMaskedPaletteAndCommitA, 0x0803233F);
@@ -2386,7 +2386,7 @@ pub fn initLinkLobbyUiScreen() callconv(.c) void {
         12 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(co.func_0801BEE4, 0x08032335)) return;
+            if (!abi.call(co.coUnitPalettePtrAbi, 0x08032335)) return;
             continue :blk 13;
         },
         13 => {

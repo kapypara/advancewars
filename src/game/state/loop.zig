@@ -284,7 +284,7 @@ pub fn resetEngineAndEnterTitleNative() void {
     mem.writeU32(types.addr.terrain_anim_counter, 0);
     mem.writeU16(0x0300_36B0, 0);
     mem.writeU16(types.addr.frame_gate_flags, 0);
-    _ = abi.call(co.func_0801B820, 0x08038605);
+    _ = abi.call(co.coProcTreeStepClusterAbi, 0x08038605);
     _ = abi.call(turn.phase_ui.turnResetTimersAndTerrainAbi, 0x08038609);
     _ = abi.call(turn.phase_ui.turnEnterPhaseAndSyncUiAbi, 0x0803860D);
     _ = abi.call(sprite_anim.oamPoolInitAbi, 0x08038611);
