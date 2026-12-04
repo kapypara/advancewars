@@ -3840,7 +3840,7 @@ pub fn beginActiveArmyTurnStateNative() void {
     map.terrain.grantActiveArmyTurnIncomeNative();
 
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801990C, 0x08024DE9);
+    _ = shared.callAbiPreservingLr(state.init.stateUploadMapBgPaletteSlotAbi, 0x08024DE9);
     rt.r[0] = mem.readU16(types.addr.active_cursor_state);
     _ = shared.callAbiPreservingLr(facade.overlay.unitArmyPaletteUploadAbi, 0x08024DEF);
 
@@ -3929,7 +3929,7 @@ pub fn beginActiveArmyTurnState() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[4] +% 0x0);
-            if (!abi.call(state.legacy_wrap.func_0801990C, 0x08024DE9)) return;
+            if (!abi.call(state.init.stateUploadMapBgPaletteSlotAbi, 0x08024DE9)) return;
             continue :blk 3;
         },
         3 => {
@@ -5156,7 +5156,7 @@ pub fn commitActiveUnitWaitActionNative() void {
         mem.writeU8(active_ptr2 +% @offsetOf(types.UnitRecord, "status"), st | types.UnitRecord.status_hidden_mask);
     }
     map.cursor_fog.refreshMapFogAndDisplayNative();
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018CC8, 0x080260B5);
+    _ = shared.callAbiPreservingLr(state.init.stateInvokeR0AndStepCounterAbi, 0x080260B5);
 }
 
 
@@ -5238,7 +5238,7 @@ pub fn commitActiveUnitWaitAction() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08018CC8, 0x080260B5)) return;
+            if (!abi.call(state.init.stateInvokeR0AndStepCounterAbi, 0x080260B5)) return;
             continue :blk 9;
         },
         9 => {

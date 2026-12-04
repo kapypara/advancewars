@@ -556,7 +556,7 @@ pub fn battleMenuEntryDispatchStringAbi() callconv(.c) void {
     const idx = abi.read8(abi.read32(0x0802D964) +% 2) -% 0x82;
     rt.r[1] = abi.read32(0x0802D960);
     rt.r[0] = abi.read32((idx << 2) +% rt.r[1]);
-    if (!abi.call(state.legacy_wrap.func_08018400, 0x0802D95D)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, 0x0802D95D)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -597,7 +597,7 @@ pub fn battleSubmenuActionScript18D84Abi() callconv(.c) void {
     abi.fetches(7);
     rt.r[0] = abi.read8(abi.read32(0x0802E02C));
     abi.setRegNz(&rt.r[1], 0x10);
-    if (!abi.call(state.legacy_wrap.func_08018D84, 0x0802E025)) return;
+    if (!abi.call(state.init.stateCheckArmyVictoryAndAdvanceAbi, 0x0802E025)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -654,7 +654,7 @@ pub fn battleCaptureSpawnAndUnlockAbi() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(proc.procScriptDispatchHandleAbi, 0x0802E2FF)) return;
     abi.fetches(4);
-    if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x0802E303)) return;
+    if (!abi.call(state_mod.init.stateIncrTurnSubCounterAAbi, 0x0802E303)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1186,7 +1186,7 @@ pub fn battleFocusTargetAndSetMode2Abi() callconv(.c) void {
     abi.fetches(4);
     if (!abi.call(map.overlay.mapConfigTacticalBlendMode2Abi, 0x0802E427)) return;
     abi.fetches(4);
-    if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x0802E42B)) return;
+    if (!abi.call(state_mod.init.stateIncrTurnSubCounterAAbi, 0x0802E42B)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1215,7 +1215,7 @@ pub fn battleDrawPopupWindowAndOverlayAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 0xE);
     abi.setRegNz(&rt.r[2], 0xD);
     abi.setRegNz(&rt.r[3], 6);
-    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0802E523)) return;
+    if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x0802E523)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802E550);
@@ -1412,7 +1412,7 @@ pub fn battleInitRangePreviewOverlaysAbi() callconv(.c) void {
     rt.r[1] = 4;
     rt.r[2] = 0xF;
     rt.r[3] = 0x10;
-    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0802EC81)) return;
+    if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x0802EC81)) return;
 
     abi.fetches(5);
     rt.r[0] = 0;

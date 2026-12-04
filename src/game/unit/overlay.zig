@@ -857,7 +857,7 @@ pub fn unitFinishMenuPhaseFlagAbi() callconv(.c) void {
     if (!abi.enter(0x0802C504)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state_mod.legacy_wrap.func_08038240, 0x0802C50B)) return;
+    if (!abi.call(state_mod.init.stateInitBattleSubmenuWindowsAbi, 0x0802C50B)) return;
     abi.fetches(6);
     rt.r[0] = abi.read8(abi.read32(0x0802C518));
     if (!abi.call(battle.combat_flow.finalizeCombatModeSummary, 0x0802C513)) return;
@@ -872,7 +872,7 @@ pub fn unitDispatchActionAndFinalizeAbi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = abi.read8(abi.read32(0x0802C570));
-    if (!abi.call(state_mod.legacy_wrap.func_0802C540, 0x0802C567)) return;
+    if (!abi.call(state_mod.init.stateEntityMarkByte2DAbi, 0x0802C567)) return;
     abi.fetches(4);
     if (!abi.call(turn.cycle.enterBattlePhase0xD, 0x0802C56B)) return;
     abi.fetches(4);
@@ -1029,7 +1029,7 @@ pub fn unitConfigMapCursorOverlayBgAbi() callconv(.c) void {
     rt.r[1] = 0;
     rt.r[2] = 0;
     rt.r[3] = 0;
-    if (!abi.call(state_mod.legacy_wrap.func_0803902C, 0x0802C6F3)) return;
+    if (!abi.call(state_mod.init.stateResetPanelAndSpawnPromptAbi, 0x0802C6F3)) return;
 
     abi.fetches(4);
     if (!abi.call(proc.fadeChannelInitAbi, 0x0802C6F7)) return;

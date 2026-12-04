@@ -309,7 +309,7 @@ pub fn turnReadRomLabelStringAbi() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x080378C4);
-    if (!abi.call(state.legacy_wrap.func_08018400, 0x080378C1)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, 0x080378C1)) return;
     abi.fetches(4);
     shared.popReturnValue();
 }
@@ -421,7 +421,7 @@ pub fn turnCenterPromptAndStartDayTimerAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 5);
     abi.setRegNz(&rt.r[2], 0xC);
     abi.setRegNz(&rt.r[3], 0xA);
-    if (!abi.call(state.legacy_wrap.func_080197D8, 0x08032B2B)) return;
+    if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x08032B2B)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(turnConfigFactionBlendRegsAbi, 0x08032B31)) return;
@@ -614,7 +614,7 @@ pub fn turnEnterPhaseAndSyncUiAbi() callconv(.c) void {
     if (!abi.call(facade.missions.resetBattleUiStateDefaults, 0x08034C87)) return;
 
     abi.fetches(4);
-    if (!abi.call(state.legacy_wrap.func_08034C64, 0x08034C8B)) return;
+    if (!abi.call(state.init.stateClearBattleUiByte32Abi, 0x08034C8B)) return;
 
     abi.fetches(6);
     abi.write8(p +% 9, 1);
@@ -635,7 +635,7 @@ pub fn turnResetTimersAndTerrainAbi() callconv(.c) void {
     abi.write32(abi.read32(0x08034CB4), v);
     abi.write32(abi.read32(0x08034CBC), v);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(state.legacy_wrap.func_08018AAC, 0x08034CAD)) return;
+    if (!abi.call(state.init.stateSetScriptModeAndMaskAbi, 0x08034CAD)) return;
     abi.fetches(4);
     if (!abi.call(map.terrain.initDefaultTerrainLookupTable, 0x08034CB1)) return;
     abi.fetches(4);
@@ -1280,10 +1280,10 @@ pub fn turnTeardownCombatUiSubsystemsAbi() callconv(.c) void {
         .{ proc.procFadeStepClusterAbi, @as(u32, 0x0802FCD3) },
         .{ hw.flushPaletteShadowToHwAbi, @as(u32, 0x0802FCD7) },
         .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FCDB) },
-        .{ state.legacy_wrap.func_08018290, @as(u32, 0x0802FCDF) },
+        .{ state.init.stateMainInitClusterAbi, @as(u32, 0x0802FCDF) },
         .{ turn.missions.resetMapAnimSlotsAndTiles, @as(u32, 0x0802FCE3) },
         .{ hw.fadeDisplayFromBlackAbi, @as(u32, 0x0802FCE7) },
-        .{ state.legacy_wrap.func_0801CCF0, @as(u32, 0x0802FCEB) },
+        .{ state.init.stateSetMainCallbackPtrAbi, @as(u32, 0x0802FCEB) },
         .{ proc.procVramSyncStepAbi, @as(u32, 0x0802FCEF) },
         .{ hw.disableDisplayVBlankIrqAbi, @as(u32, 0x0802FCF3) },
     };

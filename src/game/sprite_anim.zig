@@ -463,7 +463,7 @@ pub fn animReleaseSignedHandleAbi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
-    if (!abi.call(state.legacy_wrap.func_08019FD8, 0x08013503)) return;
+    if (!abi.call(state.init.stateReleaseAnimatorSlotCoreAbi, 0x08013503)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -523,7 +523,7 @@ pub fn animStepProcSlotAbi() callconv(.c) void {
     abi.write32(rt.r[13], rt.r[4]);
 
     rt.r[0] = procSlotAnimHandle(0x08013594, rt.r[0]);
-    if (!abi.call(state.legacy_wrap.func_0801A15C, 0x0801358F)) return;
+    if (!abi.call(state.init.stateStepAnimatorSlotCoreAbi, 0x0801358F)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2308,7 +2308,7 @@ pub fn oamRenderQueueFlushAbi() callconv(.c) void {
             rt.r[1] = abi.read32(0x08014AEC);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            if (!abi.call(state.legacy_wrap.func_0801A69C, 0x08014AE5)) return;
+            if (!abi.call(state.init.stateProcFadeStepClusterAbi, 0x08014AE5)) return;
             continue :blk 4;
         },
         3 => {
@@ -3755,7 +3755,7 @@ pub fn spritePoolFrameUpdateAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[5], rt.r[4] << 24);
             abi.setRegNz(&rt.r[4], rt.asrConst(rt.r[5], 24));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_08015E10, 0x08015E99)) return;
+            if (!abi.call(state.init.stateReadPoolSlotByteAbi, 0x08015E99)) return;
             continue :blk 5;
         },
         5 => {
@@ -3771,7 +3771,7 @@ pub fn spritePoolFrameUpdateAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(state.legacy_wrap.func_08015E24, 0x08015EA7)) return;
+            if (!abi.call(state.init.stateWritePoolSlotByteAbi, 0x08015EA7)) return;
             continue :blk 7;
         },
         7 => {
@@ -3808,7 +3808,7 @@ pub fn spritePoolFrameUpdateAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[5] >> 24);
             rt.r[1] = abi.read32(0x08015EF0);
             rt.r[2] = abi.read32(0x08015EF4);
-            if (!abi.call(state.legacy_wrap.func_0801A7A4, 0x08015ED3)) return;
+            if (!abi.call(state.init.stateSaveFlashEraseAndSyncAbi, 0x08015ED3)) return;
             continue :blk 11;
         },
         11 => {
@@ -5686,7 +5686,7 @@ pub fn oamQueueBindSubAnimAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_08019FA8, 0x08014999)) return;
+            if (!abi.call(state.init.stateReleaseAnimatorSlotWrapAbi, 0x08014999)) return;
             continue :blk 3;
         },
         3 => {
@@ -5889,7 +5889,7 @@ pub fn spritePoolSpawnFromDescAbi() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801ABC0, 0x08015DBD)) return;
+            if (!abi.call(state.init.stateSaveFlashInvokeR1Abi, 0x08015DBD)) return;
             continue :blk 4;
         },
         4 => {
@@ -6001,7 +6001,7 @@ pub fn spritePoolCloneToSlotAbi() callconv(.c) void {
             rt.r[4] = abi.read32(0x08015FD0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08015FC1)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x08015FC1)) return;
             continue :blk 1;
         },
         1 => {
@@ -6069,7 +6069,7 @@ pub fn oamEnqueueEntryBlendDepthAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[1] << 16);
             abi.setRegNz(&rt.r[6], rt.asrConst(rt.r[6], 16));
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x08014DF1)) return;
+            if (!abi.call(state.init.stateOamQueueAnchorPushAbi, 0x08014DF1)) return;
             continue :blk 1;
         },
         1 => {
@@ -6139,7 +6139,7 @@ pub fn oamEnqueueEntrySimpleAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[6] << 16);
             abi.setRegNz(&rt.r[6], rt.asrConst(rt.r[6], 16));
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x08014F4F)) return;
+            if (!abi.call(state.init.stateOamQueueAnchorPushAbi, 0x08014F4F)) return;
             continue :blk 1;
         },
         1 => {
@@ -6205,7 +6205,7 @@ pub fn oamEnqueueEntryOffsetAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[6], rt.r[6] << 16);
             abi.setRegNz(&rt.r[6], rt.asrConst(rt.r[6], 16));
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x08015377)) return;
+            if (!abi.call(state.init.stateOamQueueAnchorPushAbi, 0x08015377)) return;
             continue :blk 1;
         },
         1 => {
@@ -6292,7 +6292,7 @@ pub fn oamEnqueueLayeredEntryAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[1] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[9] = rt.r[1];
-            if (!abi.call(state.legacy_wrap.func_0801A6F0, 0x080157A9)) return;
+            if (!abi.call(state.init.stateOamQueueAnchorPushAbi, 0x080157A9)) return;
             continue :blk 1;
         },
         1 => {
@@ -6474,7 +6474,7 @@ pub fn oamTaskQueueDrainAbi() callconv(.c) void {
             rt.r[1] = abi.read32(0x080158E0);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.write32(rt.r[1] +% 0x0, rt.r[0]);
-            if (!abi.call(state.legacy_wrap.func_0801A69C, 0x080158D5)) return;
+            if (!abi.call(state.init.stateProcFadeStepClusterAbi, 0x080158D5)) return;
             continue :blk 5;
         },
         4 => {
@@ -6858,7 +6858,7 @@ pub fn spritePoolTeardownAndClearAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = abi.read32(0x08015F34);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08015F0D)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x08015F0D)) return;
             continue :blk 3;
         },
         3 => {
@@ -6923,7 +6923,7 @@ pub fn spritePoolFindByNameAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AD38, 0x08015F5B)) return;
+            if (!abi.call(state.init.stateSaveSlotReadPayloadCoreAbi, 0x08015F5B)) return;
             continue :blk 4;
         },
         3 => {
@@ -6944,7 +6944,7 @@ pub fn spritePoolFindByNameAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08015F67)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x08015F67)) return;
             continue :blk 6;
         },
         6 => {
@@ -6991,7 +6991,7 @@ fn oamPoolInitBody(start_block: u32) void {
             rt.r[0] = abi.read32(0x08014A24);
             abi.setRegNz(&rt.r[4], 0x0);
             abi.write32(rt.r[0] +% 0x0, rt.r[4]);
-            if (!abi.call(state.legacy_wrap.func_0801A69C, 0x080149ED)) return;
+            if (!abi.call(state.init.stateProcFadeStepClusterAbi, 0x080149ED)) return;
             continue :blk 1;
         },
         1 => {

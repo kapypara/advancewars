@@ -67,7 +67,7 @@ pub fn runScript18400FromPool(comptime def_pool_ref: u32, comptime ret_addr: u32
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(def_pool_ref);
-    if (!abi.call(state.legacy_wrap.func_08018400, ret_addr)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

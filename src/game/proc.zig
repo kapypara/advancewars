@@ -322,7 +322,7 @@ pub fn procTemplateIsRunningAbi() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x08018C5C);
-    if (!abi.call(state.legacy_wrap.func_0801836C, 0x08018C49)) return;
+    if (!abi.call(state.init.stateScriptPoolLookupBAbi, 0x08018C49)) return;
     abi.fetches(11);
     const val_i16 = abi.signExtend16(@truncate(rt.r[0]));
     const active: u32 = if (val_i16 != -1) 1 else 0;
@@ -338,7 +338,7 @@ pub fn procScriptHelperForwarderAbi() callconv(.c) void {
     if (!abi.enter(0x08019120)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state.legacy_wrap.func_08018F94, 0x08019127)) return;
+    if (!abi.call(state.init.stateInvokeR4HelperAbi, 0x08019127)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -383,7 +383,7 @@ pub fn procScriptCountToWordSizeAbi() callconv(.c) void {
     if (!abi.enter(0x080192DC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state.legacy_wrap.func_08019288, 0x080192E3)) return;
+    if (!abi.call(state.init.stateCursorBracketCountQueryAbi, 0x080192E3)) return;
     abi.fetches(8);
     const raw: u32 = @as(u16, @truncate(rt.r[0]));
     const sum = raw +% 3;
@@ -630,7 +630,7 @@ pub fn procCmdSpawnChildAbi() callconv(.c) void {
 /// Proc script opcode: load resource string/ID `word0` via `0x08018400` (`0x08013E1C`).
 pub fn procCmdLoadResourceIdAbi() callconv(.c) void {
     if (!abi.enter(0x08013E1C)) return;
-    runProcScriptStep(0x08013E44, .word0_r0, state.legacy_wrap.func_08018400, 1, 0x08013E37);
+    runProcScriptStep(0x08013E44, .word0_r0, state.init.stateLookupTextResourceAbi, 1, 0x08013E37);
 }
 
 /// Proc script opcode: release proc `i16(half4)` via `0x08013248` (`0x08013E7C`).
@@ -714,7 +714,7 @@ pub fn procCmdSetAnimatorFrameAbi() callconv(.c) void {
 /// Cutscene script opcode: enable state via `0x08018AAC(1)` and advance `+0x10` (`0x08018000`).
 pub fn procCmdEnableScriptStateAbi() callconv(.c) void {
     if (!abi.enter(0x08018000)) return;
-    runCutsceneStep10(.one_r0, 0, 0, state.legacy_wrap.func_08018AAC, 0x0801802C, 1, 0x0801800F);
+    runCutsceneStep10(.one_r0, 0, 0, state.init.stateSetScriptModeAndMaskAbi, 0x0801802C, 1, 0x0801800F);
 }
 
 /// Cutscene script opcode: hide script dialogue (`0`) via `0x08018B28` and advance `+0x10` (`0x08018030`).
@@ -749,7 +749,7 @@ pub fn procCursorSpriteCenterAbi() callconv(.c) void {
 /// Cutscene script opcode: load resource string `0x08018204` via `0x080183C0`, advance `+0x10` (`0x080181D8`).
 pub fn procCmdLoadScriptStringAbi() callconv(.c) void {
     if (!abi.enter(0x080181D8)) return;
-    runCutsceneStep10(.read_ptr_r0, 0x08018204, 0, state.legacy_wrap.func_080183C0, 0x08018208, 1, 0x080181E7);
+    runCutsceneStep10(.read_ptr_r0, 0x08018204, 0, state.init.stateResolveAssetStringAbi, 0x08018208, 1, 0x080181E7);
 }
 
 /// Cutscene script opcode: refresh tactical markers via `0x08026750`, advance `+0x10`, return `0` (`0x08018260`).
@@ -978,7 +978,7 @@ pub fn procAnimStepAndClearOamAbi() callconv(.c) void {
     rt.r[6] = 0x4C;
     const anim_idx = abi.read16(slot_ent +% 0x26);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(anim_base +% (anim_idx *% 0x4C) +% 0x3A)));
-    if (!abi.call(state.legacy_wrap.func_0801A250, 0x0801487F)) return;
+    if (!abi.call(state.init.stateStepAnimatorAndOamAbi, 0x0801487F)) return;
 
     abi.fetches(13);
     const anim_idx2 = abi.read16(slot_ent +% 0x26);
@@ -1036,7 +1036,7 @@ pub fn procOamPalettePriorityBindAbi() callconv(.c) void {
     const slot_s16: u32 = @bitCast(abi.signExtend16(@truncate(rt.r[0])));
     rt.r[5] = slot_s16;
     rt.r[0] = slot_u16;
-    if (!abi.call(state.legacy_wrap.func_0801A218, 0x080147C7)) return;
+    if (!abi.call(state.init.stateBindAnimatorPaletteAttrAbi, 0x080147C7)) return;
 
     abi.fetches(23);
     const val_u8 = rt.r[0] & 0xFF;
@@ -2903,7 +2903,7 @@ pub fn winPanelOverlayCheckAbi() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08012C54);
-            if (!abi.call(state.legacy_wrap.func_0801836C, 0x08012BE1)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupBAbi, 0x08012BE1)) return;
             continue :blk 8;
         },
         7 => {
@@ -2924,7 +2924,7 @@ pub fn winPanelOverlayCheckAbi() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08012C58);
-            if (!abi.call(state.legacy_wrap.func_0801836C, 0x08012BEF)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupBAbi, 0x08012BEF)) return;
             continue :blk 10;
         },
         10 => {
@@ -2940,7 +2940,7 @@ pub fn winPanelOverlayCheckAbi() callconv(.c) void {
         11 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08012C5C);
-            if (!abi.call(state.legacy_wrap.func_0801836C, 0x08012BFD)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupBAbi, 0x08012BFD)) return;
             continue :blk 12;
         },
         12 => {
@@ -3525,7 +3525,7 @@ pub fn procEntitySlotSpawnAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.r[0] = rt.r[8];
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801A33C, 0x08013403)) return;
+            if (!abi.call(state.init.stateSpawnEntitySlotAnimAAbi, 0x08013403)) return;
             continue :blk 5;
         },
         4 => {
@@ -8253,7 +8253,7 @@ pub fn procCmdLoadPaletteDefAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 14 });
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
-            if (!abi.call(state.legacy_wrap.func_0801833C, 0x08013E53)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupAAbi, 0x08013E53)) return;
             continue :blk 1;
         },
         1 => {

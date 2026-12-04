@@ -346,7 +346,7 @@ pub fn cutsceneCmdFocusCursorMarkedAbi() callconv(.c) void {
 /// Cutscene script opcode: focus cursor via `0x0801990C`, advance `+0x10` (`0x08017C3C`).
 pub fn cutsceneCmdFocusCursorAbi() callconv(.c) void {
     if (!abi.enter(0x08017C3C)) return;
-    proc.runCutsceneStep10(.read_u16, 0x08017C6C, 0, state.legacy_wrap.func_0801990C, 0x08017C70, 1, 0x08017C4D);
+    proc.runCutsceneStep10(.read_u16, 0x08017C6C, 0, state.init.stateUploadMapBgPaletteSlotAbi, 0x08017C70, 1, 0x08017C4D);
 }
 
 /// Cutscene script opcode: arm wait callback `0x08017D90` storing `(half8, halfA)` (`0x08017D50`).
@@ -364,7 +364,7 @@ pub fn cutsceneCmdArmWaitSingleAbi() callconv(.c) void {
 /// Cutscene script opcode: reset state via `0x08018AAC(0)` and advance `+0x10` (`0x08017FD0`).
 pub fn cutsceneCmdResetStateAbi() callconv(.c) void {
     if (!abi.enter(0x08017FD0)) return;
-    proc.runCutsceneStep10(.zero_r0, 0, 0, state.legacy_wrap.func_08018AAC, 0x08017FFC, 1, 0x08017FDF);
+    proc.runCutsceneStep10(.zero_r0, 0, 0, state.init.stateSetScriptModeAndMaskAbi, 0x08017FFC, 1, 0x08017FDF);
 }
 
 /// Run cutscene script subsystem tear-down `0x08016438` then `0x08016820` (`0x080168D8`).
@@ -453,7 +453,7 @@ pub fn cutsceneCmdSetHandlerTriggerAbi() callconv(.c) void {
     rt.r[5] = pool;
     rt.r[4] = slot_off;
     abi.write32(pool +% 8 +% slot_off, abi.read32(0x080170E4));
-    if (!abi.call(state.legacy_wrap.func_08035220, 0x080170C1)) return;
+    if (!abi.call(state.init.stateIncrTurnSubCounterAAbi, 0x080170C1)) return;
 
     abi.fetches(10);
     rt.r[0] = abi.read8(abi.read32(0x080170E8) +% 2);
@@ -713,7 +713,7 @@ pub fn cutsceneEntitiesReleaseAbi() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x080168D4);
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
-            if (!abi.call(state.legacy_wrap.func_0801990C, 0x080168B3)) return;
+            if (!abi.call(state.init.stateUploadMapBgPaletteSlotAbi, 0x080168B3)) return;
             continue :blk 10;
         },
         9 => {
@@ -1631,7 +1631,7 @@ pub fn cutsceneSceneSetupAbi() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08016F44, 0x080177D5)) return;
+            if (!abi.call(state.init.stateTriggerTileRectTransitionAbi, 0x080177D5)) return;
             continue :blk 11;
         },
         11 => {
@@ -3393,7 +3393,7 @@ pub fn cutsceneCmdEntityAnimAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[4] +% 0x11);
-            if (!abi.call(state.legacy_wrap.func_0801BFD0, 0x08017DA7)) return;
+            if (!abi.call(state.init.stateEntityReadByte1EAbi, 0x08017DA7)) return;
             continue :blk 3;
         },
         3 => {
@@ -3434,7 +3434,7 @@ pub fn cutsceneActorInitAbi() callconv(.c) void {
             rt.r[6] = abi.read32(0x08016080);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x08016015)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x08016015)) return;
             continue :blk 1;
         },
         1 => {

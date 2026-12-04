@@ -25,7 +25,7 @@ const unit = @import("../unit.zig");
 
 /// Byte offset stride for entries in the battle entity/unit info table at `*[0x0828_2CBC]`.
 const shared = @import("shared.zig");
-const legacy_wrap = @import("legacy_wrap.zig");
+const init = @import("init.zig");
 
 /// Advance `link_sio_state_98` timeout table index, wrapping to `0` when entry is `0` (`0x08030010`).
 pub fn stepLinkSioBaudOrTimeoutNative() void {

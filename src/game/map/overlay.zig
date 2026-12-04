@@ -323,7 +323,7 @@ pub fn mapPrepareTileWindow4ArgsAbi() callconv(.c) void {
     rt.r[4] = a4;
     rt.updateNz(a4);
     abi.write32(rt.r[13] +% 4, a3);
-    if (!abi.call(state.legacy_wrap.func_08019A0C, 0x0801940B)) return;
+    if (!abi.call(state.init.statePointWorkPtrToBuf3240Abi, 0x0801940B)) return;
 
     abi.fetches(9);
     abi.write32(rt.r[13], a4);
@@ -331,7 +331,7 @@ pub fn mapPrepareTileWindow4ArgsAbi() callconv(.c) void {
     rt.r[1] = a1;
     rt.r[2] = a2;
     rt.r[3] = abi.read32(rt.r[13] +% 4);
-    if (!abi.call(state.legacy_wrap.func_08019424, 0x08019419)) return;
+    if (!abi.call(state.init.stateBuildWindowMenuPanelBAbi, 0x08019419)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 8;
@@ -377,7 +377,7 @@ pub fn mapPrepareTileWindowDefaultAbi() callconv(.c) void {
     rt.r[5] = a2;
     rt.r[6] = a3;
     rt.updateNz(a3);
-    if (!abi.call(state.legacy_wrap.func_08019A0C, 0x080195CD)) return;
+    if (!abi.call(state.init.statePointWorkPtrToBuf3240Abi, 0x080195CD)) return;
 
     abi.fetches(10);
     abi.write32(rt.r[13], 0);
@@ -416,7 +416,7 @@ pub fn mapDecompressTilesetAndApplyAbi() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = rt.r[4];
-    if (!abi.call(state.legacy_wrap.func_0801990C, 0x080199C3)) return;
+    if (!abi.call(state.init.stateUploadMapBgPaletteSlotAbi, 0x080199C3)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -566,7 +566,7 @@ pub fn mapClearHudCursorAndWakeProcAbi() callconv(.c) void {
     rt.r[4] = st;
     if (!abi.call(facade.terrain.syncMapCursorPixelFromTile, 0x08019171)) return;
     abi.fetches(4);
-    if (!abi.call(state.legacy_wrap.func_08019058, 0x08019175)) return;
+    if (!abi.call(state.init.stateClearCursorOverlaySlotAbi, 0x08019175)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x0801918C);
@@ -635,7 +635,7 @@ pub fn mapResetDisplayStateAndUnitsAbi() callconv(.c) void {
     abi.fetches(8);
     abi.write32(abi.read32(0x0801F0B8), 0);
     abi.write32(abi.read32(0x0801F0BC), 0);
-    if (!abi.call(state.legacy_wrap.func_08035240, 0x0801F07B)) return;
+    if (!abi.call(state.init.stateClearTurnSubCounterAAbi, 0x0801F07B)) return;
 
     abi.fetches(18);
     abi.write16(abi.read32(0x0801F0C0), 0);
@@ -937,7 +937,7 @@ pub fn mapSwitchViewMode2AndCursorAbi() callconv(.c) void {
     rt.r[1] = abi.read8(st +% 3);
     abi.setRegNz(&rt.r[2], 0x10);
     abi.setRegNz(&rt.r[3], 0xA);
-    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0803C949)) return;
+    if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x0803C949)) return;
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 2);

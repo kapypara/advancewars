@@ -1442,7 +1442,7 @@ pub fn destroyProcChild18IfSetNative(proc_ptr: u32) void {
     const child = mem.readU32(proc_ptr +% types.ProcSlot.data_18_off);
     if (child != 0) {
         rt.r[0] = child;
-        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018984, 0x08027F79);
+        _ = shared.callAbiPreservingLr(state.init.stateCreateCoPairAndRefreshAbi, 0x08027F79);
     }
 }
 
@@ -1475,7 +1475,7 @@ pub fn destroyProcChild18IfSet() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08018984, 0x08027F79)) return;
+            if (!abi.call(state.init.stateCreateCoPairAndRefreshAbi, 0x08027F79)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -3605,7 +3605,7 @@ pub fn focusCursorAndPanCameraNative(tx: i16, ty: i16) void {
 
     mem.writeU16(pan_proc +% types.ProcSlot.param_22_off, @bitCast(@as(i16, goal_tx *% 16)));
     mem.writeU16(pan_proc +% types.ProcSlot.param_24_off, @bitCast(@as(i16, goal_ty *% 16)));
-    _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x080293DB);
+    _ = shared.callAbiPreservingLr(state_mod.init.stateIncrTurnSubCounterAAbi, 0x080293DB);
 }
 
 
@@ -3955,7 +3955,7 @@ pub fn focusCursorAndPanCamera() callconv(.c) void {
             abi.write16(rt.r[3] +% 0x22, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[0], rt.r[6] << 4);
             abi.write16(rt.r[3] +% 0x24, @truncate(rt.r[0]));
-            if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x080293DB)) return;
+            if (!abi.call(state_mod.init.stateIncrTurnSubCounterAAbi, 0x080293DB)) return;
             continue :blk 20;
         },
         else => unreachable,
@@ -4087,7 +4087,7 @@ pub fn stepAttackTargetSelectProcNative() void {
 
     if ((pressed & 1) != 0) {
         rt.r[0] = 0xF;
-        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x080294E3);
+        _ = shared.callAbiPreservingLr(state.init.stateLockCutsceneScriptAbi, 0x080294E3);
         if (rt.r[0] == 2) return;
         const slot_addr = types.addr.proc_table +% @as(u32, @bitCast(@as(i32, mem.readI16(types.addr.active_proc_idx)) *% @as(i32, types.proc_slot_stride)));
         const idx = mem.readI16(slot_addr +% types.ProcSlot.timer_1e_off);
@@ -4253,7 +4253,7 @@ pub fn stepAttackTargetSelectProc() callconv(.c) void {
         11 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xF);
-            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x080294E3)) return;
+            if (!abi.call(state.init.stateLockCutsceneScriptAbi, 0x080294E3)) return;
             continue :blk 14;
         },
         12 => {

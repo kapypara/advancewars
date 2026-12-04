@@ -321,13 +321,13 @@ pub fn campaignBannerDialogLookupAbi() callconv(.c) void {
 /// Look up campaign text resource `0x08037914` via `0x08018400` (`0x08037908`).
 pub fn campaignTextResourceLookupAbi() callconv(.c) void {
     if (!abi.enter(0x08037908)) return;
-    callPool1ArgReturnVal(state.legacy_wrap.func_08018400, 0x08037914, 0x08037911);
+    callPool1ArgReturnVal(state.init.stateLookupTextResourceAbi, 0x08037914, 0x08037911);
 }
 
 /// Resolve campaign asset string `0x0803794C` via `0x080183C0` (`0x08037940`).
 pub fn campaignAssetStringResolveAbi() callconv(.c) void {
     if (!abi.enter(0x08037940)) return;
-    callPool1ArgReturnVal(state.legacy_wrap.func_080183C0, 0x0803794C, 0x08037949);
+    callPool1ArgReturnVal(state.init.stateResolveAssetStringAbi, 0x0803794C, 0x08037949);
 }
 
 /// Trigger save progression flag `0` check via `0x0803EF74(0, 1)` (`0x0803797C`).
@@ -487,7 +487,7 @@ pub fn campaignMapStateSyncSaveAbi() callconv(.c) void {
     if (!abi.enter(0x0803F2BC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state.legacy_wrap.func_0803906C, 0x0803F2C3)) return;
+    if (!abi.call(state.init.stateUnpackScreenBufAndEndProcAbi, 0x0803F2C3)) return;
     abi.fetches(4);
     abi.popReturn();
 }

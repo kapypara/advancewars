@@ -36,7 +36,7 @@ const link = @import("link.zig");
 const loop = @import("loop.zig");
 
 /// Set `[0x0300_4280] = 0xFF` and `[0x0300_3580] = u8(r0)` (`0x08018AAC`).
-pub fn func_08018AAC() callconv(.c) void {
+pub fn stateSetScriptModeAndMaskAbi() callconv(.c) void {
     if (!abi.enter(0x08018AAC)) return;
     abi.fetches(8);
     const guard_addr = abi.read32(0x08018AB8);
@@ -50,19 +50,19 @@ pub fn func_08018AAC() callconv(.c) void {
 }
 
 /// Clear `[0x0300_4310 + 0x06] = 0` (`0x08018C60`).
-pub fn func_08018C60() callconv(.c) void {
+pub fn stateClearBattleUiField6Abi() callconv(.c) void {
     if (!abi.enter(0x08018C60)) return;
     shared.writeBattleUiField6(0x08018C68, 0);
 }
 
 /// Set `[0x0300_4310 + 0x06] = 1` (`0x08018C6C`).
-pub fn func_08018C6C() callconv(.c) void {
+pub fn stateSetBattleUiField6Abi() callconv(.c) void {
     if (!abi.enter(0x08018C6C)) return;
     shared.writeBattleUiField6(0x08018C74, 1);
 }
 
 /// Clear `[0x0300_31F8] = 0` (`0x08018C9C`).
-pub fn func_08018C9C() callconv(.c) void {
+pub fn stateClearScriptGlobalWordAbi() callconv(.c) void {
     if (!abi.enter(0x08018C9C)) return;
     abi.fetches(6);
     const dst = abi.read32(0x08018CA4);
@@ -73,7 +73,7 @@ pub fn func_08018C9C() callconv(.c) void {
 }
 
 /// Constant false/zero predicate returning `0` (`0x08019248`).
-pub fn func_08019248() callconv(.c) void {
+pub fn stateConstFalsePredicateAbi() callconv(.c) void {
     if (!abi.enter(0x08019248)) return;
     abi.fetches(4);
     abi.setRegNz(&rt.r[0], 0);
@@ -81,7 +81,7 @@ pub fn func_08019248() callconv(.c) void {
 }
 
 /// Point `[0x0300_31FC]` at `0x0300_3240` (`0x08019A0C`).
-pub fn func_08019A0C() callconv(.c) void {
+pub fn statePointWorkPtrToBuf3240Abi() callconv(.c) void {
     if (!abi.enter(0x08019A0C)) return;
     abi.fetches(6);
     const dst = abi.read32(0x08019A14);
@@ -93,7 +93,7 @@ pub fn func_08019A0C() callconv(.c) void {
 }
 
 /// Read byte `+0x25` of entity slot `u8(r0)` (`*(0x0828_2CBC)`) (`0x0801C108`).
-pub fn func_0801C108() callconv(.c) void {
+pub fn stateEntityReadByte25Abi() callconv(.c) void {
     if (!abi.enter(0x0801C108)) return;
     abi.fetches(12);
     const slot_idx: u8 = @truncate(rt.r[0]);
@@ -105,7 +105,7 @@ pub fn func_0801C108() callconv(.c) void {
 }
 
 /// Clear bit 0 of `[r0 + 0x01]` byte (`0x0801C34C`).
-pub fn func_0801C34C() callconv(.c) void {
+pub fn stateClearBit0AtByte1Abi() callconv(.c) void {
     if (!abi.enter(0x0801C34C)) return;
     abi.fetches(7);
     const prev = abi.read8(rt.r[0] +% 1);
@@ -117,38 +117,38 @@ pub fn func_0801C34C() callconv(.c) void {
 }
 
 /// State helper no-op preserving registers (`0x0801C358`).
-pub fn func_0801C358() callconv(.c) void {
+pub fn stateNoopPreserveRegsAbi() callconv(.c) void {
     if (!abi.enter(0x0801C358)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// Increment `[0x0300_4310 + 0x02]` by `1` (`0x08022888`).
-pub fn func_08022888() callconv(.c) void {
+pub fn stateIncrBattleUiCounter1Abi() callconv(.c) void {
     if (!abi.enter(0x08022888)) return;
     shared.addBattleUiCounter(0x08022894, 1);
 }
 
 /// Increment `[0x0300_4310 + 0x02]` by `5` (`0x080228DC`).
-pub fn func_080228DC() callconv(.c) void {
+pub fn stateIncrBattleUiCounter5Abi() callconv(.c) void {
     if (!abi.enter(0x080228DC)) return;
     shared.addBattleUiCounter(0x080228E8, 5);
 }
 
 /// Add table `[0x0828_9DB8][state.0x3E]` to `state.0x02` (`0x080228EC`).
-pub fn func_080228EC() callconv(.c) void {
+pub fn stateAddBattleUiCounterTableAAbi() callconv(.c) void {
     if (!abi.enter(0x080228EC)) return;
     shared.addBattleUiCounterFromTable(0x08022904, 0x08022908);
 }
 
 /// Add table `[0x0828_9DBD][state.0x3E]` to `state.0x02` (`0x0802290C`).
-pub fn func_0802290C() callconv(.c) void {
+pub fn stateAddBattleUiCounterTableBAbi() callconv(.c) void {
     if (!abi.enter(0x0802290C)) return;
     shared.addBattleUiCounterFromTable(0x08022924, 0x08022928);
 }
 
 /// Initialize default 4-entry player order `[0, 1, 2, 3]` at `0x0300_4310 + 0x43..0x46` (`0x08024EC4`).
-pub fn func_08024EC4() callconv(.c) void {
+pub fn stateInitDefaultPlayerOrderAbi() callconv(.c) void {
     if (!abi.enter(0x08024EC4)) return;
     abi.fetches(17);
     const base = abi.read32(0x08024EE4);
@@ -167,7 +167,7 @@ pub fn func_08024EC4() callconv(.c) void {
 }
 
 /// Mark byte `+0x2D = 1` on entity slot `u8(r0)` (`*(0x0828_2CBC)`) (`0x0802C540`).
-pub fn func_0802C540() callconv(.c) void {
+pub fn stateEntityMarkByte2DAbi() callconv(.c) void {
     if (!abi.enter(0x0802C540)) return;
     abi.fetches(13);
     const slot_idx: u8 = @truncate(rt.r[0]);
@@ -181,7 +181,7 @@ pub fn func_0802C540() callconv(.c) void {
 }
 
 /// Clear `[0x0300_43C8] = 0` (`u16`) (`0x08035240`).
-pub fn func_08035240() callconv(.c) void {
+pub fn stateClearTurnSubCounterAAbi() callconv(.c) void {
     if (!abi.enter(0x08035240)) return;
     abi.fetches(6);
     const dst = abi.read32(0x08035248);
@@ -192,67 +192,67 @@ pub fn func_08035240() callconv(.c) void {
 }
 
 /// Set `[0x0300_3200] = 1` (`0x080369F8`).
-pub fn func_080369F8() callconv(.c) void {
+pub fn stateWritePoolCmdOneAAbi() callconv(.c) void {
     if (!abi.enter(0x080369F8)) return;
     shared.writeWordOneAtPool(0x08036A00);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08036A04`).
-pub fn func_08036A04() callconv(.c) void {
+pub fn stateWritePoolCmdOneBAbi() callconv(.c) void {
     if (!abi.enter(0x08036A04)) return;
     shared.writeWordOneAtPool(0x08036A0C);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08036A84`).
-pub fn func_08036A84() callconv(.c) void {
+pub fn stateWritePoolCmdOneCAbi() callconv(.c) void {
     if (!abi.enter(0x08036A84)) return;
     shared.writeWordOneAtPool(0x08036A8C);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08036A90`).
-pub fn func_08036A90() callconv(.c) void {
+pub fn stateWritePoolCmdOneDAbi() callconv(.c) void {
     if (!abi.enter(0x08036A90)) return;
     shared.writeWordOneAtPool(0x08036A98);
 }
 
 /// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0C` (`0x0803798C`).
-pub fn func_0803798C() callconv(.c) void {
+pub fn stateSetBattleUiSubmode0C_AAbi() callconv(.c) void {
     if (!abi.enter(0x0803798C)) return;
     shared.writeByteAtPoolPtr(7, 0x08037998, 0x31, 0x0C);
 }
 
 /// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0F` (`0x08037ADC`).
-pub fn func_08037ADC() callconv(.c) void {
+pub fn stateSetBattleUiSubmode0F_AAbi() callconv(.c) void {
     if (!abi.enter(0x08037ADC)) return;
     shared.writeByteAtPoolPtr(7, 0x08037AE8, 0x31, 0x0F);
 }
 
 /// Set battle UI submode `[0x0300_4310 + 0x31] = 0x10` (`0x08037BB8`).
-pub fn func_08037BB8() callconv(.c) void {
+pub fn stateSetBattleUiSubmode10Abi() callconv(.c) void {
     if (!abi.enter(0x08037BB8)) return;
     shared.writeByteAtPoolPtr(7, 0x08037BC4, 0x31, 0x10);
 }
 
 /// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0C` (`0x08037BE8`).
-pub fn func_08037BE8() callconv(.c) void {
+pub fn stateSetBattleUiSubmode0C_BAbi() callconv(.c) void {
     if (!abi.enter(0x08037BE8)) return;
     shared.writeByteAtPoolPtr(7, 0x08037BF4, 0x31, 0x0C);
 }
 
 /// Set battle UI submode `[0x0300_4310 + 0x31] = 0x0F` (`0x08037C98`).
-pub fn func_08037C98() callconv(.c) void {
+pub fn stateSetBattleUiSubmode0F_BAbi() callconv(.c) void {
     if (!abi.enter(0x08037C98)) return;
     shared.writeByteAtPoolPtr(7, 0x08037CA4, 0x31, 0x0F);
 }
 
 /// Set battle UI byte `[0x0300_4310 + 0x2D] = 0x02` (`0x08038000`).
-pub fn func_08038000() callconv(.c) void {
+pub fn stateSetBattleUiByte2DTwoAbi() callconv(.c) void {
     if (!abi.enter(0x08038000)) return;
     shared.writeByteAtPoolPtr(7, 0x0803800C, 0x2D, 0x02);
 }
 
 /// Clear `[0x0300_47E4] = 0` (`u16` frame gate flags) (`0x080385B0`).
-pub fn func_080385B0() callconv(.c) void {
+pub fn stateClearFrameGateFlagsAbi() callconv(.c) void {
     if (!abi.enter(0x080385B0)) return;
     abi.fetches(6);
     mem.writeU16(types.addr.frame_gate_flags, 0);
@@ -262,7 +262,7 @@ pub fn func_080385B0() callconv(.c) void {
 }
 
 /// Install main loop & VBlank callbacks (`0x080383A1`, `0x080383F9`) and initialize frame state (`0x080386B4`).
-pub fn func_080386B4() callconv(.c) void {
+pub fn stateInstallMainLoopAndVBlankAbi() callconv(.c) void {
     if (!abi.enter(0x080386B4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -272,7 +272,7 @@ pub fn func_080386B4() callconv(.c) void {
     if (!abi.call(loop.setVBlankCallback, 0x080386C1)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x080386D4);
-    if (!abi.call(func_08038260, 0x080386C7)) return;
+    if (!abi.call(stateSetActiveSceneCallbackAbi, 0x080386C7)) return;
     abi.fetches(4);
     if (!abi.call(battle.scene.sceneAudioStepClusterAbi, 0x080386CB)) return;
     abi.fetches(4);
@@ -280,7 +280,7 @@ pub fn func_080386B4() callconv(.c) void {
 }
 
 /// Snapshot `[0x0300_36AC]` (`u16`) into `[r0 + 0x1E]` and set `[r0 + 0x20] = 1` (`0x0803FD78`).
-pub fn func_0803FD78() callconv(.c) void {
+pub fn stateSnapshotCursorAndMarkAbi() callconv(.c) void {
     if (!abi.enter(0x0803FD78)) return;
     abi.fetches(8);
     const val = abi.read16(abi.read32(0x0803FD84));
@@ -291,7 +291,7 @@ pub fn func_0803FD78() callconv(.c) void {
 }
 
 /// Sync `[0x0300_4310 + 0x3E]` byte from `[0x0201_FD1D]` (`0x0801BDF0`).
-pub fn func_0801BDF0() callconv(.c) void {
+pub fn stateSyncUiCursorToByte3EAbi() callconv(.c) void {
     if (!abi.enter(0x0801BDF0)) return;
     abi.fetches(8);
     const base = abi.read32(0x0801BDFC);
@@ -304,7 +304,7 @@ pub fn func_0801BDF0() callconv(.c) void {
 }
 
 /// Read byte `+0x1E` of entity slot `u8(r0)` (`*(0x0828_2CBC)`) (`0x0801BFD0`).
-pub fn func_0801BFD0() callconv(.c) void {
+pub fn stateEntityReadByte1EAbi() callconv(.c) void {
     if (!abi.enter(0x0801BFD0)) return;
     abi.fetches(11);
     const slot_idx: u8 = @truncate(rt.r[0]);
@@ -322,19 +322,19 @@ fn returnConstOne() void {
 }
 
 /// Constant predicate returning `1` (`0x0801C1C4`).
-pub fn func_0801C1C4() callconv(.c) void {
+pub fn stateConstTruePredicateAAbi() callconv(.c) void {
     if (!abi.enter(0x0801C1C4)) return;
     returnConstOne();
 }
 
 /// Constant predicate returning `1` (`0x0801C1C8`).
-pub fn func_0801C1C8() callconv(.c) void {
+pub fn stateConstTruePredicateBAbi() callconv(.c) void {
     if (!abi.enter(0x0801C1C8)) return;
     returnConstOne();
 }
 
 /// Set `[0x0300_0D8C] = 0x0801_CD01` callback pointer (`0x0801CCF0`).
-pub fn func_0801CCF0() callconv(.c) void {
+pub fn stateSetMainCallbackPtrAbi() callconv(.c) void {
     if (!abi.enter(0x0801CCF0)) return;
     abi.fetches(6);
     const dst = abi.read32(0x0801CCF8);
@@ -346,13 +346,13 @@ pub fn func_0801CCF0() callconv(.c) void {
 }
 
 /// Clear `[0x0300_4310 + 0x32] = 0` (`0x08034C64`).
-pub fn func_08034C64() callconv(.c) void {
+pub fn stateClearBattleUiByte32Abi() callconv(.c) void {
     if (!abi.enter(0x08034C64)) return;
     shared.writeByteAtPoolPtr(7, 0x08034C70, 0x32, 0);
 }
 
 /// Set turn phase `[0x0300_357C] = 0x0F` (`u16`) (`0x080351BC`).
-pub fn func_080351BC() callconv(.c) void {
+pub fn stateSetTurnPhase0FAbi() callconv(.c) void {
     if (!abi.enter(0x080351BC)) return;
     abi.fetches(6);
     const dst = abi.read32(0x080351C4);
@@ -373,117 +373,117 @@ fn incU16AtPool(comptime pool_ref: u32) void {
 }
 
 /// Increment `[0x0300_43C8]` (`u16`) (`0x08035220`).
-pub fn func_08035220() callconv(.c) void {
+pub fn stateIncrTurnSubCounterAAbi() callconv(.c) void {
     if (!abi.enter(0x08035220)) return;
     incU16AtPool(0x0803522C);
 }
 
 /// Increment `[0x0300_4474]` (`u16`) (`0x0803524C`).
-pub fn func_0803524C() callconv(.c) void {
+pub fn stateIncrTurnSubCounterBAbi() callconv(.c) void {
     if (!abi.enter(0x0803524C)) return;
     incU16AtPool(0x08035258);
 }
 
 /// Set `[0x0300_4310 + 0x2D] = 1` (`0x08035804`).
-pub fn func_08035804() callconv(.c) void {
+pub fn stateSetBattleUiByte2DOneAbi() callconv(.c) void {
     if (!abi.enter(0x08035804)) return;
     shared.writeByteAtPoolPtr(7, 0x08035810, 0x2D, 1);
 }
 
 /// No-op state callback (`0x0803626C`).
-pub fn func_0803626C() callconv(.c) void {
+pub fn stateNoopCallbackAAbi() callconv(.c) void {
     if (!abi.enter(0x0803626C)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// No-op state callback (`0x08036270`).
-pub fn func_08036270() callconv(.c) void {
+pub fn stateNoopCallbackBAbi() callconv(.c) void {
     if (!abi.enter(0x08036270)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08036AE4`).
-pub fn func_08036AE4() callconv(.c) void {
+pub fn stateWritePoolCmdOneEAbi() callconv(.c) void {
     if (!abi.enter(0x08036AE4)) return;
     shared.writeWordOneAtPool(0x08036AEC);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08036B38`).
-pub fn func_08036B38() callconv(.c) void {
+pub fn stateWritePoolCmdOneFAbi() callconv(.c) void {
     if (!abi.enter(0x08036B38)) return;
     shared.writeWordOneAtPool(0x08036B40);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08036E44`).
-pub fn func_08036E44() callconv(.c) void {
+pub fn stateWritePoolCmdOneGAbi() callconv(.c) void {
     if (!abi.enter(0x08036E44)) return;
     shared.writeWordOneAtPool(0x08036E4C);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037048`).
-pub fn func_08037048() callconv(.c) void {
+pub fn stateWritePoolCmdOneHAbi() callconv(.c) void {
     if (!abi.enter(0x08037048)) return;
     shared.writeWordOneAtPool(0x08037050);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x080370A4`).
-pub fn func_080370A4() callconv(.c) void {
+pub fn stateWritePoolCmdOneIAbi() callconv(.c) void {
     if (!abi.enter(0x080370A4)) return;
     shared.writeWordOneAtPool(0x080370AC);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037124`).
-pub fn func_08037124() callconv(.c) void {
+pub fn stateWritePoolCmdOneJAbi() callconv(.c) void {
     if (!abi.enter(0x08037124)) return;
     shared.writeWordOneAtPool(0x0803712C);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037218`).
-pub fn func_08037218() callconv(.c) void {
+pub fn stateWritePoolCmdOneKAbi() callconv(.c) void {
     if (!abi.enter(0x08037218)) return;
     shared.writeWordOneAtPool(0x08037220);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037248`).
-pub fn func_08037248() callconv(.c) void {
+pub fn stateWritePoolCmdOneLAbi() callconv(.c) void {
     if (!abi.enter(0x08037248)) return;
     shared.writeWordOneAtPool(0x08037250);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037398`).
-pub fn func_08037398() callconv(.c) void {
+pub fn stateWritePoolCmdOneMAbi() callconv(.c) void {
     if (!abi.enter(0x08037398)) return;
     shared.writeWordOneAtPool(0x080373A0);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x080373C8`).
-pub fn func_080373C8() callconv(.c) void {
+pub fn stateWritePoolCmdOneNAbi() callconv(.c) void {
     if (!abi.enter(0x080373C8)) return;
     shared.writeWordOneAtPool(0x080373D0);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x0803741C`).
-pub fn func_0803741C() callconv(.c) void {
+pub fn stateWritePoolCmdOneOAbi() callconv(.c) void {
     if (!abi.enter(0x0803741C)) return;
     shared.writeWordOneAtPool(0x08037424);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037548`).
-pub fn func_08037548() callconv(.c) void {
+pub fn stateWritePoolCmdOnePAbi() callconv(.c) void {
     if (!abi.enter(0x08037548)) return;
     shared.writeWordOneAtPool(0x08037550);
 }
 
 /// Set `[0x0300_3200] = 1` (`0x08037578`).
-pub fn func_08037578() callconv(.c) void {
+pub fn stateWritePoolCmdOneQAbi() callconv(.c) void {
     if (!abi.enter(0x08037578)) return;
     shared.writeWordOneAtPool(0x08037580);
 }
 
 /// Zero 10 command words (`0x28` bytes) at `0x0300_3200` (`0x08037F98`).
-pub fn func_08037F98() callconv(.c) void {
+pub fn stateZeroPoolCmdWordsAbi() callconv(.c) void {
     if (!abi.enter(0x08037F98)) return;
     abi.fetches(15);
     const base = abi.read32(0x08037FB4);
@@ -497,7 +497,7 @@ pub fn func_08037F98() callconv(.c) void {
 }
 
 /// Set `[0x0300_4310 + 0x0D] = 1` (`0x08037FB8`).
-pub fn func_08037FB8() callconv(.c) void {
+pub fn stateSetBattleUiByte0DOneAbi() callconv(.c) void {
     if (!abi.enter(0x08037FB8)) return;
     abi.fetches(6);
     const base = abi.read32(0x08037FC0);
@@ -517,19 +517,19 @@ fn writeBattleUiField7(comptime pool_ref: u32, comptime val: u8) void {
 }
 
 /// Set `[0x0300_4310 + 0x07] = 1` (`0x08038010`).
-pub fn func_08038010() callconv(.c) void {
+pub fn stateSetBattleUiByte07OneAbi() callconv(.c) void {
     if (!abi.enter(0x08038010)) return;
     writeBattleUiField7(0x08038018, 1);
 }
 
 /// Clear `[0x0300_4310 + 0x07] = 0` (`0x0803801C`).
-pub fn func_0803801C() callconv(.c) void {
+pub fn stateClearBattleUiByte07Abi() callconv(.c) void {
     if (!abi.enter(0x0803801C)) return;
     writeBattleUiField7(0x08038024, 0);
 }
 
 /// Set active scene callback `[0x0300_4478] = r0` (`0x08038260`).
-pub fn func_08038260() callconv(.c) void {
+pub fn stateSetActiveSceneCallbackAbi() callconv(.c) void {
     if (!abi.enter(0x08038260)) return;
     abi.fetches(5);
     const dst = abi.read32(0x08038268);
@@ -539,7 +539,7 @@ pub fn func_08038260() callconv(.c) void {
 }
 
 /// Clear UI scroll halfword `[0x0300_47E4] = 0` (`0x080385BC`).
-pub fn func_080385BC() callconv(.c) void {
+pub fn stateClearUiScrollHalfwordAbi() callconv(.c) void {
     if (!abi.enter(0x080385BC)) return;
     abi.fetches(6);
     const dst = abi.read32(0x080385C4);
@@ -550,14 +550,14 @@ pub fn func_080385BC() callconv(.c) void {
 }
 
 /// No-op state callback (`0x0803A2E0`).
-pub fn func_0803A2E0() callconv(.c) void {
+pub fn stateNoopCallbackCAbi() callconv(.c) void {
     if (!abi.enter(0x0803A2E0)) return;
     abi.fetches(3);
     abi.retLr();
 }
 
 /// Clear `[0x0300_1D44] = 0` and call `0x08035230` (`0x08018CB4`).
-pub fn func_08018CB4() callconv(.c) void {
+pub fn stateClearLockAndDecrementRefAbi() callconv(.c) void {
     if (!abi.enter(0x08018CB4)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -569,7 +569,7 @@ pub fn func_08018CB4() callconv(.c) void {
 }
 
 /// Read signed byte at flag/slot `i8(r0)` resolved via `0x08015DD4` (`0x08015E10`).
-pub fn func_08015E10() callconv(.c) void {
+pub fn stateReadPoolSlotByteAbi() callconv(.c) void {
     if (!abi.enter(0x08015E10)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -585,7 +585,7 @@ pub fn func_08015E10() callconv(.c) void {
 }
 
 /// Write byte `u8(r1)` to flag/slot `i8(r0)` resolved via `0x08015DD4` (`0x08015E24`).
-pub fn func_08015E24() callconv(.c) void {
+pub fn stateWritePoolSlotByteAbi() callconv(.c) void {
     if (!abi.enter(0x08015E24)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -604,7 +604,7 @@ pub fn func_08015E24() callconv(.c) void {
 }
 
 /// Spawn `0x08016930` proc storing `u16(r0)` at `+0x1E` (`0x08016918`).
-pub fn func_08016918() callconv(.c) void {
+pub fn stateSpawnCutsceneFlagProcAbi() callconv(.c) void {
     if (!abi.enter(0x08016918)) return;
     abi.fetches(10);
     abi.pushLr();
@@ -624,7 +624,7 @@ pub fn func_08016918() callconv(.c) void {
 }
 
 /// Trigger transition via `0x08010C70` with `(0x08016F64, 0, 0, 0x1E, stack: 6, 0x174)` (`0x08016F44`).
-pub fn func_08016F44() callconv(.c) void {
+pub fn stateTriggerTileRectTransitionAbi() callconv(.c) void {
     if (!abi.enter(0x08016F44)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -651,7 +651,7 @@ fn setBattleSubmodeAfter19608(comptime mode: u8, comptime ptr_ref: u32, comptime
 }
 
 /// Switch active script table to `0x0803E23C` and dispatch `0x0803E170` with `0x0803E240` (`0x0803E224`).
-pub fn func_0803E224() callconv(.c) void {
+pub fn stateSwitchScriptTableAndCallAbi() callconv(.c) void {
     if (!abi.enter(0x0803E224)) return;
     abi.fetches(9);
     abi.pushLr();
@@ -665,7 +665,7 @@ pub fn func_0803E224() callconv(.c) void {
 }
 
 /// Reset battle/UI state block `0x0803E438` preserving field `+0x0C` across `0x08034C74` (`0x0803E400`).
-pub fn func_0803E400() callconv(.c) void {
+pub fn stateResetUiBlockPreserve0CAbi() callconv(.c) void {
     if (!abi.enter(0x0803E400)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -696,25 +696,25 @@ pub fn func_0803E400() callconv(.c) void {
 }
 
 /// Refresh HUD via `0x08019608` and enter phase `2` (`0x0803E43C`).
-pub fn func_0803E43C() callconv(.c) void {
+pub fn stateRefreshHudEnterPhase2Abi() callconv(.c) void {
     if (!abi.enter(0x0803E43C)) return;
     setBattleSubmodeAfter19608(2, 0x0803E450, 0x0803E443);
 }
 
 /// Refresh HUD via `0x08019608` and enter phase `3` (`0x0803E454`).
-pub fn func_0803E454() callconv(.c) void {
+pub fn stateRefreshHudEnterPhase3Abi() callconv(.c) void {
     if (!abi.enter(0x0803E454)) return;
     setBattleSubmodeAfter19608(3, 0x0803E468, 0x0803E45B);
 }
 
 /// Refresh HUD via `0x08019608` and enter phase `4` (`0x0803E46C`).
-pub fn func_0803E46C() callconv(.c) void {
+pub fn stateRefreshHudEnterPhase4Abi() callconv(.c) void {
     if (!abi.enter(0x0803E46C)) return;
     setBattleSubmodeAfter19608(4, 0x0803E480, 0x0803E473);
 }
 
 /// Run turn/AI step helper `0x080247DC` (`0x0803E5DC`).
-pub fn func_0803E5DC() callconv(.c) void {
+pub fn stateRunTurnAiFillSlotsAbi() callconv(.c) void {
     if (!abi.enter(0x0803E5DC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -724,7 +724,7 @@ pub fn func_0803E5DC() callconv(.c) void {
 }
 
 /// Resolve message block `0x0803FCDC` via `0x08018400` and copy `u8(arg->+0x1E)` into `+0x10` (`0x0803FCC8`).
-pub fn func_0803FCC8() callconv(.c) void {
+pub fn stateResolveMsgAndCopyByte1EAbi() callconv(.c) void {
     if (!abi.enter(0x0803FCC8)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -733,7 +733,7 @@ pub fn func_0803FCC8() callconv(.c) void {
 
     rt.r[4] = rt.r[0];
     rt.r[0] = abi.read32(0x0803FCDC);
-    if (!abi.call(func_08018400, 0x0803FCD3)) return;
+    if (!abi.call(stateLookupTextResourceAbi, 0x0803FCD3)) return;
 
     abi.fetches(7);
     abi.write8(rt.r[0] +% 0x10, @truncate(abi.read16(rt.r[4] +% 0x1E)));
@@ -743,7 +743,7 @@ pub fn func_0803FCC8() callconv(.c) void {
 }
 
 /// Clear/flush campaign state helper `0x0800FC58` (`0x0803FCE0`).
-pub fn func_0803FCE0() callconv(.c) void {
+pub fn stateFlushPaletteShadowWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0803FCE0)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -753,7 +753,7 @@ pub fn func_0803FCE0() callconv(.c) void {
 }
 
 /// Clear/reset state structure `0x0804B43C` via `0x0800FC74` (`0x0804B430`).
-pub fn func_0804B430() callconv(.c) void {
+pub fn stateResetStructVBlankHookAbi() callconv(.c) void {
     if (!abi.enter(0x0804B430)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -764,7 +764,7 @@ pub fn func_0804B430() callconv(.c) void {
 }
 
 /// Clear/reset state structure `0x08042DD0` via `0x0800FC74` (`0x08042DC4`).
-pub fn func_08042DC4() callconv(.c) void {
+pub fn stateResetStructAndSpawnMenuAbi() callconv(.c) void {
     if (!abi.enter(0x08042DC4)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -800,7 +800,7 @@ fn setModeByteOpen19608AndSpawn(
     if (!abi.call(proc.procScriptDispatchHandleAbi, r0)) return;
     if (call_39a0c) {
         abi.fetches(4);
-        if (!abi.call(func_08039A0C, r1)) return;
+        if (!abi.call(stateTeardownBg3AndSpawnSubmenuAbi, r1)) return;
     }
     abi.fetches(6);
     rt.r[0] = abi.read32(proc_ref);
@@ -821,7 +821,7 @@ fn close19608ThenVoid(comptime target_fn: fn () callconv(.c) void, comptime r0: 
 }
 
 /// Bind CO portrait slots for active pair (`+0xED`, `+0x155`) via `0x08018984` (`0x08037ED0`).
-pub fn func_08037ED0() callconv(.c) void {
+pub fn stateBindCoPortraitsActivePairAbi() callconv(.c) void {
     if (!abi.enter(0x08037ED0)) return;
     abi.fetches(13);
     abi.pushLr();
@@ -832,13 +832,13 @@ pub fn func_08037ED0() callconv(.c) void {
     const t0 = abi.read32(0x08037F04);
     const id0 = abi.read8(abi.read32(st_slot) +% 0xD0 +% 0x1D);
     rt.r[0] = abi.read32(t0 +% (id0 << 2));
-    if (!abi.call(func_08018984, 0x08037EE7)) return;
+    if (!abi.call(stateCreateCoPairAndRefreshAbi, 0x08037EE7)) return;
 
     abi.fetches(13);
     const t1 = abi.read32(0x08037F0C);
     const id1 = abi.read8(abi.read32(st_slot) +% (0x9C << 1) +% 0x1D);
     rt.r[0] = abi.read32(t1 +% (id1 << 2));
-    if (!abi.call(func_08018984, 0x08037EFD)) return;
+    if (!abi.call(stateCreateCoPairAndRefreshAbi, 0x08037EFD)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -847,7 +847,7 @@ pub fn func_08037ED0() callconv(.c) void {
 }
 
 /// Sync battle transition states via `0x08024D58` and `0x08024EB8` (`0x08037F58`).
-pub fn func_08037F58() callconv(.c) void {
+pub fn stateSyncBattleTransitionPairAbi() callconv(.c) void {
     if (!abi.enter(0x08037F58)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -859,7 +859,7 @@ pub fn func_08037F58() callconv(.c) void {
 }
 
 /// Update phase cursor via `0x08034CC0` and redraw map HUD via `0x08020D6C` (`0x080381B4`).
-pub fn func_080381B4() callconv(.c) void {
+pub fn stateUpdatePhaseCursorAndHudAbi() callconv(.c) void {
     if (!abi.enter(0x080381B4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -871,7 +871,7 @@ pub fn func_080381B4() callconv(.c) void {
 }
 
 /// Initialize battle submenu windows (`0x0800FC58`, `0x0803826C`, `0x08038260`) (`0x08038240`).
-pub fn func_08038240() callconv(.c) void {
+pub fn stateInitBattleSubmenuWindowsAbi() callconv(.c) void {
     if (!abi.enter(0x08038240)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -881,13 +881,13 @@ pub fn func_08038240() callconv(.c) void {
     if (!abi.call(loop.setVBlankCallback, 0x0803824D)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803825C);
-    if (!abi.call(func_08038260, 0x08038253)) return;
+    if (!abi.call(stateSetActiveSceneCallbackAbi, 0x08038253)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Reset and configure secondary menu buffers via `0x0803826C`, `0x08038260`, and `0x080385B0` (`0x08038674`).
-pub fn func_08038674() callconv(.c) void {
+pub fn stateResetSecondaryMenuBuffersAbi() callconv(.c) void {
     if (!abi.enter(0x08038674)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -895,15 +895,15 @@ pub fn func_08038674() callconv(.c) void {
     if (!abi.call(loop.setVBlankCallback, 0x0803867D)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08038690);
-    if (!abi.call(func_08038260, 0x08038683)) return;
+    if (!abi.call(stateSetActiveSceneCallbackAbi, 0x08038683)) return;
     abi.fetches(4);
-    if (!abi.call(func_080385B0, 0x08038687)) return;
+    if (!abi.call(stateClearFrameGateFlagsAbi, 0x08038687)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Tear down stats screen (`0x080385CC`, `0x0801B8D4(0)`) and spawn proc `[0x08038860]` (`0x08038848`).
-pub fn func_08038848() callconv(.c) void {
+pub fn stateTeardownStatsAndSpawnProcAbi() callconv(.c) void {
     if (!abi.enter(0x08038848)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -920,31 +920,31 @@ pub fn func_08038848() callconv(.c) void {
 }
 
 /// Enter map/status submenu mode `0` (`0x0803892C`).
-pub fn func_0803892C() callconv(.c) void {
+pub fn stateEnterStatusSubmenuMode0Abi() callconv(.c) void {
     if (!abi.enter(0x0803892C)) return;
     setModeByteOpen19608AndSpawn(0, 0x08038948, 0x0803894C, true, 0x08038939, 0x0803893D, 0x08038945);
 }
 
 /// Enter map/status submenu mode `1` (`0x08038950`).
-pub fn func_08038950() callconv(.c) void {
+pub fn stateEnterStatusSubmenuMode1Abi() callconv(.c) void {
     if (!abi.enter(0x08038950)) return;
     setModeByteOpen19608AndSpawn(1, 0x0803896C, 0x08038970, true, 0x0803895D, 0x08038961, 0x08038969);
 }
 
 /// Enter map/status submenu mode `2` (`0x08038974`).
-pub fn func_08038974() callconv(.c) void {
+pub fn stateEnterStatusSubmenuMode2Abi() callconv(.c) void {
     if (!abi.enter(0x08038974)) return;
     setModeByteOpen19608AndSpawn(2, 0x08038990, 0x08038994, true, 0x08038981, 0x08038985, 0x0803898D);
 }
 
 /// Enter map/status submenu mode `3` (`0x08038998`).
-pub fn func_08038998() callconv(.c) void {
+pub fn stateEnterStatusSubmenuMode3Abi() callconv(.c) void {
     if (!abi.enter(0x08038998)) return;
     setModeByteOpen19608AndSpawn(3, 0x080389B4, 0x080389B8, true, 0x080389A5, 0x080389A9, 0x080389B1);
 }
 
 /// Close overlay `0x08019608`, query slot `0x08015E3C`, and activate `0x08016918` (`0x080389BC`).
-pub fn func_080389BC() callconv(.c) void {
+pub fn stateCloseOverlayAndActivateFlagAbi() callconv(.c) void {
     if (!abi.enter(0x080389BC)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -955,37 +955,37 @@ pub fn func_080389BC() callconv(.c) void {
     abi.fetches(7);
     const val: u16 = @bitCast(@as(i16, @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))))));
     abi.setRegNz(&rt.r[0], val);
-    if (!abi.call(func_08016918, 0x080389D5)) return;
+    if (!abi.call(stateSpawnCutsceneFlagProcAbi, 0x080389D5)) return;
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Close overlay `0x08019608` and enter screen `0x0804DA34` (`0x080389E8`).
-pub fn func_080389E8() callconv(.c) void {
+pub fn stateCloseOverlayEnterScreenAAbi() callconv(.c) void {
     if (!abi.enter(0x080389E8)) return;
     close19608ThenVoid(ui.legacy_wrap_1.func_0804DA34, 0x080389EF, 0x080389F3);
 }
 
 /// Close overlay `0x08019608` and enter screen `0x08045074` (`0x080389F8`).
-pub fn func_080389F8() callconv(.c) void {
+pub fn stateCloseOverlayEnterScreenBAbi() callconv(.c) void {
     if (!abi.enter(0x080389F8)) return;
     close19608ThenVoid(ui.legacy_wrap_1.func_08045074, 0x080389FF, 0x08038A03);
 }
 
 /// Enter map/status submenu mode `5` (`0x08038A08`).
-pub fn func_08038A08() callconv(.c) void {
+pub fn stateEnterStatusSubmenuMode5Abi() callconv(.c) void {
     if (!abi.enter(0x08038A08)) return;
     setModeByteOpen19608AndSpawn(5, 0x08038A20, 0x08038A24, false, 0x08038A15, 0x08038A1D, 0);
 }
 
 /// Close overlay `0x08019608` and enter screen `0x080347A8` (`0x08038A28`).
-pub fn func_08038A28() callconv(.c) void {
+pub fn stateCloseOverlayEnterScreenCAbi() callconv(.c) void {
     if (!abi.enter(0x08038A28)) return;
     close19608ThenVoid(ui.legacy_wrap_1.func_080347A8, 0x08038A2F, 0x08038A33);
 }
 
 /// Close overlay `0x08019608` and notify `0x08027FA0(1)` (`0x08038A38`).
-pub fn func_08038A38() callconv(.c) void {
+pub fn stateCloseOverlayNotifyUnitMenuAbi() callconv(.c) void {
     if (!abi.enter(0x08038A38)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -998,7 +998,7 @@ pub fn func_08038A38() callconv(.c) void {
 }
 
 /// Set bits `0x05` on `[0x08038A6C]+1`, refresh `0x080204B4`, `0x0801269C(0)`, and `0x080199A0(0)` (`0x08038A48`).
-pub fn func_08038A48() callconv(.c) void {
+pub fn stateRefreshMapMarkersAndTilesAbi() callconv(.c) void {
     if (!abi.enter(0x08038A48)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -1020,7 +1020,7 @@ pub fn func_08038A48() callconv(.c) void {
 }
 
 /// Clear/restore BG layer registers `0x0801193C` and `0x08011814` (`0x08038FB4`).
-pub fn func_08038FB4() callconv(.c) void {
+pub fn stateClearBg1LayerAndDirtyAbi() callconv(.c) void {
     if (!abi.enter(0x08038FB4)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1032,7 +1032,7 @@ pub fn func_08038FB4() callconv(.c) void {
 }
 
 /// Reset panel `[0x08039068]` and spawn prompt box via `0x08039004` + `0x08039080` (`0x0803902C`).
-pub fn func_0803902C() callconv(.c) void {
+pub fn stateResetPanelAndSpawnPromptAbi() callconv(.c) void {
     if (!abi.enter(0x0803902C)) return;
     abi.fetches(15);
     abi.pushLr();
@@ -1097,7 +1097,7 @@ pub fn func_0803902C() callconv(.c) void {
 }
 
 /// Unpack screen buffer `[0x0803907C]` via `0x0800FC9C` and clear via `0x0803901C` (`0x0803906C`).
-pub fn func_0803906C() callconv(.c) void {
+pub fn stateUnpackScreenBufAndEndProcAbi() callconv(.c) void {
     if (!abi.enter(0x0803906C)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1110,7 +1110,7 @@ pub fn func_0803906C() callconv(.c) void {
 }
 
 /// Store palette slot `r0` at `[0x08039178]`, upload via `0x08011330`, reset `[0x08039180]`, and update `0x0803FB00` (`0x08039154`).
-pub fn func_08039154() callconv(.c) void {
+pub fn stateUploadPaletteAndUpdateSaveAbi() callconv(.c) void {
     if (!abi.enter(0x08039154)) return;
     abi.fetches(12);
     abi.pushLr();
@@ -1133,7 +1133,7 @@ pub fn func_08039154() callconv(.c) void {
 }
 
 /// Clear screen/tiles `0x08043C64(0, 0)` and switch to BG slot `3` (`0x080117EC`) (`0x080399CC`).
-pub fn func_080399CC() callconv(.c) void {
+pub fn stateClearScreenSwitchBg3Abi() callconv(.c) void {
     if (!abi.enter(0x080399CC)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1147,12 +1147,12 @@ pub fn func_080399CC() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Tear down BG slot `3` via `func_080399CC` and spawn submenu proc `[0x08039A20]` (`0x08039A0C`).
-pub fn func_08039A0C() callconv(.c) void {
+/// Tear down BG slot `3` via `stateClearScreenSwitchBg3Abi` and spawn submenu proc `[0x08039A20]` (`0x08039A0C`).
+pub fn stateTeardownBg3AndSpawnSubmenuAbi() callconv(.c) void {
     if (!abi.enter(0x08039A0C)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(func_080399CC, 0x08039A13)) return;
+    if (!abi.call(stateClearScreenSwitchBg3Abi, 0x08039A13)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(0x08039A20);
     abi.setRegNz(&rt.r[1], 0);
@@ -1162,7 +1162,7 @@ pub fn func_08039A0C() callconv(.c) void {
 }
 
 /// Sync window/display (`0x080104D4`, `0x080104B0`) then activate screen `0x08051CD8(i8(r0))` (`0x08039A34`).
-pub fn func_08039A34() callconv(.c) void {
+pub fn stateSyncWinAndActivateScreenAAbi() callconv(.c) void {
     if (!abi.enter(0x08039A34)) return;
     abi.fetches(8);
     abi.pushLr();
@@ -1186,7 +1186,7 @@ pub fn func_08039A34() callconv(.c) void {
 }
 
 /// Sync window/display (`0x080104D4`, `0x080104B0`) then activate screen `0x08051CF8(1)` (`0x08039A54`).
-pub fn func_08039A54() callconv(.c) void {
+pub fn stateSyncWinAndActivateScreenBAbi() callconv(.c) void {
     if (!abi.enter(0x08039A54)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1201,7 +1201,7 @@ pub fn func_08039A54() callconv(.c) void {
 }
 
 /// Query state `0x0803A0E8`, forward `i16` result to `0x080397B8`, return `i16` result (`0x0803A128`).
-pub fn func_0803A128() callconv(.c) void {
+pub fn stateCalcCampaignRankScoreAbi() callconv(.c) void {
     if (!abi.enter(0x0803A128)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1217,7 +1217,7 @@ pub fn func_0803A128() callconv(.c) void {
 }
 
 /// Query cursor slot `0x08015E3C(read8([0x0803A23C]+1))` and submit to `0x0803FB84(..., [0x0803A240])` (`0x0803A224`).
-pub fn func_0803A224() callconv(.c) void {
+pub fn stateQueryCursorAndSubmitAudioAbi() callconv(.c) void {
     if (!abi.enter(0x0803A224)) return;
     abi.fetches(7);
     abi.pushLr();
@@ -1233,7 +1233,7 @@ pub fn func_0803A224() callconv(.c) void {
 }
 
 /// Spawn weather/tactical overlay particle via `0x0801D930` using indexed struct offsets (`0x0803AB5C`).
-pub fn func_0803AB5C() callconv(.c) void {
+pub fn stateSpawnWeatherParticleSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0803AB5C)) return;
     abi.fetches(38);
     abi.pushLr();
@@ -1270,7 +1270,7 @@ pub fn func_0803AB5C() callconv(.c) void {
 }
 
 /// Reset BG/VRAM via `0x0800FC58` and update states `[0x0804F93C]` / `[0x0804F940]` (`0x0804F924`).
-pub fn func_0804F924() callconv(.c) void {
+pub fn stateResetBgVramAndCallbacksAbi() callconv(.c) void {
     if (!abi.enter(0x0804F924)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1282,14 +1282,14 @@ pub fn func_0804F924() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0804F940);
-    if (!abi.call(func_08038260, 0x0804F937)) return;
+    if (!abi.call(stateSetActiveSceneCallbackAbi, 0x0804F937)) return;
 
     abi.fetches(4);
     abi.popReturn();
 }
 
 /// Reset field state `0x08015A6C`/`0x08015CA8`, apply palette slot `0x0801A7A4`, and sync `0x0803F87C` (`0x08015F8C`).
-pub fn func_08015F8C() callconv(.c) void {
+pub fn stateResetFieldAndPaletteSyncAbi() callconv(.c) void {
     if (!abi.enter(0x08015F8C)) return;
     abi.fetches(5);
     abi.pushLr();
@@ -1307,7 +1307,7 @@ pub fn func_08015F8C() callconv(.c) void {
     rt.r[2] = rt.r[0];
     abi.setRegNz(&rt.r[0], 0);
     abi.copyRegFlags(&rt.r[1], tbl);
-    if (!abi.call(func_0801A7A4, 0x08015FA5)) return;
+    if (!abi.call(stateSaveFlashEraseAndSyncAbi, 0x08015FA5)) return;
 
     abi.fetches(4);
     if (!abi.call(campaign.scoring.campaignMissionEntryWrapAbi, 0x08015FA9)) return;
@@ -1319,7 +1319,7 @@ pub fn func_08015F8C() callconv(.c) void {
 }
 
 /// Transition tactical UI state (`0x0801F058`, `0x08015EF8`, `0x08024D88`, `0x08020D6C`, `0x080381C4`, `0x0801BE88`) (`0x080168E8`).
-pub fn func_080168E8() callconv(.c) void {
+pub fn stateTransitionTacticalUiAbi() callconv(.c) void {
     if (!abi.enter(0x080168E8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1352,8 +1352,8 @@ pub fn func_080168E8() callconv(.c) void {
     abi.popReturn();
 }
 
-/// Enable state flag 1 (`0x0803A6C8`), clear overlay state `func_0803AB5C`, update `0x0801DC38`, and run `0x0803A9B8` (`0x0803ABB8`).
-pub fn func_0803ABB8() callconv(.c) void {
+/// Enable state flag 1 (`0x0803A6C8`), clear overlay state `stateSpawnWeatherParticleSlotAbi`, update `0x0801DC38`, and run `0x0803A9B8` (`0x0803ABB8`).
+pub fn stateEnableFlag1AndRecalcPathAbi() callconv(.c) void {
     if (!abi.enter(0x0803ABB8)) return;
     abi.fetches(6);
     abi.pushLr();
@@ -1361,7 +1361,7 @@ pub fn func_0803ABB8() callconv(.c) void {
     if (!abi.call(campaign.flow.recalcMovePathRemainingCost, 0x0803ABC1)) return;
 
     abi.fetches(4);
-    if (!abi.call(func_0803AB5C, 0x0803ABC5)) return;
+    if (!abi.call(stateSpawnWeatherParticleSlotAbi, 0x0803ABC5)) return;
 
     abi.fetches(8);
     const pair_ptr = abi.read32(0x0803ABD8);
@@ -1378,7 +1378,7 @@ pub fn func_0803ABB8() callconv(.c) void {
 }
 
 
-pub fn func_0801A768() callconv(.c) void {
+pub fn stateIdentifyFlashAndSyncAbi() callconv(.c) void {
     if (!abi.enter(0x0801A768)) return;
     abi.fetches(16);
     legacy_clusters.pushRegs(&.{ 4, 5, 14 });
@@ -1393,21 +1393,21 @@ pub fn func_0801A768() callconv(.c) void {
     abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[3]));
     rt.r[0] = abi.read32(0x0801A7A0);
     abi.write32(rt.r[0] +% 0x0, rt.r[5]);
-    if (!abi.call(func_0801AFC8, 0x0801A785)) return;
-    run0801A784();
+    if (!abi.call(stateIdentifyFlashChipAbi, 0x0801A785)) return;
+    runSaveRecordLoadBody();
 }
 
-pub fn func_0801A784() callconv(.c) void {
+pub fn stateSaveRecordLoadEntryAbi() callconv(.c) void {
     if (!abi.enter(0x0801A784)) return;
-    run0801A784();
+    runSaveRecordLoadBody();
 }
 
-pub fn func_0801A78A() callconv(.c) void {
+pub fn stateSaveRecordTailNoopAbi() callconv(.c) void {
     if (!abi.enter(0x0801A78A)) return;
-    run0801A78A();
+    runSaveRecordTailBody();
 }
 
-pub fn func_0801A1FC() callconv(.c) void {
+pub fn stateAnimatorFlagClearAbi() callconv(.c) void {
     if (!abi.enter(0x0801A1FC)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[1], 0x0);
@@ -1428,7 +1428,7 @@ pub fn func_0801A1FC() callconv(.c) void {
     abi.retLr();
 }
 
-pub fn func_0801A03C() callconv(.c) void {
+pub fn stateSetAnimatorFlagWordAbi() callconv(.c) void {
     if (!abi.enter(0x0801A03C)) return;
     abi.fetches(11);
     abi.pushLr();
@@ -1449,17 +1449,17 @@ pub fn func_0801A03C() callconv(.c) void {
         if (rt.CPU_N != rt.CPU_V) break;
     }
     abi.fetches(4);
-    if (!abi.call(func_0801A1FC, 0x0801A05D)) return;
+    if (!abi.call(stateAnimatorFlagClearAbi, 0x0801A05D)) return;
     abi.fetches(4);
     legacy_clusters.popReturnTo(0);
 }
 
-pub fn func_08018290() callconv(.c) void {
+pub fn stateMainInitClusterAbi() callconv(.c) void {
     if (!abi.enter(0x08018290)) return;
     legacy_clusters.clusterStateMainInit(0);
 }
 
-pub fn func_0801A69C() callconv(.c) void {
+pub fn stateProcFadeStepClusterAbi() callconv(.c) void {
     if (!abi.enter(0x0801A69C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1495,7 +1495,7 @@ pub fn func_0801A69C() callconv(.c) void {
     }
 }
 
-pub fn func_080183A8() callconv(.c) void {
+pub fn stateScriptPoolHelperAbi() callconv(.c) void {
     if (!abi.enter(0x080183A8)) return;
     abi.fetches(12);
     rt.r[2] = abi.read32(0x080183BC);
@@ -1510,7 +1510,7 @@ pub fn func_080183A8() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08018614() callconv(.c) void {
+pub fn stateKillAllWinOverlaysAbi() callconv(.c) void {
     if (!abi.enter(0x08018614)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1538,7 +1538,7 @@ pub fn func_08018614() callconv(.c) void {
     }
 }
 
-pub fn func_08018E04() callconv(.c) void {
+pub fn stateWinOverlayFlagSetAAbi() callconv(.c) void {
     if (!abi.enter(0x08018E04)) return;
     abi.fetches(6);
     rt.r[1] = abi.read32(0x08018E0C);
@@ -1547,7 +1547,7 @@ pub fn func_08018E04() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08018E10() callconv(.c) void {
+pub fn stateWinOverlayFlagSetBAbi() callconv(.c) void {
     if (!abi.enter(0x08018E10)) return;
     abi.fetches(7);
     abi.setRegNz(&rt.r[0], rt.r[0] << 24);
@@ -1557,7 +1557,7 @@ pub fn func_08018E10() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08018E20() callconv(.c) void {
+pub fn stateWinOverlayFlagSetCAbi() callconv(.c) void {
     if (!abi.enter(0x08018E20)) return;
     abi.fetches(6);
     rt.r[1] = abi.read32(0x08018E28);
@@ -1566,7 +1566,7 @@ pub fn func_08018E20() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08018E2C() callconv(.c) void {
+pub fn stateWinOverlayFlagSetDAbi() callconv(.c) void {
     if (!abi.enter(0x08018E2C)) return;
     abi.fetches(6);
     rt.r[1] = abi.read32(0x08018E34);
@@ -1575,7 +1575,7 @@ pub fn func_08018E2C() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08018E38() callconv(.c) void {
+pub fn stateWinOverlayFlagSetEAbi() callconv(.c) void {
     if (!abi.enter(0x08018E38)) return;
     abi.fetches(9);
     rt.r[1] = abi.read32(0x08018E48);
@@ -1587,7 +1587,7 @@ pub fn func_08018E38() callconv(.c) void {
     rt.recompReturn(rt.r[14]); return;
 }
 
-pub fn func_08019058() callconv(.c) void {
+pub fn stateClearCursorOverlaySlotAbi() callconv(.c) void {
     if (!abi.enter(0x08019058)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1619,7 +1619,7 @@ pub fn func_08019058() callconv(.c) void {
     }
 }
 
-pub fn func_0801A250() callconv(.c) void {
+pub fn stateStepAnimatorAndOamAbi() callconv(.c) void {
     if (!abi.enter(0x0801A250)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1651,7 +1651,7 @@ pub fn func_0801A250() callconv(.c) void {
     }
 }
 
-pub fn func_0801AFD0() callconv(.c) void {
+pub fn stateFlashChipQueryStatusAbi() callconv(.c) void {
     if (!abi.enter(0x0801AFD0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1685,7 +1685,7 @@ pub fn func_0801AFD0() callconv(.c) void {
     }
 }
 
-pub fn func_08018530() callconv(.c) void {
+pub fn stateStepDialogFlagFlowAbi() callconv(.c) void {
     if (!abi.enter(0x08018530)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -1768,12 +1768,12 @@ pub fn func_08018530() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801844C, 0x08018573)) return;
+            if (!abi.call(stateInvokeCallbackR1Abi, 0x08018573)) return;
             continue :blk 6;
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(func_080184B8, 0x08018585)) return;
+            if (!abi.call(stateDispatchMenuPromptAbi, 0x08018585)) return;
             continue :blk 10;
         },
         10 => {
@@ -1808,7 +1808,7 @@ pub fn func_08018530() callconv(.c) void {
     }
 }
 
-pub fn func_08018984() callconv(.c) void {
+pub fn stateCreateCoPairAndRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x08018984)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2022,7 +2022,7 @@ pub fn func_08018984() callconv(.c) void {
     }
 }
 
-pub fn func_08018BA8() callconv(.c) void {
+pub fn stateLockCutsceneScriptAbi() callconv(.c) void {
     if (!abi.enter(0x08018BA8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2156,7 +2156,7 @@ pub fn func_08018BA8() callconv(.c) void {
     }
 }
 
-pub fn func_08018EA0() callconv(.c) void {
+pub fn stateKillProcPlaySfxAndLockAbi() callconv(.c) void {
     if (!abi.enter(0x08018EA0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2215,7 +2215,7 @@ pub fn func_08018EA0() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 5);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(func_08018BA8, 0x08018F03)) return;
+            if (!abi.call(stateLockCutsceneScriptAbi, 0x08018F03)) return;
             continue :blk 7;
         },
         4 => {
@@ -2361,7 +2361,7 @@ pub fn func_08018EA0() callconv(.c) void {
     }
 }
 
-pub fn func_08018FC4() callconv(.c) void {
+pub fn statePlaySfxAndForwardAbi() callconv(.c) void {
     if (!abi.enter(0x08018FC4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2494,7 +2494,7 @@ pub fn func_08018FC4() callconv(.c) void {
         13 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(func_08018F94, 0x0801904F)) return;
+            if (!abi.call(stateInvokeR4HelperAbi, 0x0801904F)) return;
             continue :blk 15;
         },
         14 => {
@@ -2512,7 +2512,7 @@ pub fn func_08018FC4() callconv(.c) void {
     }
 }
 
-pub fn func_08019074() callconv(.c) void {
+pub fn stateDrawAndInitCursorPanelAbi() callconv(.c) void {
     if (!abi.enter(0x08019074)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2526,7 +2526,7 @@ pub fn func_08019074() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[0]));
             rt.r[0] = abi.read16(rt.r[1] +% 0x0);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(func_08019058, 0x0801908B)) return;
+            if (!abi.call(stateClearCursorOverlaySlotAbi, 0x0801908B)) return;
             continue :blk 1;
         },
         1 => {
@@ -2620,7 +2620,7 @@ pub fn func_08019074() callconv(.c) void {
     }
 }
 
-pub fn func_080192F0() callconv(.c) void {
+pub fn stateBuildWindowMenuPanelAAbi() callconv(.c) void {
     if (!abi.enter(0x080192F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2668,7 +2668,7 @@ pub fn func_080192F0() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[7]));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_08019074, 0x08019393)) return;
+            if (!abi.call(stateDrawAndInitCursorPanelAbi, 0x08019393)) return;
             continue :blk 6;
         },
         5 => {
@@ -2697,7 +2697,7 @@ pub fn func_080192F0() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.r[4] = rt.r[9];
             abi.setRegNz(&rt.r[3], rt.r[4] >> 3);
-            if (!abi.call(func_080197D8, 0x080193B3)) return;
+            if (!abi.call(stateDrawFramedWindowBoxAAbi, 0x080193B3)) return;
             continue :blk 9;
         },
         7 => {
@@ -2791,7 +2791,7 @@ pub fn func_080192F0() callconv(.c) void {
     }
 }
 
-pub fn func_080196D4() callconv(.c) void {
+pub fn stateCopyWindowRowDataBAbi() callconv(.c) void {
     if (!abi.enter(0x080196D4)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2904,7 +2904,7 @@ pub fn func_080196D4() callconv(.c) void {
     }
 }
 
-pub fn func_080197D8() callconv(.c) void {
+pub fn stateDrawFramedWindowBoxAAbi() callconv(.c) void {
     if (!abi.enter(0x080197D8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -2932,7 +2932,7 @@ pub fn func_080197D8() callconv(.c) void {
             rt.r[8] = rt.r[0];
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[0], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_08019678, 0x0801980B)) return;
+            if (!abi.call(stateCopyWindowRowDataAAbi, 0x0801980B)) return;
             continue :blk 1;
         },
         1 => {
@@ -2955,7 +2955,7 @@ pub fn func_080197D8() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[0] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0801977C, 0x0801984B)) return;
+            if (!abi.call(stateCopyWindowRowDataCAbi, 0x0801984B)) return;
             continue :blk 4;
         },
         3 => {
@@ -2976,7 +2976,7 @@ pub fn func_080197D8() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[4], 16));
-            if (!abi.call(func_080196D4, 0x0801982B)) return;
+            if (!abi.call(stateCopyWindowRowDataBAbi, 0x0801982B)) return;
             continue :blk 7;
         },
         6 => {
@@ -3014,7 +3014,7 @@ pub fn func_080197D8() callconv(.c) void {
     }
 }
 
-pub fn func_08019868() callconv(.c) void {
+pub fn stateDrawFramedWindowBoxBAbi() callconv(.c) void {
     if (!abi.enter(0x08019868)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3042,7 +3042,7 @@ pub fn func_08019868() callconv(.c) void {
             rt.r[8] = rt.r[0];
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[0], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_08019678, 0x0801989B)) return;
+            if (!abi.call(stateCopyWindowRowDataAAbi, 0x0801989B)) return;
             continue :blk 1;
         },
         1 => {
@@ -3065,7 +3065,7 @@ pub fn func_08019868() callconv(.c) void {
             abi.setRegNz(&rt.r[1], rt.r[0] << 16);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[1], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(func_0801977C, 0x080198DB)) return;
+            if (!abi.call(stateCopyWindowRowDataCAbi, 0x080198DB)) return;
             continue :blk 4;
         },
         3 => {
@@ -3089,7 +3089,7 @@ pub fn func_08019868() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             abi.setRegNz(&rt.r[1], rt.asrConst(rt.r[4], 16));
-            if (!abi.call(func_080196D4, 0x080198BB)) return;
+            if (!abi.call(stateCopyWindowRowDataBAbi, 0x080198BB)) return;
             continue :blk 7;
         },
         6 => {
@@ -3122,7 +3122,7 @@ pub fn func_08019868() callconv(.c) void {
     }
 }
 
-pub fn func_08019E60() callconv(.c) void {
+pub fn stateAllocOamQueueEntrySlotAbi() callconv(.c) void {
     if (!abi.enter(0x08019E60)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3239,7 +3239,7 @@ pub fn func_08019E60() callconv(.c) void {
     }
 }
 
-pub fn func_0801A26C() callconv(.c) void {
+pub fn stateStepTrigAnimatorOamAbi() callconv(.c) void {
     if (!abi.enter(0x0801A26C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3403,7 +3403,7 @@ pub fn func_0801A26C() callconv(.c) void {
     }
 }
 
-pub fn func_0801AC1C() callconv(.c) void {
+pub fn stateSaveSlotLoadAndVerifyAbi() callconv(.c) void {
     if (!abi.enter(0x0801AC1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3441,7 +3441,7 @@ pub fn func_0801AC1C() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = rt.r[8];
-            if (!abi.call(func_0801AD38, 0x0801AC4F)) return;
+            if (!abi.call(stateSaveSlotReadPayloadCoreAbi, 0x0801AC4F)) return;
             continue :blk 3;
         },
         3 => {
@@ -3516,7 +3516,7 @@ pub fn func_0801AC1C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(func_0801AFEC, 0x0801AC95)) return;
+            if (!abi.call(stateFlashSectorWriteVerifyAAbi, 0x0801AC95)) return;
             continue :blk 12;
         },
         11 => {
@@ -3654,7 +3654,7 @@ pub fn func_0801AC1C() callconv(.c) void {
     }
 }
 
-pub fn func_08018768() callconv(.c) void {
+pub fn stateCreateUnitAndRefreshAAbi() callconv(.c) void {
     if (!abi.enter(0x08018768)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -3758,7 +3758,7 @@ pub fn func_08018768() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xFF);
             abi.setRegNz(&rt.r[2], 0x8);
             abi.setRegNz(&rt.r[3], 0x2);
-            if (!abi.call(func_08018734, 0x080187C9)) return;
+            if (!abi.call(stateSpawnMapEntityHelperAbi, 0x080187C9)) return;
             continue :blk 11;
         },
         10 => {
@@ -3912,7 +3912,7 @@ pub fn func_08018768() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(func_08018734, 0x08018901)) return;
+            if (!abi.call(stateSpawnMapEntityHelperAbi, 0x08018901)) return;
             continue :blk 26;
         },
         25 => {
@@ -3944,7 +3944,7 @@ pub fn func_08018768() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xFF);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x2);
-            if (!abi.call(func_08018734, 0x08018923)) return;
+            if (!abi.call(stateSpawnMapEntityHelperAbi, 0x08018923)) return;
             continue :blk 31;
         },
         29 => {
@@ -4091,7 +4091,7 @@ pub fn func_08018768() callconv(.c) void {
     }
 }
 
-pub fn func_08018866() callconv(.c) void {
+pub fn stateCreateUnitAndRefreshBAbi() callconv(.c) void {
     if (!abi.enter(0x08018866)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4249,7 +4249,7 @@ pub fn func_08018866() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x1);
-            if (!abi.call(func_08018734, 0x08018901)) return;
+            if (!abi.call(stateSpawnMapEntityHelperAbi, 0x08018901)) return;
             continue :blk 19;
         },
         14 => {
@@ -4308,7 +4308,7 @@ pub fn func_08018866() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xFF);
             abi.setRegNz(&rt.r[2], 0x1);
             abi.setRegNz(&rt.r[3], 0x2);
-            if (!abi.call(func_08018734, 0x08018923)) return;
+            if (!abi.call(stateSpawnMapEntityHelperAbi, 0x08018923)) return;
             continue :blk 25;
         },
         22 => {
@@ -4356,7 +4356,7 @@ pub fn func_08018866() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0xFF);
             abi.setRegNz(&rt.r[2], 0x8);
             abi.setRegNz(&rt.r[3], 0x2);
-            if (!abi.call(func_08018734, 0x080187C9)) return;
+            if (!abi.call(stateSpawnMapEntityHelperAbi, 0x080187C9)) return;
             continue :blk 29;
         },
         27 => {
@@ -4489,7 +4489,7 @@ pub fn func_08018866() callconv(.c) void {
     }
 }
 
-pub fn func_08019424() callconv(.c) void {
+pub fn stateBuildWindowMenuPanelBAbi() callconv(.c) void {
     if (!abi.enter(0x08019424)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -4651,7 +4651,7 @@ pub fn func_08019424() callconv(.c) void {
             rt.r[5] = rt.r[8];
             abi.write16(rt.r[0] +% 0x22, @truncate(rt.r[5]));
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08019074, 0x08019575)) return;
+            if (!abi.call(stateDrawAndInitCursorPanelAbi, 0x08019575)) return;
             continue :blk 14;
         },
         12 => {
@@ -4681,7 +4681,7 @@ pub fn func_08019424() callconv(.c) void {
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[2], 16));
             rt.r[5] = abi.read32(rt.r[13] +% 0x8);
             abi.setRegNz(&rt.r[3], rt.r[5] >> 3);
-            if (!abi.call(func_080197D8, 0x0801958F)) return;
+            if (!abi.call(stateDrawFramedWindowBoxAAbi, 0x0801958F)) return;
             continue :blk 17;
         },
         15 => {
@@ -4775,7 +4775,7 @@ pub fn func_08019424() callconv(.c) void {
     }
 }
 
-pub fn func_0801A420() callconv(.c) void {
+pub fn stateEnqueueLayeredAnimOamAbi() callconv(.c) void {
     if (!abi.enter(0x0801A420)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5170,7 +5170,7 @@ pub fn func_0801A420() callconv(.c) void {
         45 => {
             abi.fetches(5);
             rt.r[0] = rt.r[9];
-            if (!abi.call(func_08019FA8, 0x0801A5ED)) return;
+            if (!abi.call(stateReleaseAnimatorSlotWrapAbi, 0x0801A5ED)) return;
             continue :blk 49;
         },
         46 => {
@@ -5297,7 +5297,7 @@ pub fn func_0801A420() callconv(.c) void {
     }
 }
 
-pub fn func_0801AD94() callconv(.c) void {
+pub fn stateSaveFlashSyncPrimaryAbi() callconv(.c) void {
     if (!abi.enter(0x0801AD94)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5378,7 +5378,7 @@ pub fn func_0801AD94() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801A7A4, 0x0801ADF9)) return;
+            if (!abi.call(stateSaveFlashEraseAndSyncAbi, 0x0801ADF9)) return;
             continue :blk 9;
         },
         8 => {
@@ -5517,7 +5517,7 @@ pub fn func_0801AD94() callconv(.c) void {
         22 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801AFEC, 0x0801AE91)) return;
+            if (!abi.call(stateFlashSectorWriteVerifyAAbi, 0x0801AE91)) return;
             continue :blk 25;
         },
         23 => {
@@ -5665,7 +5665,7 @@ pub fn func_0801AD94() callconv(.c) void {
         35 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801AFEC, 0x0801AF2B)) return;
+            if (!abi.call(stateFlashSectorWriteVerifyAAbi, 0x0801AF2B)) return;
             continue :blk 38;
         },
         36 => {
@@ -5740,7 +5740,7 @@ pub fn func_0801AD94() callconv(.c) void {
     }
 }
 
-pub fn func_0801ADAC() callconv(.c) void {
+pub fn stateSaveFlashSyncSecondaryAbi() callconv(.c) void {
     if (!abi.enter(0x0801ADAC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -5806,7 +5806,7 @@ pub fn func_0801ADAC() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801A7A4, 0x0801ADF9)) return;
+            if (!abi.call(stateSaveFlashEraseAndSyncAbi, 0x0801ADF9)) return;
             continue :blk 8;
         },
         7 => {
@@ -5945,7 +5945,7 @@ pub fn func_0801ADAC() callconv(.c) void {
         21 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801AFEC, 0x0801AE91)) return;
+            if (!abi.call(stateFlashSectorWriteVerifyAAbi, 0x0801AE91)) return;
             continue :blk 24;
         },
         22 => {
@@ -6093,7 +6093,7 @@ pub fn func_0801ADAC() callconv(.c) void {
         34 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_0801AFEC, 0x0801AF2B)) return;
+            if (!abi.call(stateFlashSectorWriteVerifyAAbi, 0x0801AF2B)) return;
             continue :blk 37;
         },
         35 => {
@@ -6168,7 +6168,7 @@ pub fn func_0801ADAC() callconv(.c) void {
     }
 }
 
-pub fn func_08019B04() callconv(.c) void {
+pub fn stateUpdateOamSpriteTransformAbi() callconv(.c) void {
     if (!abi.enter(0x08019B04)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -6645,7 +6645,7 @@ pub fn func_08019B04() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x10, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08019ABC, 0x08019C71)) return;
+            if (!abi.call(stateEnqueueOamDepthOrSimpleAbi, 0x08019C71)) return;
             continue :blk 58;
         },
         54 => {
@@ -6876,7 +6876,7 @@ pub fn func_08019B04() callconv(.c) void {
         78 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(rt.r[13] +% 0x14);
-            if (!abi.call(func_08019FA8, 0x08019E2F)) return;
+            if (!abi.call(stateReleaseAnimatorSlotWrapAbi, 0x08019E2F)) return;
             continue :blk 80;
         },
         79 => {
@@ -6953,7 +6953,7 @@ pub fn func_08019B04() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x10, rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(func_08019ABC, 0x08019E21)) return;
+            if (!abi.call(stateEnqueueOamDepthOrSimpleAbi, 0x08019E21)) return;
             continue :blk 86;
         },
         86 => {
@@ -6964,7 +6964,7 @@ pub fn func_08019B04() callconv(.c) void {
     }
 }
 
-pub fn func_0801A7A4() callconv(.c) void {
+pub fn stateSaveFlashEraseAndSyncAbi() callconv(.c) void {
     if (!abi.enter(0x0801A7A4)) return;
     @setEvalBranchQuota(100_000);
     blk: switch (@as(u32, 0)) {
@@ -7797,7 +7797,7 @@ pub fn func_0801A7A4() callconv(.c) void {
     }
 }
 
-pub fn func_0801820C() callconv(.c) void {
+pub fn stateCheckNoCombatAnimActiveAbi() callconv(.c) void {
     if (!abi.enter(0x0801820C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7843,7 +7843,7 @@ pub fn func_0801820C() callconv(.c) void {
     }
 }
 
-pub fn func_0801833C() callconv(.c) void {
+pub fn stateScriptPoolLookupAAbi() callconv(.c) void {
     if (!abi.enter(0x0801833C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7897,7 +7897,7 @@ pub fn func_0801833C() callconv(.c) void {
     }
 }
 
-pub fn func_0801836C() callconv(.c) void {
+pub fn stateScriptPoolLookupBAbi() callconv(.c) void {
     if (!abi.enter(0x0801836C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -7953,7 +7953,7 @@ pub fn func_0801836C() callconv(.c) void {
     }
 }
 
-pub fn func_08018CC8() callconv(.c) void {
+pub fn stateInvokeR0AndStepCounterAbi() callconv(.c) void {
     if (!abi.enter(0x08018CC8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8004,14 +8004,14 @@ pub fn func_08018CC8() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(func_08035220, 0x08018CF5)) return;
+            if (!abi.call(stateIncrTurnSubCounterAAbi, 0x08018CF5)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08018D2C() callconv(.c) void {
+pub fn stateInvokeR4WithModeAbi() callconv(.c) void {
     if (!abi.enter(0x08018D2C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8026,7 +8026,7 @@ pub fn func_08018D2C() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], 0x10, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[4] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(func_08018E20, 0x08018D45)) return;
+            if (!abi.call(stateWinOverlayFlagSetCAbi, 0x08018D45)) return;
             continue :blk 1;
         },
         1 => {
@@ -8052,7 +8052,7 @@ pub fn func_08018D2C() callconv(.c) void {
     }
 }
 
-pub fn func_08018D5C() callconv(.c) void {
+pub fn stateInvokeCallbackR0Abi() callconv(.c) void {
     if (!abi.enter(0x08018D5C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8087,7 +8087,7 @@ pub fn func_08018D5C() callconv(.c) void {
     }
 }
 
-pub fn func_08018F94() callconv(.c) void {
+pub fn stateInvokeR4HelperAbi() callconv(.c) void {
     if (!abi.enter(0x08018F94)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8130,7 +8130,7 @@ pub fn func_08018F94() callconv(.c) void {
     }
 }
 
-pub fn func_0801926C() callconv(.c) void {
+pub fn stateRefreshProcScriptHandleAbi() callconv(.c) void {
     if (!abi.enter(0x0801926C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8160,7 +8160,7 @@ pub fn func_0801926C() callconv(.c) void {
     }
 }
 
-pub fn func_08019A1C() callconv(.c) void {
+pub fn stateReadLinkFxPanelStateAbi() callconv(.c) void {
     if (!abi.enter(0x08019A1C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8218,7 +8218,7 @@ pub fn func_08019A1C() callconv(.c) void {
     }
 }
 
-pub fn func_08019FA8() callconv(.c) void {
+pub fn stateReleaseAnimatorSlotWrapAbi() callconv(.c) void {
     if (!abi.enter(0x08019FA8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8242,7 +8242,7 @@ pub fn func_08019FA8() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
-            if (!abi.call(func_08019FD8, 0x08019FD3)) return;
+            if (!abi.call(stateReleaseAnimatorSlotCoreAbi, 0x08019FD3)) return;
             continue :blk 3;
         },
         2 => {
@@ -8264,7 +8264,7 @@ pub fn func_08019FA8() callconv(.c) void {
     }
 }
 
-pub fn func_0801A06C() callconv(.c) void {
+pub fn stateUpdatePrimaryOamTransformAbi() callconv(.c) void {
     if (!abi.enter(0x0801A06C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8306,7 +8306,7 @@ pub fn func_0801A06C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(func_08019B04, 0x0801A08F)) return;
+            if (!abi.call(stateUpdateOamSpriteTransformAbi, 0x0801A08F)) return;
             continue :blk 5;
         },
         5 => {
@@ -8324,7 +8324,7 @@ pub fn func_0801A06C() callconv(.c) void {
     }
 }
 
-pub fn func_0801A124() callconv(.c) void {
+pub fn stateAnimatorPosQueryAbi() callconv(.c) void {
     if (!abi.enter(0x0801A124)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8379,7 +8379,7 @@ pub fn func_0801A124() callconv(.c) void {
     }
 }
 
-pub fn func_0801A15C() callconv(.c) void {
+pub fn stateStepAnimatorSlotCoreAbi() callconv(.c) void {
     if (!abi.enter(0x0801A15C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8427,7 +8427,7 @@ pub fn func_0801A15C() callconv(.c) void {
     }
 }
 
-pub fn func_0801A660() callconv(.c) void {
+pub fn stateEnqueueAnimOamWrapAbi() callconv(.c) void {
     if (!abi.enter(0x0801A660)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8469,7 +8469,7 @@ pub fn func_0801A660() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(func_0801A420, 0x0801A683)) return;
+            if (!abi.call(stateEnqueueLayeredAnimOamAbi, 0x0801A683)) return;
             continue :blk 5;
         },
         5 => {
@@ -8487,7 +8487,7 @@ pub fn func_0801A660() callconv(.c) void {
     }
 }
 
-pub fn func_0801AFC8() callconv(.c) void {
+pub fn stateIdentifyFlashChipAbi() callconv(.c) void {
     if (!abi.enter(0x0801AFC8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8528,7 +8528,7 @@ pub fn func_0801AFC8() callconv(.c) void {
     }
 }
 
-pub fn func_08018098() callconv(.c) void {
+pub fn stateForwardMenuLookupAbi() callconv(.c) void {
     if (!abi.enter(0x08018098)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8591,7 +8591,7 @@ pub fn func_08018098() callconv(.c) void {
     }
 }
 
-pub fn func_08018184() callconv(.c) void {
+pub fn stateLoadScriptResourceAbi() callconv(.c) void {
     if (!abi.enter(0x08018184)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8629,7 +8629,7 @@ pub fn func_08018184() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080181D0);
-            if (!abi.call(func_08018400, 0x0801819B)) return;
+            if (!abi.call(stateLookupTextResourceAbi, 0x0801819B)) return;
             continue :blk 3;
         },
         3 => {
@@ -8650,7 +8650,7 @@ pub fn func_08018184() callconv(.c) void {
     }
 }
 
-pub fn func_080183C0() callconv(.c) void {
+pub fn stateResolveAssetStringAbi() callconv(.c) void {
     if (!abi.enter(0x080183C0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8679,7 +8679,7 @@ pub fn func_080183C0() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_080183A8, 0x080183E1)) return;
+            if (!abi.call(stateScriptPoolHelperAbi, 0x080183E1)) return;
             continue :blk 4;
         },
         3 => {
@@ -8715,20 +8715,20 @@ pub fn func_080183C0() callconv(.c) void {
     }
 }
 
-pub fn func_08018400() callconv(.c) void {
+pub fn stateLookupTextResourceAbi() callconv(.c) void {
     if (!abi.enter(0x08018400)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
-            if (!abi.call(func_08018C9C, 0x08018409)) return;
+            if (!abi.call(stateClearScriptGlobalWordAbi, 0x08018409)) return;
             continue :blk 1;
         },
         1 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(func_0801836C, 0x0801840F)) return;
+            if (!abi.call(stateScriptPoolLookupBAbi, 0x0801840F)) return;
             continue :blk 2;
         },
         2 => {
@@ -8780,7 +8780,7 @@ pub fn func_08018400() callconv(.c) void {
     }
 }
 
-pub fn func_0801844C() callconv(.c) void {
+pub fn stateInvokeCallbackR1Abi() callconv(.c) void {
     if (!abi.enter(0x0801844C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8889,7 +8889,7 @@ pub fn func_0801844C() callconv(.c) void {
     }
 }
 
-pub fn func_080184B8() callconv(.c) void {
+pub fn stateDispatchMenuPromptAbi() callconv(.c) void {
     if (!abi.enter(0x080184B8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -8981,7 +8981,7 @@ pub fn func_080184B8() callconv(.c) void {
     }
 }
 
-pub fn func_080185C8() callconv(.c) void {
+pub fn stateCheckOverlayAndScriptLoadAbi() callconv(.c) void {
     if (!abi.enter(0x080185C8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9060,7 +9060,7 @@ pub fn func_080185C8() callconv(.c) void {
     }
 }
 
-pub fn func_080186AC() callconv(.c) void {
+pub fn stateCloseOverlayPlaySfxLoadAbi() callconv(.c) void {
     if (!abi.enter(0x080186AC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9184,7 +9184,7 @@ pub fn func_080186AC() callconv(.c) void {
     }
 }
 
-pub fn func_08018734() callconv(.c) void {
+pub fn stateSpawnMapEntityHelperAbi() callconv(.c) void {
     if (!abi.enter(0x08018734)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9245,7 +9245,7 @@ pub fn func_08018734() callconv(.c) void {
     }
 }
 
-pub fn func_08018D84() callconv(.c) void {
+pub fn stateCheckArmyVictoryAndAdvanceAbi() callconv(.c) void {
     if (!abi.enter(0x08018D84)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9330,14 +9330,14 @@ pub fn func_08018D84() callconv(.c) void {
     }
 }
 
-pub fn func_0801912C() callconv(.c) void {
+pub fn stateAllocProcAndTransitionAbi() callconv(.c) void {
     if (!abi.enter(0x0801912C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
             abi.fetches(6);
             legacy_clusters.pushRegs(&.{ 4, 14 });
             rt.cpuAdd(&rt.r[4], rt.r[0], 0x0, true);
-            if (!abi.call(func_08018FC4, 0x08019135)) return;
+            if (!abi.call(statePlaySfxAndForwardAbi, 0x08019135)) return;
             continue :blk 1;
         },
         1 => {
@@ -9358,7 +9358,7 @@ pub fn func_0801912C() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(func_08018EA0, 0x08019141)) return;
+            if (!abi.call(stateKillProcPlaySfxAndLockAbi, 0x08019141)) return;
             continue :blk 2;
         },
         4 => {
@@ -9392,7 +9392,7 @@ pub fn func_0801912C() callconv(.c) void {
     }
 }
 
-pub fn func_08019288() callconv(.c) void {
+pub fn stateCursorBracketCountQueryAbi() callconv(.c) void {
     if (!abi.enter(0x08019288)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9493,7 +9493,7 @@ pub fn func_08019288() callconv(.c) void {
     }
 }
 
-pub fn func_08019640() callconv(.c) void {
+pub fn stateWindowLayoutSetupHelperAbi() callconv(.c) void {
     if (!abi.enter(0x08019640)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9559,7 +9559,7 @@ pub fn func_08019640() callconv(.c) void {
     }
 }
 
-pub fn func_08019678() callconv(.c) void {
+pub fn stateCopyWindowRowDataAAbi() callconv(.c) void {
     if (!abi.enter(0x08019678)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9628,7 +9628,7 @@ pub fn func_08019678() callconv(.c) void {
     }
 }
 
-pub fn func_0801977C() callconv(.c) void {
+pub fn stateCopyWindowRowDataCAbi() callconv(.c) void {
     if (!abi.enter(0x0801977C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9697,7 +9697,7 @@ pub fn func_0801977C() callconv(.c) void {
     }
 }
 
-pub fn func_0801990C() callconv(.c) void {
+pub fn stateUploadMapBgPaletteSlotAbi() callconv(.c) void {
     if (!abi.enter(0x0801990C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9767,7 +9767,7 @@ pub fn func_0801990C() callconv(.c) void {
     }
 }
 
-pub fn func_08019A6C() callconv(.c) void {
+pub fn stateOpenDefaultFramedWindowAbi() callconv(.c) void {
     if (!abi.enter(0x08019A6C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9813,14 +9813,14 @@ pub fn func_08019A6C() callconv(.c) void {
             abi.setRegNz(&rt.r[4], rt.r[4] << 16);
             abi.setRegNz(&rt.r[4], rt.r[4] >> 16);
             abi.write32(rt.r[13] +% 0x0, rt.r[4]);
-            if (!abi.call(func_08019424, 0x08019AA9)) return;
+            if (!abi.call(stateBuildWindowMenuPanelBAbi, 0x08019AA9)) return;
             continue :blk 1;
         },
         else => unreachable,
     }
 }
 
-pub fn func_08019ABC() callconv(.c) void {
+pub fn stateEnqueueOamDepthOrSimpleAbi() callconv(.c) void {
     if (!abi.enter(0x08019ABC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9881,7 +9881,7 @@ pub fn func_08019ABC() callconv(.c) void {
     }
 }
 
-pub fn func_08019F18() callconv(.c) void {
+pub fn stateAllocOamQueueAndInitAbi() callconv(.c) void {
     if (!abi.enter(0x08019F18)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -9936,7 +9936,7 @@ pub fn func_08019F18() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[3], rt.r[7], 0x0, true);
-            if (!abi.call(func_08019E60, 0x08019F47)) return;
+            if (!abi.call(stateAllocOamQueueEntrySlotAbi, 0x08019F47)) return;
             continue :blk 7;
         },
         6 => {
@@ -9956,7 +9956,7 @@ pub fn func_08019F18() callconv(.c) void {
     }
 }
 
-pub fn func_08019FD8() callconv(.c) void {
+pub fn stateReleaseAnimatorSlotCoreAbi() callconv(.c) void {
     if (!abi.enter(0x08019FD8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10048,7 +10048,7 @@ pub fn func_08019FD8() callconv(.c) void {
     }
 }
 
-pub fn func_0801A0A8() callconv(.c) void {
+pub fn stateStepAnimAndTransformAbi() callconv(.c) void {
     if (!abi.enter(0x0801A0A8)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10090,7 +10090,7 @@ pub fn func_0801A0A8() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_08019B04, 0x0801A0CB)) return;
+            if (!abi.call(stateUpdateOamSpriteTransformAbi, 0x0801A0CB)) return;
             continue :blk 6;
         },
         5 => {
@@ -10108,14 +10108,14 @@ pub fn func_0801A0A8() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
-            if (!abi.call(func_0801A26C, 0x0801A0D3)) return;
+            if (!abi.call(stateStepTrigAnimatorOamAbi, 0x0801A0D3)) return;
             continue :blk 5;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0801A218() callconv(.c) void {
+pub fn stateBindAnimatorPaletteAttrAbi() callconv(.c) void {
     if (!abi.enter(0x0801A218)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10173,7 +10173,7 @@ pub fn func_0801A218() callconv(.c) void {
     }
 }
 
-pub fn func_0801A33C() callconv(.c) void {
+pub fn stateSpawnEntitySlotAnimAAbi() callconv(.c) void {
     if (!abi.enter(0x0801A33C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10209,7 +10209,7 @@ pub fn func_0801A33C() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
             abi.setRegNz(&rt.r[2], rt.asrConst(rt.r[4], 16));
             abi.setRegNz(&rt.r[3], rt.asrConst(rt.r[5], 16));
-            if (!abi.call(func_0801A38C, 0x0801A36B)) return;
+            if (!abi.call(stateSpawnEntitySlotAnimBAbi, 0x0801A36B)) return;
             continue :blk 4;
         },
         3 => {
@@ -10246,7 +10246,7 @@ pub fn func_0801A33C() callconv(.c) void {
     }
 }
 
-pub fn func_0801A38C() callconv(.c) void {
+pub fn stateSpawnEntitySlotAnimBAbi() callconv(.c) void {
     if (!abi.enter(0x0801A38C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10333,7 +10333,7 @@ pub fn func_0801A38C() callconv(.c) void {
     }
 }
 
-pub fn func_0801A61C() callconv(.c) void {
+pub fn stateStepTrigAndEnqueueOamAbi() callconv(.c) void {
     if (!abi.enter(0x0801A61C)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10375,7 +10375,7 @@ pub fn func_0801A61C() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(func_0801A420, 0x0801A63F)) return;
+            if (!abi.call(stateEnqueueLayeredAnimOamAbi, 0x0801A63F)) return;
             continue :blk 6;
         },
         5 => {
@@ -10393,14 +10393,14 @@ pub fn func_0801A61C() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 16);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 16));
-            if (!abi.call(func_0801A26C, 0x0801A647)) return;
+            if (!abi.call(stateStepTrigAnimatorOamAbi, 0x0801A647)) return;
             continue :blk 5;
         },
         else => unreachable,
     }
 }
 
-pub fn func_0801A6F0() callconv(.c) void {
+pub fn stateOamQueueAnchorPushAbi() callconv(.c) void {
     if (!abi.enter(0x0801A6F0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10509,7 +10509,7 @@ pub fn func_0801A6F0() callconv(.c) void {
     }
 }
 
-pub fn func_0801ABC0() callconv(.c) void {
+pub fn stateSaveFlashInvokeR1Abi() callconv(.c) void {
     if (!abi.enter(0x0801ABC0)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10586,7 +10586,7 @@ pub fn func_0801ABC0() callconv(.c) void {
             rt.r[1] = abi.read32(rt.r[0] +% 0x0);
             abi.setRegNz(&rt.r[0], 0x0);
             rt.cpuAdd(&rt.r[2], rt.r[6], 0x0, true);
-            if (!abi.call(func_0801A7A4, 0x0801AC05)) return;
+            if (!abi.call(stateSaveFlashEraseAndSyncAbi, 0x0801AC05)) return;
             continue :blk 9;
         },
         9 => {
@@ -10597,7 +10597,7 @@ pub fn func_0801ABC0() callconv(.c) void {
     }
 }
 
-pub fn func_0801AD38() callconv(.c) void {
+pub fn stateSaveSlotReadPayloadCoreAbi() callconv(.c) void {
     if (!abi.enter(0x0801AD38)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10701,7 +10701,7 @@ pub fn func_0801AD38() callconv(.c) void {
     }
 }
 
-pub fn func_0801AFEC() callconv(.c) void {
+pub fn stateFlashSectorWriteVerifyAAbi() callconv(.c) void {
     if (!abi.enter(0x0801AFEC)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10811,7 +10811,7 @@ pub fn func_0801AFEC() callconv(.c) void {
     }
 }
 
-pub fn func_0801AFFE() callconv(.c) void {
+pub fn stateFlashSectorWriteVerifyBAbi() callconv(.c) void {
     if (!abi.enter(0x0801AFFE)) return;
     blk: switch (@as(u32, 0)) {
         0 => {
@@ -10912,16 +10912,16 @@ pub fn func_0801AFFE() callconv(.c) void {
 
 
 
-fn run0801A78A() void {
+fn runSaveRecordTailBody() void {
     abi.fetches(5);
     legacy_clusters.popRegsSeq(&.{ 4, 5 });
     legacy_clusters.popReturnTo(0);
 }
 
-fn run0801A784() void {
+fn runSaveRecordLoadBody() void {
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0x0);
     if (!abi.call(co.coSaveRecordLoadPrimaryAbi, 0x0801A78B)) return;
-    run0801A78A();
+    runSaveRecordTailBody();
 }
 

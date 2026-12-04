@@ -167,7 +167,7 @@ pub fn finishBattleAndAdvancePhaseNative() void {
         const script_ptr = mem.readU32(types.addr.tile_info_table +% 0xC +% @as(u32, map_id) *% types.tile_info_stride);
         if (script_ptr != 0) {
             rt.r[0] = script_ptr;
-            _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018400, 0x08028427);
+            _ = shared.callAbiPreservingLr(state.init.stateLookupTextResourceAbi, 0x08028427);
         }
     }
     mem.writeU16(types.addr.turn_phase, 0xF);
@@ -230,7 +230,7 @@ pub fn finishBattleAndAdvancePhase() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08018400, 0x08028427)) return;
+            if (!abi.call(state.init.stateLookupTextResourceAbi, 0x08028427)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -872,7 +872,7 @@ pub fn checkPropertyCountVictoryNative() bool {
         if (mem.readU8(ent +% types.UnitEntity.zone_prop_count_10_off) >= target) {
             rt.r[0] = slot;
             rt.r[1] = 0x40;
-            _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018D84, 0x08028A5D);
+            _ = shared.callAbiPreservingLr(state.init.stateCheckArmyVictoryAndAdvanceAbi, 0x08028A5D);
             return true;
         }
     }
@@ -945,7 +945,7 @@ pub fn checkPropertyCountVictory() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
             abi.setRegNz(&rt.r[1], 0x40);
-            if (!abi.call(state.legacy_wrap.func_08018D84, 0x08028A5D)) return;
+            if (!abi.call(state.init.stateCheckArmyVictoryAndAdvanceAbi, 0x08028A5D)) return;
             continue :blk 8;
         },
         7 => {
@@ -4087,7 +4087,7 @@ pub fn finalizeCombatModeSummary() callconv(.c) void {
 /// Advance turn/link state after a unit action (`0x0802C574`).
 pub fn advanceAfterUnitActionNative() void {
     rt.r[0] = mem.readU8(types.addr.active_cursor_state);
-    _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_0802C540, 0x0802C57F);
+    _ = shared.callAbiPreservingLr(state_mod.init.stateEntityMarkByte2DAbi, 0x0802C57F);
     if (mem.readU8(types.addr.battle_ui_state +% types.BattleUiState.skip_fuel_off) != 0) {
         rt.r[0] = 0x11;
         rt.r[1] = 0;
@@ -4112,7 +4112,7 @@ pub fn advanceAfterUnitAction() callconv(.c) void {
             abi.pushLr();
             rt.r[0] = abi.read32(0x0802C598);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(state_mod.legacy_wrap.func_0802C540, 0x0802C57F)) return;
+            if (!abi.call(state_mod.init.stateEntityMarkByte2DAbi, 0x0802C57F)) return;
             continue :blk 1;
         },
         1 => {
@@ -5710,7 +5710,7 @@ pub fn launchCombatResolutionNative(target_unit_idx: u8, proc_timer: u8) void {
     const spawned_idx: i8 = @truncate(@as(i32, @bitCast(rt.r[0])));
     const spawned_slot = shared.procSlotAddrSigned(spawned_idx);
     mem.writeU16(spawned_slot +% types.ProcSlot.timer_1e_off, proc_timer);
-    _ = shared.callAbiPreservingLr(state_mod.legacy_wrap.func_08035220, 0x0802D625);
+    _ = shared.callAbiPreservingLr(state_mod.init.stateIncrTurnSubCounterAAbi, 0x0802D625);
 }
 
 
@@ -6852,7 +6852,7 @@ pub fn launchCombatResolution() callconv(.c) void {
         },
         82 => {
             abi.fetches(4);
-            if (!abi.call(state_mod.legacy_wrap.func_08035220, 0x0802D625)) return;
+            if (!abi.call(state_mod.init.stateIncrTurnSubCounterAAbi, 0x0802D625)) return;
             continue :blk 6;
         },
         else => unreachable,

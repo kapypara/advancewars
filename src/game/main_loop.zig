@@ -59,7 +59,7 @@ pub fn runFrameTick() callconv(.c) void {
             .{ .func = sprite_anim.oamTableResetAllAbi, .ret = 0x08038407 },
             .{ .func = hw.pollKeypadInput, .ret = 0x0803840B },
             .{ .func = snapshotFrameInput, .ret = 0x0803840F },
-            .{ .func = state.legacy_wrap.func_08018530, .ret = 0x08038413 },
+            .{ .func = state.init.stateStepDialogFlagFlowAbi, .ret = 0x08038413 },
             .{ .func = proc.procTreeTickPrimaryAbi, .ret = 0x08038417 },
             .{ .func = hw.flushOamQueueA, .ret = 0x0803841B },
             .{ .func = sprite_anim.oamTaskQueueDrainAbi, .ret = 0x0803841F },
@@ -131,7 +131,7 @@ pub fn runGatedFrameTick() callconv(.c) void {
                 .{ .func = sprite_anim.oamTableResetUpperAbi, .ret = 0x080384B9 },
                 .{ .func = hw.pollKeypadInput, .ret = 0x080384BD },
                 .{ .func = snapshotFrameInput, .ret = 0x080384C1 },
-                .{ .func = state.legacy_wrap.func_08018530, .ret = 0x080384C5 },
+                .{ .func = state.init.stateStepDialogFlagFlowAbi, .ret = 0x080384C5 },
             };
             inline for (pre_steps) |step| {
                 abi.fetches(4);

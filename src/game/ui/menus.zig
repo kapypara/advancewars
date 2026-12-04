@@ -3949,7 +3949,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     rt.r[1] = 5;
     rt.r[2] = 0xE;
     rt.r[3] = 7;
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080197D8, 0x08033965);
+    _ = shared.callAbiPreservingLr(state.init.stateDrawFramedWindowBoxAAbi, 0x08033965);
 
     abi.write32(rt.r[13], 0x8000);
     abi.write32(rt.r[13] +% 4, 0);
@@ -3985,7 +3985,7 @@ pub fn openLinkMapSelectConfirmScreenProcNative() void {
     else blk: {
         rt.r[0] = @as(u8, mem.readU8(ov +% 8) +% 5);
         rt.r[1] = types.addr.link_map_preview_buf;
-        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801AC1C, 0x080339D3);
+        _ = shared.callAbiPreservingLr(state.init.stateSaveSlotLoadAndVerifyAbi, 0x080339D3);
         break :blk types.addr.link_map_select_client_proc_def;
     };
     rt.r[0] = proc_def;
@@ -4051,7 +4051,7 @@ pub fn openLinkMapSelectConfirmScreenProc() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x5);
             abi.setRegNz(&rt.r[2], 0xE);
             abi.setRegNz(&rt.r[3], 0x7);
-            if (!abi.call(state.legacy_wrap.func_080197D8, 0x08033965)) return;
+            if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x08033965)) return;
             continue :blk 4;
         },
         4 => {
@@ -4139,7 +4139,7 @@ pub fn openLinkMapSelectConfirmScreenProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = types.addr.link_map_preview_buf;
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x080339D3)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x080339D3)) return;
             continue :blk 15;
         },
         14 => {
@@ -5127,7 +5127,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
     rt.r[1] = 1;
     rt.r[2] = 0xD;
     rt.r[3] = 4;
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080197D8, 0x08033F09);
+    _ = shared.callAbiPreservingLr(state.init.stateDrawFramedWindowBoxAAbi, 0x08033F09);
 
     rt.r[0] = 1;
     _ = shared.callAbiPreservingLr(turn.phase_ui.turnConfigFactionBlendRegsAbi, 0x08033F0F);
@@ -5250,7 +5250,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x1);
             abi.setRegNz(&rt.r[2], 0xD);
             abi.setRegNz(&rt.r[3], 0x4);
-            if (!abi.call(state.legacy_wrap.func_080197D8, 0x08033F09)) return;
+            if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x08033F09)) return;
             continue :blk 5;
         },
         5 => {

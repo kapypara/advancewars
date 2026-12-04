@@ -440,13 +440,13 @@ pub fn campaignSubScreenPrepareAbi() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(state.loop.resetEngineAndEnterTitle, 0x0803869B)) return;
     abi.fetches(4);
-    if (!abi.call(state.legacy_wrap.func_08038674, 0x0803869F)) return;
+    if (!abi.call(state.init.stateResetSecondaryMenuBuffersAbi, 0x0803869F)) return;
     abi.fetches(6);
     rt.r[0] = abi.read32(0x080386B0);
     abi.setRegNz(&rt.r[1], 0);
     if (!abi.call(proc.procSpawnRootAbi, 0x080386A7)) return;
     abi.fetches(4);
-    if (!abi.call(state.legacy_wrap.func_080385BC, 0x080386AB)) return;
+    if (!abi.call(state.init.stateClearUiScrollHalfwordAbi, 0x080386AB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -463,7 +463,7 @@ pub fn campaignChildProcsTeardownAbi() callconv(.c) void {
         if (!abi.call(proc.procKillByScriptDefAbi, ret_addr)) return;
     }
     abi.fetches(4);
-    if (!abi.call(state.legacy_wrap.func_080385BC, 0x08038C61)) return;
+    if (!abi.call(state.init.stateClearUiScrollHalfwordAbi, 0x08038C61)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -575,7 +575,7 @@ fn syncCampaignPanelScreen(
     if (!abi.call(state.loop.loadBattleTilemapsAndUiGfx, ret2)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(arg1_ref);
-    if (!abi.call(state.legacy_wrap.func_08038260, ret3)) return;
+    if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, ret3)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(arg2_ref);
     if (!abi.call(state.loop.setVBlankCallback, ret4)) return;
@@ -858,7 +858,7 @@ pub fn campaignTheaterSceneEnterAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(map.overlay.mapDecompressTilesetAndApplyAbi, 0x0803E527)) return;
     abi.fetches(4);
-    if (!abi.call(state.legacy_wrap.func_080399CC, 0x0803E52B)) return;
+    if (!abi.call(state.init.stateClearScreenSwitchBg3Abi, 0x0803E52B)) return;
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
     if (!abi.call(sprite_anim.spriteDescLoadSlotDAbi, 0x0803E531)) return;
@@ -901,7 +901,7 @@ pub fn campaignWarRoomBadgePopulateAbi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 0);
     rt.r[2] = a0;
     rt.r[3] = a1;
-    if (!abi.call(state.legacy_wrap.func_0803902C, 0x0803F281)) return;
+    if (!abi.call(state.init.stateResetPanelAndSpawnPromptAbi, 0x0803F281)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 4;
@@ -929,7 +929,7 @@ pub fn campaignWarRoomCoTurnCardApplyAbi() callconv(.c) void {
     const tile_idx = ((rt.r[0] << 24) +% (@as(u32, 0xA0) << 19)) >> 24;
     abi.setRegNz(&rt.r[0], tile_idx);
     rt.r[1] = buf;
-    if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x0803F2DF)) return;
+    if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x0803F2DF)) return;
 
     abi.fetches(6);
     rt.r[0] = a1;
@@ -1003,7 +1003,7 @@ pub fn campaignWorldBgLayersInitAbi() callconv(.c) void {
     if (!abi.call(state.loop.setVBlankCallback, 0x0803820B)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803823C);
-    if (!abi.call(state.legacy_wrap.func_08038260, 0x08038211)) return;
+    if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, 0x08038211)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -1056,7 +1056,7 @@ pub fn campaignBattleSummaryScreenInitAbi() callconv(.c) void {
     if (!abi.call(hw.setVBlankHookAbi, 0x080388D1)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08038914);
-    if (!abi.call(state.legacy_wrap.func_08038260, 0x080388D7)) return;
+    if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, 0x080388D7)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08038918);
     if (!abi.call(state.loop.setVBlankCallback, 0x080388DD)) return;
@@ -1205,7 +1205,7 @@ pub fn campaignSecondaryOverviewInitAbi() callconv(.c) void {
     if (!abi.call(sprite_anim.winTileChain2SegAAbi, 0x0803998F)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x080399C4);
-    if (!abi.call(state.legacy_wrap.func_08038260, 0x08039995)) return;
+    if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, 0x08039995)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x080399C8);
     if (!abi.call(state.loop.setVBlankCallback, 0x0803999B)) return;
@@ -1363,7 +1363,7 @@ pub fn campaignFlowResetMapAndQueryUnlockAbi() callconv(.c) void {
     const flags_ptr = abi.read32(0x0803A4D4);
     abi.write8(flags_ptr +% 0xD, 1);
     abi.write8(flags_ptr +% 0x7, 1);
-    if (!abi.call(state.legacy_wrap.func_080399CC, 0x0803A497)) return;
+    if (!abi.call(state.init.stateClearScreenSwitchBg3Abi, 0x0803A497)) return;
 
     abi.fetches(6);
     rt.r[0] = abi.read32(0x0803A4D8);
@@ -1383,7 +1383,7 @@ pub fn campaignFlowResetMapAndQueryUnlockAbi() callconv(.c) void {
     rt.r[1] = 1;
     rt.r[2] = 0xF;
     rt.r[3] = 0x10;
-    if (!abi.call(state.legacy_wrap.func_080197D8, 0x0803A4B7)) return;
+    if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x0803A4B7)) return;
 
     abi.fetches(5);
     rt.r[0] = ctx;
@@ -1571,7 +1571,7 @@ pub fn campaignWorldMapBackdropInitAbi() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803DA98);
-    if (!abi.call(state.legacy_wrap.func_08038260, 0x0803DA69)) return;
+    if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, 0x0803DA69)) return;
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0803DA9C);
@@ -1817,7 +1817,7 @@ pub fn campaignFlowBonusMapUnlockStepAbi() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08018E2C, 0x0803A1F1)) return;
+            if (!abi.call(state.init.stateWinOverlayFlagSetDAbi, 0x0803A1F1)) return;
             continue :blk 4;
         },
         3 => {
@@ -1869,7 +1869,7 @@ pub fn campaignFlowBonusMapUnlockStepAbi() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08018D5C, 0x0803A18F)) return;
+            if (!abi.call(state.init.stateInvokeCallbackR0Abi, 0x0803A18F)) return;
             continue :blk 10;
         },
         8 => {
@@ -3099,7 +3099,7 @@ pub fn campaignFactionDialogDispatchAbi() callconv(.c) void {
             abi.fetches(6);
             rt.r[4] = abi.read32(0x0803BC00);
             rt.r[0] = abi.read8(rt.r[4] +% 0x0);
-            if (!abi.call(state.legacy_wrap.func_0801C108, 0x0803BBCD)) return;
+            if (!abi.call(state.init.stateEntityReadByte25Abi, 0x0803BBCD)) return;
             continue :blk 6;
         },
         5 => {
@@ -3173,7 +3173,7 @@ pub fn campaignFactionDialogDispatchAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[3] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
-            if (!abi.call(state.legacy_wrap.func_0801C108, 0x0803BB83)) return;
+            if (!abi.call(state.init.stateEntityReadByte25Abi, 0x0803BB83)) return;
             continue :blk 12;
         },
         11 => {
@@ -3453,7 +3453,7 @@ pub fn campaignScoringTrigAnimateAbi() callconv(.c) void {
             abi.write16(rt.r[7] +% 0x24, @truncate(rt.r[0]));
             abi.setRegNz(&rt.r[1], 0x28);
             rt.r[0] = rt.sext16(abi.read16(rt.r[7] +% rt.r[1]));
-            if (!abi.call(state.legacy_wrap.func_0801A250, 0x0803BE7F)) return;
+            if (!abi.call(state.init.stateStepAnimatorAndOamAbi, 0x0803BE7F)) return;
             continue :blk 14;
         },
         13 => {
@@ -4170,7 +4170,7 @@ pub fn campaignScoringDrawResultDigitsAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08015F8C, 0x0803CF79)) return;
+            if (!abi.call(state.init.stateResetFieldAndPaletteSyncAbi, 0x0803CF79)) return;
             continue :blk 10;
         },
         9 => {
@@ -4353,7 +4353,7 @@ pub fn campaignSpritePoolFindAndStepAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.legacy_wrap.func_08015E10, 0x0803E101)) return;
+            if (!abi.call(state.init.stateReadPoolSlotByteAbi, 0x0803E101)) return;
             continue :blk 8;
         },
         7 => {
@@ -4376,7 +4376,7 @@ pub fn campaignSpritePoolFindAndStepAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.legacy_wrap.func_08015E10, 0x0803E141)) return;
+            if (!abi.call(state.init.stateReadPoolSlotByteAbi, 0x0803E141)) return;
             continue :blk 12;
         },
         10 => {
@@ -5941,7 +5941,7 @@ pub fn campaignMissionEntryLoadAndResetAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[5], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AD38, 0x0803F8B1)) return;
+            if (!abi.call(state.init.stateSaveSlotReadPayloadCoreAbi, 0x0803F8B1)) return;
             continue :blk 4;
         },
         3 => {
@@ -5962,7 +5962,7 @@ pub fn campaignMissionEntryLoadAndResetAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x0803F8D5)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x0803F8D5)) return;
             continue :blk 6;
         },
         6 => {
@@ -6499,7 +6499,7 @@ pub fn campaignVictoryScreenInitPrimaryAbi() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x0803FC90);
-            if (!abi.call(state.legacy_wrap.func_08038260, 0x0803FBFB)) return;
+            if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, 0x0803FBFB)) return;
             continue :blk 4;
         },
         4 => {
@@ -7665,7 +7665,7 @@ pub fn campaignFlowPathReconstructAbi() callconv(.c) void {
         },
         29 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0803AB5C, 0x0803B051)) return;
+            if (!abi.call(state.init.stateSpawnWeatherParticleSlotAbi, 0x0803B051)) return;
             continue :blk 33;
         },
         30 => {
@@ -7721,7 +7721,7 @@ pub fn campaignFlowPathReconstructAbi() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0803ABB8, 0x0803B071)) return;
+            if (!abi.call(state.init.stateEnableFlag1AndRecalcPathAbi, 0x0803B071)) return;
             continue :blk 36;
         },
         35 => {
@@ -7766,7 +7766,7 @@ pub fn campaignFlowPathReconstructAbi() callconv(.c) void {
         },
         41 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0803ABB8, 0x0803B0A1)) return;
+            if (!abi.call(state.init.stateEnableFlag1AndRecalcPathAbi, 0x0803B0A1)) return;
             continue :blk 38;
         },
         else => unreachable,
@@ -9389,7 +9389,7 @@ pub fn campaignCameraPanAndResetProcsAbi() callconv(.c) void {
         21 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xC);
-            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x0803CB69)) return;
+            if (!abi.call(state.init.stateLockCutsceneScriptAbi, 0x0803CB69)) return;
             continue :blk 27;
         },
         22 => {
@@ -16986,7 +16986,7 @@ pub fn campaignWorldSceneStepAAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x4);
-            if (!abi.call(state.legacy_wrap.func_08016918, 0x0803DC81)) return;
+            if (!abi.call(state.init.stateSpawnCutsceneFlagProcAbi, 0x0803DC81)) return;
             continue :blk 4;
         },
         3 => {
@@ -17039,7 +17039,7 @@ pub fn campaignWorldSceneStepBAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 8));
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_08016918, 0x0803DCAF)) return;
+            if (!abi.call(state.init.stateSpawnCutsceneFlagProcAbi, 0x0803DCAF)) return;
             continue :blk 5;
         },
         5 => {
@@ -17087,7 +17087,7 @@ pub fn campaignWorldSceneStepDAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 8));
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_08016918, 0x0803DD17)) return;
+            if (!abi.call(state.init.stateSpawnCutsceneFlagProcAbi, 0x0803DD17)) return;
             continue :blk 5;
         },
         5 => {
@@ -18294,7 +18294,7 @@ pub fn campaignWarRoomSlotResetAndBuildAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = abi.read32(0x0803F344);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x0803F333)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x0803F333)) return;
             continue :blk 1;
         },
         3 => {
@@ -18538,7 +18538,7 @@ pub fn campaignSaveAudioCueAAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(state.legacy_wrap.func_08015E24, 0x0803FB81)) return;
+            if (!abi.call(state.init.stateWritePoolSlotByteAbi, 0x0803FB81)) return;
             continue :blk 1;
         },
         else => unreachable,
@@ -18573,7 +18573,7 @@ pub fn campaignSaveAudioCueAndProcAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(state.legacy_wrap.func_08015E24, 0x0803FB9D)) return;
+            if (!abi.call(state.init.stateWritePoolSlotByteAbi, 0x0803FB9D)) return;
             continue :blk 1;
         },
         3 => {
@@ -18793,7 +18793,7 @@ pub fn campaignFlowScoringTransitionAbi() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(state.legacy_wrap.func_08024EC4, 0x0803A2D1)) return;
+            if (!abi.call(state.init.stateInitDefaultPlayerOrderAbi, 0x0803A2D1)) return;
             continue :blk 4;
         },
         4 => {
@@ -19023,7 +19023,7 @@ pub fn campaignFlowRoutePathLoopAbi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0803AB5C, 0x0803B051)) return;
+            if (!abi.call(state.init.stateSpawnWeatherParticleSlotAbi, 0x0803B051)) return;
             continue :blk 4;
         },
         4 => {
@@ -19048,7 +19048,7 @@ pub fn campaignFlowRoutePathLoopAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0803ABB8, 0x0803B071)) return;
+            if (!abi.call(state.init.stateEnableFlag1AndRecalcPathAbi, 0x0803B071)) return;
             continue :blk 7;
         },
         6 => {
@@ -19099,7 +19099,7 @@ pub fn campaignFlowRoutePathLoopAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0803ABB8, 0x0803B0A1)) return;
+            if (!abi.call(state.init.stateEnableFlag1AndRecalcPathAbi, 0x0803B0A1)) return;
             continue :blk 9;
         },
         else => unreachable,
@@ -19953,7 +19953,7 @@ pub fn campaignTrigOrbitAnimStepAbi() callconv(.c) void {
             legacy_clusters.pushRegs(&.{ 4, 5, 6, 7, 14 });
             rt.r[13] -%= 0x4;
             rt.cpuAdd(&rt.r[7], rt.r[0], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801A218, 0x0803BD7F)) return;
+            if (!abi.call(state.init.stateBindAnimatorPaletteAttrAbi, 0x0803BD7F)) return;
             continue :blk 1;
         },
         1 => {
@@ -20217,7 +20217,7 @@ pub fn campaignDrawCursorBracketsAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[2], true);
             rt.r[0] = abi.read32(rt.r[0] +% 0x0);
-            if (!abi.call(state.legacy_wrap.func_08019288, 0x0803C8F3)) return;
+            if (!abi.call(state.init.stateCursorBracketCountQueryAbi, 0x0803C8F3)) return;
             continue :blk 6;
         },
         4 => {
@@ -20346,7 +20346,7 @@ pub fn campaignBriefingSaveAndScoreAbi() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08015F8C, 0x0803D2A5)) return;
+            if (!abi.call(state.init.stateResetFieldAndPaletteSyncAbi, 0x0803D2A5)) return;
             continue :blk 8;
         },
         8 => {
@@ -20643,7 +20643,7 @@ pub fn campaignWorldSceneStepCAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.asrConst(rt.r[0], 24));
-            if (!abi.call(state.legacy_wrap.func_08015E10, 0x0803DCD5)) return;
+            if (!abi.call(state.init.stateReadPoolSlotByteAbi, 0x0803DCD5)) return;
             continue :blk 3;
         },
         3 => {
@@ -20684,7 +20684,7 @@ pub fn campaignWorldSceneStepCAbi() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_08016918, 0x0803DCED)) return;
+            if (!abi.call(state.init.stateSpawnCutsceneFlagProcAbi, 0x0803DCED)) return;
             continue :blk 9;
         },
         9 => {
@@ -22135,7 +22135,7 @@ pub fn campaignMapOverviewDrawAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             abi.setRegNz(&rt.r[4], rt.r[0] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AD38, 0x0803F173)) return;
+            if (!abi.call(state.init.stateSaveSlotReadPayloadCoreAbi, 0x0803F173)) return;
             continue :blk 1;
         },
         1 => {
@@ -22155,7 +22155,7 @@ pub fn campaignMapOverviewDrawAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x0803F17F)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x0803F17F)) return;
             continue :blk 5;
         },
         4 => {
@@ -22230,7 +22230,7 @@ pub fn campaignMapOverviewDrawBAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[2], rt.r[2], rt.r[0], true);
             abi.setRegNz(&rt.r[4], rt.r[2] >> 24);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AD38, 0x0803F1F7)) return;
+            if (!abi.call(state.init.stateSaveSlotReadPayloadCoreAbi, 0x0803F1F7)) return;
             continue :blk 1;
         },
         1 => {
@@ -22250,7 +22250,7 @@ pub fn campaignMapOverviewDrawBAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801AC1C, 0x0803F203)) return;
+            if (!abi.call(state.init.stateSaveSlotLoadAndVerifyAbi, 0x0803F203)) return;
             continue :blk 5;
         },
         4 => {
@@ -22333,7 +22333,7 @@ pub fn campaignWarRoomSetupAndDispatchAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[2], 0xE5);
             abi.setRegNz(&rt.r[2], rt.r[2] << 3);
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
-            if (!abi.call(state.legacy_wrap.func_0801A7A4, 0x0803F397)) return;
+            if (!abi.call(state.init.stateSaveFlashEraseAndSyncAbi, 0x0803F397)) return;
             continue :blk 4;
         },
         3 => {

@@ -26,12 +26,12 @@ const unit = @import("../unit.zig");
 
 /// Byte offset stride for entries in the battle entity/unit info table at `*[0x0828_2CBC]`.
 const shared = @import("shared.zig");
-const legacy_wrap = @import("legacy_wrap.zig");
+const init = @import("init.zig");
 const link = @import("link.zig");
 
 /// Load mission COs and rules from `tile_info_table` into `battle_ui_state` (`0x080380B0`).
 pub fn loadBattleMissionCoAndRulesNative() void {
-    _ = abi.call(legacy_wrap.func_08018290, 0x080380BB);
+    _ = abi.call(init.stateMainInitClusterAbi, 0x080380BB);
     const ui_base = types.addr.battle_ui_state;
     const mode = mem.readU8(ui_base +% 1);
     const map_id: u32 = mem.readU8(ui_base +% 2);
@@ -59,7 +59,7 @@ pub fn loadBattleMissionCoAndRulesNative() void {
         _ = abi.call(map.overlay.mapSpawnFxProcAbi, 0x080381A9);
     } else {
         rt.r[0] = script_ptr;
-        _ = abi.call(legacy_wrap.func_08018400, 0x0803819F);
+        _ = abi.call(init.stateLookupTextResourceAbi, 0x0803819F);
     }
 }
 /// Load mission COs and rules from `tile_info_table` into `battle_ui_state` (`0x080380B0`).
@@ -246,7 +246,7 @@ pub fn runFrameLoopStepNative() void {
     abi.fetches(14);
     _ = abi.call(hw.pollKeypadInput, 0x08038581);
     _ = abi.call(main_loop.snapshotFrameInput, 0x08038585);
-    _ = abi.call(legacy_wrap.func_08018530, 0x08038589);
+    _ = abi.call(init.stateStepDialogFlagFlowAbi, 0x08038589);
     _ = abi.call(proc.procTreeTickPrimaryAbi, 0x0803858D);
     _ = abi.call(hw.flushOamQueueA, 0x08038591);
     _ = abi.call(sprite_anim.oamTaskQueueDrainAbi, 0x08038595);
@@ -292,12 +292,12 @@ pub fn resetEngineAndEnterTitleNative() void {
     _ = abi.call(hw.dmaTransferWithConfigAbi, 0x08038619);
     _ = abi.call(hw.flushPaletteShadowToHwAbi, 0x0803861D);
     _ = abi.call(hw.flushDisplayPaletteAndOamAbi, 0x08038621);
-    _ = abi.call(legacy_wrap.func_08018290, 0x08038625);
+    _ = abi.call(init.stateMainInitClusterAbi, 0x08038625);
     _ = abi.call(proc.procCallbackStepPrimaryAbi, 0x08038629);
     turn.missions.resetMapAnimSlotsAndTilesNative();
     _ = abi.call(hw.fadeDisplayFromBlackAbi, 0x08038631);
     _ = abi.call(proc.procSlotAllocClusterAbi, 0x08038635);
-    _ = abi.call(legacy_wrap.func_0801CCF0, 0x08038639);
+    _ = abi.call(init.stateSetMainCallbackPtrAbi, 0x08038639);
     _ = abi.call(proc.procVramSyncStepAbi, 0x0803863D);
     _ = abi.call(proc.fadeCommitAndStepAbi, 0x08038641);
     _ = abi.call(sound.resetM4aDriverChannelsAbi, 0x08038645);
@@ -357,7 +357,7 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     rt.r[2] = types.addr.link_map_preview_buf;
     rt.r[3] = 2;
     mem.writeU32(rt.r[13], 0x0300_3314);
-    if (!abi.call(legacy_wrap.func_0801A768, 0x08038751)) return;
+    if (!abi.call(init.stateIdentifyFlashAndSyncAbi, 0x08038751)) return;
     if (!abi.call(sprite_anim.spritePoolCloneToSlotAbi, 0x08038755)) return;
     if (!abi.call(campaign.scoring.campaignMissionEntryWrapAbi, 0x08038759)) return;
     rt.r[0] = 0x0A6B_99CD;
@@ -375,9 +375,9 @@ fn gbaPostSramMainBody(sram_res: u32, saved_sp: u32) void {
     const keys = mem.readU16(rt.r[13] +% 4);
     const debug_boot = (keys & 0xF) != 0xF and keys == 0x214;
     if (debug_boot) {
-        if (!abi.call(legacy_wrap.func_08038848, 0x080387BD)) return;
+        if (!abi.call(init.stateTeardownStatsAndSpawnProcAbi, 0x080387BD)) return;
     } else {
-        if (!abi.call(legacy_wrap.func_080386B4, 0x08038801)) return;
+        if (!abi.call(init.stateInstallMainLoopAndVBlankAbi, 0x08038801)) return;
     }
     rt.r[0] = 2;
     rt.r[1] = 0x12001;
@@ -541,9 +541,9 @@ pub fn resolveBattleEndAndRankingsNative(proc_ptr: u32) void {
         mem.writeU16(proc_ptr +% 0x1E, 1);
         if (unit.records.isArmyAliveNative(1) != 0) {
             rt.r[0] = 1;
-            _ = abi.call(legacy_wrap.func_08039A34, 0x08039B13);
+            _ = abi.call(init.stateSyncWinAndActivateScreenAAbi, 0x08039B13);
         } else {
-            _ = abi.call(legacy_wrap.func_08039A54, 0x08039C23);
+            _ = abi.call(init.stateSyncWinAndActivateScreenBAbi, 0x08039C23);
         }
         return;
     }
@@ -558,7 +558,7 @@ pub fn resolveBattleEndAndRankingsNative(proc_ptr: u32) void {
                 if (a1 == a2) continue;
                 const e2 = ent_base +% (a2 *% shared.entity_stride);
                 if (mem.readU8(e2 +% 0x1B) != 0 and mem.readU16(e2 +% 0x14) == 0 and mem.readU8(e1 +% 0x26) != mem.readU8(e2 +% 0x26)) {
-                    _ = abi.call(legacy_wrap.func_08039A54, 0x08039C23);
+                    _ = abi.call(init.stateSyncWinAndActivateScreenBAbi, 0x08039C23);
                     return;
                 }
             }
@@ -583,9 +583,9 @@ pub fn resolveBattleEndAndRankingsNative(proc_ptr: u32) void {
     const winner: u8 = if (is_fog_or_link) last_human else if (last_ai != 0) (if (last_human == 0) last_nonhuman else last_human) else last_nonhuman;
     if (winner != 0) {
         rt.r[0] = winner;
-        _ = abi.call(legacy_wrap.func_08039A34, 0x08039C31);
+        _ = abi.call(init.stateSyncWinAndActivateScreenAAbi, 0x08039C31);
     } else {
-        _ = abi.call(legacy_wrap.func_08039A54, 0x08039C4F);
+        _ = abi.call(init.stateSyncWinAndActivateScreenBAbi, 0x08039C4F);
     }
 }
 /// Resolve battle end scores, par bonuses, and rankings (`0x08039A68`).
@@ -740,7 +740,7 @@ pub fn dispatchPostBattleModeNative(arg: u32) void {
     switch (mode) {
         0 => advanceFieldTrainingNextMissionNative(),
         1 => _ = abi.call(campaign.flow.advanceCampaignAfterBattle, 0x08039F3D),
-        2 => _ = abi.call(legacy_wrap.func_0803A224, 0x08039F49),
+        2 => _ = abi.call(init.stateQueryCursorAndSubmitAudioAbi, 0x08039F49),
         3, 4 => _ = abi.call(campaign.flow.advanceWarRoomOrVsAfterBattle, 0x08039F55),
         else => unreachable,
     }

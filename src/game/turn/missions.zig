@@ -1017,7 +1017,7 @@ pub fn stepTurnPhaseStateMachineNative() void {
                     _ = shared.callAbiPreservingLr(facade.phase_ui.turnPromotePendingSubPhaseAbi, 0x08034AF7);
                 },
                 14 => {
-                    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080351BC, 0x08034AFD);
+                    _ = shared.callAbiPreservingLr(state.init.stateSetTurnPhase0FAbi, 0x08034AFD);
                 },
                 15 => stepTurnPhase14EventCheckNative(),
                 16 => stepAiTurnUiDispatchNative(),
@@ -1233,7 +1233,7 @@ pub fn stepTurnPhaseStateMachine() callconv(.c) void {
         },
         24 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_080351BC, 0x08034AFD)) return;
+            if (!abi.call(state.init.stateSetTurnPhase0FAbi, 0x08034AFD)) return;
             continue :blk 40;
         },
         25 => {
@@ -1388,7 +1388,7 @@ pub fn resetBattleUiStateDefaultsNative() void {
     mem.writeU8(bui +% 0x3F, 2);
     mem.writeU8(bui +% 0x40, 4);
     mem.writeU8(bui +% 0x41, 3);
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08024EC4, 0x08034BFB);
+    _ = shared.callAbiPreservingLr(state.init.stateInitDefaultPlayerOrderAbi, 0x08034BFB);
     mem.writeU8(bui +% 0x30, 0);
     mem.writeU8(bui +% 0x31, 0);
     mem.writeU32(bui +% 0x28, 1000);
@@ -1462,7 +1462,7 @@ pub fn resetBattleUiStateDefaults() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x1, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[5]));
-            if (!abi.call(state.legacy_wrap.func_08024EC4, 0x08034BFB)) return;
+            if (!abi.call(state.init.stateInitDefaultPlayerOrderAbi, 0x08034BFB)) return;
             continue :blk 1;
         },
         1 => {
@@ -2468,7 +2468,7 @@ pub fn applyDailyTurnUpkeepAndAdvancePhase() callconv(.c) void {
 
 /// Poll active script slots; when idle, finalize turn end UI and reset `turn_phase = 0` (`0x080351C8`).
 pub fn stepTurnPhase14EventCheckNative() void {
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_0801833C, 0x080351CF);
+    _ = shared.callAbiPreservingLr(state.init.stateScriptPoolLookupAAbi, 0x080351CF);
     if (@as(u8, @truncate(rt.r[0])) == 0) {
         _ = shared.callAbiPreservingLr(ui.legacy_wrap_1.func_08039EEC, 0x080351DB);
         mem.writeU16(types.addr.turn_phase, 0);
@@ -2488,7 +2488,7 @@ pub fn stepTurnPhase14EventCheck() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 14 });
-            if (!abi.call(state.legacy_wrap.func_0801833C, 0x080351CF)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupAAbi, 0x080351CF)) return;
             continue :blk 1;
         },
         1 => {
@@ -2548,8 +2548,8 @@ pub fn enterTurnPhase17() callconv(.c) void {
 /// Flush pending CO Power proc callback if `co_power_proc_flag_31f4 != 0` and return to `turn_phase = 5` (`0x080351F4`).
 pub fn finishCoPowerProcAndAdvancePhase5Native() void {
     if (mem.readU16(types.addr.co_power_proc_flag_31f4) != 0) {
-        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08019A6C, 0x08035203);
-        _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08035220, 0x08035207);
+        _ = shared.callAbiPreservingLr(state.init.stateOpenDefaultFramedWindowAbi, 0x08035203);
+        _ = shared.callAbiPreservingLr(state.init.stateIncrTurnSubCounterAAbi, 0x08035207);
         mem.writeU16(types.addr.co_power_proc_flag_31f4, 0);
     }
     mem.writeU16(types.addr.turn_phase, 5);
@@ -2587,12 +2587,12 @@ pub fn finishCoPowerProcAndAdvancePhase5() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08019A6C, 0x08035203)) return;
+            if (!abi.call(state.init.stateOpenDefaultFramedWindowAbi, 0x08035203)) return;
             continue :blk 3;
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_08035220, 0x08035207)) return;
+            if (!abi.call(state.init.stateIncrTurnSubCounterAAbi, 0x08035207)) return;
             continue :blk 4;
         },
         4 => {
@@ -4073,7 +4073,7 @@ pub fn stepUnitMoveAnimScriptNative() void {
             11 => {
                 // 10: capture/supply popup, SFX 0x7D, and link ambush packet
                 rt.r[0] = 0xB;
-                _ = shared.callAbiPreservingLr(state.legacy_wrap.func_08018BA8, 0x08036011);
+                _ = shared.callAbiPreservingLr(state.init.stateLockCutsceneScriptAbi, 0x08036011);
                 const cur_idx: i32 = mem.readI16(types.addr.active_proc_idx);
                 const cur_slot = mem.readU32(types.addr.proc_table +% @as(u32, @bitCast(cur_idx *% @as(i32, types.proc_slot_stride))) +% 0x18);
                 startUnitAnimSlotSfxOrStepNative(cur_slot);
@@ -4177,7 +4177,7 @@ pub fn stepUnitMoveAnimScript() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0xB);
-            if (!abi.call(state.legacy_wrap.func_08018BA8, 0x08036011)) return;
+            if (!abi.call(state.init.stateLockCutsceneScriptAbi, 0x08036011)) return;
             continue :blk 10;
         },
         5 => {

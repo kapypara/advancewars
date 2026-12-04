@@ -131,7 +131,7 @@ pub fn dispatchTurnBannerEvent() callconv(.c) void {
         abi.setRegNz(&rt.r[0], idx);
         rt.r[1] = 0x0202_D000;
         abi.setRegNz(&rt.r[2], @as(u32, 0xE5) << 3);
-        if (!abi.call(state.legacy_wrap.func_0801A7A4, 0x080334E5)) return;
+        if (!abi.call(state.init.stateSaveFlashEraseAndSyncAbi, 0x080334E5)) return;
     }
     abi.fetches(4);
     abi.popReturn();
@@ -4210,7 +4210,7 @@ pub fn openLinkDisconnectPromptProcNative() void {
     rt.r[1] = 5;
     rt.r[2] = 0xC;
     rt.r[3] = @bitCast(msg_idx);
-    _ = shared.callAbiPreservingLr(state.legacy_wrap.func_080197D8, 0x08033701);
+    _ = shared.callAbiPreservingLr(state.init.stateDrawFramedWindowBoxAAbi, 0x08033701);
 
     rt.r[0] = 0;
     _ = shared.callAbiPreservingLr(facade.phase_ui.turnConfigFactionBlendRegsAbi, 0x08033707);
@@ -4267,7 +4267,7 @@ pub fn openLinkDisconnectPromptProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0xA);
             abi.setRegNz(&rt.r[1], 0x5);
             abi.setRegNz(&rt.r[2], 0xC);
-            if (!abi.call(state.legacy_wrap.func_080197D8, 0x08033701)) return;
+            if (!abi.call(state.init.stateDrawFramedWindowBoxAAbi, 0x08033701)) return;
             continue :blk 2;
         },
         2 => {

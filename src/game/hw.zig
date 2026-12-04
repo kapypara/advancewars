@@ -265,7 +265,7 @@ pub fn flushOamQueueA() callconv(.c) void {
     if (!abi.enter(0x080134E0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state.legacy_wrap.func_0801A61C, 0x080134E7)) return;
+    if (!abi.call(state.init.stateStepTrigAndEnqueueOamAbi, 0x080134E7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -275,7 +275,7 @@ pub fn flushOamQueueB() callconv(.c) void {
     if (!abi.enter(0x080134EC)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state.legacy_wrap.func_0801A660, 0x080134F3)) return;
+    if (!abi.call(state.init.stateEnqueueAnimOamWrapAbi, 0x080134F3)) return;
     abi.fetches(4);
     abi.popReturn();
 }

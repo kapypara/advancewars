@@ -324,8 +324,8 @@ pub fn tutorialCoPowerPromptTriggerAbi() callconv(.c) void {
     if (co.isCoPowerReadyNative(1) != 0) {
         mem.writeU32(types.addr.battle_cmd_flag, 1);
         rt.r[0] = 0x082CAFEC;
-        _ = abi.call(state.legacy_wrap.func_080183C0, 0x080378F7);
-        _ = abi.call(state.legacy_wrap.func_08018CB4, 0x080378FB);
+        _ = abi.call(state.init.stateResolveAssetStringAbi, 0x080378F7);
+        _ = abi.call(state.init.stateClearLockAndDecrementRefAbi, 0x080378FB);
         rt.r[0] = 1;
     } else {
         rt.r[0] = 0;
@@ -342,7 +342,7 @@ pub fn tutorialCoPowerTextTriggerAbi() callconv(.c) void {
     const saved_lr = rt.r[14];
     if (co.isCoPowerReadyNative(1) != 0) {
         rt.r[0] = 0x082CAF8C;
-        _ = abi.call(state.legacy_wrap.func_080183C0, 0x0803792D);
+        _ = abi.call(state.init.stateResolveAssetStringAbi, 0x0803792D);
         mem.writeU32(types.addr.battle_cmd_flag, 1);
     }
     if (rt.g_ret == 0) {

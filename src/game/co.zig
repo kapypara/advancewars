@@ -791,7 +791,7 @@ pub fn addCoPowerMeter() callconv(.c) void {
     if (powers_on != 0) {
         abi.fetches(5);
         rt.r[0] = army;
-        if (!abi.call(state.legacy_wrap.func_0801BFD0, 0x0801BF83)) return;
+        if (!abi.call(state.init.stateEntityReadByte1EAbi, 0x0801BF83)) return;
         abi.fetches(5);
         const active_masked = (rt.r[0] << 16) >> 16;
         rt.r[0] = rt.r[0] << 16;
@@ -971,14 +971,14 @@ pub fn getCoPowerCost() callconv(.c) void {
     const army: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
     const army_u: u32 = @bitCast(army);
     rt.r[0] = army_u;
-    if (!abi.call(state.legacy_wrap.func_0801C108, 0x0801C025)) return;
+    if (!abi.call(state.init.stateEntityReadByte25Abi, 0x0801C025)) return;
     abi.fetches(6);
     const uses_first: i32 = @as(i8, @bitCast(@as(u8, @truncate(rt.r[0]))));
     var scale: u32 = types.CoPower.costScalePct(0);
     if (uses_first <= 9) {
         abi.fetches(5);
         rt.r[0] = army_u;
-        if (!abi.call(state.legacy_wrap.func_0801C108, 0x0801C037)) return;
+        if (!abi.call(state.init.stateEntityReadByte25Abi, 0x0801C037)) return;
         abi.fetches(11);
         const uses: u8 = @truncate(rt.r[0]);
         scale = types.CoPower.costScalePct(uses);
@@ -3340,7 +3340,7 @@ pub fn coSaveRecordSyncStateAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0801AD94, 0x0801B3FF)) return;
+            if (!abi.call(state.init.stateSaveFlashSyncPrimaryAbi, 0x0801B3FF)) return;
             continue :blk 12;
         },
         9 => {
@@ -3363,7 +3363,7 @@ pub fn coSaveRecordSyncStateAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[2] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_0801AFEC, 0x0801B43D)) return;
+            if (!abi.call(state.init.stateFlashSectorWriteVerifyAAbi, 0x0801B43D)) return;
             continue :blk 13;
         },
         12 => {
@@ -4665,7 +4665,7 @@ pub fn coSaveRecordLoadPrimaryAbi() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], rt.r[4] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_0801AFEC, 0x0801B315)) return;
+            if (!abi.call(state.init.stateFlashSectorWriteVerifyAAbi, 0x0801B315)) return;
             continue :blk 5;
         },
         5 => {
@@ -4807,7 +4807,7 @@ pub fn coSaveRecordLoadPrimaryAbi() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0801AD94, 0x0801B3AF)) return;
+            if (!abi.call(state.init.stateSaveFlashSyncPrimaryAbi, 0x0801B3AF)) return;
             continue :blk 21;
         },
         18 => {
@@ -4926,7 +4926,7 @@ pub fn coSaveRecordLoadPrimaryAbi() callconv(.c) void {
         },
         29 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0801AD94, 0x0801B3FF)) return;
+            if (!abi.call(state.init.stateSaveFlashSyncPrimaryAbi, 0x0801B3FF)) return;
             continue :blk 32;
         },
         30 => {
@@ -4938,7 +4938,7 @@ pub fn coSaveRecordLoadPrimaryAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[2] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_0801AFEC, 0x0801B43D)) return;
+            if (!abi.call(state.init.stateFlashSectorWriteVerifyAAbi, 0x0801B43D)) return;
             continue :blk 33;
         },
         32 => {
@@ -5036,7 +5036,7 @@ pub fn coSaveRecordLoadSecondaryAbi() callconv(.c) void {
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             abi.setRegNz(&rt.r[0], rt.r[4] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_0801AFEC, 0x0801B315)) return;
+            if (!abi.call(state.init.stateFlashSectorWriteVerifyAAbi, 0x0801B315)) return;
             continue :blk 4;
         },
         4 => {
@@ -5178,7 +5178,7 @@ pub fn coSaveRecordLoadSecondaryAbi() callconv(.c) void {
         },
         16 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0801AD94, 0x0801B3AF)) return;
+            if (!abi.call(state.init.stateSaveFlashSyncPrimaryAbi, 0x0801B3AF)) return;
             continue :blk 20;
         },
         17 => {
@@ -5297,7 +5297,7 @@ pub fn coSaveRecordLoadSecondaryAbi() callconv(.c) void {
         },
         28 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0801AD94, 0x0801B3FF)) return;
+            if (!abi.call(state.init.stateSaveFlashSyncPrimaryAbi, 0x0801B3FF)) return;
             continue :blk 31;
         },
         29 => {
@@ -5309,7 +5309,7 @@ pub fn coSaveRecordLoadSecondaryAbi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], rt.r[2] << 16);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 16);
-            if (!abi.call(state.legacy_wrap.func_0801AFEC, 0x0801B43D)) return;
+            if (!abi.call(state.init.stateFlashSectorWriteVerifyAAbi, 0x0801B43D)) return;
             continue :blk 32;
         },
         31 => {

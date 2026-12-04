@@ -4447,7 +4447,7 @@ pub fn sceneSpawnBattleTransitionRootAbi() callconv(.c) void {
         0 => {
             abi.fetches(5);
             legacy_clusters.pushRegs(&.{ 4, 5, 14 });
-            if (!abi.call(state.legacy_wrap.func_08038674, 0x0805A087)) return;
+            if (!abi.call(state.init.stateResetSecondaryMenuBuffersAbi, 0x0805A087)) return;
             continue :blk 1;
         },
         1 => {
@@ -16009,7 +16009,7 @@ pub fn sceneTeardownFullBattleSceneAbi() callconv(.c) void {
         35 => {
             abi.fetches(4);
             rt.r[14] = 0x0805A2CB;
-            rt.g_ret = 0; state.legacy_wrap.func_080385BC();
+            rt.g_ret = 0; state.init.stateClearUiScrollHalfwordAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 29; }
             if (!rt.recompCalled(0x0805A2CB)) return;
             continue :blk 40;
@@ -24213,7 +24213,7 @@ pub fn sceneResetAndFastSetUiTilesAbi() callconv(.c) void {
         21 => {
             abi.fetches(4);
             rt.r[14] = 0x0805B8F9;
-            rt.g_ret = 0; state.legacy_wrap.func_0801A03C();
+            rt.g_ret = 0; state.init.stateSetAnimatorFlagWordAbi();
             if (((rt.g_ret ^ 0x080643CF) & ~@as(u32, 1)) == 0) { rt.g_ret = 0; continue :blk 19; }
             if (!rt.recompCalled(0x0805B8F9)) return;
             continue :blk 24;
@@ -31377,11 +31377,11 @@ pub fn sceneInitFadeAndHwStatusAbi() callconv(.c) void {
         const frame_seq = .{
             .{ &sprite_anim.oamPoolClearAllAbi, @as(u32, 0x08059DF7) },
             .{ &proc.procTreeTickPrimaryAbi, @as(u32, 0x08059DFB) },
-            .{ &state.legacy_wrap.func_0801A0A8, @as(u32, 0x08059DFF) },
+            .{ &state.init.stateStepAnimAndTransformAbi, @as(u32, 0x08059DFF) },
             .{ &math.readHwStatusFlagAbi, @as(u32, 0x08059E03) },
             .{ &proc.fadePaletteTransferPrimaryAbi, @as(u32, 0x08059E07) },
             .{ &proc.fadeTargetMaskSetAbi, @as(u32, 0x08059E0B) },
-            .{ &state.legacy_wrap.func_0801A06C, @as(u32, 0x08059E0F) },
+            .{ &state.init.stateUpdatePrimaryOamTransformAbi, @as(u32, 0x08059E0F) },
         };
         inline for (frame_seq) |s| {
             if (!abi.call(s[0].*, s[1])) return;

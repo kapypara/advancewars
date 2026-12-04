@@ -227,7 +227,7 @@ pub fn callUiPanelMode16(comptime mode: u32, comptime ret_addr: u32) void {
     abi.pushLr();
     rt.r[0] = mode;
     abi.setRegNz(&rt.r[1], 0x10);
-    if (!abi.call(state_mod.legacy_wrap.func_08018D84, ret_addr)) return;
+    if (!abi.call(state_mod.init.stateCheckArmyVictoryAndAdvanceAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -314,7 +314,7 @@ pub fn callUI18400Pool(comptime ptr_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(ptr_ref);
-    if (!abi.call(state_mod.legacy_wrap.func_08018400, ret_addr)) return;
+    if (!abi.call(state_mod.init.stateLookupTextResourceAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -454,7 +454,7 @@ pub fn callUI18400Direct(comptime ptr_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(ptr_ref);
-    if (!abi.call(state_mod.legacy_wrap.func_08018400, ret_addr)) return;
+    if (!abi.call(state_mod.init.stateLookupTextResourceAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

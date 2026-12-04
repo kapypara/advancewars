@@ -800,7 +800,7 @@ pub fn func_08019F04() callconv(.c) void {
     abi.write32(rt.r[13], 0);
     rt.r[4] = 0;
     rt.updateNz(0);
-    if (!abi.call(state.legacy_wrap.func_08019E60, 0x08019F11)) return;
+    if (!abi.call(state.init.stateAllocOamQueueEntrySlotAbi, 0x08019F11)) return;
     abi.fetches(6);
     rt.r[13] +%= 4;
     rt.r[4] = abi.read32(rt.r[13]);
@@ -825,7 +825,7 @@ pub fn func_08019F60() callconv(.c) void {
     abi.write32(rt.r[13] +% 4, 0x27);
     rt.r[4] = 0x27;
     rt.updateNz(0x27);
-    if (!abi.call(state.legacy_wrap.func_08019F18, 0x08019F71)) return;
+    if (!abi.call(state.init.stateAllocOamQueueAndInitAbi, 0x08019F71)) return;
     abi.fetches(6);
     rt.r[13] +%= 8;
     rt.r[4] = abi.read32(rt.r[13]);
@@ -851,7 +851,7 @@ pub fn func_08019F78() callconv(.c) void {
     abi.write32(rt.r[13] +% 4, sp_arg);
     rt.r[4] = sp_arg;
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(state.legacy_wrap.func_08019F18, 0x08019F89)) return;
+    if (!abi.call(state.init.stateAllocOamQueueAndInitAbi, 0x08019F89)) return;
     abi.fetches(6);
     rt.r[13] +%= 8;
     rt.r[4] = abi.read32(rt.r[13]);
@@ -873,7 +873,7 @@ pub fn func_08019F90() callconv(.c) void {
     abi.write32(rt.r[13], 0);
     abi.write32(rt.r[13] +% 4, 0x27);
     abi.setRegNz(&rt.r[3], 0);
-    if (!abi.call(state.legacy_wrap.func_08019F18, 0x08019FA3)) return;
+    if (!abi.call(state.init.stateAllocOamQueueAndInitAbi, 0x08019FA3)) return;
     abi.fetches(5);
     rt.r[13] +%= 8;
     const lr_val = abi.read32(rt.r[13]);
@@ -1134,7 +1134,7 @@ pub fn func_080193C0() callconv(.c) void {
     rt.r[2] &= 0xFFFF;
     rt.r[3] &= 0xFFFF;
     abi.write32(rt.r[13], rt.r[4]);
-    if (!abi.call(state.legacy_wrap.func_08019424, 0x080193DD)) return;
+    if (!abi.call(state.init.stateBuildWindowMenuPanelBAbi, 0x080193DD)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 4;
@@ -1161,7 +1161,7 @@ pub fn func_0802C670() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(0x0802C67C);
-    if (!abi.call(state.legacy_wrap.func_080183C0, 0x0802C679)) return;
+    if (!abi.call(state.init.stateResolveAssetStringAbi, 0x0802C679)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1194,7 +1194,7 @@ pub fn func_08037FD0() callconv(.c) void {
     if (!abi.enter(0x08037FD0)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(state_mod.legacy_wrap.func_08035804, 0x08037FD7)) return;
+    if (!abi.call(state_mod.init.stateSetBattleUiByte2DOneAbi, 0x08037FD7)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1749,7 +1749,7 @@ pub fn func_080471A4() callconv(.c) void {
     abi.write16(rt.r[1] +% 0x2A, @truncate(idx));
     rt.r[1] = abi.read32(0x080471C4);
     rt.r[0] = abi.read32(rt.r[1] +% (idx << 2));
-    if (!abi.call(state.legacy_wrap.func_08018400, 0x080471BD)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, 0x080471BD)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1763,7 +1763,7 @@ pub fn func_080471F8() callconv(.c) void {
     const idx_off = ((rt.r[0] & 0xFFFF) << 16) >> 14;
     rt.r[1] = abi.read32(0x0804720C);
     rt.r[0] = abi.read32(rt.r[1] +% idx_off);
-    if (!abi.call(state.legacy_wrap.func_08018400, 0x08047209)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, 0x08047209)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -1816,7 +1816,7 @@ pub fn func_080487B4() callconv(.c) void {
     rt.r[1] = abi.read32(0x080487D0);
     const idx = abi.read8(abi.read32(abi.read32(0x080487D4)) +% 0x5C);
     rt.r[0] = abi.read32(rt.r[1] +% (idx << 2));
-    if (!abi.call(state.legacy_wrap.func_08018400, 0x080487CB)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, 0x080487CB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2034,7 +2034,7 @@ pub fn func_0804C680() callconv(.c) void {
     rt.r[2] = off;
     rt.cpuAdd(&rt.r[1], base, off, true);
     abi.write32(rt.r[1], rt.r[0]);
-    if (!abi.call(state.legacy_wrap.func_08018400, 0x0804C691)) return;
+    if (!abi.call(state.init.stateLookupTextResourceAbi, 0x0804C691)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -14715,7 +14715,7 @@ pub fn func_08047694() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(state.legacy_wrap.func_0801833C, 0x080477A1)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupAAbi, 0x080477A1)) return;
             continue :blk 8;
         },
         5 => {
@@ -14782,13 +14782,13 @@ pub fn func_08047694() callconv(.c) void {
         13 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08047798);
-            if (!abi.call(state.legacy_wrap.func_08018400, 0x08047787)) return;
+            if (!abi.call(state.init.stateLookupTextResourceAbi, 0x08047787)) return;
             continue :blk 21;
         },
         14 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080477B8);
-            if (!abi.call(state.legacy_wrap.func_08018400, 0x080477AD)) return;
+            if (!abi.call(state.init.stateLookupTextResourceAbi, 0x080477AD)) return;
             continue :blk 22;
         },
         15 => {
@@ -14906,7 +14906,7 @@ pub fn func_08047694() callconv(.c) void {
         30 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080476EC);
-            if (!abi.call(state.legacy_wrap.func_08018400, 0x080476E1)) return;
+            if (!abi.call(state.init.stateLookupTextResourceAbi, 0x080476E1)) return;
             continue :blk 33;
         },
         31 => {
@@ -19073,7 +19073,7 @@ pub fn func_08043F04() callconv(.c) void {
         3 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x5);
-            if (!abi.call(state.legacy_wrap.func_08039154, 0x08043F1F)) return;
+            if (!abi.call(state.init.stateUploadPaletteAndUpdateSaveAbi, 0x08043F1F)) return;
             continue :blk 4;
         },
         4 => {
@@ -22006,7 +22006,7 @@ pub fn func_0804727C() callconv(.c) void {
         4 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x15);
-            if (!abi.call(state.legacy_wrap.func_08039154, 0x0804729B)) return;
+            if (!abi.call(state.init.stateUploadPaletteAndUpdateSaveAbi, 0x0804729B)) return;
             continue :blk 5;
         },
         5 => {
@@ -22526,7 +22526,7 @@ pub fn func_08047B64() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08047C34);
-            if (!abi.call(state.legacy_wrap.func_08038260, 0x08047B79)) return;
+            if (!abi.call(state.init.stateSetActiveSceneCallbackAbi, 0x08047B79)) return;
             continue :blk 2;
         },
         2 => {
@@ -24179,7 +24179,7 @@ pub fn func_0804781C() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(state.legacy_wrap.func_0801833C, 0x08047823)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupAAbi, 0x08047823)) return;
             continue :blk 1;
         },
         1 => {
@@ -27286,7 +27286,7 @@ pub fn func_08047588() callconv(.c) void {
         0 => {
             abi.fetches(5);
             abi.pushLr();
-            if (!abi.call(state.legacy_wrap.func_0801833C, 0x0804758F)) return;
+            if (!abi.call(state.init.stateScriptPoolLookupAAbi, 0x0804758F)) return;
             continue :blk 1;
         },
         1 => {
