@@ -274,7 +274,7 @@ pub fn stateInstallMainLoopAndVBlankAbi() callconv(.c) void {
     rt.r[0] = abi.read32(0x080386D4);
     if (!abi.call(stateSetActiveSceneCallbackAbi, 0x080386C7)) return;
     abi.fetches(4);
-    if (!abi.call(battle.scene.sceneAudioStepClusterAbi, 0x080386CB)) return;
+    if (!abi.call(battle.scene_anim.sceneAudioStepClusterAbi, 0x080386CB)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2635,7 +2635,7 @@ pub fn stateBuildWindowMenuPanelAAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[1], 0x0);
             rt.r[8] = rt.r[1];
             rt.r[0] = abi.read32(0x08019310);
-            if (!abi.call(link_mod.linkFxPanelStateReadAbi, 0x08019309)) return;
+            if (!abi.call(battle.fx.linkFxPanelStateReadAbi, 0x08019309)) return;
             continue :blk 1;
         },
         1 => {
@@ -8167,7 +8167,7 @@ pub fn stateReadLinkFxPanelStateAbi() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[0] = abi.read32(0x08019A64);
-            if (!abi.call(link_mod.linkFxPanelStateReadAbi, 0x08019A25)) return;
+            if (!abi.call(battle.fx.linkFxPanelStateReadAbi, 0x08019A25)) return;
             continue :blk 1;
         },
         1 => {

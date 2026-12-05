@@ -2183,7 +2183,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
     if (rt.r[0] != 0) {
         rt.r[0] = x;
         rt.r[1] = y;
-        _ = abi.call(map.render.mapRenderFogOverlayBandBAbi, 0x0800F033);
+        _ = abi.call(map.viewport.mapRenderFogOverlayBandBAbi, 0x0800F033);
         rt.r[14] = saved_lr;
         abi.retLr();
         return;
@@ -2196,7 +2196,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
     if (rt.r[0] != 0) {
         rt.r[0] = x;
         rt.r[1] = y;
-        _ = abi.call(map.render.mapRenderFogOverlayBandBAbi, 0x0800F033);
+        _ = abi.call(map.viewport.mapRenderFogOverlayBandBAbi, 0x0800F033);
         rt.r[14] = saved_lr;
         abi.retLr();
         return;
@@ -2225,16 +2225,16 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
 
     rt.r[0] = x;
     rt.r[1] = y;
-    _ = abi.call(map.render.mapGridFullLayerRefreshAbi, 0x0800F06B);
+    _ = abi.call(map.viewport.mapGridFullLayerRefreshAbi, 0x0800F06B);
     rt.r[0] = x;
     rt.r[1] = y;
-    _ = abi.call(map.render.mapTileLayerPassAAbi, 0x0800F073);
+    _ = abi.call(map.viewport.mapTileLayerPassAAbi, 0x0800F073);
     rt.r[0] = x;
     rt.r[1] = y;
     _ = abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800F07B);
     rt.r[0] = x;
     rt.r[1] = y;
-    _ = abi.call(map.render.mapMinimapFogTileStepAbi, 0x0800F083);
+    _ = abi.call(map.minimap.mapMinimapFogTileStepAbi, 0x0800F083);
     rt.r[0] = x;
     rt.r[1] = y;
     _ = abi.call(renderMapTerrainOverlayAbi, 0x0800F08B);
@@ -2533,7 +2533,7 @@ pub fn renderMapTerrainOverlayAbi() callconv(.c) void {
 fn finishMapOverlayTail(r7_x: u32, r8_y: u32) void {
     rt.r[0] = r7_x;
     rt.r[1] = r8_y;
-    _ = abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05);
+    _ = abi.call(map.minimap.mapMinimapTerrainTileSetBAbi, 0x0800EE05);
     abi.popRegsSeq(&.{ 3, 4 });
     rt.r[8] = rt.r[3];
     rt.r[9] = rt.r[4];
@@ -3162,7 +3162,7 @@ pub fn renderMapUnitOverlayStepAbi() callconv(.c) void {
     }
     rt.r[0] = x0;
     rt.r[1] = y0;
-    if (!abi.call(map.render.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
+    if (!abi.call(map.minimap.mapMinimapTerrainTileSetBAbi, 0x0800EE05)) return;
     abi.popRegsSeq(&.{ 3, 4 });
     rt.r[8] = rt.r[3];
     rt.r[9] = rt.r[4];
@@ -3285,7 +3285,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
     if (!ok) {
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
-        if (!abi.call(map.render.mapRenderFogOverlayBandBAbi, 0x0800F033)) return;
+        if (!abi.call(map.viewport.mapRenderFogOverlayBandBAbi, 0x0800F033)) return;
     } else {
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
@@ -3307,16 +3307,16 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
         if (!map.terrain.writeTileGridCall(0x0800F063)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
-        if (!abi.call(map.render.mapGridFullLayerRefreshAbi, 0x0800F06B)) return;
+        if (!abi.call(map.viewport.mapGridFullLayerRefreshAbi, 0x0800F06B)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
-        if (!abi.call(map.render.mapTileLayerPassAAbi, 0x0800F073)) return;
+        if (!abi.call(map.viewport.mapTileLayerPassAAbi, 0x0800F073)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
         if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800F07B)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
-        if (!abi.call(map.render.mapMinimapFogTileStepAbi, 0x0800F083)) return;
+        if (!abi.call(map.minimap.mapMinimapFogTileStepAbi, 0x0800F083)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
         if (!abi.call(renderMapTerrainOverlayAbi, 0x0800F08B)) return;

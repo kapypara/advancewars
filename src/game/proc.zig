@@ -2736,7 +2736,7 @@ pub fn winTextDrawLineAbi() callconv(.c) void {
             rt.r[1] = vram_dst;
             rt.r[2] = mem.readU8(p +% 0x40);
             rt.r[3] = mem.readU16(p +% 0x2E);
-            if (!abi.call(battle.scene.sceneInitContextBuffersAbi, 0x080121D1)) return;
+            if (!abi.call(battle.scene_hud.sceneInitContextBuffersAbi, 0x080121D1)) return;
             const w = rt.r[0];
             if (mem.readU8(p +% 0x40) <= 1) {
                 rt.r[0] = p;

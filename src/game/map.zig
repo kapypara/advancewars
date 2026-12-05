@@ -12,4 +12,6 @@ test {
     _ = shared;
 }
 
-pub const render = @import("map/render.zig");
+pub const autotile = @import("map/autotile.zig");
+pub const minimap = @import("map/minimap.zig");
+pub const viewport = @import("map/viewport.zig");

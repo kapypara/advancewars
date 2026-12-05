@@ -99,7 +99,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
 
 - [x] **11A — Core Runtime, Math, BIOS, DMA & Audio (`crt.zig`, `bios.zig`, `dma.zig`, `math.zig`, `save_flash.zig`, `lz77.zig`, `sound.zig`):** Remove `callconv(.c)`/`rt.r[]`/`blk: switch` wrappers; convert to direct typed Zig functions and structs.
 - [x] **11B — Engine Core: Display, Proc, Cutscenes & SpriteAnim (`hw.zig`, `proc.zig`, `cutscene.zig`, `sprite_anim.zig`):** Replace ARM register conventions and `blk: switch` blocks with typed Zig state structs, enums, and direct function pointers/callbacks.
-- [ ] **11C — Core Gameplay Domains (`unit/`, `turn/`, `map/`, `pathfinding.zig`, `co.zig`, `ai/`, `battle/`):**
+- [x] **11C — Core Gameplay Domains (`unit/`, `turn/`, `map/`, `pathfinding.zig`, `co.zig`, `ai/`, `battle/`):**
   - Remove remaining `rt.r[]`/`blk: switch` bodies in gameplay modules and `battle/scene.zig` (`31k` lines → split into `battle/scene_anim.zig`, `battle/scene_bg.zig`, `battle/scene_hud.zig`).
   - Split `map/render.zig` (`42k` lines) into `map/autotile.zig`, `map/minimap.zig`, and `map/viewport.zig`.
   - Split `link.zig` (`14k` lines): keep true SIO/MultiBoot in `link.zig` and relocate CO-power/3D-rotation FX into `battle/fx.zig` / `ui/fx.zig`.

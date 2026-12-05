@@ -106,7 +106,7 @@ pub fn uiDlgDispatchStep2Abi() callconv(.c) void {
     rt.r[2] = tbl;
     rt.r[1] = abi.read16(tbl +% (idx << 1));
     rt.r[0] = idx;
-    if (!abi.call(link.linkFxDrawOverlayAndSpawnAbi, 0x0806C995)) return;
+    if (!abi.call(battle.fx.linkFxDrawOverlayAndSpawnAbi, 0x0806C995)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -347,11 +347,11 @@ pub fn uiDlgCreditsGalleryStep4Abi() callconv(.c) void {
     abi.fetches(6);
     abi.pushLr();
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(link.linkFxRegisterIrqHandlerBAbi, 0x08072139)) return;
+    if (!abi.call(battle.fx.linkFxRegisterIrqHandlerBAbi, 0x08072139)) return;
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x0807213F)) return;
+    if (!abi.call(battle.fx.linkFxRegisterIrqHandlerAAbi, 0x0807213F)) return;
 
     abi.fetches(4);
     abi.popReturn();
@@ -2002,7 +2002,7 @@ pub fn uiDlgDmaPaletteUpload29Abi() callconv(.c) void {
 /// Run `0x0805266C` for indices `0` and `1` (`0x08052658`).
 pub fn uiDlgDesignCardStep61Abi() callconv(.c) void {
     if (!abi.enter(0x08052658)) return;
-    shared.callFn0And1(battle.scene.sceneGetSideFlagPtrAbi, 0x08052661, 0x08052667);
+    shared.callFn0And1(battle.scene_hud.sceneGetSideFlagPtrAbi, 0x08052661, 0x08052667);
 }
 
 
@@ -2030,7 +2030,7 @@ pub fn uiDlgDesignCardStep62Abi() callconv(.c) void {
     abi.fetches(6);
     rt.r[0] = abi.read32(entry);
     rt.r[1] = aux;
-    if (!abi.call(battle.scene.sceneZeroTilemapFastSetAbi, 0x08052CC5)) return;
+    if (!abi.call(battle.scene_bg.sceneZeroTilemapFastSetAbi, 0x08052CC5)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -2044,7 +2044,7 @@ pub fn uiDlgDesignCardStep62Abi() callconv(.c) void {
 /// Run `0x08056ED8` for indices `0` and `1` (`0x08053054`).
 pub fn uiDlgDesignCardStep63Abi() callconv(.c) void {
     if (!abi.enter(0x08053054)) return;
-    shared.callFn0And1(battle.scene.sceneSpawnTerrainFxAndFastSetAbi, 0x0805305D, 0x08053063);
+    shared.callFn0And1(battle.scene_bg.sceneSpawnTerrainFxAndFastSetAbi, 0x0805305D, 0x08053063);
 }
 
 
@@ -2184,9 +2184,9 @@ pub fn uiDlgDesignCardStep67Abi() callconv(.c) void {
     if (!abi.enter(0x0805A008)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(battle.scene.sceneBuildTerrainHorizonBgAbi, 0x0805A00F)) return;
+    if (!abi.call(battle.scene_bg.sceneBuildTerrainHorizonBgAbi, 0x0805A00F)) return;
     abi.fetches(4);
-    if (!abi.call(battle.scene.sceneLoadBackdropTilemapsAbi, 0x0805A013)) return;
+    if (!abi.call(battle.scene_bg.sceneLoadBackdropTilemapsAbi, 0x0805A013)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2199,7 +2199,7 @@ pub fn uiDlgDesignCardStep68Abi() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(uiDlgDmaPaletteUpload31Abi, 0x0805DD57)) return;
     abi.fetches(4);
-    if (!abi.call(battle.scene.sceneLz77UploadUnitCardGfxAbi, 0x0805DD5B)) return;
+    if (!abi.call(battle.scene_hud.sceneLz77UploadUnitCardGfxAbi, 0x0805DD5B)) return;
     abi.fetches(4);
     if (!abi.call(unit.overlay.unitUploadOverlayPalAndBadgesAbi, 0x0805DD5F)) return;
     abi.fetches(4);
@@ -2210,7 +2210,7 @@ pub fn uiDlgDesignCardStep68Abi() callconv(.c) void {
 /// Run `0x0805E7B4` for indices `0` and `1` (`0x0805E7A0`).
 pub fn uiDlgDesignCardStep70Abi() callconv(.c) void {
     if (!abi.enter(0x0805E7A0)) return;
-    shared.callFn0And1(battle.scene.sceneDrawUnitInfoBadgeAbi, 0x0805E7A9, 0x0805E7AF);
+    shared.callFn0And1(battle.scene_hud.sceneDrawUnitInfoBadgeAbi, 0x0805E7A9, 0x0805E7AF);
 }
 
 
@@ -2587,7 +2587,7 @@ pub fn uiDlgDmaPaletteUpload36Abi() callconv(.c) void {
     rt.r[6] = wram_buf;
     rt.r[5] = src;
     rt.r[0] = src;
-    if (!abi.call(link.linkFxIrqHookStateResetAbi, 0x08075B3B)) return;
+    if (!abi.call(battle.fx.linkFxIrqHookStateResetAbi, 0x08075B3B)) return;
 
     abi.fetches(7);
     const sz = rt.r[0];
@@ -3788,7 +3788,7 @@ pub fn uiDlgCoPortraitSetup10Abi() callconv(.c) void {
     const entry_off = @as(u32, idx_val) *% 0xC;
     const tag = abi.read16(abi.read32(0x0805399C) +% (slot << 4));
     rt.r[0] = slot;
-    if (!abi.call(battle.scene.sceneSpawnSideCoBackdropAbi, 0x08053935)) return;
+    if (!abi.call(battle.scene_bg.sceneSpawnSideCoBackdropAbi, 0x08053935)) return;
 
     abi.fetches(15);
     const anim_tbl = abi.read32(0x080539A0);
@@ -3910,12 +3910,12 @@ pub fn uiDlgCursorUpdate9Abi() callconv(.c) void {
     abi.fetches(11);
     rt.r[0] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x28)))) +% 9;
     rt.r[1] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x2A)))) +% (rt.r[5] -% 4);
-    if (!abi.call(link.linkObjAttrDrawDispatchAAbi, 0x0806F2DB)) return;
+    if (!abi.call(facade.fx.linkObjAttrDrawDispatchAAbi, 0x0806F2DB)) return;
 
     abi.fetches(11);
     rt.r[0] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x28)))) +% 9;
     rt.r[1] = @as(u32, @bitCast(abi.signExtend16(abi.read16(rt.r[4] +% 0x2A)))) +% (rt.r[5] +% 0x1C);
-    if (!abi.call(link.linkObjAttrDrawDispatchBAbi, 0x0806F2ED)) return;
+    if (!abi.call(facade.fx.linkObjAttrDrawDispatchBAbi, 0x0806F2ED)) return;
 
     abi.fetches(5);
     rt.r[4] = abi.read32(rt.r[13]);
@@ -3973,7 +3973,7 @@ pub fn uiDlgTextPanelDraw8Abi() callconv(.c) void {
 
     rt.r[4] = rt.r[0];
     rt.r[0] = 0;
-    if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x08072DBD)) return;
+    if (!abi.call(battle.fx.linkFxRegisterIrqHandlerAAbi, 0x08072DBD)) return;
 
     abi.fetches(10);
     const step_ptr = abi.read32(0x08072E2C);
@@ -4106,7 +4106,7 @@ pub fn uiDlgBgTileSetup22Abi() callconv(.c) void {
 
     abi.fetches(5);
     rt.r[0] = abi.read32(0x08075540);
-    if (!abi.call(link.linkFxIrqHookStateSetAbi, 0x08075507)) return;
+    if (!abi.call(battle.fx.linkFxIrqHookStateSetAbi, 0x08075507)) return;
 
     const fill_val = abi.read32(0x08075548);
     const bg_fills = [_][2]u32{
@@ -5234,7 +5234,7 @@ pub fn uiDlgDesignCardStep69Abi() callconv(.c) void {
     abi.write16(rt.r[13] +% 0x8, aux_val);
     abi.write16(rt.r[13] +% 0xA, 0);
     abi.write32(rt.r[13] +% 0xC, aux_ptr);
-    if (!abi.call(battle.scene.sceneDrawBadgeBarAndCommitAbi, 0x0805E345)) return;
+    if (!abi.call(battle.scene_hud.sceneDrawBadgeBarAndCommitAbi, 0x0805E345)) return;
 
     abi.fetches(32);
     const grp1: u32 = abi.read16(tbl_grp +% (@as(u32, abi.read16(ent_ptr)) *% 20) +% 2);
@@ -5245,7 +5245,7 @@ pub fn uiDlgDesignCardStep69Abi() callconv(.c) void {
     abi.write16(rt.r[13] +% 0x6, @truncate(tile1));
     abi.write16(rt.r[13] +% 0x8, abi.read16(abi.read32(rt.r[13] +% 0xC)));
     abi.write16(rt.r[13] +% 0xA, 0);
-    if (!abi.call(battle.scene.sceneDrawBadgeBarAndCommitAbi, 0x0805E381)) return;
+    if (!abi.call(battle.scene_hud.sceneDrawBadgeBarAndCommitAbi, 0x0805E381)) return;
 
     abi.fetches(12);
     abi.write16(abi.read32(0x0805E3A4), 1);
@@ -5343,7 +5343,7 @@ pub fn uiDlgFadeStep2Abi() callconv(.c) void {
         rt.r[1] = b.a1;
         rt.r[2] = b.a2;
         rt.updateNz(b.a2);
-        if (!abi.call(link.linkFxSpawnOverlayProcAbi, b.ret)) return;
+        if (!abi.call(battle.fx.linkFxSpawnOverlayProcAbi, b.ret)) return;
     }
 
     abi.fetches(47);
@@ -5420,13 +5420,13 @@ pub fn uiDlgScrollAffineStep2Abi() callconv(.c) void {
     rt.r[0] = rt.r[13];
     rt.r[1] = m1;
     rt.r[2] = m1;
-    if (!abi.call(link.linkRot3dTransformProjAbi, 0x0806AAFD)) return;
+    if (!abi.call(facade.fx.linkRot3dTransformProjAbi, 0x0806AAFD)) return;
 
     abi.fetches(7);
     rt.r[0] = m1;
     rt.r[1] = m2;
     rt.r[2] = abi.read32(0x0806AB18);
-    if (!abi.call(link.linkRot3dTransformProjAbi, 0x0806AB07)) return;
+    if (!abi.call(facade.fx.linkRot3dTransformProjAbi, 0x0806AB07)) return;
 
     abi.fetches(8);
     rt.r[13] +%= 0x90;
@@ -5465,7 +5465,7 @@ pub fn uiDlgDmaPaletteUpload32Abi() callconv(.c) void {
     if (!abi.call(battle.scene_ui.battleAnimDmaTilesAndInitBankAbi, 0x0806BF7D)) return;
 
     abi.fetches(4);
-    if (!abi.call(link.linkFxTimerMaskResetAbi, 0x0806BF81)) return;
+    if (!abi.call(battle.fx.linkFxTimerMaskResetAbi, 0x0806BF81)) return;
 
     abi.fetches(8);
     rt.r[0] = abi.read32(0x0806BFE4);
@@ -5579,17 +5579,17 @@ pub fn uiDlgWorldMapStep3Abi() callconv(.c) void {
     rt.r[3] = abi.read8(st +% 0x36);
     rt.r[0] = @as(u32, @bitCast(raw_idx));
     rt.r[1] = @as(u32, @bitCast(half)) << 2;
-    if (!abi.call(link.linkWrappedObjAttrDrawAbi, 0x0806F145)) return;
+    if (!abi.call(facade.fx.linkWrappedObjAttrDrawAbi, 0x0806F145)) return;
 
     abi.fetches(16);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(entry +% 0x28)) +% abi.signExtend16(abi.read16(slot_base +% 0x8)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(entry +% 0x2A)) +% abi.signExtend16(abi.read16(slot_base +% 0xA)));
-    if (!abi.call(link.linkObjAttrDrawDispatchAAbi, 0x0806F161)) return;
+    if (!abi.call(facade.fx.linkObjAttrDrawDispatchAAbi, 0x0806F161)) return;
 
     abi.fetches(14);
     rt.r[0] = @bitCast(abi.signExtend16(abi.read16(entry +% 0x28)) +% abi.signExtend16(abi.read16(slot_base +% 0xC)));
     rt.r[1] = @bitCast(abi.signExtend16(abi.read16(entry +% 0x2A)) +% abi.signExtend16(abi.read16(slot_base +% 0xE)));
-    if (!abi.call(link.linkObjAttrDrawDispatchBAbi, 0x0806F179)) return;
+    if (!abi.call(facade.fx.linkObjAttrDrawDispatchBAbi, 0x0806F179)) return;
 
     abi.fetches(6);
     rt.r[13] +%= 0x20;
@@ -5753,11 +5753,11 @@ pub fn uiDlgTextPanelDraw7Abi() callconv(.c) void {
     const state = rt.r[0];
 
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(link.linkFxIrqHookStateSetAbi, 0x08072CF5)) return;
+    if (!abi.call(battle.fx.linkFxIrqHookStateSetAbi, 0x08072CF5)) return;
     abi.fetches(6);
     rt.r[0] = 0x80 << 2;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(link.linkFxIrqHookStateSetAbi, 0x08072CFD)) return;
+    if (!abi.call(battle.fx.linkFxIrqHookStateSetAbi, 0x08072CFD)) return;
 
     inline for ([_]struct { p: u32, r: u32 }{
         .{ .p = 0x08072D98, .r = 0x08072D11 },
@@ -5775,7 +5775,7 @@ pub fn uiDlgTextPanelDraw7Abi() callconv(.c) void {
 
     abi.fetches(5);
     abi.setRegNz(&rt.r[0], 0);
-    if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x08072D27)) return;
+    if (!abi.call(battle.fx.linkFxRegisterIrqHandlerAAbi, 0x08072D27)) return;
 
     abi.fetches(10);
     const inc_ptr = abi.read32(0x08072DA0);
@@ -25239,7 +25239,7 @@ pub fn uiDlgResultMenuStep24Abi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[2], true);
             rt.cpuAdd(&rt.r[2], rt.r[4], 0x0, true);
             abi.setRegNz(&rt.r[3], 0x0);
-            if (!abi.call(battle.scene.sceneInitContextBuffersAbi, 0x08049175)) return;
+            if (!abi.call(battle.scene_hud.sceneInitContextBuffersAbi, 0x08049175)) return;
             continue :blk 4;
         },
         4 => {
@@ -35104,7 +35104,7 @@ pub fn uiDlgCreditsGalleryStep9Abi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x080726A3)) return;
+            if (!abi.call(battle.fx.linkFxRegisterIrqHandlerAAbi, 0x080726A3)) return;
             continue :blk 3;
         },
         3 => {
@@ -35277,7 +35277,7 @@ pub fn uiDlgCreditsGalleryStep18Abi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x08072EA1)) return;
+            if (!abi.call(battle.fx.linkFxRegisterIrqHandlerAAbi, 0x08072EA1)) return;
             continue :blk 3;
         },
         3 => {
@@ -35679,7 +35679,7 @@ pub fn uiDlgCreditsGalleryStep28Abi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 19);
             abi.write32(rt.r[4] +% 0x4, rt.r[0]);
             rt.r[0] = abi.read32(rt.r[6] +% 0x0);
-            if (!abi.call(link.linkFxIrqHookStateResetAbi, 0x08073753)) return;
+            if (!abi.call(battle.fx.linkFxIrqHookStateResetAbi, 0x08073753)) return;
             continue :blk 5;
         },
         5 => {
@@ -36061,7 +36061,7 @@ pub fn uiDlgCreditsGalleryStep33Abi() callconv(.c) void {
         13 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(link.linkFxRegisterIrqHandlerBAbi, 0x08073BFD)) return;
+            if (!abi.call(battle.fx.linkFxRegisterIrqHandlerBAbi, 0x08073BFD)) return;
             continue :blk 15;
         },
         14 => {
@@ -36091,13 +36091,13 @@ pub fn uiDlgCreditsGalleryStep33Abi() callconv(.c) void {
         15 => {
             abi.fetches(5);
             abi.setRegNz(&rt.r[0], 0x0);
-            if (!abi.call(link.linkFxRegisterIrqHandlerAAbi, 0x08073C03)) return;
+            if (!abi.call(battle.fx.linkFxRegisterIrqHandlerAAbi, 0x08073C03)) return;
             continue :blk 16;
         },
         16 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08073C48);
-            if (!abi.call(link.linkFxPanelReleaseSlotAbi, 0x08073C09)) return;
+            if (!abi.call(battle.fx.linkFxPanelReleaseSlotAbi, 0x08073C09)) return;
             continue :blk 17;
         },
         17 => {
@@ -37864,7 +37864,7 @@ pub fn uiDlgCreditsGalleryStep70Abi() callconv(.c) void {
             rt.r[3] = rt.r[13];
             rt.cpuAdd(&rt.r[3], rt.r[3], 0x2, true);
             rt.r[1] = rt.r[13];
-            if (!abi.call(link.linkFxDivModGridCalcAbi, 0x080753E3)) return;
+            if (!abi.call(battle.fx.linkFxDivModGridCalcAbi, 0x080753E3)) return;
             continue :blk 2;
         },
         2 => {
@@ -39033,7 +39033,7 @@ pub fn uiDlgCreditsGalleryStep95Abi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 1);
             rt.cpuAdd(&rt.r[1], rt.r[6], rt.r[0], true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(link.linkFxPushOamAffineAndDmaAbi, 0x08076705)) return;
+            if (!abi.call(battle.fx.linkFxPushOamAffineAndDmaAbi, 0x08076705)) return;
             continue :blk 6;
         },
         6 => {
@@ -39704,7 +39704,7 @@ pub fn uiDlgCreditsGalleryStep105Abi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[0] << 1);
             rt.cpuAdd(&rt.r[1], rt.r[1], rt.r[0], true);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(link.linkFxPushOamAffineAndDmaAbi, 0x08076ECD)) return;
+            if (!abi.call(battle.fx.linkFxPushOamAffineAndDmaAbi, 0x08076ECD)) return;
             continue :blk 10;
         },
         10 => {
@@ -41284,7 +41284,7 @@ pub fn uiDlgCreditsGalleryStep21Abi() callconv(.c) void {
             rt.r[0] = rt.r[9];
             abi.setRegNz(&rt.r[2], 0x0);
             abi.setRegNz(&rt.r[3], 0x6);
-            if (!abi.call(link.linkFxIrqHookQueryAbi, 0x080731D9)) return;
+            if (!abi.call(battle.fx.linkFxIrqHookQueryAbi, 0x080731D9)) return;
             continue :blk 7;
         },
         7 => {
@@ -41482,7 +41482,7 @@ pub fn uiDlgCreditsGalleryStep53Abi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.r[3] = rt.r[8];
-            if (!abi.call(link.linkFxDivModGridCalcAbi, 0x08074747)) return;
+            if (!abi.call(battle.fx.linkFxDivModGridCalcAbi, 0x08074747)) return;
             continue :blk 13;
         },
         13 => {
@@ -41509,7 +41509,7 @@ pub fn uiDlgCreditsGalleryStep53Abi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[2], rt.r[5], 0x0, true);
             rt.r[3] = rt.r[8];
-            if (!abi.call(link.linkFxDivModGridCalcAbi, 0x0807476B)) return;
+            if (!abi.call(battle.fx.linkFxDivModGridCalcAbi, 0x0807476B)) return;
             continue :blk 16;
         },
         16 => {
@@ -41744,7 +41744,7 @@ pub fn uiDlgCreditsGalleryStep60Abi() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(0x08074F20);
             abi.setRegNz(&rt.r[1], 0x0);
-            if (!abi.call(link.linkFxPanelAudioResetAbi, 0x08074E47)) return;
+            if (!abi.call(battle.fx.linkFxPanelAudioResetAbi, 0x08074E47)) return;
             continue :blk 17;
         },
         17 => {
@@ -41936,7 +41936,7 @@ pub fn uiDlgCreditsGalleryStep71Abi() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080755C4);
-            if (!abi.call(link.linkFxPanelClearSlotAbi, 0x080755B1)) return;
+            if (!abi.call(battle.fx.linkFxPanelClearSlotAbi, 0x080755B1)) return;
             continue :blk 3;
         },
         2 => {
@@ -42506,7 +42506,7 @@ pub fn uiDlgCreditsGalleryStep35Abi() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[0] = abi.read32(0x08073C84);
-            if (!abi.call(link.linkFxPanelStateReadAbi, 0x08073C71)) return;
+            if (!abi.call(battle.fx.linkFxPanelStateReadAbi, 0x08073C71)) return;
             continue :blk 1;
         },
         1 => {
@@ -42542,7 +42542,7 @@ pub fn uiDlgCreditsGalleryStep36Abi() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[0] = abi.read32(0x08073CA4);
-            if (!abi.call(link.linkFxPanelStateReadAbi, 0x08073C91)) return;
+            if (!abi.call(battle.fx.linkFxPanelStateReadAbi, 0x08073C91)) return;
             continue :blk 1;
         },
         1 => {
@@ -43586,7 +43586,7 @@ pub fn uiDlgCreditsGalleryStep19Abi() callconv(.c) void {
         6 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08072FE8);
-            if (!abi.call(link.linkFxPanelClearSlotAbi, 0x08072FD3)) return;
+            if (!abi.call(battle.fx.linkFxPanelClearSlotAbi, 0x08072FD3)) return;
             continue :blk 8;
         },
         7 => {
@@ -44427,7 +44427,7 @@ pub fn uiDlgCreditsGalleryStep69Abi() callconv(.c) void {
         9 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x080753C4);
-            if (!abi.call(link.linkFxPanelClearSlotAbi, 0x080753A1)) return;
+            if (!abi.call(battle.fx.linkFxPanelClearSlotAbi, 0x080753A1)) return;
             continue :blk 10;
         },
         10 => {
@@ -44495,7 +44495,7 @@ pub fn uiDlgCreditsGalleryStep74Abi() callconv(.c) void {
         4 => {
             abi.fetches(5);
             rt.r[0] = abi.read32(0x08075904);
-            if (!abi.call(link.linkFxPanelStateReadAbi, 0x080758BF)) return;
+            if (!abi.call(battle.fx.linkFxPanelStateReadAbi, 0x080758BF)) return;
             continue :blk 6;
         },
         5 => {
@@ -44551,7 +44551,7 @@ pub fn uiDlgCreditsGalleryStep74Abi() callconv(.c) void {
             abi.fetches(6);
             rt.r[1] = abi.read32(0x08075910);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(link.linkFxPanelMaskClearAbi, 0x080758FB)) return;
+            if (!abi.call(battle.fx.linkFxPanelMaskClearAbi, 0x080758FB)) return;
             continue :blk 12;
         },
         12 => {
@@ -45458,7 +45458,7 @@ pub fn uiDlgCreditsGalleryStep91Abi() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.r[0] = rt.r[12];
-            if (!abi.call(link.linkFxPanelClearSlotAbi, 0x080763D3)) return;
+            if (!abi.call(battle.fx.linkFxPanelClearSlotAbi, 0x080763D3)) return;
             continue :blk 2;
         },
         else => unreachable,
@@ -45662,7 +45662,7 @@ pub fn uiDlgCreditsGalleryStep96Abi() callconv(.c) void {
         5 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(link.linkFxPanelClearSlotAbi, 0x080767D3)) return;
+            if (!abi.call(battle.fx.linkFxPanelClearSlotAbi, 0x080767D3)) return;
             continue :blk 2;
         },
         6 => {

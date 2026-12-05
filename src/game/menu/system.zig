@@ -683,7 +683,7 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
     }
     const ui_state = abi.read32(pools.state);
     rt.r[0] = ui_state;
-    if (!abi.call(link.linkFxIrqHookStateResetAbi, pools.ret_st0)) return;
+    if (!abi.call(battle.fx.linkFxIrqHookStateResetAbi, pools.ret_st0)) return;
 
     abi.fetches(9);
     const dec_size = rt.r[0];
@@ -945,7 +945,7 @@ pub fn menuBackdropCopyModeCAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[2]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[3] +% rt.r[4]));
-            if (!abi.call(map.render.mapRenderCursorStateSyncAbi, 0x0800093D)) return;
+            if (!abi.call(map.viewport.mapRenderCursorStateSyncAbi, 0x0800093D)) return;
             continue :blk 1;
         },
         1 => {
@@ -2757,7 +2757,7 @@ pub fn menuDrawDigitsAndPanelCAbi() callconv(.c) void {
         3 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x0800201D)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x0800201D)) return;
             continue :blk 7;
         },
         4 => {
@@ -3732,7 +3732,7 @@ pub fn menuDrawStatsDigitsPanelAbi() callconv(.c) void {
             rt.r[0] = abi.read32(0x08002DE4);
             abi.setRegNz(&rt.r[4], rt.r[4] & rt.r[0]);
             rt.cpuAdd(&rt.r[0], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.mapMinimapBoundsCheckAbi, 0x08002D7B)) return;
+            if (!abi.call(map.minimap.mapMinimapBoundsCheckAbi, 0x08002D7B)) return;
             continue :blk 5;
         },
         5 => {
@@ -4078,7 +4078,7 @@ pub fn menuBuildRandomMapGridAbi() callconv(.c) void {
         },
         17 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapColStepAbi, 0x080039E3)) return;
+            if (!abi.call(map.minimap.mapMinimapColStepAbi, 0x080039E3)) return;
             continue :blk 20;
         },
         18 => {
@@ -4095,7 +4095,7 @@ pub fn menuBuildRandomMapGridAbi() callconv(.c) void {
         },
         20 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapStateInitAbi, 0x080039E7)) return;
+            if (!abi.call(map.minimap.mapMinimapStateInitAbi, 0x080039E7)) return;
             continue :blk 22;
         },
         21 => {
@@ -4139,7 +4139,7 @@ pub fn menuMapTileOverlayStepAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.mapTileOverlayChainBAbi, 0x08003C69)) return;
+            if (!abi.call(map.viewport.mapTileOverlayChainBAbi, 0x08003C69)) return;
             continue :blk 3;
         },
         2 => {
@@ -4546,7 +4546,7 @@ pub fn menuMapMinimapBorderStepAbi() callconv(.c) void {
             abi.write16(rt.r[1] +% 0x0, @truncate(rt.r[4]));
             rt.cpuAdd(&rt.r[0], rt.r[3], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(map.render.mapMinimapBorderAndTilesDrawAbi, 0x08003D8F)) return;
+            if (!abi.call(map.minimap.mapMinimapBorderAndTilesDrawAbi, 0x08003D8F)) return;
             continue :blk 17;
         },
         17 => {
@@ -5579,7 +5579,7 @@ pub fn menuMapSelectMainTickAbi() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
+            if (!abi.call(map.viewport.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
             continue :blk 14;
         },
         10 => {
@@ -5604,7 +5604,7 @@ pub fn menuMapSelectMainTickAbi() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderViewportPassAAbi, 0x0800069D)) return;
+            if (!abi.call(map.viewport.mapRenderViewportPassAAbi, 0x0800069D)) return;
             continue :blk 18;
         },
         13 => {
@@ -6255,7 +6255,7 @@ pub fn menuDrawDigitsAndPanelBAbi() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x08001F1B)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x08001F1B)) return;
             continue :blk 3;
         },
         2 => {
@@ -6387,7 +6387,7 @@ pub fn menuDrawDigitsAndPanelBAbi() callconv(.c) void {
         15 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x0800201D)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x0800201D)) return;
             continue :blk 25;
         },
         16 => {
@@ -6440,7 +6440,7 @@ pub fn menuDrawDigitsAndPanelBAbi() callconv(.c) void {
         21 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x08001FA9)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x08001FA9)) return;
             continue :blk 27;
         },
         22 => {
@@ -6715,7 +6715,7 @@ pub fn menuUploadPalAndMinimapAAbi() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002123)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002123)) return;
             continue :blk 14;
         },
         10 => {
@@ -6728,7 +6728,7 @@ pub fn menuUploadPalAndMinimapAAbi() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002179)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002179)) return;
             continue :blk 17;
         },
         12 => {
@@ -6741,7 +6741,7 @@ pub fn menuUploadPalAndMinimapAAbi() callconv(.c) void {
         },
         13 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002271)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002271)) return;
             continue :blk 20;
         },
         14 => {
@@ -6830,7 +6830,7 @@ pub fn menuUploadPalAndMinimapAAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x87);
             abi.setRegNz(&rt.r[0], rt.r[0] << 5);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x080021C9)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x080021C9)) return;
             continue :blk 35;
         },
         24 => {
@@ -6864,7 +6864,7 @@ pub fn menuUploadPalAndMinimapAAbi() callconv(.c) void {
         },
         27 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002213)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002213)) return;
             continue :blk 39;
         },
         28 => {
@@ -7004,7 +7004,7 @@ pub fn menuUploadPalAndMinimapAAbi() callconv(.c) void {
         41 => {
             abi.fetches(5);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x080022BD)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x080022BD)) return;
             continue :blk 49;
         },
         42 => {
@@ -7246,7 +7246,7 @@ pub fn menuUploadPalAndMinimapBAbi() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002123)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002123)) return;
             continue :blk 13;
         },
         9 => {
@@ -7259,7 +7259,7 @@ pub fn menuUploadPalAndMinimapBAbi() callconv(.c) void {
         },
         10 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002179)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002179)) return;
             continue :blk 16;
         },
         11 => {
@@ -7272,7 +7272,7 @@ pub fn menuUploadPalAndMinimapBAbi() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002271)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002271)) return;
             continue :blk 19;
         },
         13 => {
@@ -7361,7 +7361,7 @@ pub fn menuUploadPalAndMinimapBAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x87);
             abi.setRegNz(&rt.r[0], rt.r[0] << 5);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x080021C9)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x080021C9)) return;
             continue :blk 34;
         },
         23 => {
@@ -7395,7 +7395,7 @@ pub fn menuUploadPalAndMinimapBAbi() callconv(.c) void {
         },
         26 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002213)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002213)) return;
             continue :blk 38;
         },
         27 => {
@@ -7535,7 +7535,7 @@ pub fn menuUploadPalAndMinimapBAbi() callconv(.c) void {
         40 => {
             abi.fetches(5);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x080022BD)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x080022BD)) return;
             continue :blk 48;
         },
         41 => {
@@ -7718,7 +7718,7 @@ pub fn menuUploadPalAndMinimapCAbi() callconv(.c) void {
             abi.setRegNz(&rt.r[0], 0x87);
             abi.setRegNz(&rt.r[0], rt.r[0] << 5);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[0]));
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x080021C9)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x080021C9)) return;
             continue :blk 3;
         },
         2 => {
@@ -7751,7 +7751,7 @@ pub fn menuUploadPalAndMinimapCAbi() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002271)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002271)) return;
             continue :blk 10;
         },
         6 => {
@@ -7819,7 +7819,7 @@ pub fn menuUploadPalAndMinimapCAbi() callconv(.c) void {
         },
         14 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x08002213)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x08002213)) return;
             continue :blk 23;
         },
         15 => {
@@ -7931,7 +7931,7 @@ pub fn menuUploadPalAndMinimapCAbi() callconv(.c) void {
         25 => {
             abi.fetches(5);
             abi.write16(rt.r[2] +% 0x0, @truncate(rt.r[1]));
-            if (!abi.call(map.render.mapMinimapRenderWithUnitsAbi, 0x080022BD)) return;
+            if (!abi.call(map.minimap.mapMinimapRenderWithUnitsAbi, 0x080022BD)) return;
             continue :blk 31;
         },
         26 => {
@@ -9877,7 +9877,7 @@ pub fn menuGenerateMapLayoutPassAbi() callconv(.c) void {
         },
         12 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapColStepAbi, 0x08003B3F)) return;
+            if (!abi.call(map.minimap.mapMinimapColStepAbi, 0x08003B3F)) return;
             continue :blk 15;
         },
         13 => {
@@ -9901,7 +9901,7 @@ pub fn menuGenerateMapLayoutPassAbi() callconv(.c) void {
         },
         15 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapMinimapStateInitAbi, 0x08003B43)) return;
+            if (!abi.call(map.minimap.mapMinimapStateInitAbi, 0x08003B43)) return;
             continue :blk 17;
         },
         16 => {
@@ -9955,7 +9955,7 @@ pub fn menuGenerateMapLayoutPassAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[8];
-            if (!abi.call(map.render.mapTileOverlayWriteAndDispatchAbi, 0x08003AF7)) return;
+            if (!abi.call(map.viewport.mapTileOverlayWriteAndDispatchAbi, 0x08003AF7)) return;
             continue :blk 27;
         },
         23 => {
@@ -10955,7 +10955,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(map.render.mapTileAttrLookupCheckedAbi, 0x0800057B)) return;
+            if (!abi.call(map.viewport.mapTileAttrLookupCheckedAbi, 0x0800057B)) return;
             continue :blk 26;
         },
         23 => {
@@ -11028,7 +11028,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(map.render.mapTileCompositeDispatchAbi, 0x080005AD)) return;
+            if (!abi.call(map.viewport.mapTileCompositeDispatchAbi, 0x080005AD)) return;
             continue :blk 33;
         },
         28 => {
@@ -11057,7 +11057,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[4]));
-            if (!abi.call(map.render.mapTileAttrEvalPrimaryAbi, 0x0800058D)) return;
+            if (!abi.call(map.viewport.mapTileAttrEvalPrimaryAbi, 0x0800058D)) return;
             continue :blk 37;
         },
         32 => {
@@ -11075,7 +11075,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[3]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[4]));
-            if (!abi.call(map.render.mapTileWindowBoundsResetAbi, 0x080005BF)) return;
+            if (!abi.call(map.viewport.mapTileWindowBoundsResetAbi, 0x080005BF)) return;
             continue :blk 39;
         },
         35 => {
@@ -11167,7 +11167,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
         },
         45 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderTileScanLoopAAbi, 0x080005FF)) return;
+            if (!abi.call(map.viewport.mapRenderTileScanLoopAAbi, 0x080005FF)) return;
             continue :blk 38;
         },
         46 => {
@@ -11216,7 +11216,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
         },
         49 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
+            if (!abi.call(map.viewport.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
             continue :blk 56;
         },
         50 => {
@@ -11251,7 +11251,7 @@ pub fn menuMapCameraStepAAbi() callconv(.c) void {
         },
         54 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderViewportPassAAbi, 0x0800069D)) return;
+            if (!abi.call(map.viewport.mapRenderViewportPassAAbi, 0x0800069D)) return;
             continue :blk 60;
         },
         55 => {
@@ -11751,7 +11751,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(map.render.mapTileAttrLookupCheckedAbi, 0x0800057B)) return;
+            if (!abi.call(map.viewport.mapTileAttrLookupCheckedAbi, 0x0800057B)) return;
             continue :blk 23;
         },
         20 => {
@@ -11824,7 +11824,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(map.render.mapTileCompositeDispatchAbi, 0x080005AD)) return;
+            if (!abi.call(map.viewport.mapTileCompositeDispatchAbi, 0x080005AD)) return;
             continue :blk 30;
         },
         25 => {
@@ -11853,7 +11853,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[4]));
-            if (!abi.call(map.render.mapTileAttrEvalPrimaryAbi, 0x0800058D)) return;
+            if (!abi.call(map.viewport.mapTileAttrEvalPrimaryAbi, 0x0800058D)) return;
             continue :blk 34;
         },
         29 => {
@@ -11871,7 +11871,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[3]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[4]));
-            if (!abi.call(map.render.mapTileWindowBoundsResetAbi, 0x080005BF)) return;
+            if (!abi.call(map.viewport.mapTileWindowBoundsResetAbi, 0x080005BF)) return;
             continue :blk 36;
         },
         32 => {
@@ -11963,7 +11963,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
         },
         42 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderTileScanLoopAAbi, 0x080005FF)) return;
+            if (!abi.call(map.viewport.mapRenderTileScanLoopAAbi, 0x080005FF)) return;
             continue :blk 35;
         },
         43 => {
@@ -12012,7 +12012,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
         },
         46 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
+            if (!abi.call(map.viewport.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
             continue :blk 53;
         },
         47 => {
@@ -12047,7 +12047,7 @@ pub fn menuMapCameraStepBAbi() callconv(.c) void {
         },
         51 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderViewportPassAAbi, 0x0800069D)) return;
+            if (!abi.call(map.viewport.mapRenderViewportPassAAbi, 0x0800069D)) return;
             continue :blk 57;
         },
         52 => {
@@ -12502,7 +12502,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(map.render.mapTileAttrLookupCheckedAbi, 0x0800057B)) return;
+            if (!abi.call(map.viewport.mapTileAttrLookupCheckedAbi, 0x0800057B)) return;
             continue :blk 15;
         },
         12 => {
@@ -12575,7 +12575,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[2]));
-            if (!abi.call(map.render.mapTileCompositeDispatchAbi, 0x080005AD)) return;
+            if (!abi.call(map.viewport.mapTileCompositeDispatchAbi, 0x080005AD)) return;
             continue :blk 22;
         },
         17 => {
@@ -12604,7 +12604,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[1] +% rt.r[3]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[1] +% rt.r[4]));
-            if (!abi.call(map.render.mapTileAttrEvalPrimaryAbi, 0x0800058D)) return;
+            if (!abi.call(map.viewport.mapTileAttrEvalPrimaryAbi, 0x0800058D)) return;
             continue :blk 26;
         },
         21 => {
@@ -12622,7 +12622,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[5] +% rt.r[3]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[5] +% rt.r[4]));
-            if (!abi.call(map.render.mapTileWindowBoundsResetAbi, 0x080005BF)) return;
+            if (!abi.call(map.viewport.mapTileWindowBoundsResetAbi, 0x080005BF)) return;
             continue :blk 28;
         },
         24 => {
@@ -12714,7 +12714,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
         },
         34 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderTileScanLoopAAbi, 0x080005FF)) return;
+            if (!abi.call(map.viewport.mapRenderTileScanLoopAAbi, 0x080005FF)) return;
             continue :blk 27;
         },
         35 => {
@@ -12763,7 +12763,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
         },
         38 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
+            if (!abi.call(map.viewport.mapRenderUnitsAndOverlayAbi, 0x080006C5)) return;
             continue :blk 45;
         },
         39 => {
@@ -12798,7 +12798,7 @@ pub fn menuMapCameraStepCAbi() callconv(.c) void {
         },
         43 => {
             abi.fetches(4);
-            if (!abi.call(map.render.mapRenderViewportPassAAbi, 0x0800069D)) return;
+            if (!abi.call(map.viewport.mapRenderViewportPassAAbi, 0x0800069D)) return;
             continue :blk 49;
         },
         44 => {
@@ -14358,7 +14358,7 @@ pub fn menuDrawDigitsAndPanelAAbi() callconv(.c) void {
         17 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x08001EA5)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x08001EA5)) return;
             continue :blk 31;
         },
         18 => {
@@ -14457,7 +14457,7 @@ pub fn menuDrawDigitsAndPanelAAbi() callconv(.c) void {
         27 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x0800201D)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x0800201D)) return;
             continue :blk 44;
         },
         28 => {
@@ -14572,7 +14572,7 @@ pub fn menuDrawDigitsAndPanelAAbi() callconv(.c) void {
         40 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x08001FA9)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x08001FA9)) return;
             continue :blk 55;
         },
         41 => {
@@ -14668,7 +14668,7 @@ pub fn menuDrawDigitsAndPanelAAbi() callconv(.c) void {
         52 => {
             abi.fetches(5);
             rt.r[0] = abi.read16(rt.r[2] +% 0x2A);
-            if (!abi.call(map.render.mapMinimapIndirectCallAbi, 0x08001F1B)) return;
+            if (!abi.call(map.minimap.mapMinimapIndirectCallAbi, 0x08001F1B)) return;
             continue :blk 61;
         },
         53 => {
@@ -14950,7 +14950,7 @@ pub fn menuDrawTrigIconStripAAbi() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.r[1] = rt.r[13] +% 0x24;
             rt.r[2] = rt.r[13] +% 0x28;
-            if (!abi.call(map.render.mapMinimapRowComputeAbi, 0x080031A7)) return;
+            if (!abi.call(map.minimap.mapMinimapRowComputeAbi, 0x080031A7)) return;
             continue :blk 18;
         },
         13 => {
@@ -14971,7 +14971,7 @@ pub fn menuDrawTrigIconStripAAbi() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.r[1] = rt.r[13] +% 0x24;
             rt.r[2] = rt.r[13] +% 0x28;
-            if (!abi.call(map.render.mapMinimapRowComputeAbi, 0x0800322F)) return;
+            if (!abi.call(map.minimap.mapMinimapRowComputeAbi, 0x0800322F)) return;
             continue :blk 21;
         },
         15 => {
@@ -15456,7 +15456,7 @@ pub fn menuDrawTrigIconStripBAbi() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.r[1] = rt.r[13] +% 0x24;
             rt.r[2] = rt.r[13] +% 0x28;
-            if (!abi.call(map.render.mapMinimapRowComputeAbi, 0x080031A7)) return;
+            if (!abi.call(map.minimap.mapMinimapRowComputeAbi, 0x080031A7)) return;
             continue :blk 17;
         },
         12 => {
@@ -15477,7 +15477,7 @@ pub fn menuDrawTrigIconStripBAbi() callconv(.c) void {
             rt.r[0] = abi.read16(rt.r[0] +% 0x0);
             rt.r[1] = rt.r[13] +% 0x24;
             rt.r[2] = rt.r[13] +% 0x28;
-            if (!abi.call(map.render.mapMinimapRowComputeAbi, 0x0800322F)) return;
+            if (!abi.call(map.minimap.mapMinimapRowComputeAbi, 0x0800322F)) return;
             continue :blk 20;
         },
         14 => {
@@ -16409,7 +16409,7 @@ pub fn menuMapGenTerrainPassAAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[5], rt.r[0], 0x0, true);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
             rt.cpuAdd(&rt.r[1], rt.r[5], 0x0, true);
-            if (!abi.call(map.render.mapTileBufferZeroFillAbi, 0x08004103)) return;
+            if (!abi.call(map.viewport.mapTileBufferZeroFillAbi, 0x08004103)) return;
             continue :blk 62;
         },
         62 => {
@@ -16578,7 +16578,7 @@ pub fn menuMapGenTerrainPassAAbi() callconv(.c) void {
         78 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
-            if (!abi.call(map.render.mapTileGridAndMenuSyncAbi, 0x08004183)) return;
+            if (!abi.call(map.viewport.mapTileGridAndMenuSyncAbi, 0x08004183)) return;
             continue :blk 79;
         },
         79 => {
@@ -16604,7 +16604,7 @@ pub fn menuMapGenTerrainPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuAdd(&rt.r[0], rt.r[4], 0x0, true);
             rt.r[1] = rt.r[10];
-            if (!abi.call(map.render.mapTileGridAndMenuSyncAbi, 0x080041A5)) return;
+            if (!abi.call(map.viewport.mapTileGridAndMenuSyncAbi, 0x080041A5)) return;
             continue :blk 81;
         },
         81 => {
@@ -16629,7 +16629,7 @@ pub fn menuMapGenTerrainPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.cpuSub(&rt.r[0], rt.r[4], 0x1, true);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(map.render.mapTileGridAndMenuSyncAbi, 0x080041C5)) return;
+            if (!abi.call(map.viewport.mapTileGridAndMenuSyncAbi, 0x080041C5)) return;
             continue :blk 83;
         },
         83 => {
@@ -16654,7 +16654,7 @@ pub fn menuMapGenTerrainPassAAbi() callconv(.c) void {
             abi.fetches(6);
             rt.r[0] = abi.read32(rt.r[13] +% 0x4);
             rt.cpuAdd(&rt.r[1], rt.r[6], 0x0, true);
-            if (!abi.call(map.render.mapTileGridAndMenuSyncAbi, 0x080041E5)) return;
+            if (!abi.call(map.viewport.mapTileGridAndMenuSyncAbi, 0x080041E5)) return;
             continue :blk 76;
         },
         else => unreachable,
@@ -18391,7 +18391,7 @@ pub fn menuSyncMapCursorStateAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[1]));
             abi.setRegNz(&rt.r[2], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[3] +% rt.r[2]));
-            if (!abi.call(map.render.mapRenderCursorStateSyncAbi, 0x080008D3)) return;
+            if (!abi.call(map.viewport.mapRenderCursorStateSyncAbi, 0x080008D3)) return;
             continue :blk 3;
         },
         2 => {
@@ -18480,7 +18480,7 @@ pub fn menuPlaySfxAndSyncCursorAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[3] +% rt.r[2]));
             abi.setRegNz(&rt.r[4], 0xA);
             rt.r[1] = rt.sext16(abi.read16(rt.r[3] +% rt.r[4]));
-            if (!abi.call(map.render.mapRenderCursorStateSyncAbi, 0x0800093D)) return;
+            if (!abi.call(map.viewport.mapRenderCursorStateSyncAbi, 0x0800093D)) return;
             continue :blk 4;
         },
         3 => {

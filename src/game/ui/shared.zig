@@ -486,7 +486,7 @@ pub fn callUIMaskU16Step53368(comptime ret_addr: u32) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] &= 0xFFFF;
-    if (!abi.call(battle.scene.sceneSpawnSideCoBackdropAbi, ret_addr)) return;
+    if (!abi.call(battle.scene_bg.sceneSpawnSideCoBackdropAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -529,7 +529,7 @@ pub fn callUI6CB50(comptime ptr_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[0] = abi.read32(ptr_ref);
-    if (!abi.call(link.linkFxPanelClearSlotAbi, ret_addr)) return;
+    if (!abi.call(battle.fx.linkFxPanelClearSlotAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -539,7 +539,7 @@ pub fn callUI6CF28(comptime ptr_ref: u32, comptime ret_addr: u32) void {
     abi.fetches(6);
     abi.pushLr();
     rt.r[1] = abi.read32(ptr_ref);
-    if (!abi.call(link.linkFxWindowFlagGetAbi, ret_addr)) return;
+    if (!abi.call(battle.fx.linkFxWindowFlagGetAbi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

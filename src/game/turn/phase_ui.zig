@@ -1304,7 +1304,7 @@ pub fn turnTeardownCombatUiSubsystemsAbi() callconv(.c) void {
     if (!abi.call(proc.fadeBgResetAndStartAbi, 0x0802FD09)) return;
     abi.fetches(5);
     rt.r[0] = abi.read32(0x0802FD28);
-    if (!abi.call(link.linkFxPanelReleaseSlotAbi, 0x0802FD0F)) return;
+    if (!abi.call(battle.fx.linkFxPanelReleaseSlotAbi, 0x0802FD0F)) return;
     const post_calls = .{
         .{ hw.dmaTransferWithConfigAbi, @as(u32, 0x0802FD13) },
         .{ hw.flushDisplayPaletteAndOamAbi, @as(u32, 0x0802FD17) },

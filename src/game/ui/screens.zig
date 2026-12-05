@@ -2254,7 +2254,7 @@ pub fn uiSelectItemCopyAndDispatchAbi() callconv(.c) void {
     rt.r[2] = abi.read32(0x08053518);
     rt.r[1] = abi.read16((id << 1) +% rt.r[2]);
     abi.write16(rt.r[3], @truncate(rt.r[1]));
-    if (!abi.call(battle.scene.sceneSpawnSideCoBackdropAbi, 0x0805350B)) return;
+    if (!abi.call(battle.scene_bg.sceneSpawnSideCoBackdropAbi, 0x0805350B)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -2291,14 +2291,14 @@ pub fn uiUploadCompactCardTilesWrapAbi() callconv(.c) void {
 /// Trigger UI action `0x08059E6C` (`0x08059E44`).
 pub fn uiTriggerSceneClearMaskAbi() callconv(.c) void {
     if (!abi.enter(0x08059E44)) return;
-    shared.callVoidForward(battle.scene.sceneClearControllerMaskAbi, 0x08059E4B);
+    shared.callVoidForward(battle.scene_hud.sceneClearControllerMaskAbi, 0x08059E4B);
 }
 
 
 /// Trigger UI action `0x0805A198` (`0x08059FFC`).
 pub fn uiTriggerSceneTeardownAbi() callconv(.c) void {
     if (!abi.enter(0x08059FFC)) return;
-    shared.callVoidForward(battle.scene.sceneTeardownFullBattleSceneAbi, 0x0805A003);
+    shared.callVoidForward(battle.scene_hud.sceneTeardownFullBattleSceneAbi, 0x0805A003);
 }
 
 
@@ -2308,7 +2308,7 @@ pub fn uiForwardPanelCallbackR12Abi() callconv(.c) void {
     abi.fetches(7);
     abi.pushLr();
     rt.r[0] &= 0xFFFF;
-    if (!abi.call(battle.scene.sceneInvokePanelCallbackR12Abi, 0x0805A5BF)) return;
+    if (!abi.call(battle.scene_hud.sceneInvokePanelCallbackR12Abi, 0x0805A5BF)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -11815,7 +11815,7 @@ pub fn uiIntelSetupPortraitScreenAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[1], rt.r[1], 0x4, true);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(link.linkFxKillAndAllocSlotAbi, 0x08044607)) return;
+            if (!abi.call(battle.fx.linkFxKillAndAllocSlotAbi, 0x08044607)) return;
             continue :blk 49;
         },
         49 => {
