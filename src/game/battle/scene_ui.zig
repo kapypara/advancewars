@@ -1475,7 +1475,7 @@ pub fn battleSceneDispatchForecastCardsAbi() callconv(.c) void {
     rt.r[0] = rt.r[5];
     rt.r[1] = rt.r[4];
     rt.r[2] = @bitCast(abi.signExtend16(abi.read16(rt.r[6])));
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, 0x080539F3)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep64Abi, 0x080539F3)) return;
 
     abi.fetches(6);
     rt.r[0] = rt.r[5];
@@ -1575,7 +1575,7 @@ pub fn battleAnimResetSubStateAndAudioAbi() callconv(.c) void {
     rt.r[13] -%= 4;
     abi.write32(rt.r[13], rt.r[4]);
 
-    if (!abi.call(ui.screens.uiIntelSubScreenTailStubAbi, 0x0806A5E3)) return;
+    if (!abi.call(ui.intel.uiIntelSubScreenTailStubAbi, 0x0806A5E3)) return;
 
     abi.fetches(8);
     abi.write16(abi.read32(0x0806A610) +% 2, @truncate(rt.r[0]));

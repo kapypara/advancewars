@@ -199,7 +199,7 @@ pub fn sceneSetupFullBattleSceneAbi() callconv(.c) void {
         rt.r[0] = abi.read8(abi.read32(0x0805A184));
         if (!scene_bg.call643CF(proc.procSlotFlagsClearBit1Abi, 0x0805A153)) return;
     }
-    if (!scene_bg.call643CF(ui.dialogs.uiDlgDesignCardStep61Abi, 0x0805A157)) return;
+    if (!scene_bg.call643CF(ui.design_maps.uiDlgDesignCardStep61Abi, 0x0805A157)) return;
     if (!scene_bg.call643CF(sceneUploadUiSpriteBanksAbi, 0x0805A15B)) return;
 
     const flag_ptr = abi.read32(0x0805A188);
@@ -1665,7 +1665,7 @@ pub fn sceneReleaseControllerProcAbi() callconv(.c) void {
     if (!abi.enter(0x0805A018)) return;
     const lr = rt.r[14];
     if (!abi.call(sceneInvokeCallbackR2Abi, 0x0805A01F)) return;
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep61Abi, 0x0805A023)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep61Abi, 0x0805A023)) return;
     const p_cnt = abi.read32(0x0805A040);
     const next = (abi.read16(p_cnt) +% 1) & 0xFFFF;
     abi.write16(p_cnt, @truncate(next));
@@ -1863,11 +1863,11 @@ pub fn sceneDrawInitialCombatPanelsAbi() callconv(.c) void {
     if ((flags & 1) == 0) {
         if (!abi.call(sceneDrawBothUnitDetailTablesAbi, 0x0805A4D5)) return;
         if (!abi.call(sceneDrawCoEmblemAndCommitAbi, 0x0805A4D9)) return;
-        if (!abi.call(ui.dialogs.uiDlgDesignCardStep70Abi, 0x0805A4DD)) return;
+        if (!abi.call(ui.design_maps.uiDlgDesignCardStep70Abi, 0x0805A4DD)) return;
     } else if ((flags & 2) != 0) {
         if (!abi.call(sceneDrawBothUnitDetailTablesAbi, 0x0805A4C3)) return;
         if (!abi.call(sceneDrawCoEmblemAndCommitAbi, 0x0805A4C7)) return;
-        if (!abi.call(ui.dialogs.uiDlgDesignCardStep70Abi, 0x0805A4CB)) return;
+        if (!abi.call(ui.design_maps.uiDlgDesignCardStep70Abi, 0x0805A4CB)) return;
     }
     rt.r[0] = 0;
     if (!abi.call(scene_anim.sceneResetCombatantTimersAbi, 0x0805A4E3)) return;

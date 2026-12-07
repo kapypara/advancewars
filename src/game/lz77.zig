@@ -203,8 +203,8 @@ pub fn unpackVramStepNative(flag_addr: u32, key_ptr_addr: u32) void {
         rt.r[1] = 0x1E0;
         rt.r[2] = 0xF;
         callAbi(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x0807749D);
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep91Abi, 0x080774A1);
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep95Abi, 0x080774A5);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep91Abi, 0x080774A1);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep95Abi, 0x080774A5);
         mem.writeU8(mem.readU32(state_ptr_addr) +% 0x34, 1);
         return;
     }
@@ -218,8 +218,8 @@ pub fn unpackVramStepNative(flag_addr: u32, key_ptr_addr: u32) void {
         rt.r[1] = 0x1E0;
         rt.r[2] = 0xF;
         callAbi(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x080774E3);
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep96Abi, 0x080774E7);
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep90Abi, 0x080774EB);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep96Abi, 0x080774E7);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep90Abi, 0x080774EB);
         mem.writeU8(mem.readU32(state_ptr_addr) +% 0x34, 0);
         return;
     }
@@ -324,9 +324,9 @@ pub fn unpackBgPaletteRowNative() void {
     const state = mem.readU32(mem.readU32(0x0807704C));
     const slot: i8 = mem.readI8(state +% 0x36);
     if (slot > 3) {
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep106Abi, 0x08077055);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep106Abi, 0x08077055);
     } else {
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep105Abi, 0x0807704B);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep105Abi, 0x0807704B);
     }
 }
 
@@ -339,9 +339,9 @@ pub fn unpackBgPaletteRowAbi() callconv(.c) void {
 pub fn unpackObjPaletteRowNative() void {
     const state = mem.readU32(mem.readU32(0x0807707C));
     if (mem.readI8(state +% 0x36) < 0) return;
-    callAbi(ui.dialogs.uiDlgCreditsGalleryStep103Abi, 0x0807706F);
+    callAbi(ui.credits.uiDlgCreditsGalleryStep103Abi, 0x0807706F);
     unpackBgPaletteRowNative();
-    callAbi(ui.dialogs.uiDlgCreditsGalleryStep104Abi, 0x08077077);
+    callAbi(ui.credits.uiDlgCreditsGalleryStep104Abi, 0x08077077);
 }
 
 pub fn unpackObjPaletteRowAbi() callconv(.c) void {
@@ -369,9 +369,9 @@ pub fn unpackSpriteTilesNative() void {
     const saved_lr = rt.r[14];
     _ = sound.playSfxCall(sfx, 0x0807752B);
     rt.r[14] = saved_lr;
-    callAbi(ui.dialogs.uiDlgCreditsGalleryStep91Abi, 0x0807752F);
-    callAbi(ui.dialogs.uiDlgCreditsGalleryStep96Abi, 0x08077533);
-    callAbi(ui.dialogs.uiDlgDispatchStep10Abi, 0x08077537);
+    callAbi(ui.credits.uiDlgCreditsGalleryStep91Abi, 0x0807752F);
+    callAbi(ui.credits.uiDlgCreditsGalleryStep96Abi, 0x08077533);
+    callAbi(ui.world_map.uiDlgDispatchStep10Abi, 0x08077537);
 }
 
 pub fn unpackSpriteTilesAbi() callconv(.c) void {
@@ -437,12 +437,12 @@ pub fn unpackTileSliceNative(slot: i32) void {
     if (wrap == 1 or sel != 0) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(sub +% 0x28)) + 9);
         rt.r[1] = @bitCast(@as(i32, mem.readI16(sub +% 0x2A)) - 0x10);
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep85Abi, 0x080770B3);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep85Abi, 0x080770B3);
     }
     if (wrap == 1 or @as(i32, sel) < @as(i32, mem.readU8(sub +% 0x4B)) - 1) {
         rt.r[0] = @bitCast(@as(i32, mem.readI16(sub +% 0x28)) + 9);
         rt.r[1] = @bitCast(@as(i32, mem.readI16(sub +% 0x2A)) + 0x1F);
-        callAbi(ui.dialogs.uiDlgCreditsGalleryStep86Abi, 0x080770DF);
+        callAbi(ui.credits.uiDlgCreditsGalleryStep86Abi, 0x080770DF);
     }
 }
 

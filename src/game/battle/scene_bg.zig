@@ -146,9 +146,9 @@ pub fn sceneLoadBackdropTilemapsAbi() callconv(.c) void {
 
     const flags = abi.read8(abi.read32(0x0805BAF0));
     if ((flags & 1) == 0) {
-        if (!abi.call(ui.dialogs.uiDlgDesignCardStep68Abi, 0x0805BAF9)) return;
+        if (!abi.call(ui.design_maps.uiDlgDesignCardStep68Abi, 0x0805BAF9)) return;
     } else if ((flags & 2) != 0) {
-        if (!call643CF(ui.dialogs.uiDlgDesignCardStep68Abi, 0x0805BAE9)) return;
+        if (!call643CF(ui.design_maps.uiDlgDesignCardStep68Abi, 0x0805BAE9)) return;
     }
 
     const words: u32 = 0x80 << 2;

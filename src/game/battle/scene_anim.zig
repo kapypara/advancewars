@@ -296,7 +296,7 @@ pub fn sceneTickPrimaryPortraitFlowAbi() callconv(.c) void {
     rt.r[0] = side;
     rt.r[1] = unit_idx;
     rt.r[2] = rt.sext16(abi.read16(p_24));
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, 0x0805360D)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep64Abi, 0x0805360D)) return;
 
     rt.r[0] = side;
     rt.r[1] = unit_idx;
@@ -335,7 +335,7 @@ pub fn sceneTickPrimaryUnitEntranceAbi() callconv(.c) void {
     rt.r[0] = side;
     rt.r[1] = unit_idx;
     rt.r[2] = rt.sext16(abi.read16(p_d8));
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, 0x080540C7)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep64Abi, 0x080540C7)) return;
 
     rt.r[0] = side;
     rt.r[1] = unit_idx;
@@ -419,7 +419,7 @@ pub fn sceneTickPrimaryUnitAttackAbi() callconv(.c) void {
     rt.r[0] = side;
     rt.r[1] = unit_idx;
     rt.r[2] = rt.sext16(abi.read16(p_0c));
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, 0x080544F9)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep64Abi, 0x080544F9)) return;
 
     rt.r[0] = side;
     rt.r[1] = unit_idx;
@@ -481,7 +481,7 @@ pub fn sceneTickSecondaryUnitEntranceAbi() callconv(.c) void {
     rt.r[0] = side;
     rt.r[1] = unit_idx;
     rt.r[2] = rt.sext16(abi.read16(p_a8));
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, 0x08054F89)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep64Abi, 0x08054F89)) return;
 
     rt.r[0] = side;
     rt.r[1] = unit_idx;
@@ -1172,7 +1172,7 @@ pub fn sceneInitSidePortraitAndBarsAbi() callconv(.c) void {
     rt.r[1] = abi.read16(p_ac);
     rt.r[2] = abi.read32(tbl_b0 +% (side << 3));
     rt.r[3] = abi.read32(tbl_b0 +% (side << 3) +% 4);
-    if (!scene_bg.call643CF(ui.dialogs.uiDlgDesignCardStep62Abi, 0x08053091)) return;
+    if (!scene_bg.call643CF(ui.design_maps.uiDlgDesignCardStep62Abi, 0x08053091)) return;
 
     rt.r[0] = side;
     if (!scene_bg.call643CF(scene_bg.sceneSpawnTerrainFxAndFastSetAbi, 0x08053097)) return;

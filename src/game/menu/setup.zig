@@ -2082,7 +2082,7 @@ pub fn menuSetupBlendShowcaseCAbi() callconv(.c) void {
     abi.write8(p3c, abi.read8(p3c) | 0x20);
     const p40 = abi.read32(0x08073540);
     abi.write8(p40, abi.read8(p40) | 0x20);
-    if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep35Abi, 0x080734E5)) return;
+    if (!abi.call(ui.credits.uiDlgCreditsGalleryStep35Abi, 0x080734E5)) return;
 
     abi.fetches(10);
     rt.r[13] +%= 8;

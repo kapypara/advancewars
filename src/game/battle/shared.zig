@@ -363,7 +363,7 @@ pub fn initCombatStatIconOam(comptime cfg: CombatStatIconOamCfg) void {
     const v1 = abi.read16(anim_base +% a_off +% 0x34);
     rt.r[0] = v0;
     rt.r[1] = v1;
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep64Abi, cfg.ret_sub)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep64Abi, cfg.ret_sub)) return;
 
     abi.fetches(8);
     const oam_buf = rt.r[13];

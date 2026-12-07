@@ -106,7 +106,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
 - [x] **11D — Campaign, State & System Menus (`campaign/`, `state/`, `menu/`):**
   - Split `campaign/scoring.zig` (`22k` lines) into `campaign/briefings.zig`, `campaign/scoring.zig`, and `campaign/world_map.zig`.
   - Rewrite `state/init.zig`, `menu/system.zig`, and `menu/setup.zig` into compact idiomatic Zig; relocate map-gen/tile-grid helpers out of `menu/` into `map/`.
-- [ ] **11E — UI Panels, Dialogs & Text (`ui/dialogs.zig`, `ui/screens.zig`, `ui/text.zig`, `ui/hud.zig`, `ui/menus.zig`):**
+- [x] **11E — UI Panels, Dialogs & Text (`ui/dialogs.zig`, `ui/screens.zig`, `ui/text.zig`, `ui/hud.zig`, `ui/menus.zig`):**
   - Split `ui/dialogs.zig` (`46k` lines) into `ui/dialogs.zig`, `ui/world_map.zig`, `ui/design_maps.zig`, and `ui/credits.zig`.
   - Split `ui/screens.zig` (`27k` lines) into `ui/screens.zig`, `ui/intel.zig`, and `ui/shop.zig`.
   - Rewrite `ui/text.zig` into idiomatic Zig glyph/text layout.

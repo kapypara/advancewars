@@ -719,7 +719,7 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
 
     abi.fetches(4);
     if (is_ending) {
-        if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep100Abi, pools.ret_sub)) return;
+        if (!abi.call(ui.credits.uiDlgCreditsGalleryStep100Abi, pools.ret_sub)) return;
         abi.fetches(10);
     } else {
         if (!abi.call(ui.text.textResolveCoMetaLinkSlotAbi, pools.ret_sub)) return;
@@ -744,7 +744,7 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
 
     if (is_ending) {
         abi.fetches(4);
-        if (!abi.call(ui.dialogs.uiDlgProcSpawn23Abi, 0x08076C9F)) return;
+        if (!abi.call(ui.world_map.uiDlgProcSpawn23Abi, 0x08076C9F)) return;
         abi.fetches(4);
         if (!abi.call(ui.screens.uiEndProc6A8F0Abi, 0x08076CA3)) return;
         abi.fetches(8);
@@ -754,9 +754,9 @@ pub fn initCreditsOrEndingScreen(comptime is_ending: bool) void {
         rt.updateNz(0xF);
         if (!abi.call(ui.screens.uiSpawnProc6A8E0WithArgsAbi, 0x08076CAF)) return;
         abi.fetches(4);
-        if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep96Abi, 0x08076CB3)) return;
+        if (!abi.call(ui.credits.uiDlgCreditsGalleryStep96Abi, 0x08076CB3)) return;
         abi.fetches(4);
-        if (!abi.call(ui.dialogs.uiDlgCreditsGalleryStep90Abi, 0x08076CB7)) return;
+        if (!abi.call(ui.credits.uiDlgCreditsGalleryStep90Abi, 0x08076CB7)) return;
         abi.fetches(12);
         abi.write8(abi.read32(abi.read32(pools.metrics)) +% 0x34, 0);
     } else {

@@ -1449,7 +1449,7 @@ pub fn linkFxLoadCoCutsceneAssetsAbi() callconv(.c) void {
     rt.r[1] = 0x45;
     if (!battle.damage.resolveCombatStateCall(0x0806C61F)) return;
 
-    if (!abi.call(ui.dialogs.uiDlgProcSpawn12Abi, 0x0806C623)) return;
+    if (!abi.call(ui.world_map.uiDlgProcSpawn12Abi, 0x0806C623)) return;
 
     rt.r[0] = 0x68;
     rt.r[1] = 0x10;

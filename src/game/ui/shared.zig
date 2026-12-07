@@ -500,7 +500,7 @@ pub fn callMenuMetric54BA8(comptime tbl_ref: u32, comptime idx_ref: u32, comptim
     const off = ((idx << 1) +% idx) << 5;
     rt.r[0] = abi.read16(off +% rt.r[3] +% 0x30);
     rt.r[1] = abi.read16(off +% (rt.r[3] +% 0x34));
-    if (!abi.call(facade.dialogs.uiDlgDesignCardStep64Abi, ret_addr)) return;
+    if (!abi.call(facade.design_maps.uiDlgDesignCardStep64Abi, ret_addr)) return;
     abi.fetches(4);
     abi.popReturn();
 }

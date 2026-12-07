@@ -638,7 +638,7 @@ pub fn coIconLoadAndDecompressAbi() callconv(.c) void {
     rt.r[4] = tile_idx;
     rt.r[0] &= 0xFFFF;
     rt.updateNz(rt.r[0]);
-    if (!abi.call(ui.dialogs.uiDlgDesignCardStep59Abi, 0x0806CE91)) return;
+    if (!abi.call(ui.design_maps.uiDlgDesignCardStep59Abi, 0x0806CE91)) return;
 
     abi.fetches(9);
     const dst = (tile_idx << 5) +% (@as(u32, 0xC0) << 19);
@@ -1777,7 +1777,7 @@ pub fn playMeteorImpactAtProcTargetNative(proc_ptr: u32) void {
         @as(u32, @bitCast(@as(i32, target_idx) *% @as(i32, types.unit_record_stride)));
     rt.r[0] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_x"));
     rt.r[1] = mem.readU8(unit_ptr +% @offsetOf(types.UnitRecord, "tile_y"));
-    _ = callAbiPreservingLr(ui.dialogs.uiDlgProcSpawn21Abi, 0x0801CB9F);
+    _ = callAbiPreservingLr(ui.world_map.uiDlgProcSpawn21Abi, 0x0801CB9F);
 }
 
 /// Trigger Meteor Strike impact effect for proc `r0` (`0x0801CB7C`).
