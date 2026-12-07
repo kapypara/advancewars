@@ -607,7 +607,7 @@ pub fn configureSoundPreviewSlotAbi() callconv(.c) void {
     const val: u32 = @bitCast(abi.signExtend8(@truncate(rt.r[0])));
     abi.setRegNz(&rt.r[0], val);
     rt.r[1] = abi.read32(0x0803DAFC);
-    if (!abi.call(campaign.scoring.campaignSaveAudioCueAndProcAbi, 0x0803DAF5)) return;
+    if (!abi.call(campaign.world_map.campaignSaveAudioCueAndProcAbi, 0x0803DAF5)) return;
 
     abi.fetches(4);
     abi.popReturn();

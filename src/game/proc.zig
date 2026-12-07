@@ -3905,7 +3905,7 @@ pub fn winDialogUpdateTickAbi() callconv(.c) void {
     var i: u32 = 0;
     while (i <= 0xB) : (i += 1) {
         rt.r[0] = 0xA4 +% (i << 1);
-        if (!abi.call(campaign.scoring.campaignTileCategoryQueryAbi, 0x0801275B)) return;
+        if (!abi.call(campaign.world_map.campaignTileCategoryQueryAbi, 0x0801275B)) return;
         if ((rt.r[0] << 24) != 0) {
             rt.r[0] = (i << 5) +% mem.readU32(0x0801278C);
             if (!abi.call(sprite_anim.spriteOamQueueAllocAbi, 0x0801276B)) return;

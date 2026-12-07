@@ -3562,7 +3562,7 @@ pub fn drawMapLoadingProgressBarProcNative() void {
         rt.r[1] = 0x20;
         rt.r[2] = pct;
         rt.r[3] = 0x127;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignDrawMaskedIconAndStepAbi, 0x080331FB);
+        _ = shared.callAbiPreservingLr(campaign.briefings.campaignDrawMaskedIconAndStepAbi, 0x080331FB);
     }
 }
 
@@ -3656,7 +3656,7 @@ pub fn drawMapLoadingProgressBarProc() callconv(.c) void {
             rt.r[3] = 0x127;
             abi.setRegNz(&rt.r[0], 0xA0);
             abi.setRegNz(&rt.r[1], 0x20);
-            if (!abi.call(campaign.scoring.campaignDrawMaskedIconAndStepAbi, 0x080331FB)) return;
+            if (!abi.call(campaign.briefings.campaignDrawMaskedIconAndStepAbi, 0x080331FB)) return;
             continue :blk 8;
         },
         8 => {
@@ -4565,7 +4565,7 @@ pub fn stepLinkSlotSlideOutProc() callconv(.c) void {
 pub fn drawLinkPlayerNameHeaderNative() void {
     const ov_ptr = types.addr.map_overlay_ptr;
     rt.r[0] = mem.readU8(mem.readU32(ov_ptr) +% 4);
-    _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapOverviewDrawAAbi, 0x08033C0B);
+    _ = shared.callAbiPreservingLr(campaign.world_map.campaignMapOverviewDrawAAbi, 0x08033C0B);
     const ok: u8 = @truncate(rt.r[0]);
     if (ok != 0) return;
 
@@ -4622,7 +4622,7 @@ pub fn drawLinkPlayerNameHeader() callconv(.c) void {
             rt.r[4] = types.addr.map_overlay_ptr;
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
             rt.r[0] = abi.read8(rt.r[0] +% 0x4);
-            if (!abi.call(campaign.scoring.campaignMapOverviewDrawAAbi, 0x08033C0B)) return;
+            if (!abi.call(campaign.world_map.campaignMapOverviewDrawAAbi, 0x08033C0B)) return;
             continue :blk 1;
         },
         1 => {
@@ -5140,7 +5140,7 @@ pub fn openLinkPlayerListScreenProcNative() void {
         const s_u32: u32 = @intCast(slot);
         rt.r[0] = @as(u8, @truncate(s_u32));
         rt.r[1] = tmp_buf;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08033F25);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignMapWorkspaceInitWrapAbi, 0x08033F25);
         if (@as(u8, @truncate(rt.r[0])) == 1) {
             copyFixed16NullTerminatedNative(types.addr.link_player_name_buf +% name_off, tmp_buf);
             const cnt_addr = types.addr.link_player_ready_counts +% s_u32;
@@ -5280,7 +5280,7 @@ pub fn openLinkPlayerListScreenProc() callconv(.c) void {
             abi.setRegNz(&rt.r[0], rt.r[4] << 24);
             abi.setRegNz(&rt.r[0], rt.r[0] >> 24);
             rt.r[1] = rt.r[13] +% 0x8;
-            if (!abi.call(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08033F25)) return;
+            if (!abi.call(campaign.world_map.campaignMapWorkspaceInitWrapAbi, 0x08033F25)) return;
             continue :blk 10;
         },
         10 => {

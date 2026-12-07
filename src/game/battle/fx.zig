@@ -407,7 +407,7 @@ pub fn linkFxSpawnChildAndCheckTeamAbi() callconv(.c) void {
     if (!abi.call(linkFxSlotStateCheckAbi, 0x0806C22B)) return;
 
     if (abi.read8(src +% 1) == 2) {
-        if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0806C235)) return;
+        if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0806C235)) return;
         if (rt.r[0] != 0) {
             if (!scene_bg.call643CF(linkFxActiveMaskQueryAbi, 0x0806C23D)) return;
             if (@as(i32, @bitCast(rt.r[0])) >= 0) {

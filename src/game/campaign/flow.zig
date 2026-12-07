@@ -46,23 +46,3 @@ pub fn hasUniqueMovePathCoords() callconv(.c) void {
     rt.r[0] = hasUniqueMovePathCoordsNative();
     abi.retLr();
 }
-
-pub const updateLastCampaignMissionId = @import("scoring.zig").campaignFlowScoringHelperBAbi;
-pub const calcAverageCampaignScore = @import("scoring.zig").campaignFlowScoringDivAbi;
-pub const advanceWarRoomOrVsAfterBattle = @import("scoring.zig").campaignFlowRestoreUiAndSettingsAbi;
-pub const resetBattleUiDefaultsForMode = @import("scoring.zig").campaignFlowScoringTransitionAbi;
-pub const countOptionsMenuItems = @import("scoring.zig").campaignFlowRouteStepAAbi;
-pub const readOptionsMenuItemValue = @import("scoring.zig").campaignFlowRouteStepBAbi;
-pub const writeOptionsMenuItemValue = @import("scoring.zig").campaignFlowRouteStepCAbi;
-pub const closeOptionsMenuAndSync = @import("scoring.zig").campaignFlowKillProcCallbackAbi;
-pub const isPlayerTeamAlive = @import("scoring.zig").campaignFlowCheckArmyAliveAbi;
-pub const noopCampaignHook = @import("scoring.zig").campaignFlowRouteTailAAbi;
-pub const setCampaignCursorBytes = @import("scoring.zig").campaignFlowRouteTailBAbi;
-pub const findMovePathStepIndex = @import("scoring.zig").campaignFlowRouteMaskCheckAbi;
-pub const recordCampaignMissionEntry = @import("scoring.zig").campaignFlowScoringHelperAAbi;
-pub const advanceCampaignAfterBattle = @import("scoring.zig").campaignFlowBonusMapUnlockStepAbi;
-pub const renderOptionsMenuSprites = @import("scoring.zig").campaignFlowBlendAndSpawnAnimAbi;
-pub const handleOptionsMenuInput = @import("scoring.zig").campaignFlowPathPreviewStepAbi;
-pub const recalcMovePathRemainingCost = @import("scoring.zig").campaignFlowRouteBoundsCheckAbi;
-pub const pushMovePathStep = @import("scoring.zig").campaignFlowRouteStepEvalAbi;
-pub const applyPathStepBufToMovePath = @import("scoring.zig").campaignFlowRouteDispatchEvalAbi;

@@ -1928,7 +1928,7 @@ pub fn loadMapLayoutNative(map_id: u16) void {
 
     rt.r[1] = facade.cursor_fog.getTileInfoParamWordNative(map_id);
     rt.r[0] = ws +% types.map_meta_4722_off;
-    _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapWorkspaceResetAbi, 0x0801F1D5);
+    _ = shared.callAbiPreservingLr(campaign.world_map.campaignMapWorkspaceResetAbi, 0x0801F1D5);
 
     mem.writeU8(mem.cameraStateAddr() +% types.map_meta_473b_off, facade.cursor_fog.getTileInfoCategoryByteNative(map_id));
 

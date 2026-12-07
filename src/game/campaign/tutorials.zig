@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const scoring = @import("scoring.zig");
+const world_map = @import("world_map.zig");
 const co = @import("../co.zig");
 const dma = @import("../dma.zig");
 const hal = @import("../hal.zig");
@@ -360,7 +361,7 @@ pub fn tutorialCheckEntity2FlagBit0Abi() callconv(.c) void {
         mem.writeU32(types.addr.battle_cmd_flag, 1);
         rt.r[0] = 1;
         rt.r[1] = 1;
-        _ = abi.call(scoring.campaignMissionFlagQueryPairAbi, 0x08037971);
+        _ = abi.call(world_map.campaignMissionFlagQueryPairAbi, 0x08037971);
     }
     if (rt.g_ret == 0) {
         rt.r[14] = saved_lr;
@@ -404,7 +405,7 @@ pub fn refreshCampaignStageUnlocksNative() void {
         mem.writeU8(ui_base +% 0x36, 3);
         rt.r[0] = 0x12;
         rt.r[1] = 1;
-        _ = abi.call(scoring.campaignMissionFlagQueryPairAbi, 0x08037E57);
+        _ = abi.call(world_map.campaignMissionFlagQueryPairAbi, 0x08037E57);
         return;
     }
     if (isMissionClearedNative(5)) {

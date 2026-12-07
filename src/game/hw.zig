@@ -1984,7 +1984,7 @@ fn dispatchTileRowBit(x: u32, y: u32, shift: u5, ret_addr: u32) u32 {
     rt.r[0] = x;
     rt.r[1] = y;
     rt.r[2] = 4;
-    _ = abi.call(menu.system.menuTileGridDispatchCoreAbi, ret_addr);
+    _ = abi.call(map.tile_grid.menuTileGridDispatchCoreAbi, ret_addr);
     return rt.r[0] << shift;
 }
 
@@ -2099,7 +2099,7 @@ pub fn drawMapTileGridRowAbi() callconv(.c) void {
             rt.r[0] = x;
             rt.r[1] = y +% t.dy;
             rt.r[2] = t.val;
-            _ = menu.refreshTileCellCall(t.ret);
+            _ = map.tile_grid.refreshTileCellCall(t.ret);
         }
         const right_tiles = [_]struct { dx: u32, dy: u32, val: u32, ret: u32 }{
             .{ .dx = 1, .dy = 0, .val = 0x26, .ret = 0x0800E6EF },
@@ -2179,7 +2179,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
     rt.r[0] = x;
     rt.r[1] = y;
     rt.r[2] = 2;
-    _ = abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800F019);
+    _ = abi.call(map.tile_grid.menuTileGridDispatchCoreAbi, 0x0800F019);
     if (rt.r[0] != 0) {
         rt.r[0] = x;
         rt.r[1] = y;
@@ -2192,7 +2192,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
     rt.r[0] = x;
     rt.r[1] = y;
     rt.r[2] = 0xC;
-    _ = abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800F027);
+    _ = abi.call(map.tile_grid.menuTileGridDispatchCoreAbi, 0x0800F027);
     if (rt.r[0] != 0) {
         rt.r[0] = x;
         rt.r[1] = y;
@@ -2217,7 +2217,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
 
     rt.r[0] = x;
     rt.r[1] = y;
-    _ = abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800F059);
+    _ = abi.call(map.tile_grid.menuTileTableLookupDispatchAbi, 0x0800F059);
     rt.r[2] = rt.r[0];
     rt.r[0] = x;
     rt.r[1] = y;
@@ -2231,7 +2231,7 @@ pub fn syncMapCameraScrollAbi() callconv(.c) void {
     _ = abi.call(map.viewport.mapTileLayerPassAAbi, 0x0800F073);
     rt.r[0] = x;
     rt.r[1] = y;
-    _ = abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800F07B);
+    _ = abi.call(map.tile_grid.menuTileGridCommitWriteAbi, 0x0800F07B);
     rt.r[0] = x;
     rt.r[1] = y;
     _ = abi.call(map.minimap.mapMinimapFogTileStepAbi, 0x0800F083);
@@ -2317,7 +2317,7 @@ fn runOverlayOps(comptime ops: []const OverlayOp, x0: u32, y0: u32) bool {
         if (op.is_grid) {
             if (!map.terrain.writeTileGridCall(op.ret_addr)) return false;
         } else {
-            if (!menu.refreshTileCellCall(op.ret_addr)) return false;
+            if (!map.tile_grid.refreshTileCellCall(op.ret_addr)) return false;
         }
     }
     return true;
@@ -2546,7 +2546,7 @@ fn finishMapOverlayTail(r7_x: u32, r8_y: u32) void {
 pub fn renderMapFogOverlayStepAbi() callconv(.c) void {
     if (!abi.enter(0x0800E8EC)) return;
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800ED7D);
+    _ = map.tile_grid.refreshTileCellCall(0x0800ED7D);
     finishMapOverlayTail(rt.r[7], rt.r[8]);
 }
 
@@ -2555,24 +2555,24 @@ pub fn renderMapCursorOverlayStepAbi() callconv(.c) void {
     rt.r[0] = rt.r[7];
     rt.r[1] = rt.r[5];
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800EB1B);
+    _ = map.tile_grid.refreshTileCellCall(0x0800EB1B);
 
     rt.r[0] = rt.r[6];
     rt.r[1] = rt.r[5];
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800ED73);
+    _ = map.tile_grid.refreshTileCellCall(0x0800ED73);
 
     rt.r[0] = rt.r[4];
     rt.r[1] = rt.r[5];
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800ED7D);
+    _ = map.tile_grid.refreshTileCellCall(0x0800ED7D);
     finishMapOverlayTail(rt.r[7], rt.r[8]);
 }
 
 pub fn setMapTerrainTileAndRefreshAbi() callconv(.c) void {
     if (!abi.enter(0x0800EBFA)) return;
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800EC01);
+    _ = map.tile_grid.refreshTileCellCall(0x0800EC01);
 
     const x_next = rt.r[7] +% 2;
     rt.r[0] = x_next;
@@ -2583,7 +2583,7 @@ pub fn setMapTerrainTileAndRefreshAbi() callconv(.c) void {
     rt.r[0] = x_next;
     rt.r[1] = rt.r[4];
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800ED7D);
+    _ = map.tile_grid.refreshTileCellCall(0x0800ED7D);
     finishMapOverlayTail(rt.r[7], rt.r[8]);
 }
 
@@ -2591,7 +2591,7 @@ pub fn refreshMapOverlayTailAbi() callconv(.c) void {
     if (!abi.enter(0x0800EDF4)) return;
     rt.r[1] = rt.r[5];
     rt.r[2] = 0x87;
-    _ = menu.refreshTileCellCall(0x0800EDFD);
+    _ = map.tile_grid.refreshTileCellCall(0x0800EDFD);
     finishMapOverlayTail(rt.r[7], rt.r[8]);
 }
 
@@ -3046,7 +3046,7 @@ fn runTileWriteSteps(comptime steps: []const TileWriteStep, base_x: u32, base_y:
         if (s.is_grid) {
             if (!map.terrain.writeTileGridCall(s.ret_addr)) return false;
         } else {
-            if (!menu.refreshTileCellCall(s.ret_addr)) return false;
+            if (!map.tile_grid.refreshTileCellCall(s.ret_addr)) return false;
         }
     }
     return true;
@@ -3157,7 +3157,7 @@ pub fn renderMapUnitOverlayStepAbi() callconv(.c) void {
         if (s.is_grid) {
             if (!map.terrain.writeTileGridCall(s.ret_addr)) return;
         } else {
-            if (!menu.refreshTileCellCall(s.ret_addr)) return;
+            if (!map.tile_grid.refreshTileCellCall(s.ret_addr)) return;
         }
     }
     rt.r[0] = x0;
@@ -3279,7 +3279,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
         rt.r[2] = 0xC;
-        if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800F027)) return;
+        if (!abi.call(map.tile_grid.menuTileGridDispatchCoreAbi, 0x0800F027)) return;
         ok = (rt.r[0] == 0);
     }
     if (!ok) {
@@ -3300,7 +3300,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
         if (!map.terrain.writeTileGridCall(0x0800F051)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
-        if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800F059)) return;
+        if (!abi.call(map.tile_grid.menuTileTableLookupDispatchAbi, 0x0800F059)) return;
         rt.r[2] = rt.r[0];
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
@@ -3313,7 +3313,7 @@ pub fn syncMapCameraScrollStepAbi() callconv(.c) void {
         if (!abi.call(map.viewport.mapTileLayerPassAAbi, 0x0800F073)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
-        if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800F07B)) return;
+        if (!abi.call(map.tile_grid.menuTileGridCommitWriteAbi, 0x0800F07B)) return;
         rt.r[0] = rt.r[4];
         rt.r[1] = rt.r[5];
         if (!abi.call(map.minimap.mapMinimapFogTileStepAbi, 0x0800F083)) return;

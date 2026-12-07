@@ -103,7 +103,7 @@ Convert all remaining `func_08XXXXXX` (`3,353`), `enter_08XXXXXX` (`20`), `run08
   - Remove remaining `rt.r[]`/`blk: switch` bodies in gameplay modules and `battle/scene.zig` (`31k` lines → split into `battle/scene_anim.zig`, `battle/scene_bg.zig`, `battle/scene_hud.zig`).
   - Split `map/render.zig` (`42k` lines) into `map/autotile.zig`, `map/minimap.zig`, and `map/viewport.zig`.
   - Split `link.zig` (`14k` lines): keep true SIO/MultiBoot in `link.zig` and relocate CO-power/3D-rotation FX into `battle/fx.zig` / `ui/fx.zig`.
-- [ ] **11D — Campaign, State & System Menus (`campaign/`, `state/`, `menu/`):**
+- [x] **11D — Campaign, State & System Menus (`campaign/`, `state/`, `menu/`):**
   - Split `campaign/scoring.zig` (`22k` lines) into `campaign/briefings.zig`, `campaign/scoring.zig`, and `campaign/world_map.zig`.
   - Rewrite `state/init.zig`, `menu/system.zig`, and `menu/setup.zig` into compact idiomatic Zig; relocate map-gen/tile-grid helpers out of `menu/` into `map/`.
 - [ ] **11E — UI Panels, Dialogs & Text (`ui/dialogs.zig`, `ui/screens.zig`, `ui/text.zig`, `ui/hud.zig`, `ui/menus.zig`):**

@@ -901,7 +901,7 @@ pub fn refreshBuyMenuScrollAndDescNative(proc_ptr: u32) void {
     drawBuyMenuVisibleRowsNative(mem.readI16(proc_ptr +% 0x1E));
     const final_cursor = mem.readI16(proc_ptr +% 0x20);
     rt.r[0] = mem.readU8(types.addr.buy_menu_unit_list +% @as(u32, @bitCast(@as(i32, final_cursor) << 2)));
-    _ = shared.callAbiPreservingLr(campaign.scoring.campaignOpenDefaultMissionCardAbi, 0x0802ED31);
+    _ = shared.callAbiPreservingLr(campaign.briefings.campaignOpenDefaultMissionCardAbi, 0x0802ED31);
 }
 
 
@@ -974,7 +974,7 @@ pub fn stepProductionBuyMenuProcNative() void {
         rt.r[0] = mem.readU8(types.addr.active_proc_idx);
         _ = shared.callAbiPreservingLr(proc.procSlotFlagsClearBit1Abi, 0x0802EE2D);
         clearBuyMenuBgTilemapNative();
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignSpawnChildProcsPairAbi, 0x0802EE35);
+        _ = shared.callAbiPreservingLr(campaign.briefings.campaignSpawnChildProcsPairAbi, 0x0802EE35);
         return;
     }
 
@@ -1371,7 +1371,7 @@ pub fn selectTileOrUnitOnMapNative(tx: i16, ty: i16) void {
     mem.writeU16(types.addr.active_army_slot_4870, mem.readU16(types.addr.active_cursor_state));
     map.cursor_fog.showReachabilityOverlayNative(@as(u16, @bitCast(tx)), @as(u16, @bitCast(ty)), 0);
     mem.writeU16(types.addr.battle_substate, 1);
-    _ = shared.callAbiPreservingLr(campaign.scoring.campaignFlowRouteDmaSetupAbi, 0x0802F921);
+    _ = shared.callAbiPreservingLr(campaign.world_map.campaignFlowRouteDmaSetupAbi, 0x0802F921);
     rt.r[0] = 0x69;
     _ = shared.callAbiPreservingLr(sound.playSignedSfxAbi, 0x0802F927);
 }
@@ -1433,7 +1433,7 @@ pub fn stepBattleIdleStateNative() void {
                 const cell2 = @as(u32, row_off2) +% cx2;
                 const uidx = mem.readU8(types.MapWorkspace.tileAddrU8(ws2, types.MapWorkspace.unit_layer_off, cell2));
                 rt.r[0] = mem.unitRecordAddr(mem.unitListBase(), uidx);
-                _ = shared.callAbiPreservingLr(campaign.scoring.campaignSpawnProcSfxAndRefreshAbi, 0x0802F0A7);
+                _ = shared.callAbiPreservingLr(campaign.briefings.campaignSpawnProcSfxAndRefreshAbi, 0x0802F0A7);
                 return;
             } else {
                 rt.r[0] = 0xC;
@@ -1515,7 +1515,7 @@ pub fn stepBattleUnitMovePathStateNative() void {
     const reach_val = mem.readI8(ws +% types.MapWorkspace.ai_reach_layer_off +% @as(u32, row_off) +% cx);
     rt.r[0] = 1;
     _ = shared.callAbiPreservingLr(map.overlay.mapPanCameraTowardsCursorAbi, if (reach_val >= 0) 0x0802F1E3 else 0x0802F1C9);
-    _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapSummaryFinishAbi, 0x0802F1E7);
+    _ = shared.callAbiPreservingLr(campaign.world_map.campaignMapSummaryFinishAbi, 0x0802F1E7);
 
     if (!isCameraAndCursorTileAlignedNative()) return;
 

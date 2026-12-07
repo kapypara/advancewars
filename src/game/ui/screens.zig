@@ -3790,7 +3790,7 @@ pub fn uiIntelMissionFlagSpawnAnimAbi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[6], rt.r[1], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[4], true);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x08042F3D)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x08042F3D)) return;
             continue :blk 4;
         },
         3 => {
@@ -4126,7 +4126,7 @@ pub fn uiIntelUploadCoTagsAndPalAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.cpuAdd(&rt.r[0], rt.r[0], rt.r[6], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x0804361B)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x0804361B)) return;
             continue :blk 6;
         },
         6 => {
@@ -4293,7 +4293,7 @@ pub fn uiIntelDrawFlaggedLabelAbi() callconv(.c) void {
             rt.r[0] = rt.sext16(abi.read16(rt.r[0] +% rt.r[1]));
             rt.r[0] +%= rt.r[8];
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x080436ED)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x080436ED)) return;
             continue :blk 10;
         },
         9 => {
@@ -4397,13 +4397,13 @@ pub fn uiIntelCopyPalAndScoreDivAbi() callconv(.c) void {
         1 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x08043A0F)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x08043A0F)) return;
             continue :blk 3;
         },
         2 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignSaveSlotDivCalcAbi, 0x08043941)) return;
+            if (!abi.call(campaign.world_map.campaignSaveSlotDivCalcAbi, 0x08043941)) return;
             continue :blk 4;
         },
         3 => {
@@ -4841,7 +4841,7 @@ pub fn uiIntelKillProcPlaySfxScoreAbi() callconv(.c) void {
         7 => {
             abi.fetches(5);
             rt.r[0] = abi.read8(rt.r[1] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x080446DF)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x080446DF)) return;
             continue :blk 10;
         },
         8 => {
@@ -12249,7 +12249,7 @@ pub fn uiIntelDrawFullStatsTableAbi() callconv(.c) void {
         8 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x0804497F)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x0804497F)) return;
             continue :blk 12;
         },
         9 => {
@@ -12443,7 +12443,7 @@ pub fn uiIntelDrawFullStatsTableAbi() callconv(.c) void {
         30 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[6], 0x0, true);
-            if (!abi.call(campaign.scoring.campaignSaveSlotDivCalcAbi, 0x08044A4F)) return;
+            if (!abi.call(campaign.world_map.campaignSaveSlotDivCalcAbi, 0x08044A4F)) return;
             continue :blk 31;
         },
         31 => {
@@ -26583,7 +26583,7 @@ pub fn uiIntelClearProcPlaySfxFlagAbi() callconv(.c) void {
         2 => {
             abi.fetches(5);
             rt.cpuAdd(&rt.r[0], rt.r[1], 0x0, true);
-            if (!abi.call(campaign.scoring.campaignMissionFlagSetSlotAbi, 0x08044BBB)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagSetSlotAbi, 0x08044BBB)) return;
             continue :blk 3;
         },
         3 => {

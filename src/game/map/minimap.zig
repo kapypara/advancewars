@@ -18,6 +18,7 @@ const state = @import("../state.zig");
 const types = @import("../types.zig");
 
 const autotile = @import("autotile.zig");
+const tile_grid = @import("tile_grid.zig");
 const viewport = @import("viewport.zig");
 
 pub fn mapMinimapIndirectCallAbi() callconv(.c) void {
@@ -78,7 +79,7 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
     const lr = rt.r[14];
     const x = rt.r[0];
     const y = rt.r[1];
-    if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x0800BC0B)) return;
+    if (!abi.call(tile_grid.menuTileCoordQueryAAbi, 0x0800BC0B)) return;
 
     if (rt.r[0] != 0) {
         rt.r[0] = x;
@@ -115,14 +116,14 @@ pub fn mapMinimapOverlayDrawAbi() callconv(.c) void {
         if (!terrain.readTileGridCall(0x0800BC6B)) return;
         rt.r[0] = x;
         rt.r[1] = y;
-        if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800BC73)) return;
+        if (!abi.call(tile_grid.menuTileGridCommitWriteAbi, 0x0800BC73)) return;
     } else {
         const ws = mem.readU32(mem.readU32(0x0800BCF4));
         const row = mem.readU16(ws +% mem.readU32(0x0800BCF8) +% (y << 1));
         if (mem.readU8(ws +% mem.readU32(0x0800BCFC) +% row +% x) == 7) {
             rt.r[0] = x;
             rt.r[1] = y;
-            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x0800BCB3)) return;
+            if (!abi.call(tile_grid.menuTileGridOverlayRenderAbi, 0x0800BCB3)) return;
             const ws2 = mem.readU32(mem.readU32(0x0800BCF4));
             const row2 = mem.readU16(ws2 +% mem.readU32(0x0800BCF8) +% (y << 1));
             if (mem.readU16(ws2 +% mem.readU32(0x0800BD00) +% ((row2 +% x) << 1)) != 0x2A) {
@@ -193,7 +194,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
     rt.r[0] = sp0;
     rt.r[1] = sp4;
     rt.r[2] = 1;
-    if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BF77)) return;
+    if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800BF77)) return;
 
     rt.r[0] = x;
     rt.r[1] = y;
@@ -236,7 +237,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
     rt.r[0] = x;
     rt.r[1] = y;
     rt.r[2] = tag;
-    if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BFED)) return;
+    if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800BFED)) return;
 
     rt.r[0] = x;
     rt.r[1] = y;
@@ -253,7 +254,7 @@ pub fn mapMinimapTerrainLayerBAbi() callconv(.c) void {
     const tail_steps = [_]struct { f: *const fn () callconv(.c) void, ret: u32 }{
         .{ .f = viewport.mapGridFullLayerRefreshAbi, .ret = 0x0800C00D },
         .{ .f = viewport.mapTileLayerPassAAbi, .ret = 0x0800C015 },
-        .{ .f = menu.setup.menuTileGridCommitWriteAbi, .ret = 0x0800C01D },
+        .{ .f = tile_grid.menuTileGridCommitWriteAbi, .ret = 0x0800C01D },
         .{ .f = mapMinimapFogTileStepAbi, .ret = 0x0800C025 },
         .{ .f = hw.renderMapTerrainOverlayAbi, .ret = 0x0800C02D },
     };
@@ -473,10 +474,10 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
         rt.r[0] = x;
         rt.r[1] = y;
         rt.r[2] = 0x87;
-        if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800CA71)) return;
+        if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800CA71)) return;
         rt.r[0] = x;
         rt.r[1] = y;
-        if (!abi.call(menu.setup.menuTileWriteDirectAbi, 0x0800CA79)) return;
+        if (!abi.call(tile_grid.menuTileWriteDirectAbi, 0x0800CA79)) return;
     }
     rt.r[0] = x;
     rt.r[1] = y;
@@ -489,7 +490,7 @@ pub fn mapMinimapBorderAndTilesDrawAbi() callconv(.c) void {
     if (!abi.call(viewport.mapTileLayerPassAAbi, 0x0800CA91)) return;
     rt.r[0] = x;
     rt.r[1] = y;
-    if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800CA99)) return;
+    if (!abi.call(tile_grid.menuTileGridCommitWriteAbi, 0x0800CA99)) return;
     rt.r[0] = x;
     rt.r[1] = y;
     if (!abi.call(mapMinimapFogTileStepAbi, 0x0800CAA1)) return;
@@ -639,7 +640,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
 
     rt.r[0] = x;
     rt.r[1] = y;
-    if (!abi.call(menu.setup.menuTileAttrEvalModeAAbi, 0x0800BDD5)) return;
+    if (!abi.call(tile_grid.menuTileAttrEvalModeAAbi, 0x0800BDD5)) return;
     var attr: i32 = @as(i16, @bitCast(@as(u16, @truncate(rt.r[0]))));
     if (attr < 0 and tile_byte == 7) {
         attr = 0x2A;
@@ -686,7 +687,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
             rt.r[0] = x;
             rt.r[1] = y;
             rt.r[2] = 1;
-            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BEB1)) return;
+            if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800BEB1)) return;
         },
         5 => {
             rt.r[0] = x;
@@ -699,7 +700,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
             if (!terrain.writeTileGridCall(0x0800BED9)) return;
             rt.r[0] = x;
             rt.r[1] = y;
-            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800BEE1)) return;
+            if (!abi.call(tile_grid.menuTileTableLookupDispatchAbi, 0x0800BEE1)) return;
             const tval = rt.r[0];
             rt.r[0] = x;
             rt.r[1] = y;
@@ -714,7 +715,7 @@ pub fn mapMinimapBgWindowDrawAbi() callconv(.c) void {
         4 => {
             rt.r[0] = x;
             rt.r[1] = y;
-            if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800BF09)) return;
+            if (!abi.call(tile_grid.menuTileTableLookupDispatchAbi, 0x0800BF09)) return;
             const tval = rt.r[0];
             rt.r[0] = x;
             rt.r[1] = y;
@@ -765,7 +766,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
         rt.r[0] = rx;
         rt.r[1] = ry;
         rt.r[2] = 1;
-        if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BF77)) return;
+        if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800BF77)) return;
     }
     rt.r[13] +%= 0x8;
 
@@ -805,7 +806,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
     rt.r[0] = x;
     rt.r[1] = y;
     rt.r[2] = mask;
-    if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800BFED)) return;
+    if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800BFED)) return;
 
     rt.r[0] = x;
     rt.r[1] = y;
@@ -829,7 +830,7 @@ pub fn mapMinimapTerrainLayerAAbi() callconv(.c) void {
 
     rt.r[0] = x;
     rt.r[1] = y;
-    if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x0800C01D)) return;
+    if (!abi.call(tile_grid.menuTileGridCommitWriteAbi, 0x0800C01D)) return;
 
     rt.r[0] = x;
     rt.r[1] = y;
@@ -1028,7 +1029,7 @@ pub fn mapMinimapFogTileClearAbi() callconv(.c) void {
     const x = rt.r[0];
     const y = rt.r[1];
     rt.r[2] = 0x13;
-    if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800B9BD)) return;
+    if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x0800B9BD)) return;
     if (rt.r[0] != 0) {
         rt.r[0] = x;
         rt.r[1] = y;
@@ -1050,7 +1051,7 @@ pub fn mapMinimapFullSyncAbi() callconv(.c) void {
     const steps = [_]struct { f: *const fn () callconv(.c) void, ret: u32 }{
         .{ .f = viewport.mapGridFullLayerRefreshAbi, .ret = 0x0800C00D },
         .{ .f = viewport.mapTileLayerPassAAbi, .ret = 0x0800C015 },
-        .{ .f = menu.setup.menuTileGridCommitWriteAbi, .ret = 0x0800C01D },
+        .{ .f = tile_grid.menuTileGridCommitWriteAbi, .ret = 0x0800C01D },
         .{ .f = mapMinimapFogTileStepAbi, .ret = 0x0800C025 },
         .{ .f = hw.renderMapTerrainOverlayAbi, .ret = 0x0800C02D },
     };
@@ -1121,7 +1122,7 @@ pub fn mapMinimapTerrainTileSetAAbi() callconv(.c) void {
     const x = rt.r[0];
     const y = rt.r[1];
     rt.r[2] = 4;
-    if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800C9C1)) return;
+    if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x0800C9C1)) return;
     if (rt.r[0] != 0) {
         rt.r[0] = x;
         rt.r[1] = y;
@@ -1140,7 +1141,7 @@ pub fn mapMinimapTerrainTileSetBAbi() callconv(.c) void {
     if (@as(i32, @bitCast(x)) < max_x) {
         const nx = x +% 1;
         rt.r[0] = nx;
-        if (!abi.call(menu.system.menuTileTableLookupDispatchAbi, 0x0800C9EF)) return;
+        if (!abi.call(tile_grid.menuTileTableLookupDispatchAbi, 0x0800C9EF)) return;
         rt.r[2] = rt.r[0];
         rt.r[0] = nx;
         rt.r[1] = y;

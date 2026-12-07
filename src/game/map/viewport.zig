@@ -19,6 +19,7 @@ const state = @import("../state.zig");
 const types = @import("../types.zig");
 
 const minimap = @import("minimap.zig");
+const tile_grid = @import("tile_grid.zig");
 
 fn readGridByte(ws_ptr_addr: u32, row_off_addr: u32, grid_off_addr: u32, x: u32, y: u32) u32 {
     const ws = abi.read32(abi.read32(ws_ptr_addr));
@@ -174,7 +175,7 @@ pub fn mapRenderFogOverlayBandBAbi() callconv(.c) void {
         if (!terrain.writeTileGridCall(0x08008EC7)) return;
         rt.r[0] = x;
         rt.r[1] = y;
-        if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x08008ECF)) return;
+        if (!abi.call(tile_grid.menuTileGridCommitWriteAbi, 0x08008ECF)) return;
     }
     rt.recompReturn(lr);
 }
@@ -385,7 +386,7 @@ pub fn mapGridTileAttrBranchBAbi() callconv(.c) void {
     const lr = rt.r[14];
     const x: i32 = @bitCast(rt.r[0]);
     const y: i32 = @bitCast(rt.r[1]);
-    if (!abi.call(menu.system.menuTileCoordQueryAAbi, 0x0800A30B)) return;
+    if (!abi.call(tile_grid.menuTileCoordQueryAAbi, 0x0800A30B)) return;
     if (rt.r[0] == 0) {
         rt.r[0] = 0xFFFFFFFF;
         rt.recompReturn(lr);
@@ -717,7 +718,7 @@ pub fn mapTileGridAndMenuSyncAbi() callconv(.c) void {
 
     rt.r[0] = x;
     rt.r[1] = y;
-    if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x0800B5CB)) return;
+    if (!abi.call(tile_grid.menuTileGridOverlayRenderAbi, 0x0800B5CB)) return;
 
     const saved = readGridByte(0x0800B60C, 0x0800B610, 0x0800B614, x, y);
     rt.r[0] = x;
@@ -747,7 +748,7 @@ pub fn mapTileGridAndMenuSyncAbi() callconv(.c) void {
     rt.r[0] = x;
     rt.r[1] = y;
     rt.r[2] = 7;
-    if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800B62B)) return;
+    if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x0800B62B)) return;
     if (rt.r[0] == 0) {
         rt.r[0] = x;
         rt.r[1] = y;
@@ -765,7 +766,7 @@ fn refreshNeighborIfAttr(nx: i32, ny: i32, comptime q_ret: u32, comptime r_ret: 
         rt.r[2] = readGridHalf(0x080082BC, 0x080082C0, 0x080082C4, @bitCast(nx), @bitCast(ny));
         rt.r[0] = @bitCast(nx);
         rt.r[1] = @bitCast(ny);
-        if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, r_ret)) return false;
+        if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, r_ret)) return false;
     }
     return true;
 }
@@ -816,7 +817,7 @@ fn resolveAndRefreshTile(
         rt.r[0] = x;
         rt.r[1] = y;
         rt.r[2] = 1;
-        if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, refresh_ret)) return false;
+        if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, refresh_ret)) return false;
     }
     return true;
 }
@@ -849,7 +850,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
         0x08008378 => {
             rt.r[0] = x;
             rt.r[1] = y;
-            if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008381)) return;
+            if (!abi.call(tile_grid.menuTileGridOverlayRenderAbi, 0x08008381)) return;
             if (!commitCursorAndFlag(x, y, 0x08008389, 0x08008394, 0x8A)) return;
         },
         0x08008398 => {
@@ -937,7 +938,7 @@ pub fn mapRenderViewportPassAAbi() callconv(.c) void {
             rt.r[0] = x;
             rt.r[1] = y;
             rt.r[2] = 1;
-            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800853F)) return;
+            if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800853F)) return;
             rt.r[0] = x;
             rt.r[1] = y;
             if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08008547)) return;
@@ -1493,7 +1494,7 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
         rt.r[0] = @bitCast(x);
         rt.r[1] = @bitCast(y - 1);
         rt.r[2] = 1;
-        if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x08009B9D)) return;
+        if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x08009B9D)) return;
         if (rt.r[0] != 0) {
             rt.r[0] = @bitCast(x);
             rt.r[1] = @bitCast(y - 1);
@@ -1501,7 +1502,7 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
             if (!terrain.writeTileGridCall(0x08009BAB)) return;
             rt.r[0] = @bitCast(x);
             rt.r[1] = @bitCast(y - 1);
-            if (!abi.call(menu.setup.menuTileWriteDirectAbi, 0x08009BB3)) return;
+            if (!abi.call(tile_grid.menuTileWriteDirectAbi, 0x08009BB3)) return;
             if (readGridByte(0x08009C18, 0x08009C1C, 0x08009C20, @bitCast(x), @bitCast(y)) == 3) {
                 rt.r[0] = @bitCast(x);
                 rt.r[1] = @bitCast(y);
@@ -1516,18 +1517,18 @@ pub fn mapGridOverlayDrawPassAbi() callconv(.c) void {
         rt.r[0] = @bitCast(x);
         rt.r[1] = @bitCast(y + 1);
         rt.r[2] = 1;
-        if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x08009BEF)) return;
+        if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x08009BEF)) return;
         if (rt.r[0] != 0) {
             rt.r[0] = @bitCast(x);
             rt.r[1] = @bitCast(y + 1);
             rt.r[2] = 1;
-            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x08009BFD)) return;
+            if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x08009BFD)) return;
         }
     }
 
     rt.r[0] = @bitCast(x);
     rt.r[1] = @bitCast(y);
-    if (!abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x08009C05)) return;
+    if (!abi.call(tile_grid.menuTileGridCommitWriteAbi, 0x08009C05)) return;
     rt.r[0] = @bitCast(x);
     rt.r[1] = @bitCast(y);
     if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08009C0D)) return;
@@ -1552,7 +1553,7 @@ fn updateChainNeighbor(
 ) bool {
     rt.r[0] = @bitCast(nx);
     rt.r[1] = @bitCast(ny);
-    if (!abi.call(menu.system.menuTileCoordQueryAAbi, q_ret)) return false;
+    if (!abi.call(tile_grid.menuTileCoordQueryAAbi, q_ret)) return false;
     if (rt.r[0] != 0) return true;
     if (readGridHalf(0x08009E5C, 0x08009E60, 0x08009E64, @bitCast(nx), @bitCast(ny)) != expected_half) return true;
     rt.r[0] = @bitCast(nx);
@@ -1744,7 +1745,7 @@ fn refreshLayerNeighbor(
         rt.r[0] = @bitCast(nx);
         rt.r[1] = @bitCast(ny);
         rt.r[2] = 1;
-        if (!abi.call(menu.setup.menuTileGridWriteBatchAbi, batch_ret)) return false;
+        if (!abi.call(tile_grid.menuTileGridWriteBatchAbi, batch_ret)) return false;
     } else if (val > 0) {
         rt.r[0] = @bitCast(nx);
         rt.r[1] = @bitCast(ny);
@@ -1909,7 +1910,7 @@ fn dispatchGridCore(nx: i32, ny: i32, mode: u32, comptime ret_addr: u32) ?bool {
     rt.r[0] = @bitCast(nx);
     rt.r[1] = @bitCast(ny);
     rt.r[2] = mode;
-    if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, ret_addr)) return null;
+    if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, ret_addr)) return null;
     return rt.r[0] != 0;
 }
 
@@ -2199,7 +2200,7 @@ fn commitFogOverlayWrite(
     if (tile_b == 0xD) {
         rt.r[0] = @bitCast(x);
         rt.r[1] = @bitCast(y);
-        if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, ov_ret)) return false;
+        if (!abi.call(tile_grid.menuTileGridOverlayRenderAbi, ov_ret)) return false;
     }
     rt.r[0] = @bitCast(x);
     rt.r[1] = @bitCast(y);
@@ -2211,7 +2212,7 @@ fn commitFogOverlayWrite(
     if (!terrain.writeTileGridCall(0x08008C91)) return false;
     rt.r[0] = @bitCast(x);
     rt.r[1] = @bitCast(y);
-    return abi.call(menu.setup.menuTileGridCommitWriteAbi, 0x08008C99);
+    return abi.call(tile_grid.menuTileGridCommitWriteAbi, 0x08008C99);
 }
 
 pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
@@ -2272,7 +2273,7 @@ pub fn mapRenderFogOverlayBandAAbi() callconv(.c) void {
                 if (!abi.call(minimap.mapMinimapDispatchLoopAbi, 0x08008CA7)) return;
                 rt.r[0] = @bitCast(x);
                 rt.r[1] = @bitCast(y);
-                if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008CAF)) return;
+                if (!abi.call(tile_grid.menuTileGridOverlayRenderAbi, 0x08008CAF)) return;
             }
             rt.r[0] = @bitCast(x);
             rt.r[1] = @bitCast(y);
@@ -2436,7 +2437,7 @@ fn stepAOldNeighbor(x: i32, ny: i32, comptime clamp_ret: u32, comptime write_ret
         rt.r[0] = @bitCast(x);
         rt.r[1] = @bitCast(ny);
         rt.r[2] = val;
-        if (!abi.call(menu.system.menuTileTableEntryStepAAbi, step_ret)) return false;
+        if (!abi.call(tile_grid.menuTileTableEntryStepAAbi, step_ret)) return false;
         if (!writeTileVal(x, ny, rt.r[0], write2_ret)) return false;
     }
     return true;
@@ -2490,7 +2491,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.r[0] = @bitCast(x);
             rt.r[1] = @bitCast(y - 1);
             rt.r[2] = 1;
-            if (!abi.call(menu.system.menuTileTableEntryStepCAbi, 0x0800AF0F)) return;
+            if (!abi.call(tile_grid.menuTileTableEntryStepCAbi, 0x0800AF0F)) return;
             if (!writeTileVal(x, y - 1, rt.r[0], 0x0800AF1B)) return;
         } else {
             const h2 = readGridHalf(0x0800ADC4, 0x0800ADC8, 0x0800ADCC, @bitCast(x), @bitCast(y - 1));
@@ -2514,7 +2515,7 @@ pub fn mapTileMenuOverlayWriteAbi() callconv(.c) void {
             rt.r[0] = @bitCast(x);
             rt.r[1] = @bitCast(y - 1);
             rt.r[2] = 1;
-            if (!abi.call(menu.system.menuTileTableEntryStepCAbi, 0x0800AF9D)) return;
+            if (!abi.call(tile_grid.menuTileTableEntryStepCAbi, 0x0800AF9D)) return;
             if (!writeTileVal(x, y - 1, rt.r[0], 0x0800AFA9)) return;
         } else if (dispatchGridCore(x, y - 1, 3, 0x0800AFB5) orelse return) {
             rt.r[0] = @bitCast(x);
@@ -2762,7 +2763,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
             0x08008378 => {
                 rt.r[0] = x;
                 rt.r[1] = y;
-                if (!abi.call(menu.setup.menuTileGridOverlayRenderAbi, 0x08008381)) return;
+                if (!abi.call(tile_grid.menuTileGridOverlayRenderAbi, 0x08008381)) return;
                 if (!commitCursorAndFlag(x, y, 0x08008389, 0x08008394, 0x8A)) return;
             },
             0x08008398 => {
@@ -2850,7 +2851,7 @@ pub fn mapRenderViewportPassBAbi() callconv(.c) void {
                 rt.r[0] = x;
                 rt.r[1] = y;
                 rt.r[2] = 1;
-                if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x0800853F)) return;
+                if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x0800853F)) return;
                 rt.r[0] = x;
                 rt.r[1] = y;
                 if (!abi.call(hw.renderMapTerrainOverlayAbi, 0x08008547)) return;
@@ -3049,7 +3050,7 @@ pub fn mapRenderViewportPassCAbi() callconv(.c) void {
             rt.r[0] = x;
             rt.r[1] = y;
             rt.r[2] = 1;
-            if (!abi.call(menu.setup.menuTileGridFullRefreshAbi, 0x080083CD)) return;
+            if (!abi.call(tile_grid.menuTileGridFullRefreshAbi, 0x080083CD)) return;
         }
     }
     rt.r[0] = x;
@@ -3248,7 +3249,7 @@ pub fn mapTileOverlayChainAAbi() callconv(.c) void {
         rt.r[0] = x;
         rt.r[1] = @bitCast(y - 1);
         rt.r[2] = 3;
-        if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AA49)) return;
+        if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x0800AA49)) return;
         if (rt.r[0] != 0) {
             rt.r[0] = x;
             rt.r[1] = @bitCast(y - 1);
@@ -3260,7 +3261,7 @@ pub fn mapTileOverlayChainAAbi() callconv(.c) void {
         rt.r[0] = x;
         rt.r[1] = @bitCast(y + 1);
         rt.r[2] = 3;
-        if (!abi.call(menu.system.menuTileGridDispatchCoreAbi, 0x0800AA6D)) return;
+        if (!abi.call(tile_grid.menuTileGridDispatchCoreAbi, 0x0800AA6D)) return;
         if (rt.r[0] != 0) {
             rt.r[0] = x;
             rt.r[1] = @bitCast(y + 1);
@@ -3275,7 +3276,7 @@ pub fn mapTileOverlayChainBAbi() callconv(.c) void {
     const lr = rt.r[14];
     const x = rt.r[0];
     const y = rt.r[1];
-    if (!abi.call(menu.system.menuTileCoordQueryBAbi, 0x0800AA8F)) return;
+    if (!abi.call(tile_grid.menuTileCoordQueryBAbi, 0x0800AA8F)) return;
     if (rt.r[0] == 0) {
         rt.r[0] = x;
         rt.r[1] = y;
@@ -3291,7 +3292,7 @@ pub fn mapTileOverlayChainBAbi() callconv(.c) void {
         .{ .f = mapTileOverlayWriteAndDispatchAbi, .ret = 0x0800AAAF },
         .{ .f = mapGridFullLayerRefreshAbi, .ret = 0x0800AAB7 },
         .{ .f = mapTileLayerPassAAbi, .ret = 0x0800AABF },
-        .{ .f = menu.setup.menuTileGridCommitWriteAbi, .ret = 0x0800AAC7 },
+        .{ .f = tile_grid.menuTileGridCommitWriteAbi, .ret = 0x0800AAC7 },
         .{ .f = minimap.mapMinimapFogTileStepAbi, .ret = 0x0800AACF },
         .{ .f = hw.renderMapTerrainOverlayAbi, .ret = 0x0800AAD7 },
     };

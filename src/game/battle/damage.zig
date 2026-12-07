@@ -756,7 +756,7 @@ pub fn unlockCampaignClearedBonusMapsNative() void {
     if (shared.callCampaignFlagQuery(0, 0x080229B1) != 0) {
         rt.r[0] = 1;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x080229BF);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignMissionFlagReadSlotAbi, 0x080229BF);
     }
     const flag_14 = shared.callCampaignFlagQuery(0x0E, 0x080229C5);
     const flag_15 = shared.callCampaignFlagQuery(0x0F, 0x080229CF);
@@ -765,12 +765,12 @@ pub fn unlockCampaignClearedBonusMapsNative() void {
     if (flag_14 != 0 and flag_15 != 0 and flag_16 != 0 and flag_17 != 0) {
         rt.r[0] = 5;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x080229FF);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignMissionFlagReadSlotAbi, 0x080229FF);
     }
     if (shared.callCampaignFlagQuery(5, 0x08022A05) != 0) {
         rt.r[0] = 3;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x08022A13);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignMissionFlagReadSlotAbi, 0x08022A13);
     }
     const flag_6 = shared.callCampaignFlagQuery(6, 0x08022A19);
     const flag_7 = shared.callCampaignFlagQuery(7, 0x08022A23);
@@ -779,7 +779,7 @@ pub fn unlockCampaignClearedBonusMapsNative() void {
     if (flag_6 != 0 and flag_7 != 0 and flag_8 != 0 and flag_9 != 0) {
         rt.r[0] = 4;
         rt.r[1] = 1;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x08022A53);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignMissionFlagReadSlotAbi, 0x08022A53);
     }
 }
 

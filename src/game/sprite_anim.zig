@@ -1950,7 +1950,7 @@ fn spritePoolSpawnTail(start_slot: u8, start_sub: u8) void {
         }
     }
 
-    _ = abi.call(campaign.scoring.campaignUnlockBitUpdateAllAAbi, 0x08015C7D);
+    _ = abi.call(campaign.world_map.campaignUnlockBitUpdateAllAAbi, 0x08015C7D);
 
     const base = mem.readU32(0x08015C8C);
     mem.writeU8(base +% mem.readU32(0x08015CA4), 0);

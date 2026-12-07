@@ -1548,7 +1548,7 @@ pub fn getTileInfoCategoryByte() callconv(.c) void {
 pub fn getTileInfoParamWordNative(tile_id: u16) u32 {
     if ((tile_id -% 0xA4) <= 0xB) {
         rt.r[0] = @as(u8, @truncate(tile_id +% 0x5C));
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignSaveSlotMetaReadAbi, 0x08022885);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignSaveSlotMetaReadAbi, 0x08022885);
         return rt.r[0];
     }
     return mem.readU32(types.addr.tile_info_table +% @as(u32, tile_id) *% types.tile_info_stride +% 0x18);

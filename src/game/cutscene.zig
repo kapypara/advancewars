@@ -1173,7 +1173,7 @@ pub fn cutsceneSceneTeardownAbi() callconv(.c) void {
         _ = abi.call(map.cursor_fog.getTileInfoParamWord, 0x080165FD);
         rt.r[1] = rt.r[0];
         rt.r[0] = param_dst;
-        _ = abi.call(campaign.scoring.campaignMapWorkspaceResetAbi, 0x08016605);
+        _ = abi.call(campaign.world_map.campaignMapWorkspaceResetAbi, 0x08016605);
         rt.r[0] = mem.readU8(state_ptr +% 2);
         _ = abi.call(map.cursor_fog.openTileInfoScreenOrMapTiles, 0x0801660B);
         _ = abi.call(map.terrain.buildMapRowOffsetTable, 0x0801660F);

@@ -2718,7 +2718,7 @@ pub fn coResolveFactionSelectAbi() callconv(.c) void {
         if (i == 0xB and mem.readU8(mem.readU32(0x0801BD7C) +% 1) == 2) continue;
         const val = mem.readU8(src +% i);
         rt.r[0] = val;
-        if (!abi.call(campaign.scoring.campaignUnlockMapIdLookupAbi, 0x0801BD4B)) return;
+        if (!abi.call(campaign.world_map.campaignUnlockMapIdLookupAbi, 0x0801BD4B)) return;
         if ((rt.r[0] << 24) != 0) {
             mem.writeU8(dst +% count, val);
             count = ((count +% 1) << 24) >> 24;

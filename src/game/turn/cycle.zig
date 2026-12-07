@@ -1998,7 +1998,7 @@ pub fn packLocalSaveFlagsAndRecordsNative() void {
 
         rt.r[0] = s_u32;
         rt.r[1] = tmp_name_buf;
-        _ = shared.callAbiPreservingLr(campaign.scoring.campaignMapWorkspaceInitWrapAbi, 0x08032DDF);
+        _ = shared.callAbiPreservingLr(campaign.world_map.campaignMapWorkspaceInitWrapAbi, 0x08032DDF);
         if (@as(u8, @truncate(rt.r[0])) == 1) {
             for (0..0x11) |i| {
                 const off: u32 = @intCast(i);

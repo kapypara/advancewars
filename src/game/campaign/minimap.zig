@@ -4,6 +4,7 @@ const std = @import("std");
 const rt = @import("runtime");
 const abi = @import("../abi.zig");
 const scoring = @import("scoring.zig");
+const world_map = @import("world_map.zig");
 const co = @import("../co.zig");
 const dma = @import("../dma.zig");
 const hal = @import("../hal.zig");
@@ -30,7 +31,7 @@ pub fn isMapAvailableForModeNative(map_id: u16, players: u16) u8 {
         if ((map_id -% 0xA7) <= 8) return 0;
         if (mem.readU8(ui_base +% 1) != 3) return 1;
         rt.r[0] = map_id;
-        _ = abi.call(scoring.campaignTileCategoryQueryAbi, 0x08038E01);
+        _ = abi.call(world_map.campaignTileCategoryQueryAbi, 0x08038E01);
         return if ((rt.r[0] & 0xFF) != 0) 1 else 0;
     }
     return if (map.cursor_fog.getTileInfoCategoryByteNative(map_id) == @as(u8, @truncate(players))) 1 else 0;

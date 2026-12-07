@@ -1016,7 +1016,7 @@ pub fn uiDlgOverlayStep6Abi() callconv(.c) void {
     abi.pushLr();
     if (!abi.call(map.overlay.mapInitBattleGraphicsAndCursorAbi, 0x0802C8CF)) return;
     abi.fetches(4);
-    if (!abi.call(campaign.scoring.campaignWorldBgLayersInitAbi, 0x0802C8D3)) return;
+    if (!abi.call(campaign.world_map.campaignWorldBgLayersInitAbi, 0x0802C8D3)) return;
     abi.fetches(4);
     abi.popReturn();
 }
@@ -3993,7 +3993,7 @@ pub fn uiDlgTextPanelDraw8Abi() callconv(.c) void {
     rt.r[1] = 3;
     rt.r[2] = 0xC;
     rt.r[3] = 0xE;
-    if (!abi.call(campaign.scoring.campaignPreBattleCompareSetupAbi, 0x08072E07)) return;
+    if (!abi.call(campaign.briefings.campaignPreBattleCompareSetupAbi, 0x08072E07)) return;
 
     abi.fetches(11);
     const p1 = abi.read32(0x08072E34);
@@ -4075,7 +4075,7 @@ pub fn uiDlgProcTeardown12Abi() callconv(.c) void {
     if (!abi.enter(0x08074C84)) return;
     abi.fetches(5);
     abi.pushLr();
-    if (!abi.call(campaign.scoring.campaignChildProcsTeardownAbi, 0x08074C8B)) return;
+    if (!abi.call(campaign.briefings.campaignChildProcsTeardownAbi, 0x08074C8B)) return;
     abi.fetches(4);
     if (!abi.call(hw.flushPaletteShadowToHwAbi, 0x08074C8F)) return;
     abi.fetches(5);
@@ -5795,7 +5795,7 @@ pub fn uiDlgTextPanelDraw7Abi() callconv(.c) void {
     abi.setRegNz(&rt.r[1], 1);
     abi.setRegNz(&rt.r[2], 4);
     abi.setRegNz(&rt.r[3], 3);
-    if (!abi.call(campaign.scoring.campaignPreBattleCompareSetupAbi, 0x08072D71)) return;
+    if (!abi.call(campaign.briefings.campaignPreBattleCompareSetupAbi, 0x08072D71)) return;
 
     abi.fetches(11);
     const p_a8 = abi.read32(0x08072DA8);
@@ -7636,7 +7636,7 @@ pub fn uiDlgResultMenuStep38Abi() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(campaign.scoring.campaignSaveDataVerifyViaR1Abi, 0x08049C19)) return;
+            if (!abi.call(campaign.world_map.campaignSaveDataVerifyViaR1Abi, 0x08049C19)) return;
             continue :blk 12;
         },
         5 => {
@@ -14026,7 +14026,7 @@ pub fn uiDlgResultMenuStep79Abi() callconv(.c) void {
             rt.r[13] -%= 0x4;
             rt.r[7] = abi.read32(0x0804CB58);
             rt.cpuAdd(&rt.r[0], rt.r[7], 0x0, true);
-            if (!abi.call(campaign.scoring.campaignSaveDataTransformViaR1Abi, 0x0804C995)) return;
+            if (!abi.call(campaign.world_map.campaignSaveDataTransformViaR1Abi, 0x0804C995)) return;
             continue :blk 1;
         },
         1 => {
@@ -17763,7 +17763,7 @@ pub fn uiDlgResultMenuStep50Abi() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignSaveSyncStepBAbi, 0x0804AC89)) return;
+            if (!abi.call(campaign.world_map.campaignSaveSyncStepBAbi, 0x0804AC89)) return;
             continue :blk 18;
         },
         7 => {
@@ -18144,7 +18144,7 @@ pub fn uiDlgResultMenuStep50Abi() callconv(.c) void {
         },
         40 => {
             abi.fetches(4);
-            if (!abi.call(campaign.scoring.campaignSaveSyncStepCAbi, 0x0804AE55)) return;
+            if (!abi.call(campaign.world_map.campaignSaveSyncStepCAbi, 0x0804AE55)) return;
             continue :blk 53;
         },
         41 => {
@@ -19121,7 +19121,7 @@ pub fn uiDlgResultMenuStep51Abi() callconv(.c) void {
             rt.r[1] = abi.read8(rt.r[1] +% 0x0);
             rt.cpuAdd(&rt.r[0], rt.r[1], rt.r[0], true);
             rt.r[0] = abi.read8(rt.r[0] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignSaveSyncStepAAbi, 0x0804B02F)) return;
+            if (!abi.call(campaign.world_map.campaignSaveSyncStepAAbi, 0x0804B02F)) return;
             continue :blk 26;
         },
         22 => {
@@ -20620,7 +20620,7 @@ pub fn uiDlgResultMenuStep64Abi() callconv(.c) void {
             abi.fetches(6);
             abi.setRegNz(&rt.r[0], 0x6);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(campaign.scoring.campaignMissionFlagReadSlotAbi, 0x0804C065)) return;
+            if (!abi.call(campaign.world_map.campaignMissionFlagReadSlotAbi, 0x0804C065)) return;
             continue :blk 63;
         },
         63 => {
@@ -33533,7 +33533,7 @@ pub fn uiDlgDesignCardStep18Abi() callconv(.c) void {
         },
         5 => {
             abi.fetches(4);
-            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0805030B)) return;
+            if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0805030B)) return;
             continue :blk 7;
         },
         6 => {
@@ -33605,7 +33605,7 @@ pub fn uiDlgDesignCardStep19Abi() callconv(.c) void {
         },
         4 => {
             abi.fetches(4);
-            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0805030B)) return;
+            if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0805030B)) return;
             continue :blk 6;
         },
         5 => {
@@ -33672,7 +33672,7 @@ pub fn uiDlgDesignCardStep20Abi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0805030B)) return;
+            if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0805030B)) return;
             continue :blk 5;
         },
         4 => {
@@ -33734,7 +33734,7 @@ pub fn uiDlgDesignCardStep21Abi() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0805030B)) return;
+            if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0805030B)) return;
             continue :blk 4;
         },
         3 => {
@@ -34360,7 +34360,7 @@ pub fn uiDlgDesignCardStep16Abi() callconv(.c) void {
         },
         8 => {
             abi.fetches(4);
-            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0805030B)) return;
+            if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0805030B)) return;
             continue :blk 9;
         },
         9 => {
@@ -34446,7 +34446,7 @@ pub fn uiDlgDesignCardStep17Abi() callconv(.c) void {
         },
         7 => {
             abi.fetches(4);
-            if (!abi.call(campaign.flow.isPlayerTeamAlive, 0x0805030B)) return;
+            if (!abi.call(campaign.world_map.campaignFlowCheckArmyAliveAbi, 0x0805030B)) return;
             continue :blk 8;
         },
         8 => {
@@ -36047,7 +36047,7 @@ pub fn uiDlgCreditsGalleryStep33Abi() callconv(.c) void {
         },
         11 => {
             abi.fetches(4);
-            if (!abi.call(campaign.scoring.campaignChildProcsTeardownAbi, 0x08073BF7)) return;
+            if (!abi.call(campaign.briefings.campaignChildProcsTeardownAbi, 0x08073BF7)) return;
             continue :blk 13;
         },
         12 => {
@@ -37379,7 +37379,7 @@ pub fn uiDlgCreditsGalleryStep54Abi() callconv(.c) void {
         },
         9 => {
             abi.fetches(4);
-            if (!abi.call(campaign.scoring.campaignChildProcsTeardownAbi, 0x08074919)) return;
+            if (!abi.call(campaign.briefings.campaignChildProcsTeardownAbi, 0x08074919)) return;
             continue :blk 11;
         },
         10 => {
@@ -37854,7 +37854,7 @@ pub fn uiDlgCreditsGalleryStep70Abi() callconv(.c) void {
             abi.fetches(6);
             abi.pushLr();
             rt.r[13] -%= 0x4;
-            if (!abi.call(campaign.flow.calcAverageCampaignScore, 0x080753D5)) return;
+            if (!abi.call(campaign.world_map.campaignFlowScoringDivAbi, 0x080753D5)) return;
             continue :blk 1;
         },
         1 => {
@@ -38102,7 +38102,7 @@ pub fn uiDlgCreditsGalleryStep72Abi() callconv(.c) void {
             abi.write32(rt.r[13] +% 0x30, rt.r[0]);
             abi.setRegNz(&rt.r[0], 0x0);
             abi.setRegNz(&rt.r[1], 0x1);
-            if (!abi.call(campaign.scoring.campaignPreBattleCompareSetupAbi, 0x08075733)) return;
+            if (!abi.call(campaign.briefings.campaignPreBattleCompareSetupAbi, 0x08075733)) return;
             continue :blk 13;
         },
         13 => {
@@ -43481,7 +43481,7 @@ pub fn uiDlgCreditsGalleryStep17Abi() callconv(.c) void {
         },
         3 => {
             abi.fetches(4);
-            if (!abi.call(campaign.scoring.campaignChildProcsTeardownAbi, 0x08072E6F)) return;
+            if (!abi.call(campaign.briefings.campaignChildProcsTeardownAbi, 0x08072E6F)) return;
             continue :blk 4;
         },
         4 => {
@@ -43550,7 +43550,7 @@ pub fn uiDlgCreditsGalleryStep19Abi() callconv(.c) void {
         },
         2 => {
             abi.fetches(4);
-            if (!abi.call(campaign.scoring.campaignChildProcsTeardownAbi, 0x08072F85)) return;
+            if (!abi.call(campaign.briefings.campaignChildProcsTeardownAbi, 0x08072F85)) return;
             continue :blk 5;
         },
         3 => {
@@ -45777,7 +45777,7 @@ pub fn uiDlgCreditsGalleryStep100Abi() callconv(.c) void {
             rt.cpuAdd(&rt.r[0], rt.r[0], 0x2C, true);
             abi.write8(rt.r[0] +% 0x0, @truncate(rt.r[1]));
             rt.r[0] = abi.read32(rt.r[4] +% 0x0);
-            if (!abi.call(campaign.scoring.campaignResolveCoAndMapMetaAbi, 0x08076959)) return;
+            if (!abi.call(campaign.world_map.campaignResolveCoAndMapMetaAbi, 0x08076959)) return;
             continue :blk 1;
         },
         1 => {
